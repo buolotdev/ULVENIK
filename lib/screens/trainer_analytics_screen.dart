@@ -19,9 +19,9 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
   static Color get _obsidian => AppColors.backgroundObsidian; // #121212
   static Color get _carbon => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _mint = Color(0xFF95D3BB);
-  static const Color _mintAccent = Color(0xFF34D399);
-  static Color _sageLight = Color(0xFFB6CCB5);
+  static Color get _mint => AppColors.accentMint;
+  static Color get _mintAccent => AppColors.accentMint;
+  static Color get _sageLight => AppColors.secondarySage;
   static Color get _alpineBlue => AppColors.infoAlpineBlue; // #5D8FAF
   static Color get _offWhite => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey; // #A7B0AB
@@ -128,7 +128,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -482,18 +482,23 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                m.activityHeadline,
-                style: TextStyle(
-                  color: _offWhite,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  fontFamily: 'Inter',
+              Expanded(
+                child: Text(
+                  m.activityHeadline,
+                  style: TextStyle(
+                    color: _offWhite,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    fontFamily: 'Inter',
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 m.activityDelta,
-                style: const TextStyle(
+                style: TextStyle(
                   color: _mint,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -563,8 +568,8 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                   show: true,
                   drawVerticalLine: false,
                   horizontalInterval: 3,
-                  getDrawingHorizontalLine: (_) => const FlLine(
-                    color: Color(0x16FFFFFF),
+                  getDrawingHorizontalLine: (_) => FlLine(
+                    color: AppColors.cardBorder,
                     strokeWidth: 1,
                     dashArray: [3, 3],
                   ),
@@ -578,7 +583,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                       BarChartRodData(
                         toY: m.dailyBars[i],
                         color: isHighlight
-                            ? const Color(0xFFA7F3D0)
+                            ? _mint
                             : _forest.withValues(alpha: 0.85),
                         width: 8,
                         borderRadius: BorderRadius.circular(4),
@@ -593,19 +598,24 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                m.averagePerDay,
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 12,
-                  fontFamily: 'Inter',
+              Expanded(
+                child: Text(
+                  m.averagePerDay,
+                  style: TextStyle(
+                    color: _stoneGrey,
+                    fontSize: 12,
+                    fontFamily: 'Inter',
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF262C30),
+                  color: AppColors.surfaceElevated,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -664,7 +674,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: 0.82,
-              backgroundColor: Color(0xFF262C30),
+              backgroundColor: AppColors.surfaceElevated,
               valueColor: AlwaysStoppedAnimation<Color>(_forest),
               minHeight: 7,
             ),
@@ -701,7 +711,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              Icon(Icons.circle, color: Color(0xFFB45353), size: 7),
+              Icon(Icons.circle, color: AppColors.destructiveText, size: 7),
               SizedBox(width: 7),
               Expanded(
                 child: Text(
@@ -713,7 +723,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                   ),
                 ),
               ),
-              Icon(Icons.circle, color: Color(0xFF5A6560), size: 7),
+              Icon(Icons.circle, color: _stoneGrey, size: 7),
               SizedBox(width: 7),
               Expanded(
                 child: Text(
@@ -748,16 +758,16 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     UlvenikIcon(UlvenikIcons.trainingTime,
-                      color: Color(0xFF8BB8D6),
+                      color: _alpineBlue,
                       size: 12,
                     ),
-                    SizedBox(width: 5),
+                    const SizedBox(width: 5),
                     Text(
                       '4.2 days',
                       style: TextStyle(
-                        color: Color(0xFF8BB8D6),
+                        color: _alpineBlue,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         fontFamily: 'Inter',
@@ -891,8 +901,8 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                   show: true,
                   drawVerticalLine: false,
                   horizontalInterval: 3,
-                  getDrawingHorizontalLine: (_) => const FlLine(
-                    color: Color(0x14FFFFFF),
+                  getDrawingHorizontalLine: (_) => FlLine(
+                    color: AppColors.cardBorder,
                     strokeWidth: 1,
                     dashArray: [3, 3],
                   ),
@@ -968,28 +978,39 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          Row(
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
             children: [
-              Icon(Icons.horizontal_rule_rounded, color: _forest, size: 16),
-              SizedBox(width: 5),
-              Text(
-                'Training Activity',
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 11,
-                  fontFamily: 'Inter',
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.horizontal_rule_rounded, color: _forest, size: 16),
+                  const SizedBox(width: 5),
+                  Text(
+                    'Training Activity',
+                    style: TextStyle(
+                      color: _stoneGrey,
+                      fontSize: 11,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(width: 16),
-              UlvenikIcon(UlvenikIcons.more, color: _alpineBlue, size: 16),
-              SizedBox(width: 5),
-              Text(
-                'Homework Submissions',
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 11,
-                  fontFamily: 'Inter',
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  UlvenikIcon(UlvenikIcons.more, color: _alpineBlue, size: 16),
+                  const SizedBox(width: 5),
+                  Text(
+                    'Homework Submissions',
+                    style: TextStyle(
+                      color: _stoneGrey,
+                      fontSize: 11,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

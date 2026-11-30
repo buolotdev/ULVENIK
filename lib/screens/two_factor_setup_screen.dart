@@ -364,7 +364,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1.0),
           child: Container(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.cardBorder,
             height: 1.0,
           ),
         ),
@@ -414,23 +414,28 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                children: [
-                                  Icon(Icons.shield_outlined,
-                                    color: AppColors.secondaryTextStoneGrey,
-                                    size: 20,
-                                  ),
-                                  SizedBox(width: 10),
-                                  Text(
-                                    'Two-Factor Authentication',
-                                    style: TextStyle(
-                                      color: AppColors.primaryTextOffWhite,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                      fontFamily: 'Inter',
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.shield_outlined,
+                                      color: AppColors.secondaryTextStoneGrey,
+                                      size: 20,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 10),
+                                    Flexible(
+                                      child: Text(
+                                        'Two-Factor Authentication',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: AppColors.primaryTextOffWhite,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          fontFamily: 'Inter',
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               Switch.adaptive(
                                 value: false,
@@ -572,7 +577,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
+                                color: AppColors.surfaceElevated,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -1141,7 +1146,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
         height: 2,
         color: isActive
             ? AppColors.primaryForestGreen
-            : Colors.white.withValues(alpha: 0.08),
+            : AppColors.cardBorder,
       ),
     );
   }

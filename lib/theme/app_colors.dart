@@ -21,6 +21,9 @@ class AppColors {
   static Color get primaryTextOffWhite => _dark ? const Color(0xFFF5F6F2) : const Color(0xFF1A1F1D);
   static Color get secondaryTextStoneGrey => _dark ? const Color(0xFFA7B0AB) : const Color(0xFF5B655F);
   static Color get cardBorder => _dark ? const Color(0x14FFFFFF) : const Color(0x14000000);
+  static Color get surfaceElevated => _dark ? const Color(0xFF272B29) : const Color(0xFFECEEEB);
+  static Color get accentMint => _dark ? const Color(0xFF95D3BB) : primaryForestGreen;
+  static Color get destructiveText => _dark ? const Color(0xFFE08A8A) : errorDestructive;
   static Color get errorDestructive => const Color(0xFF8B3A3A);
   static Color get destructiveMuted => const Color(0xD98B3A3A);
   static Color get bronzeAccent => const Color(0xFF9B6B3D);

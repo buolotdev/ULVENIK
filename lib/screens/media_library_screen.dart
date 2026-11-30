@@ -1168,7 +1168,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    UlvenikIcon.fromMaterial(entry.$1, color: Color(0xFF95D3BB), size: 15),
+                    UlvenikIcon.fromMaterial(entry.$1, color: AppColors.accentMint, size: 15),
                     SizedBox(width: 6),
                     Text(
                       entry.$2,
@@ -1237,8 +1237,11 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
 
   Widget _buildCategoryTabs() {
     const tabs = ['All', 'Photos', 'Videos', 'Documents'];
-    return Row(
-      children: List.generate(tabs.length, (i) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: List.generate(tabs.length, (i) {
         final selected = _selectedTabIndex == i;
         return Padding(
           padding: EdgeInsets.only(right: 22),
@@ -1273,6 +1276,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
           ),
         );
       }),
+      ),
     );
   }
 

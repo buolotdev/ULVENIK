@@ -320,7 +320,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -483,7 +483,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -537,7 +537,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                         child: Text(
                           dog,
                           style: TextStyle(
-                            color: active ? const Color(0xFF95D3BB) : _offWhite,
+                            color: active ? AppColors.accentMint : _offWhite,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Inter',
@@ -567,7 +567,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                     title: Text(
                       opt,
                       style: TextStyle(
-                        color: selected ? const Color(0xFF95D3BB) : _offWhite,
+                        color: selected ? AppColors.accentMint : _offWhite,
                         fontSize: 14,
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.w400,
@@ -575,8 +575,8 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                       ),
                     ),
                     trailing: selected
-                        ? const Icon(Icons.check_rounded,
-                            color: Color(0xFF95D3BB),
+                        ? Icon(Icons.check_rounded,
+                            color: AppColors.accentMint,
                             size: 20,
                           )
                         : null,
@@ -668,7 +668,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
               });
             },
             icon: UlvenikIcon(UlvenikIcons.search,
-              color: _showSearchBar ? const Color(0xFF95D3BB) : _stoneGrey,
+              color: _showSearchBar ? AppColors.accentMint : _stoneGrey,
               size: 23,
             ),
           ),
@@ -677,7 +677,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
             onPressed: _showSortAndFilterSheet,
             icon: Icon(Icons.tune_rounded,
               color: _selectedDog != 'All Dogs'
-                  ? const Color(0xFF95D3BB)
+                  ? AppColors.accentMint
                   : _stoneGrey,
               size: 23,
             ),
@@ -867,7 +867,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF23292D),
+                            color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(

@@ -271,7 +271,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -419,7 +419,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                             phase,
                             style: TextStyle(
                               color: active
-                                  ? const Color(0xFF95D3BB)
+                                  ? AppColors.accentMint
                                   : AppColors.secondaryTextStoneGrey,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -570,7 +570,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                             sk.name,
                             style: TextStyle(
                               color: active
-                                  ? const Color(0xFF95D3BB)
+                                  ? AppColors.accentMint
                                   : AppColors.secondaryTextStoneGrey,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
@@ -596,8 +596,8 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                       ),
                       Text(
                         '$durationMinutes min',
-                        style: const TextStyle(
-                          color: Color(0xFF95D3BB),
+                        style: TextStyle(
+                          color: AppColors.accentMint,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                           fontFamily: 'Inter',
@@ -609,7 +609,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                     data: SliderTheme.of(context).copyWith(
                       activeTrackColor: AppColors.primaryForestGreen,
                       inactiveTrackColor: AppColors.backgroundObsidian,
-                      thumbColor: const Color(0xFF95D3BB),
+                      thumbColor: AppColors.accentMint,
                     ),
                     child: Slider(
                       value: durationMinutes.toDouble(),
@@ -900,7 +900,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                               kind,
                               style: TextStyle(
                                 color: active
-                                    ? const Color(0xFF95D3BB)
+                                    ? AppColors.accentMint
                                     : AppColors.secondaryTextStoneGrey,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
@@ -1316,8 +1316,8 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                           _showAllSkills
                               ? 'Show Top 3 Skills ↑'
                               : 'View All $skillsTotal Skills →',
-                          style: const TextStyle(
-                            color: Color(0xFF95D3BB),
+                          style: TextStyle(
+                            color: AppColors.accentMint,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Inter',
@@ -1347,8 +1347,8 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                         },
                         child: Text(
                           'View All $competitionsTotal Competitions →',
-                          style: const TextStyle(
-                            color: Color(0xFF95D3BB),
+                          style: TextStyle(
+                            color: AppColors.accentMint,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Inter',
@@ -1596,8 +1596,8 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
               Container(
                 width: 62,
                 height: 62,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF263036),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceElevated,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -1644,14 +1644,14 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   decoration: BoxDecoration(
                     color: isActive
                         ? AppColors.primaryForestGreen.withValues(alpha: 0.22)
-                        : Colors.white.withValues(alpha: 0.08),
+                        : AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     isActive ? 'Active' : 'Archived',
                     style: TextStyle(
                       color: isActive
-                          ? const Color(0xFF95D3BB)
+                          ? AppColors.accentMint
                           : AppColors.secondaryTextStoneGrey,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -1666,7 +1666,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: AppColors.surfaceElevated,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
@@ -1681,21 +1681,27 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                     fontFamily: 'Inter',
                   ),
                 ),
-                const Text(
+                const SizedBox(width: 6),
+                Text(
                   '12d Streak',
                   style: TextStyle(
-                    color: Color(0xFF95D3BB),
+                    color: AppColors.accentMint,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     fontFamily: 'Inter',
                   ),
                 ),
-                Text(
-                  'Last: ${sport.lastTrained}',
-                  style: TextStyle(
-                    color: AppColors.secondaryTextStoneGrey,
-                    fontSize: 12.5,
-                    fontFamily: 'Inter',
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Last: ${sport.lastTrained}',
+                    style: TextStyle(
+                      color: AppColors.secondaryTextStoneGrey,
+                      fontSize: 12.5,
+                      fontFamily: 'Inter',
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -2018,7 +2024,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
+                                  color: AppColors.surfaceElevated,
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Text(
@@ -2073,7 +2079,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
         'User Goal · 45s Target Duration',
         0.40,
         '40% · Recorded: 18s / 45s target',
-        const Color(0xFF95D3BB),
+        AppColors.accentMint,
       ),
     ];
 
@@ -2107,8 +2113,8 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   ),
                   Text(
                     '${(g.$3 * 100).round()}%',
-                    style: const TextStyle(
-                      color: Color(0xFF95D3BB),
+                    style: TextStyle(
+                      color: AppColors.accentMint,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Inter',
@@ -2131,7 +2137,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                 child: LinearProgressIndicator(
                   value: g.$3,
                   minHeight: 6,
-                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  backgroundColor: AppColors.surfaceElevated,
                   valueColor: AlwaysStoppedAnimation<Color>(g.$5),
                 ),
               ),
@@ -2259,7 +2265,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
     final phaseScores = [
       ('Section A', 'Tracking', activePoint.phaseA, AppColors.primaryForestGreen),
       ('Section B', 'Obedience', activePoint.phaseB, AppColors.infoAlpineBlue),
-      ('Section C', 'Protection', activePoint.phaseC, const Color(0xFF95D3BB)),
+      ('Section C', 'Protection', activePoint.phaseC, AppColors.accentMint),
     ];
 
     return AnimatedBuilder(
@@ -2476,7 +2482,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                   '$metricVal',
                                   style: TextStyle(
                                     color: selected
-                                        ? const Color(0xFF95D3BB)
+                                        ? AppColors.accentMint
                                         : AppColors.secondaryTextStoneGrey,
                                     fontSize: 11,
                                     fontWeight: selected
@@ -2497,7 +2503,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                     borderRadius: BorderRadius.circular(6),
                                     border: selected
                                         ? Border.all(
-                                            color: const Color(0xFF95D3BB),
+                                            color: AppColors.accentMint,
                                             width: 1,
                                           )
                                         : null,
@@ -2731,7 +2737,7 @@ class _PhaseRingPainter extends CustomPainter {
     final radius = (size.width / 2) - stroke;
 
     final trackPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.08)
+      ..color = AppColors.cardBorder
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
 

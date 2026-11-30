@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'session_details_screen.dart';
@@ -40,21 +41,18 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
   static Color get _surfaceDim => AppColors.backgroundObsidian;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
-  static const Color _mint = Color(0xFF95D3BB);
-  static const Color _forest = Color(0xFF2F5D50);
+  static Color get _mint => AppColors.accentMint;
+  static Color get _forest => AppColors.primaryForestGreen;
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
-  static const Color _error = Color(0xFFFFB4AB);
-  static const Color _secondary = Color(0xFFB6CCB5);
+  static Color get _error => AppColors.destructiveText;
+  static Color get _secondary => AppColors.secondarySage;
 
   // ─── Media Assets ──────────────────────────────────────────────────────────
-  static const String _trainingPhotoUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBfRWica8I0VhtBqJif-nUVF_6MZJ3WGFOxo1dMzidTjlAdVdTLlSAX-PQH7T5F82bfNi7apHgTweCO0Za_ErsapOuu8HvT7FsZJOrx7nVzLzKpuSc71-PhryHRqK-bNlliqfMl8y84jeCyzHFaIVG8IaHn__2bjEZEazBAPd6wMPW9Urqr76CTIWgepgvjAzjWRuQHSvyXGlhe3CAg6hjQTKGbvGXWPTk9cQcv94RnIoTgnbxLNjU';
+  static const String _trainingPhotoUrl = 'assets/images/photo_viewer_1.jpg';
 
-  static const String _videoThumbUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAnjeoQVBHcZ-eFnOau_ksTQDnimpI2KGn1mGU_VPi8lsO9kM-8of9b4TVzP4P_cOeDJmT_EQzh1dgernxXmvVZUaTekhrpQoP69ac2ORVDa6Gpuh5hjgRh6K81rkTOzcn5y_g7xWOT8Khj5zS1W1sD4hv0K-F05cls2MhALymi7V-wFMy3SF5Eqx5q58TRZtTfxB-0XAAtJHti3awnvAlGBXJXRhn3AxZRS3PcQW3JYOjLBJ_9wbQ';
+  static const String _videoThumbUrl = 'assets/images/video_viewer_thumb.jpg';
 
-  static const String _healthCertPhotoUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAMfj32SNwRKCBsOeBz-RO2mqg-bQbocK9tbF4ZXyZajrofeN4TC6LhkIIsYi-mlg26NjXwLbeoFoRGepPW_8dlyG2v91FCfh8Ig2enAT5CRzTRjoeaEBrGalmozcExgyRqrU2abFKI6n5OX6Kodmm5nCUeCkyeIyyBINn1E55QGgU4nHqMLjh1eIo9MliJTflotG-oZ-xMEncQf0iZiNv10ADDtO0SqNT2ktgidgMtSaa-IUk1MDw';
+  static const String _healthCertPhotoUrl = 'assets/images/image_editor_sample.jpg';
 
   // ─── State ─────────────────────────────────────────────────────────────────
   late TimelineEventVariant _variant;
@@ -115,7 +113,9 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
             InteractiveViewer(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(url, fit: BoxFit.contain),
+                child: url.startsWith('assets/')
+                    ? Image.asset(url, fit: BoxFit.contain)
+                    : Image.network(url, fit: BoxFit.contain),
               ),
             ),
             Positioned(
@@ -209,7 +209,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: const UlvenikIcon(UlvenikIcons.back, color: _secondary),
+        icon: UlvenikIcon(UlvenikIcons.back, color: _secondary),
         onPressed: () => Navigator.maybePop(context),
       ),
       title: GestureDetector(
@@ -227,7 +227,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       centerTitle: true,
       actions: [
         PopupMenuButton<String>(
-          icon: const UlvenikIcon(UlvenikIcons.more, color: _secondary, size: 24),
+          icon: UlvenikIcon(UlvenikIcons.more, color: _secondary, size: 24),
           color: _carbon,
           onSelected: (val) {
             if (val == 'toggle_variant') {
@@ -312,7 +312,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       ],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
-        child: Container(color: const Color(0x14FFFFFF), height: 1),
+        child: Container(color: AppColors.cardBorder, height: 1),
       ),
     );
   }
@@ -325,16 +325,20 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Top Row: Category Pill & Status/Time Badges
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     width: 44,
@@ -342,7 +346,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                     decoration: BoxDecoration(
                       color: _surfaceDim,
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+                      border: Border.all(color: AppColors.cardBorder, width: 1),
                     ),
                     child: UlvenikIcon.fromMaterial(
                       isTraining ? Icons.fitness_center : Icons.medical_services,
@@ -355,7 +359,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: isTraining
-                          ? const Color(0xFF1A2533)
+                          ? _alpineBlue.withValues(alpha: 0.14)
                           : _error.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
@@ -378,16 +382,17 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                 ],
               ),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isTraining ? const Color(0xFF132A21) : _surfaceDim,
+                      color: isTraining ? _forest.withValues(alpha: 0.14) : _surfaceDim,
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: isTraining
                             ? _forest.withValues(alpha: 0.4)
-                            : const Color(0x14FFFFFF),
+                            : AppColors.cardBorder,
                         width: 1,
                       ),
                     ),
@@ -408,7 +413,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                       decoration: BoxDecoration(
                         color: _surfaceDim,
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+                        border: Border.all(color: AppColors.cardBorder, width: 1),
                       ),
                       child: Text(
                         '45 MIN',
@@ -457,16 +462,16 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
           // Metadata Rows (Date, Time, Dog, Location)
           Row(
             children: [
-              const UlvenikIcon(UlvenikIcons.calendar, color: _secondary, size: 15),
+              UlvenikIcon(UlvenikIcons.calendar, color: _secondary, size: 15),
               const SizedBox(width: 6),
               Text(
                 isTraining ? 'Aug 21, 2024' : 'Wed 20 Aug',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
               const SizedBox(width: 10),
-              Container(width: 3, height: 3, decoration: const BoxDecoration(color: Color(0x38FFFFFF), shape: BoxShape.circle)),
+              Container(width: 3, height: 3, decoration: BoxDecoration(color: AppColors.cardBorder, shape: BoxShape.circle)),
               const SizedBox(width: 10),
-              const UlvenikIcon(UlvenikIcons.trainingTime, color: _secondary, size: 15),
+              UlvenikIcon(UlvenikIcons.trainingTime, color: _secondary, size: 15),
               const SizedBox(width: 6),
               Text(
                 isTraining ? '07:30 AM' : '09:30 AM',
@@ -478,26 +483,30 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
 
           Row(
             children: [
-              const UlvenikIcon(UlvenikIcons.dogs, color: _secondary, size: 15),
+              UlvenikIcon(UlvenikIcons.dogs, color: _secondary, size: 15),
               const SizedBox(width: 6),
               Text(
                 isTraining ? 'Fenrir' : 'Atlas',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
               const SizedBox(width: 10),
-              Container(width: 3, height: 3, decoration: const BoxDecoration(color: Color(0x38FFFFFF), shape: BoxShape.circle)),
+              Container(width: 3, height: 3, decoration: BoxDecoration(color: AppColors.cardBorder, shape: BoxShape.circle)),
               const SizedBox(width: 10),
-              const Icon(Icons.location_on, color: _secondary, size: 15),
+              Icon(Icons.location_on, color: _secondary, size: 15),
               const SizedBox(width: 6),
               InkWell(
-                onTap: () {},
+                onTap: () => AppSnackbar.show(
+                  context,
+                  message: isTraining ? 'Location: Riverside Park' : 'Location: Barkcroft Veterinary',
+                  type: SnackbarType.info,
+                ),
                 child: Text(
                   isTraining ? 'Riverside Park' : 'Barkcroft Veterinary',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _secondary,
                     fontSize: 13,
                     decoration: TextDecoration.underline,
-                    decorationColor: Color(0x66B6CCB5),
+                    decorationColor: AppColors.secondarySage.withValues(alpha: 0.4),
                   ),
                 ),
               ),
@@ -600,7 +609,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
           decoration: BoxDecoration(
             color: _carbon,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+            border: Border.all(color: AppColors.cardBorder, width: 1),
           ),
           child: Text(
             summaryText,
@@ -627,7 +636,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -645,7 +654,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                   const SizedBox(width: 8),
                   Text(
                     isTraining ? 'SESSION TELEMETRY' : 'HEALTH TREND',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _mint,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -819,7 +828,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                           return touchedSpots.map((s) {
                             return LineTooltipItem(
                               '${s.y.toStringAsFixed(1)} $unit',
-                              const TextStyle(
+                              TextStyle(
                                 color: _mint,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -905,7 +914,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
       ),
       child: Column(
         children: List.generate(rows.length, (index) {
@@ -917,7 +926,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
             decoration: BoxDecoration(
               border: Border(
                 bottom: hasBottom
-                    ? const BorderSide(color: Color(0x14FFFFFF), width: 1)
+                    ? BorderSide(color: AppColors.cardBorder, width: 1)
                     : BorderSide.none,
               ),
             ),
@@ -1011,12 +1020,12 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
           decoration: BoxDecoration(
             color: _carbon,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+            border: Border.all(color: AppColors.cardBorder, width: 1),
           ),
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                left: BorderSide(color: Color(0xFF3A4E3C), width: 3),
+                left: BorderSide(color: AppColors.primaryForestGreen, width: 3),
               ),
             ),
             padding: const EdgeInsets.only(left: 12),
@@ -1061,7 +1070,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
               decoration: BoxDecoration(
                 color: _surfaceDim,
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+                border: Border.all(color: AppColors.cardBorder, width: 1),
               ),
               child: Text(
                 '2 FILES',
@@ -1092,7 +1101,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                   decoration: BoxDecoration(
                     color: _carbon,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+                    border: Border.all(color: AppColors.cardBorder, width: 1),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1101,7 +1110,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                         borderRadius: BorderRadius.circular(8),
                         child: Stack(
                           children: [
-                            Image.network(
+                            Image.asset(
                               isTraining ? _trainingPhotoUrl : _healthCertPhotoUrl,
                               height: 120,
                               width: double.infinity,
@@ -1149,7 +1158,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                   decoration: BoxDecoration(
                     color: _carbon,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+                    border: Border.all(color: AppColors.cardBorder, width: 1),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1159,7 +1168,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            Image.network(
+                            Image.asset(
                               _videoThumbUrl,
                               height: 120,
                               width: double.infinity,
@@ -1171,7 +1180,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                               decoration: BoxDecoration(
                                 color: _obsidian.withValues(alpha: 0.8),
                                 shape: BoxShape.circle,
-                                border: Border.all(color: const Color(0x24FFFFFF)),
+                                border: Border.all(color: AppColors.cardBorder),
                               ),
                               child: UlvenikIcon(UlvenikIcons.play, color: _offWhite, size: 20),
                             ),
@@ -1258,7 +1267,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
           decoration: BoxDecoration(
             color: _carbon,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+            border: Border.all(color: AppColors.cardBorder, width: 1),
           ),
           child: Column(
             children: List.generate(relatedItems.length, (index) {
@@ -1269,7 +1278,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: hasBottom
-                        ? const BorderSide(color: Color(0x14FFFFFF), width: 1)
+                        ? BorderSide(color: AppColors.cardBorder, width: 1)
                         : BorderSide.none,
                   ),
                 ),
@@ -1281,7 +1290,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                     decoration: BoxDecoration(
                       color: _surfaceDim,
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0x14FFFFFF)),
+                      border: Border.all(color: AppColors.cardBorder),
                     ),
                     child: UlvenikIcon.fromMaterial(it['icon'] as IconData, color: it['color'] as Color, size: 16),
                   ),
@@ -1298,7 +1307,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                     style: TextStyle(color: _stoneGrey, fontSize: 11),
                   ),
                   trailing: UlvenikIcon(UlvenikIcons.details, color: _stoneGrey, size: 18),
-                  onTap: () {},
+                  onTap: () => AppSnackbar.show(context, message: it['title'] as String, type: SnackbarType.info),
                 ),
               );
             }),
@@ -1316,7 +1325,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
       ),
       child: Column(
         children: [
@@ -1445,7 +1454,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       height: 64,
       decoration: BoxDecoration(
         color: _carbon,
-        border: Border(top: BorderSide(color: Color(0x14FFFFFF))),
+        border: Border(top: BorderSide(color: AppColors.cardBorder)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,

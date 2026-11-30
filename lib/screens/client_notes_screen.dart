@@ -48,7 +48,7 @@ class ClientNotesScreen extends StatefulWidget {
 class _ClientNotesScreenState extends State<ClientNotesScreen> {
   static Color get _bg => AppColors.backgroundObsidian;
   static Color get _cardBg => AppColors.cardsCarbon;
-  static const Color _forest = Color(0xFF2F5D50);
+  static Color get _forest => AppColors.primaryForestGreen;
   static Color get _sage => AppColors.secondarySage;
   static Color get _textPrimary => AppColors.primaryTextOffWhite;
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey;
@@ -284,7 +284,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -441,16 +441,16 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
         decoration: BoxDecoration(
           color: selected
               ? _forest.withValues(alpha: 0.22)
-              : Colors.white.withValues(alpha: 0.05),
+              : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? _forest : Colors.white.withValues(alpha: 0.1),
+            color: selected ? _forest : AppColors.cardBorder,
           ),
         ),
         child: Text(
           label,
           style: GoogleFonts.inter(
-            color: selected ? const Color(0xFF63B497) : _textSecondary,
+            color: selected ? AppColors.accentMint : _textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -483,7 +483,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -522,12 +522,12 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                             decoration: BoxDecoration(
                               color: note.isClientVisible
                                   ? _forest.withValues(alpha: 0.2)
-                                  : Colors.white.withValues(alpha: 0.06),
+                                  : AppColors.surfaceElevated,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: note.isClientVisible
                                     ? _forest
-                                    : Colors.white.withValues(alpha: 0.12),
+                                    : AppColors.cardBorder,
                               ),
                             ),
                             child: Row(
@@ -539,7 +539,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                                       : Icons.lock_outline,
                                   size: 13,
                                   color: note.isClientVisible
-                                      ? const Color(0xFF63B497)
+                                      ? AppColors.accentMint
                                       : _textSecondary,
                                 ),
                                 const SizedBox(width: 5),
@@ -549,7 +549,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                                       : 'Trainer Private',
                                   style: GoogleFonts.inter(
                                     color: note.isClientVisible
-                                        ? const Color(0xFF63B497)
+                                        ? AppColors.accentMint
                                         : _textSecondary,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
@@ -622,7 +622,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                             style: OutlinedButton.styleFrom(
                               foregroundColor: _textPrimary,
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.14),
+                                color: AppColors.cardBorder,
                               ),
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               shape: RoundedRectangleBorder(
@@ -720,7 +720,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -784,18 +784,18 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: AppColors.cardBorder,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: AppColors.cardBorder,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: _forest),
+                          borderSide: BorderSide(color: _forest),
                         ),
                       ),
                     ),
@@ -816,18 +816,18 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: AppColors.cardBorder,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: AppColors.cardBorder,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: _forest),
+                          borderSide: BorderSide(color: _forest),
                         ),
                       ),
                     ),
@@ -1023,7 +1023,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     Text(
                       'PINNED',
                       style: GoogleFonts.inter(
-                        color: const Color(0xFF3E8E72),
+                        color: AppColors.accentMint,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.4,
@@ -1075,7 +1075,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
       decoration: BoxDecoration(
         color: _bg,
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.07)),
+          bottom: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(
@@ -1118,7 +1118,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     height: 7,
                     decoration: BoxDecoration(
                       color: _hasExtraFilter
-                          ? const Color(0xFF56C29B)
+                          ? AppColors.accentMint
                           : _forest,
                       shape: BoxShape.circle,
                     ),
@@ -1142,7 +1142,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
       padding: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          bottom: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(
@@ -1215,14 +1215,14 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                 border: Border.all(
                   color: isSelected
                       ? _forest
-                      : Colors.white.withValues(alpha: 0.06),
+                      : AppColors.cardBorder,
                   width: 1.1,
                 ),
               ),
               child: Text(
                 chip,
                 style: GoogleFonts.inter(
-                  color: isSelected ? const Color(0xFF429679) : _textSecondary,
+                  color: isSelected ? AppColors.accentMint : _textSecondary,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,
@@ -1250,7 +1250,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.tune, size: 15, color: Color(0xFF56C29B)),
+          Icon(Icons.tune, size: 15, color: AppColors.accentMint),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -1273,7 +1273,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
             child: Text(
               'Clear',
               style: GoogleFonts.inter(
-                color: const Color(0xFF56C29B),
+                color: AppColors.accentMint,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -1304,10 +1304,10 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF252C2E),
+                color: AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.cardBorder,
                 ),
               ),
               child: Row(
@@ -1316,7 +1316,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                   _buildSwipeActionTile(
                     icon: Icons.visibility_outlined,
                     label: 'VIEW',
-                    bg: const Color(0xFF333B39),
+                    bg: AppColors.surfaceElevated,
                     fg: _textSecondary,
                     iconColor: _sage,
                     onTap: () {
@@ -1327,9 +1327,9 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                   _buildSwipeActionTile(
                     icon: Icons.edit_outlined,
                     label: 'EDIT',
-                    bg: const Color(0xFF1B332B),
+                    bg: _forest.withValues(alpha: 0.14),
                     fg: _textPrimary,
-                    iconColor: const Color(0xFF429679),
+                    iconColor: AppColors.accentMint,
                     isBold: true,
                     onTap: () {
                       setState(() => _openSwipeNoteId = null);
@@ -1343,7 +1343,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     child: _buildSwipeActionTile(
                       icon: Icons.archive_outlined,
                       label: note.isArchived ? 'RESTORE' : 'ARCHIVE',
-                      bg: const Color(0xFF2E3536),
+                      bg: AppColors.surfaceElevated,
                       fg: _textSecondary,
                       iconColor: _textSecondary,
                       onTap: () => _archiveOrRestore(note),
@@ -1383,7 +1383,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
             color: _cardBg,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.cardBorder,
             ),
           ),
           child: Stack(
@@ -1431,7 +1431,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                             onTap: () => _togglePin(note),
                             child: Transform.rotate(
                               angle: 0.55,
-                              child: const Icon(Icons.push_pin,
+                              child: Icon(Icons.push_pin,
                                 size: 14,
                                 color: _forest,
                               ),
@@ -1472,7 +1472,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     const SizedBox(height: 13),
                     Divider(
                       height: 1,
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.cardBorder,
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -1530,10 +1530,10 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF23292D),
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: AppColors.cardBorder,
         ),
       ),
       child: Row(
@@ -1589,7 +1589,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
               color: _cardBg,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.09),
+                color: AppColors.cardBorder,
               ),
             ),
             child: Row(
@@ -1615,7 +1615,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                 _buildSwipeActionTile(
                   icon: Icons.visibility_outlined,
                   label: 'VIEW',
-                  bg: const Color(0xFF333C3A),
+                  bg: AppColors.surfaceElevated,
                   fg: _textSecondary,
                   iconColor: _sage,
                   onTap: () => _showNoteDetailSheet(_previewNote),
@@ -1623,16 +1623,16 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                 _buildSwipeActionTile(
                   icon: Icons.edit_outlined,
                   label: 'EDIT',
-                  bg: const Color(0xFF1A332A),
+                  bg: _forest.withValues(alpha: 0.14),
                   fg: _textPrimary,
-                  iconColor: const Color(0xFF429679),
+                  iconColor: AppColors.accentMint,
                   isBold: true,
                   onTap: () => _showAddOrEditNoteSheet(existing: _previewNote),
                 ),
                 _buildSwipeActionTile(
                   icon: Icons.archive_outlined,
                   label: 'ARCHIVE',
-                  bg: const Color(0xFF2F3637),
+                  bg: AppColors.surfaceElevated,
                   fg: _textSecondary,
                   iconColor: _textSecondary,
                   onTap: () => _archiveOrRestore(_previewNote),
@@ -1661,7 +1661,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
         decoration: BoxDecoration(
           color: bg,
           border: Border(
-            left: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+            left: BorderSide(color: AppColors.cardBorder),
           ),
         ),
         child: Column(
@@ -1690,7 +1690,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
       decoration: BoxDecoration(
         color: _cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         children: [

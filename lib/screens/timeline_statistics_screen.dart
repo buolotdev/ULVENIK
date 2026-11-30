@@ -38,7 +38,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
   static Color get _carbon => AppColors.cardsCarbon;
   static Color get _carbonBorder => AppColors.cardBorder;
   static Color get _cardBadgeBg => AppColors.cardsCarbon;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _forestGreen = Color(0xFF2F5D50);
   static Color get _whiteText => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
@@ -222,7 +222,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                       style: TextStyle(color: _stoneGrey, fontSize: 12),
                     ),
                     trailing: isSelected
-                        ? const UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
+                        ? UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
                         : null,
                     onTap: () {
                       setState(() {
@@ -268,7 +268,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                       color: _forestGreen.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 24),
+                    child: UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 24),
                   ),
                   const SizedBox(width: 14),
                   Text(
@@ -347,7 +347,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
         icon: UlvenikIcon(UlvenikIcons.back, color: _whiteText, size: 22),
         onPressed: () => Navigator.pop(context),
       ),
-      title: const Text(
+      title: Text(
         'Timeline Statistics',
         style: TextStyle(
           color: _mint,
@@ -540,29 +540,36 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _currentDog,
-                      style: TextStyle(
-                        color: _whiteText,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.5,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _currentDog,
+                        style: TextStyle(
+                          color: _whiteText,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${meta['breed']} · ${meta['age']} · ${meta['handler']}',
-                      style: TextStyle(
-                        color: _stoneGrey,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
+                      const SizedBox(height: 4),
+                      Text(
+                        '${meta['breed']} · ${meta['age']} · ${meta['handler']}',
+                        style: TextStyle(
+                          color: _stoneGrey,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: _showDogSelectorModal,
                   child: Container(
@@ -572,7 +579,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: _carbonBorder),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.swap_horiz, color: _mint, size: 16),
@@ -822,15 +829,20 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'ACTIVITY OVER TIME',
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.1,
+              Expanded(
+                child: Text(
+                  'ACTIVITY OVER TIME',
+                  style: TextStyle(
+                    color: _stoneGrey,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -844,7 +856,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: _mint,
                         shape: BoxShape.circle,
                       ),
@@ -1283,7 +1295,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                     color: _forestGreen.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const UlvenikIcon(UlvenikIcons.progress,
+                  child: UlvenikIcon(UlvenikIcons.progress,
                     color: _mint,
                     size: 46,
                   ),

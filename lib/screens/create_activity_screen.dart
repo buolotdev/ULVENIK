@@ -16,9 +16,9 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
   static Color get _surfaceContainer => AppColors.cardsCarbon;
-  static const _surfaceHigh = Color(0xFF272B29);
+  static Color get _surfaceHigh => AppColors.surfaceElevated;
   static const _forestGreen = Color(0xFF2F5D50);
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _sage => AppColors.secondarySage;
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
   static const _amber = Color(0xFFD97706);
@@ -27,9 +27,9 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
   static Color get _offWhite => AppColors.primaryTextOffWhite;
 
   static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+      Border.all(color: AppColors.cardBorder);
   static final _hairlineSide =
-      BorderSide(color: Colors.white.withValues(alpha: 0.08));
+      BorderSide(color: AppColors.cardBorder);
 
   // Controllers
   final TextEditingController _nameController = TextEditingController();
@@ -190,13 +190,19 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                     constraints: const BoxConstraints(),
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
-                  Text(
-                    'Create Activity',
-                    style: TextStyle(
-                      color: _offWhite,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.3,
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        'Create Activity',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _offWhite,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
                     ),
                   ),
                   IconButton(
@@ -543,7 +549,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                             border: Border.all(
                               color: isSelected
                                   ? _forestGreen
-                                  : Colors.white.withValues(alpha: 0.08),
+                                  : AppColors.cardBorder,
                               width: isSelected ? 1.5 : 1.0,
                             ),
                           ),
@@ -708,23 +714,29 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Custom Metrics (Optional)',
-              style: TextStyle(
-                color: _offWhite,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: Text(
+                'Custom Metrics (Optional)',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: _offWhite,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-            if (_customMetrics.isNotEmpty)
+            if (_customMetrics.isNotEmpty) ...[
+              const SizedBox(width: 8),
               Text(
                 countLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   color: _mint,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
+            ],
           ],
         ),
         const SizedBox(height: 6),
@@ -782,7 +794,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: _mint,
                             shape: BoxShape.circle,
                           ),
@@ -950,7 +962,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: _mint),
+                        borderSide: BorderSide(color: _mint),
                       ),
                     ),
                   ),
@@ -965,7 +977,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                           padding: const EdgeInsets.only(right: 8),
                           child: ActionChip(
                             label: Text(suggestion),
-                            labelStyle: const TextStyle(
+                            labelStyle: TextStyle(
                               color: _mint,
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -1016,7 +1028,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: _mint),
+                        borderSide: BorderSide(color: _mint),
                       ),
                     ),
                   ),
@@ -1342,7 +1354,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                               border: Border.all(
                                 color: isSelected
                                     ? _forestGreen
-                                    : Colors.white.withValues(alpha: 0.08),
+                                    : AppColors.cardBorder,
                                 width: isSelected ? 1.5 : 1.0,
                               ),
                             ),

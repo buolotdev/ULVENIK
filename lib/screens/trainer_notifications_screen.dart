@@ -21,8 +21,8 @@ class _TrainerNotificationsScreenState
   // Brand tokens
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _cardBg => AppColors.cardsCarbon;
-  static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _forest => AppColors.primaryForestGreen;
+  static Color get _mint => AppColors.accentMint;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _cardBorder => AppColors.cardBorder;
@@ -66,7 +66,7 @@ class _TrainerNotificationsScreenState
         actions: [
           TextButton(
             onPressed: _markAllAsRead,
-            child: const Text(
+            child: Text(
               'Mark All Read',
               style: TextStyle(
                 color: _mint,
@@ -267,7 +267,7 @@ class _TrainerNotificationsScreenState
           children: [
             Container(
               width: 4,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: _forest,
                 borderRadius:
                     BorderRadius.horizontal(left: Radius.circular(14)),
@@ -285,7 +285,7 @@ class _TrainerNotificationsScreenState
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: _mint,
                               shape: BoxShape.circle,
                             ),
@@ -332,7 +332,7 @@ class _TrainerNotificationsScreenState
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF263033),
+                            color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -347,7 +347,7 @@ class _TrainerNotificationsScreenState
                           onTap: onAction,
                           child: Text(
                             actionText,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: _mint,
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
@@ -390,7 +390,7 @@ class _TrainerNotificationsScreenState
                 Container(
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: _mint,
                     shape: BoxShape.circle,
                   ),
@@ -429,7 +429,7 @@ class _TrainerNotificationsScreenState
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFF263033),
+                color: AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(

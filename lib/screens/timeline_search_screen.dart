@@ -68,7 +68,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
   static Color get _surfaceDim => AppColors.backgroundObsidian;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _mintLight = Color(0xFFAAE9D0);
   static const Color _forest = Color(0xFF2F5D50);
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
@@ -396,7 +396,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: const UlvenikIcon(UlvenikIcons.back, color: _mint, size: 22),
+        icon: UlvenikIcon(UlvenikIcons.back, color: _mint, size: 22),
         onPressed: () => Navigator.maybePop(context),
       ),
       titleSpacing: 0,
@@ -465,7 +465,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
         if (isSearching)
           IconButton(
             tooltip: 'Filter Timeline',
-            icon: const Icon(Icons.tune, color: _mint, size: 22),
+            icon: Icon(Icons.tune, color: _mint, size: 22),
             onPressed: () async {
               await Navigator.push(
                 context,
@@ -567,14 +567,19 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Search Attachment Names',
-                  style: TextStyle(
-                    color: _offWhite,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
+                Expanded(
+                  child: Text(
+                    'Search Attachment Names',
+                    style: TextStyle(
+                      color: _offWhite,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 8),
                 Switch(
                   value: _searchAttachments,
                   activeThumbColor: _mint,
@@ -649,7 +654,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                           ),
                         ],
                       ),
-                      const UlvenikIcon(UlvenikIcons.details, color: _mint, size: 20),
+                      UlvenikIcon(UlvenikIcons.details, color: _mint, size: 20),
                     ],
                   ),
                 ),
@@ -690,7 +695,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
               ),
               InkWell(
                 onTap: () => setState(() => _recentSearches.clear()),
-                child: const Text(
+                child: Text(
                   'Clear All',
                   style: TextStyle(
                     color: _mint,
@@ -724,7 +729,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                         borderRadius: BorderRadius.circular(6),
                         child: Row(
                           children: [
-                            const UlvenikIcon(UlvenikIcons.trainingTime, color: _mint, size: 20),
+                            UlvenikIcon(UlvenikIcons.trainingTime, color: _mint, size: 20),
                             const SizedBox(width: 12),
                             Text(
                               term,
@@ -739,7 +744,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: _mint, size: 16),
+                      icon: Icon(Icons.close, color: _mint, size: 16),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () {
@@ -1147,7 +1152,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                               children: [
                                 TextSpan(
                                   text: '${rod.toY.toInt()} matches',
-                                  style: const TextStyle(color: _mint, fontSize: 10, fontWeight: FontWeight.w500),
+                                  style: TextStyle(color: _mint, fontSize: 10, fontWeight: FontWeight.w500),
                                 ),
                               ],
                             );

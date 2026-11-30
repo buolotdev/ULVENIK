@@ -377,7 +377,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+              child: Text(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
           const SizedBox(height: 22),
           SessionItemsField(kind: SessionItemKind.rewards, selected: _rewards, onChanged: (v) => setState(() => _rewards = v)),
@@ -475,8 +475,8 @@ class SportSessionDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-                        title: const Text('Delete Session', style: TextStyle(color: Color(0xFFFFB4AB))),
+                        leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+                        title: Text('Delete Session', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () async {
                           Navigator.pop(ctx);
                           final ok = await confirmDelete(context,

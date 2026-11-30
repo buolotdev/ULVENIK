@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
+import 'dog_media_library.dart';
 import 'dog_profile_screen.dart';
 import 'goal_details_screen.dart';
-import 'health_record_details_screen.dart';
-import 'session_details_screen.dart';
-import 'timeline_event_details_screen.dart';
+import 'timeline_screen.dart';
+import 'trainer_clients_screens.dart';
 
 enum _SearchScope {
   all,
@@ -542,7 +542,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: AppColors.surfaceElevated,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(color: AppColors.cardBorder),
                       ),
@@ -693,16 +693,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     Widget? screen;
     switch (item.scope) {
       case _SearchScope.training:
-        screen = SessionDetailsScreen(
-          sessionTitle: item.title,
-          shortDate: '14 Sep 2026',
-          dateSubtitle: item.subtitle,
-          durationText: item.subtitle.contains('30 min')
-              ? '30m'
-              : item.subtitle.contains('60 min')
-              ? '1h 00m'
-              : '45m',
-          notes: item.summary,
+        screen = DogProfileScreen(
+          dogName: item.dogName,
+          initialTab: 'Training',
         );
         break;
       case _SearchScope.goals:
@@ -714,20 +707,29 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         );
         break;
       case _SearchScope.dogs:
-        screen = const DogProfileScreen();
+        screen = DogProfileScreen(dogName: item.dogName);
         break;
       case _SearchScope.health:
-        screen = const HealthRecordDetailsScreen();
-        break;
-      case _SearchScope.timeline:
-      case _SearchScope.media:
-        screen = TimelineEventDetailsScreen(
-          initialTitle: item.title,
-          initialDog: item.dogName,
+        screen = DogProfileScreen(
+          dogName: item.dogName,
+          initialTab: 'Health',
         );
         break;
+      case _SearchScope.media:
+        screen = DogMediaLibrary(dogName: item.dogName);
+        break;
+      case _SearchScope.timeline:
+        screen = const TimelineScreen();
+        break;
       case _SearchScope.competitions:
+        screen = DogProfileScreen(
+          dogName: item.dogName,
+          initialTab: 'Sport',
+        );
+        break;
       case _SearchScope.clients:
+        screen = const TrainerClientsScreen();
+        break;
       case _SearchScope.all:
         AppSnackbar.show(
           context,
@@ -936,7 +938,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.16),
+            color: AppColors.cardBorder,
             width: 1,
           ),
         ),
@@ -1493,10 +1495,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF212629),
+          color: AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.10),
+            color: AppColors.cardBorder,
             width: 1,
           ),
         ),
@@ -1653,10 +1655,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.07),
+          color: AppColors.cardBorder,
           width: 1,
         ),
       ),

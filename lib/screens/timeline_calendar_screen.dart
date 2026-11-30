@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -44,11 +45,11 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _muted => AppColors.secondaryTextStoneGrey;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _forest = Color(0xFF2F5D50);
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
   static const Color _errorMuted = Color(0xFF8B3A3A);
-  static const Color _errorLight = Color(0xFFFFB4AB);
+  static Color get _errorLight => AppColors.destructiveText;
   static const Color _catSc = Color(0xFFB4823C);
   static const Color _catGoals = Color(0xFFB8920A);
   static const Color _catMedia = Color(0xFF7A5BAF);
@@ -56,9 +57,9 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
 
   // ─── Image URLs ─────────────────────────────────────────────────────────────
   static const String _agilityPhotoUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBEu8L92JTrAd1YoW5Go2hVl0UrcTlEInKlG5bpALn7PNs7XJ-gJ8DDxWcquZEH6pOk6iWB5L2GkFvGvIRHhFBGq6EUH6lyXyp189QQlnuYHBqvpWvfUuc-Wlo8QmGr2I5vlxyJarkGdtVTIB4CwepVJl1TOMNK4vmbDTeoF9-j1oFCYNrU6qdv46D3XWj6RCqsic3ylOUmF2g9FTTHfg2dtWex6yfmG6naC2csjAYo7fZZCnCBf14';
+      'assets/images/photo_viewer_1.jpg';
   static const String _targetPawsPhotoUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuC2GIKXJThtHrBwz1YNhUg4KkKsdFbAwPgDag8EtquFaegWBBcMziMQXBOPhwcFScfZAlijh2DQrf9QCEZzBObyttw6eUeulEZXM7fPjEAoYpM9i7J1WGxfY8LCx3SZdY4bwSCpdW4pNrM-fkPlTyUlwrfVYgBBaCeqTtM4HR30c4dkAeyO-uqvFzwIBHVDosVdIHB_qCxo5PzI4-OtSDaLNHl1i-53riPLZpM-urrgeRQ2EAJcIZI';
+      'assets/images/photo_viewer_2.jpg';
 
   // ─── State ─────────────────────────────────────────────────────────────────
   late CalendarViewMode _viewMode;
@@ -483,7 +484,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: const UlvenikIcon(UlvenikIcons.back, color: _mint, size: 22),
+        icon: UlvenikIcon(UlvenikIcons.back, color: _mint, size: 22),
         onPressed: () => Navigator.maybePop(context),
       ),
       title: Text(
@@ -504,7 +505,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
             foregroundColor: _mint,
             padding: const EdgeInsets.symmetric(horizontal: 12),
           ),
-          child: const Text(
+          child: Text(
             'Today',
             style: TextStyle(
               fontSize: 14,
@@ -586,7 +587,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
               value: 'switch_dog',
               child: Row(
                 children: [
-                  const UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 18),
+                  UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 18),
                   const SizedBox(width: 10),
                   Text('Dog: $_selectedDog',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
@@ -897,18 +898,23 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '$dayLabel Summary',
-              style: TextStyle(
-                color: _offWhite,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: Text(
+                '$dayLabel Summary',
+                style: TextStyle(
+                  color: _offWhite,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            const SizedBox(width: 8),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => _switchViewMode(CalendarViewMode.day),
-              child: const Row(
+              child: Row(
                 children: [
                   Text(
                     'Full Day View',
@@ -1083,7 +1089,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 shape: BoxShape.circle,
                 border: Border.all(color: _forest.withValues(alpha: 0.4)),
               ),
-              child: const Icon(Icons.event_busy, color: _mint, size: 22),
+              child: Icon(Icons.event_busy, color: _mint, size: 22),
             ),
             const SizedBox(height: 12),
             Text(
@@ -1479,7 +1485,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
             ),
             TextButton(
               onPressed: () => _switchViewMode(CalendarViewMode.day),
-              child: const Text('Open in Day View',
+              child: Text('Open in Day View',
                   style: TextStyle(color: _mint, fontSize: 13)),
             ),
           ],
@@ -1516,7 +1522,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                   _weekDetailsExpanded
                       ? 'Show fewer events'
                       : 'View ${events.length - 3} more events',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _mint,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -1679,7 +1685,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                     color: _forest,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
+                  child: Text(
                     'TODAY',
                     style: TextStyle(
                       color: _mint,
@@ -1811,7 +1817,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 shape: BoxShape.circle,
                 border: Border.all(color: _forest.withValues(alpha: 0.5)),
               ),
-              child: const Icon(Icons.event_busy, color: _mint, size: 22),
+              child: Icon(Icons.event_busy, color: _mint, size: 22),
             ),
             const SizedBox(height: 16),
             Text(
@@ -2059,7 +2065,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         width: 80,
         height: 80,
         color: _surfaceContainer,
-        child: Image.network(
+        child: appImage(
           url,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => Container(
@@ -2125,20 +2131,27 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: _offWhite,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+              Expanded(
+                child: Row(
+                  children: [
+                    UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          color: _offWhite,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 _viewMode == CalendarViewMode.month
                     ? '4 Weeks'
@@ -2165,7 +2178,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                         getTooltipItem: (group, groupIndex, rod, rodIndex) {
                           return BarTooltipItem(
                             '${rod.toY.round()} Events',
-                            const TextStyle(
+                            TextStyle(
                               color: _mint,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
@@ -2498,7 +2511,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
           backgroundColor: _forest,
           child: Text(
             name.substring(0, 1),
-            style: const TextStyle(
+            style: TextStyle(
                 color: _mint, fontWeight: FontWeight.bold, fontSize: 14),
           ),
         ),
@@ -2508,7 +2521,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         subtitle: Text(breed,
             style: TextStyle(color: _stoneGrey, fontSize: 12)),
         trailing: isSelected
-            ? const UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
+            ? UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
             : null,
         onTap: onTap,
       ),
@@ -2586,7 +2599,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child:
-                    const UlvenikIcon(UlvenikIcons.health, color: _errorLight, size: 20),
+                    UlvenikIcon(UlvenikIcons.health, color: _errorLight, size: 20),
               ),
               title: Text('Health Record',
                   style: TextStyle(color: _offWhite, fontSize: 14)),

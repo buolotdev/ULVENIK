@@ -1195,16 +1195,21 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'SECTION BREAKDOWN (TAP BAR TO FOCUS)',
-                style: TextStyle(
-                  color: _stone,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.9,
-                  fontFamily: 'Inter',
+              Expanded(
+                child: Text(
+                  'SECTION BREAKDOWN (TAP BAR TO FOCUS)',
+                  style: TextStyle(
+                    color: _stone,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.9,
+                    fontFamily: 'Inter',
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'Live %',
                 style: TextStyle(
@@ -1443,6 +1448,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
             children: List.generate(_awards.length, (i) {
               final aw = _awards[i];
               return Container(
+                constraints: const BoxConstraints(maxWidth: 260),
                 padding: const EdgeInsets.fromLTRB(12, 7, 10, 7),
                 decoration: BoxDecoration(
                   color: _subCard,
@@ -1465,13 +1471,17 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     ],
                     UlvenikIcon.fromMaterial(aw.icon, color: _stone, size: 15),
                     const SizedBox(width: 7),
-                    Text(
-                      aw.label,
-                      style: TextStyle(
-                        color: _offWhite,
-                        fontSize: 12.8,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: 'Inter',
+                    Flexible(
+                      child: Text(
+                        aw.label,
+                        style: TextStyle(
+                          color: _offWhite,
+                          fontSize: 12.8,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: 'Inter',
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 8),

@@ -1,4 +1,6 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../data/media_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -29,6 +31,24 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
   DateTime? _endDate;
+  final List<MediaFile> _pickedAttachments = [];
+
+  Future<void> _pickAttachments({FileType type = FileType.any}) async {
+    final files = await pickMediaFiles(type: type);
+    if (!mounted || files.isEmpty) return;
+    setState(() {
+      for (final f in files) {
+        if (!_pickedAttachments.any((e) => e.path == f.path && e.name == f.name)) {
+          _pickedAttachments.add(f);
+        }
+      }
+    });
+    AppSnackbar.show(
+      context,
+      message: '${files.length} attachment${files.length == 1 ? '' : 's'} added',
+      type: SnackbarType.success,
+    );
+  }
 
   static const List<String> _categories = [
     'Weight',
@@ -225,21 +245,21 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: const Color(0xFF2F5D50)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      UlvenikIcon(UlvenikIcons.health, size: 14, color: Color(0xFF95d3bb)),
+                      UlvenikIcon(UlvenikIcons.health, size: 14, color: AppColors.accentMint),
                       SizedBox(width: 6),
                       Text(
                         'Medications',
                         style: TextStyle(
-                          color: Color(0xFF95d3bb),
+                          color: AppColors.accentMint,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       SizedBox(width: 4),
-                      Icon(Icons.check, size: 14, color: Color(0xFF95d3bb)),
+                      Icon(Icons.check, size: 14, color: AppColors.accentMint),
                     ],
                   ),
                 ),
@@ -446,7 +466,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
           ),
           const SizedBox(height: 12),
           InkWell(
-            onTap: () => AppSnackbar.show(context, message: 'Upload documents or photos coming soon', type: SnackbarType.info),
+            onTap: () => _pickAttachments(type: FileType.any),
             borderRadius: BorderRadius.circular(12),
             child: Container(
               width: double.infinity,
@@ -473,14 +493,34 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
               ),
             ),
           ),
+          if (_pickedAttachments.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final f in _pickedAttachments)
+                  InputChip(
+                    label: Text(
+                      f.name,
+                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5),
+                    ),
+                    backgroundColor: AppColors.backgroundObsidian,
+                    side: BorderSide(color: AppColors.cardBorder),
+                    deleteIconColor: AppColors.secondaryTextStoneGrey,
+                    onDeleted: () => setState(() => _pickedAttachments.remove(f)),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _buildAttachmentButton(Icons.image_outlined, 'Photos')),
+              Expanded(child: _buildAttachmentButton(Icons.image_outlined, 'Photos', type: FileType.image)),
               const SizedBox(width: 12),
-              Expanded(child: _buildAttachmentButton(Icons.videocam_outlined, 'Videos')),
+              Expanded(child: _buildAttachmentButton(Icons.videocam_outlined, 'Videos', type: FileType.video)),
               const SizedBox(width: 12),
-              Expanded(child: _buildAttachmentButton(Icons.description_outlined, 'Docs')),
+              Expanded(child: _buildAttachmentButton(Icons.description_outlined, 'Docs', type: FileType.any)),
             ],
           ),
         ],
@@ -488,9 +528,9 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
     );
   }
 
-  Widget _buildAttachmentButton(IconData icon, String label) {
+  Widget _buildAttachmentButton(IconData icon, String label, {FileType type = FileType.any}) {
     return InkWell(
-      onTap: () => AppSnackbar.show(context, message: 'Select $label functionality coming soon', type: SnackbarType.info),
+      onTap: () => _pickAttachments(type: type),
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -559,7 +599,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
                     _setReminder = value;
                   });
                 },
-                activeThumbColor: const Color(0xFF95d3bb),
+                activeThumbColor: AppColors.accentMint,
                 activeTrackColor: const Color(0xFF2F5D50),
               ),
             ],
@@ -587,7 +627,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
                     color: selected ? Colors.white : AppColors.secondaryTextStoneGrey,
                     fontSize: 11,
                   ),
-                  side: BorderSide(color: selected ? const Color(0xFF95d3bb) : AppColors.cardBorder),
+                  side: BorderSide(color: selected ? AppColors.accentMint : AppColors.cardBorder),
                 );
               }).toList(),
             ),
@@ -745,7 +785,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
           onTap: () => _selectDate(context),
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
             decoration: BoxDecoration(
               color: AppColors.backgroundObsidian,
               border: Border.all(color: AppColors.cardBorder),
@@ -754,11 +794,16 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.day.toString().padLeft(2, '0')}/${_selectedDate.year}',
-                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
+                Expanded(
+                  child: Text(
+                    '${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.day.toString().padLeft(2, '0')}/${_selectedDate.year}',
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                UlvenikIcon(UlvenikIcons.calendar, color: AppColors.secondaryTextStoneGrey, size: 20),
+                const SizedBox(width: 4),
+                UlvenikIcon(UlvenikIcons.calendar, color: AppColors.secondaryTextStoneGrey, size: 18),
               ],
             ),
           ),
@@ -785,7 +830,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
           onTap: () => _selectTime(context),
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
             decoration: BoxDecoration(
               color: AppColors.backgroundObsidian,
               border: Border.all(color: AppColors.cardBorder),
@@ -794,11 +839,16 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  _selectedTime.format(context),
-                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
+                Expanded(
+                  child: Text(
+                    _selectedTime.format(context),
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                UlvenikIcon(UlvenikIcons.trainingTime, color: AppColors.secondaryTextStoneGrey, size: 20),
+                const SizedBox(width: 4),
+                UlvenikIcon(UlvenikIcons.trainingTime, color: AppColors.secondaryTextStoneGrey, size: 18),
               ],
             ),
           ),

@@ -10,7 +10,7 @@ import 'sc_record_session_screen.dart';
 import 'sc_session_details_screen.dart';
 
 Color get _green => AppColors.primaryForestGreen;
-const _charcoal = Color(0xFF2A2D2C);
+Color get _charcoal => AppColors.surfaceElevated;
 const _dayShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _dayLong = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const _monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -298,7 +298,9 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                   : null,
             ),
             alignment: Alignment.center,
-            child: Text('$d', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 11.5)),
+            child: Text('$d',
+                style: TextStyle(
+                    color: on(d) > 0 ? AppColors.onForestGreen : AppColors.primaryTextOffWhite, fontSize: 11.5)),
           ),
         ),
     ];
@@ -674,17 +676,20 @@ class _SCAnalyticsState extends State<SCAnalytics> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SectionLabel('S&C Analytics'),
-      ChoiceRow(options: _tabs, value: _tab, onChanged: (v) => setState(() => _tab = v)),
-      const SizedBox(height: 12),
-      _periodPill(),
-      const SizedBox(height: 4),
-      switch (_tab) {
-        'Activities' => _activities(),
-        'Progress' => Padding(padding: const EdgeInsets.only(top: 8), child: _progress()),
-        _ => _overview(),
-      },
-    ]);
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SectionLabel('S&C Analytics'),
+        ChoiceRow(options: _tabs, value: _tab, onChanged: (v) => setState(() => _tab = v)),
+        const SizedBox(height: 12),
+        _periodPill(),
+        const SizedBox(height: 4),
+        switch (_tab) {
+          'Activities' => _activities(),
+          'Progress' => Padding(padding: const EdgeInsets.only(top: 8), child: _progress()),
+          _ => _overview(),
+        },
+      ]),
+    );
   }
 }

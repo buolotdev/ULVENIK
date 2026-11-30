@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
@@ -71,7 +72,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       age: '3 yrs',
       weight: '28.4 kg',
       avatarUrl:
-          'https://images.unsplash.com/photo-1588943211346-0908a1fb0b01?q=80&w=500&auto=format&fit=crop',
+          'assets/images/photo_viewer_1.jpg',
     ),
     DogProfile(
       name: 'Luna',
@@ -79,7 +80,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       age: '2 yrs',
       weight: '18.0 kg',
       avatarUrl:
-          'https://images.unsplash.com/photo-1601633512349-2e1d09e51f89?q=80&w=500&auto=format&fit=crop',
+          'assets/images/photo_viewer_2.jpg',
     ),
     DogProfile(
       name: 'Thor',
@@ -87,7 +88,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       age: '4 yrs',
       weight: '34.0 kg',
       avatarUrl:
-          'https://images.unsplash.com/photo-1589941013453-ec89f33b5455?q=80&w=500&auto=format&fit=crop',
+          'assets/images/calendar_dog_thumb.jpg',
     ),
   ];
 
@@ -286,7 +287,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Container(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.cardBorder,
           height: 1,
         ),
       ),
@@ -386,7 +387,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -423,7 +424,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
       decoration: BoxDecoration(
         color: AppColors.backgroundObsidian,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: AppColors.cardBorder),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -461,7 +462,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
           decoration: BoxDecoration(
             color: AppColors.cardsCarbon,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: const UlvenikIcon(UlvenikIcons.health,
             color: Color(0xFF95D3BB),
@@ -541,7 +542,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -556,7 +557,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: Image.network(
+                child: appImage(
                   _activeDog.avatarUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
@@ -605,7 +606,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -711,7 +712,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Stack(
@@ -786,9 +787,9 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                      border: Border.all(color: AppColors.cardBorder),
                     ),
                     child: Text(
                       'Record Dose',
@@ -879,7 +880,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -892,7 +893,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   height: 42,
                   decoration: BoxDecoration(
                     color: AppColors.backgroundObsidian,
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: AppColors.cardBorder),
                     shape: BoxShape.circle,
                   ),
                   child: UlvenikIcon.fromMaterial(med.icon, color: AppColors.secondaryTextStoneGrey, size: 20),
@@ -1054,7 +1055,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -1066,7 +1067,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   height: 42,
                   decoration: BoxDecoration(
                     color: AppColors.backgroundObsidian,
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: AppColors.cardBorder),
                     shape: BoxShape.circle,
                   ),
                   child: UlvenikIcon.fromMaterial(med.icon, color: AppColors.secondaryTextStoneGrey, size: 20),
@@ -1098,8 +1099,8 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    color: AppColors.cardBorder,
+                    border: Border.all(color: AppColors.cardBorder),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -1176,7 +1177,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon.withValues(alpha: 0.6),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(color: AppColors.cardBorder),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -1186,7 +1187,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
               height: 40,
               decoration: BoxDecoration(
                 color: AppColors.backgroundObsidian,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                border: Border.all(color: AppColors.cardBorder),
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.archive_outlined, color: AppColors.secondaryTextStoneGrey, size: 18),
@@ -1218,8 +1219,8 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                color: AppColors.cardBorder,
+                border: Border.all(color: AppColors.cardBorder),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -1322,7 +1323,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: AppColors.cardsCarbon,
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                      border: Border.all(color: AppColors.cardBorder),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
@@ -1472,7 +1473,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                               ? const Color(0xFF2F5D50).withValues(alpha: 0.15)
                               : AppColors.cardsCarbon,
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.08),
+                            color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardBorder,
                           ),
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -1762,7 +1763,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.cardsCarbon,
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(color: AppColors.cardBorder),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
@@ -1912,7 +1913,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                             ? const Color(0xFF2F5D50).withValues(alpha: 0.15)
                             : AppColors.cardsCarbon,
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.08),
+                          color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardBorder,
                         ),
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -1920,7 +1921,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(18),
-                            child: Image.network(
+                            child: appImage(
                               dog.avatarUrl,
                               width: 36,
                               height: 36,
@@ -2019,7 +2020,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: !_isEmpty ? const Color(0xFF2F5D50).withValues(alpha: 0.2) : AppColors.cardsCarbon,
-                          border: Border.all(color: !_isEmpty ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.08)),
+                          border: Border.all(color: !_isEmpty ? const Color(0xFF2F5D50) : AppColors.cardBorder),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -2041,7 +2042,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: _isEmpty ? const Color(0xFF2F5D50).withValues(alpha: 0.2) : AppColors.cardsCarbon,
-                          border: Border.all(color: _isEmpty ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.08)),
+                          border: Border.all(color: _isEmpty ? const Color(0xFF2F5D50) : AppColors.cardBorder),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(

@@ -75,11 +75,11 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
   static Color get _surfaceDim => AppColors.backgroundObsidian;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _mintLight = Color(0xFFAAE9D0);
   static const Color _forest = Color(0xFF2F5D50);
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
-  static const Color _healthDot = Color(0xFFFFB4AB);
+  static Color get _healthDot => AppColors.destructiveText;
   static const Color _scDot = Color(0xFFB6CCB5);
   static const Color _goalsDot = Color(0xFFFFD1CC);
   static const Color _mediaDot = Color(0xFFA7B0AB);
@@ -348,7 +348,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: _mint),
+                  borderSide: BorderSide(color: _mint),
                 ),
               ),
             ),
@@ -647,7 +647,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
               InkWell(
                 onTap: _showSavePresetDialog,
                 borderRadius: BorderRadius.circular(6),
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   child: Row(
                     children: [
@@ -1010,32 +1010,39 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              InkWell(
-                onTap: () => setState(
-                    () => _showAnalyticsChart = !_showAnalyticsChart),
-                borderRadius: BorderRadius.circular(6),
-                child: Row(
-                  children: [
-                    Text(
-                      'FILTERED EVENT BREAKDOWN',
-                      style: TextStyle(
-                        color: _stoneGrey,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
+              Expanded(
+                child: InkWell(
+                  onTap: () => setState(
+                      () => _showAnalyticsChart = !_showAnalyticsChart),
+                  borderRadius: BorderRadius.circular(6),
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'FILTERED EVENT BREAKDOWN',
+                          style: TextStyle(
+                            color: _stoneGrey,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    UlvenikIcon.fromMaterial(
-                      _showAnalyticsChart
-                          ? Icons.expand_less
-                          : Icons.expand_more,
-                      color: _stoneGrey,
-                      size: 18,
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      UlvenikIcon.fromMaterial(
+                        _showAnalyticsChart
+                            ? Icons.expand_less
+                            : Icons.expand_more,
+                        color: _stoneGrey,
+                        size: 18,
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -1044,7 +1051,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                 ),
                 child: Text(
                   '$_calculatedMatchCount Matches',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _mint,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -1087,7 +1094,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                               children: [
                                 TextSpan(
                                   text: '${rod.toY.toInt()} events',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: _mint,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w500,

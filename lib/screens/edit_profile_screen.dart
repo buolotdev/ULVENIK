@@ -33,7 +33,7 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _saveDimGreen = Color(0xFF3E836B);
   static const Color _destructiveRed = Color(0xFFD96B6B);
 
@@ -1035,7 +1035,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                   borderRadius:
                                                       BorderRadius.circular(5),
                                                 ),
-                                                child: const Text(
+                                                child: Text(
                                                   'VERIFIED',
                                                   style: TextStyle(
                                                     fontFamily: 'Inter',
@@ -1230,7 +1230,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ? _destructiveRed
                       : (defaultGreenUnderline
                           ? AppColors.primaryForestGreen
-                          : Colors.white.withValues(alpha: 0.12)),
+                          : AppColors.cardBorder),
                   width: 1,
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
@@ -99,21 +100,21 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuAT2JDyeXSN-a8sdAHKBMKT7n_p0ntUYsNYQHZleAXv7z5Pc5ENx7qhgyul498o-SJEF16USkrxBOG1M7L2hor_gobIHyFjM_m2xIeJVWFCYxcv8HGmwis0RH5f5gVKx1VJKStltmL_jgSJLlGxoZsr-k6ZyFNkziNqYzeE4GOe5DBVOxf32NmY1D62UHF55_uU6HPDTRgskLWN9H1G4T6XWMwqmGoYNbSQDA8LSERwDQc5qllq2dA',
+          'assets/images/photo_viewer_1.jpg',
     ),
     DogProfile(
       name: 'Koda',
       breed: 'Belgian Malinois',
       age: '3y 2m',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBr_VJmHZE56JGN_MKaqBxjql_dWzuwgd8_u7Cg5v9emxxzrLMd-q0uEzNPLRnTDRLSDSwlvg4a3B7iJHZ_psMLbCo7pBzYvh7LnaDIVWSm1xzp1ljVksHA-ede6cZVj-m6PZTvIBKrHdQgQE0ZCp5mGDk5Rgdd8sdlA3dqATiv6-qLDU87fDK7J5hc2qlShDZnoXO0eijdi2H5k4mtTE9vjlwdVZKXZATLtdF05mZoU8fFSi_XYig',
+          'assets/images/photo_viewer_2.jpg',
     ),
     DogProfile(
       name: 'Luna',
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
     ),
   ];
 
@@ -465,7 +466,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
-                child: Image.network(
+                child: appImage(
                   _activeDog.avatarUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
@@ -655,12 +656,12 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        height: 80,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        constraints: const BoxConstraints(minHeight: 84),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -669,15 +670,20 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: AppColors.secondaryTextStoneGrey,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: AppColors.secondaryTextStoneGrey,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 4),
                 UlvenikIcon.fromMaterial(icon, size: 15, color: AppColors.secondaryTextStoneGrey),
               ],
             ),
@@ -699,7 +705,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -708,14 +714,19 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Sessions Over Time',
-                style: TextStyle(
-                  color: AppColors.primaryTextOffWhite,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  'Sessions Over Time',
+                  style: TextStyle(
+                    color: AppColors.primaryTextOffWhite,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () {
                   _chartAnimController.reset();
@@ -838,7 +849,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                             drawVerticalLine: false,
                             horizontalInterval: 3,
                             getDrawingHorizontalLine: (value) => FlLine(
-                              color: Colors.white.withValues(alpha: 0.05),
+                              color: AppColors.cardBorder,
                               strokeWidth: 1,
                             ),
                           ),
@@ -1001,7 +1012,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
@@ -1063,14 +1074,19 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Recent Sessions',
-              style: TextStyle(
-                color: AppColors.primaryTextOffWhite,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: Text(
+                'Recent Sessions',
+                style: TextStyle(
+                  color: AppColors.primaryTextOffWhite,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '${list.length} sessions',
               style: TextStyle(
@@ -1087,7 +1103,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
             decoration: BoxDecoration(
               color: AppColors.cardsCarbon,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Column(
               children: [
@@ -1170,7 +1186,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1227,7 +1243,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               decoration: BoxDecoration(
                 color: AppColors.backgroundObsidian,
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1252,7 +1268,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
             Container(
               padding: const EdgeInsets.only(top: 10),
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+                border: Border(top: BorderSide(color: AppColors.cardBorder)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1340,7 +1356,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
             decoration: BoxDecoration(
               color: AppColors.cardsCarbon,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Row(
               children: [
@@ -1383,7 +1399,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.cardsCarbon,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1.5),
+                border: Border.all(color: AppColors.cardBorder, width: 1.5),
               ),
               child: const Icon(Icons.waves,
                 color: Color(0xFF95D3BB),
@@ -1442,7 +1458,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
-        child: Image.network(
+        child: appImage(
           url,
           width: size,
           height: size,
@@ -1765,7 +1781,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
           decoration: BoxDecoration(
             color: AppColors.backgroundObsidian,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: TextField(
             controller: controller,
@@ -1851,7 +1867,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                     decoration: BoxDecoration(
                       color: AppColors.backgroundObsidian,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                      border: Border.all(color: AppColors.cardBorder),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1970,7 +1986,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
       decoration: BoxDecoration(
         color: AppColors.backgroundObsidian,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2024,7 +2040,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                         color: isSelected ? const Color(0xFF2F5D50).withValues(alpha: 0.25) : AppColors.backgroundObsidian,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.06),
+                          color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardBorder,
                         ),
                       ),
                       child: Row(

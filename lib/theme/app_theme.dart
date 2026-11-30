@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
@@ -16,6 +17,19 @@ class AppTheme {
       brightness: brightness,
       scaffoldBackgroundColor: AppColors.backgroundObsidian,
       primaryColor: AppColors.primaryForestGreen,
+      iconTheme: IconThemeData(color: AppColors.primaryTextOffWhite),
+      appBarTheme: AppBarTheme(
+        backgroundColor: AppColors.backgroundObsidian,
+        foregroundColor: AppColors.primaryTextOffWhite,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        elevation: 0,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        ),
+      ),
       colorScheme: (isDark ? const ColorScheme.dark() : const ColorScheme.light()).copyWith(
         primary: AppColors.primaryForestGreen,
         secondary: AppColors.secondarySage,

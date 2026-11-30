@@ -56,11 +56,11 @@ class SharedRecordsScreen extends StatefulWidget {
 class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
   static Color get _bg => AppColors.backgroundObsidian;
   static Color get _cardBg => AppColors.cardsCarbon;
-  static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _forest => AppColors.primaryForestGreen;
+  static Color get _mint => AppColors.accentMint;
   static Color get _sage => AppColors.secondarySage;
-  static const Color _crimson = Color(0xFF8B3A3A);
-  static const Color _coralText = Color(0xFFFFB4AB);
+  static Color get _crimson => AppColors.errorDestructive;
+  static Color get _coralText => AppColors.destructiveText;
   static Color get _textPrimary => AppColors.primaryTextOffWhite;
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey;
 
@@ -308,7 +308,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -403,7 +403,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                               border: Border.all(
                                 color: selected
                                     ? _forest
-                                    : Colors.white.withValues(alpha: 0.1),
+                                    : AppColors.cardBorder,
                               ),
                             ),
                             child: Text(
@@ -501,7 +501,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -574,7 +574,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                               border: Border.all(
                                 color: selected
                                     ? _forest
-                                    : Colors.white.withValues(alpha: 0.1),
+                                    : AppColors.cardBorder,
                               ),
                             ),
                             child: Text(
@@ -669,7 +669,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -699,18 +699,18 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: AppColors.cardBorder,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: AppColors.cardBorder,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: _forest),
+                          borderSide: BorderSide(color: _forest),
                         ),
                       ),
                     ),
@@ -752,7 +752,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                               border: Border.all(
                                 color: selected
                                     ? _forest
-                                    : Colors.white.withValues(alpha: 0.1),
+                                    : AppColors.cardBorder,
                               ),
                             ),
                             child: Text(
@@ -933,7 +933,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -969,7 +969,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                         color: _bg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.07),
+                          color: AppColors.cardBorder,
                         ),
                       ),
                       child: Row(
@@ -1069,7 +1069,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -1089,7 +1089,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     shrinkWrap: true,
                     itemCount: _history.length,
                     separatorBuilder: (_, _) => Divider(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.cardBorder,
                     ),
                     itemBuilder: (context, idx) {
                       final entry = _history[idx];
@@ -1229,7 +1229,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
       decoration: BoxDecoration(
         color: _bg,
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.07)),
+          bottom: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(
@@ -1310,7 +1310,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                 color: _bg,
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.25),
+                  color: AppColors.cardBorder,
                   width: 0.9,
                 ),
               ),
@@ -1378,7 +1378,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                 border: Border.all(
                   color: selected
                       ? _forest
-                      : Colors.white.withValues(alpha: 0.06),
+                      : AppColors.cardBorder,
                   width: 1.1,
                 ),
               ),
@@ -1414,10 +1414,10 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF15191C),
+                color: AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: AppColors.cardBorder,
                 ),
               ),
               child: Row(
@@ -1426,7 +1426,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                   _buildSwipeTile(
                     icon: Icons.visibility_outlined,
                     label: 'VIEW',
-                    bgColor: const Color(0xFF282F32),
+                    bgColor: AppColors.surfaceElevated,
                     iconColor: _sage,
                     textColor: _textPrimary,
                     onTap: () => _showRecordPreviewAndPermsSheet(item),
@@ -1434,7 +1434,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                   _buildSwipeTile(
                     icon: Icons.shield_outlined,
                     label: 'PERMS',
-                    bgColor: const Color(0xFF193027),
+                    bgColor: _forest.withValues(alpha: 0.14),
                     iconColor: _mint,
                     textColor: _mint,
                     onTap: () => _showRecordPreviewAndPermsSheet(item),
@@ -1446,7 +1446,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     label: item.shareState == _ShareState.active
                         ? 'STOP'
                         : 'SHARE',
-                    bgColor: const Color(0xFF331D1D),
+                    bgColor: _crimson.withValues(alpha: 0.14),
                     iconColor: _coralText,
                     textColor: _coralText,
                     isRightEnd: true,
@@ -1482,7 +1482,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
           color: _cardBg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.07),
+            color: AppColors.cardBorder,
           ),
         ),
         child: Column(
@@ -1523,7 +1523,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
               padding:
                   const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.045),
+                color: AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -1543,7 +1543,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Divider(height: 1, color: Colors.white.withValues(alpha: 0.05)),
+            Divider(height: 1, color: AppColors.cardBorder),
             const SizedBox(height: 11),
             Row(
               children: [
@@ -1593,7 +1593,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.surfaceElevated,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -1636,7 +1636,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
       decoration: BoxDecoration(
         color: (isFull || isEdit)
             ? _forest.withValues(alpha: 0.16)
-            : Colors.white.withValues(alpha: 0.05),
+            : AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(12),
         border: isFull ? Border.all(color: _forest) : null,
       ),
@@ -1724,7 +1724,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
           decoration: BoxDecoration(
             color: _cardBg,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: Row(
             children: [
@@ -1742,7 +1742,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
               _buildSwipeTile(
                 icon: Icons.visibility_outlined,
                 label: 'VIEW',
-                bgColor: const Color(0xFF282F32),
+                bgColor: AppColors.surfaceElevated,
                 iconColor: _sage,
                 textColor: _textPrimary,
                 onTap: () => _showRecordPreviewAndPermsSheet(target),
@@ -1750,7 +1750,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
               _buildSwipeTile(
                 icon: Icons.shield_outlined,
                 label: 'PERMS',
-                bgColor: const Color(0xFF193027),
+                bgColor: _forest.withValues(alpha: 0.14),
                 iconColor: _mint,
                 textColor: _mint,
                 onTap: () => _showRecordPreviewAndPermsSheet(target),
@@ -1758,7 +1758,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
               _buildSwipeTile(
                 icon: Icons.cancel_outlined,
                 label: 'STOP',
-                bgColor: const Color(0xFF331D1D),
+                bgColor: _crimson.withValues(alpha: 0.14),
                 iconColor: _coralText,
                 textColor: _coralText,
                 isRightEnd: true,
@@ -1810,7 +1810,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
               bottom: 14,
               width: 1,
               child: Container(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: AppColors.cardBorder,
               ),
             ),
             Column(
@@ -1839,7 +1839,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                             color: _cardBg,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.07),
+                              color: AppColors.cardBorder,
                             ),
                           ),
                           child: Row(
@@ -1911,7 +1911,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
           decoration: BoxDecoration(
             color: _cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1923,10 +1923,10 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF232A2D),
+                      color: AppColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.07),
+                        color: AppColors.cardBorder,
                       ),
                     ),
                     child: UlvenikIcon(UlvenikIcons.training,

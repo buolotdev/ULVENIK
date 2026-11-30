@@ -49,7 +49,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
   static Color get _cardBg => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
   static const Color _greenAccent = Color(0xFF479A7B);
-  static const Color _mintBright = Color(0xFFB1F0D6);
+  static Color get _mintBright => AppColors.accentMint;
   static Color get _sage => AppColors.secondarySage; // #7A8F7A
   static Color get _textPrimary => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey; // #A7B0AB
@@ -57,6 +57,60 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
 
   final TextEditingController _searchCtrl = TextEditingController();
   bool _isSearching = false;
+  String _selectedCategory = 'ALL';
+
+  List<SessionRecordItem> get _filteredRecords {
+    final q = _searchCtrl.text.trim().toLowerCase();
+    return _records.where((r) {
+      if (_selectedCategory != 'ALL' && r.category != _selectedCategory) return false;
+      if (q.isNotEmpty) {
+        return r.title.toLowerCase().contains(q) ||
+            r.location.toLowerCase().contains(q) ||
+            r.dogs.any((d) => d.toLowerCase().contains(q));
+      }
+      return true;
+    }).toList();
+  }
+
+  void _openFilterSheet() {
+    const categories = ['ALL', 'ONE-TO-ONE', 'GROUP', 'ASSESSMENT'];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Filter Session Records',
+                  style: TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              for (final cat in categories)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    cat == 'ALL' ? 'All Categories' : cat,
+                    style: TextStyle(color: _textPrimary, fontSize: 14.5),
+                  ),
+                  trailing: _selectedCategory == cat
+                      ? Icon(Icons.check, color: _forest, size: 20)
+                      : null,
+                  onTap: () {
+                    setState(() => _selectedCategory = cat);
+                    Navigator.pop(ctx);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   final List<SessionRecordItem> _records = const [
     SessionRecordItem(
@@ -161,32 +215,44 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                     children: [
                       _buildHeaderBanner(client, bannerSubtitle),
                       const SizedBox(height: 16),
+                      if (_filteredRecords.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40),
+                          child: Center(
+                            child: Text(
+                              'No session records match your filter.',
+                              style: TextStyle(color: _textSecondary, fontSize: 14),
+                            ),
+                          ),
+                        ),
                       // September items
-                      ..._records
+                      ..._filteredRecords
                           .where((r) => r.monthGroup == 'SEPTEMBER 2026')
                           .map((r) => Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
                                 child: _buildSessionCard(r),
                               )),
-                      const SizedBox(height: 8),
-                      // August header
-                      Text(
-                        'AUGUST 2026',
-                        style: TextStyle(
-                          color: _textSecondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.1,
-                          fontFamily: 'Inter',
+                      if (_filteredRecords.any((r) => r.monthGroup == 'AUGUST 2026')) ...[
+                        const SizedBox(height: 8),
+                        // August header
+                        Text(
+                          'AUGUST 2026',
+                          style: TextStyle(
+                            color: _textSecondary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.1,
+                            fontFamily: 'Inter',
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      ..._records
-                          .where((r) => r.monthGroup == 'AUGUST 2026')
-                          .map((r) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: _buildSessionCard(r),
-                              )),
+                        const SizedBox(height: 12),
+                        ..._filteredRecords
+                            .where((r) => r.monthGroup == 'AUGUST 2026')
+                            .map((r) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: _buildSessionCard(r),
+                                )),
+                      ],
                     ],
                   ),
                 ),
@@ -253,9 +319,9 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
           IconButton(
             tooltip: 'Filter',
             visualDensity: VisualDensity.compact,
-            onPressed: () {},
+            onPressed: _openFilterSheet,
             icon: Icon(Icons.tune_rounded,
-              color: _textSecondary,
+              color: _selectedCategory == 'ALL' ? _textSecondary : _mintBright,
               size: 20,
             ),
           ),
@@ -278,7 +344,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: const Color(0xFF282F32),
+              color: AppColors.surfaceElevated,
               shape: BoxShape.circle,
               border: Border.all(color: _border),
             ),
@@ -357,7 +423,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF252B28),
+                      color: AppColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: _border),
                     ),
@@ -391,7 +457,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                         (d) => Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF242A2D),
+                            color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: _border),
                           ),
@@ -410,12 +476,16 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                         children: [
                           Icon(Icons.location_on_outlined, color: _sage, size: 12),
                           const SizedBox(width: 3),
-                          Text(
-                            r.location,
-                            style: TextStyle(
-                              color: _textSecondary,
-                              fontSize: 11.5,
-                              fontFamily: 'Inter',
+                          Flexible(
+                            child: Text(
+                              r.location,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: _textSecondary,
+                                fontSize: 11.5,
+                                fontFamily: 'Inter',
+                              ),
                             ),
                           ),
                         ],
@@ -423,7 +493,10 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 4,
                     children: [
                       Text(
                         r.durationText,
@@ -433,8 +506,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                           fontFamily: 'Inter',
                         ),
                       ),
-                      if (r.hasHomework) ...[
-                        const SizedBox(width: 10),
+                      if (r.hasHomework)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
@@ -444,7 +516,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
-                            children: const [
+                            children: [
                               Icon(Icons.assignment_turned_in_outlined,
                                   color: _greenAccent, size: 12),
                               SizedBox(width: 4),
@@ -459,7 +531,6 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                             ],
                           ),
                         ),
-                      ],
                     ],
                   ),
                 ],

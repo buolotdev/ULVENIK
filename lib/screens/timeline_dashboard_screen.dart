@@ -1,4 +1,5 @@
 import '../theme/app_colors.dart';
+import '../widgets/app_image.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -78,22 +79,22 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
   static Color get _surfaceContainer => AppColors.cardsCarbon;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _forest = Color(0xFF2F5D50);
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
-  static const Color _error = Color(0xFFFFB4AB);
+  static Color get _error => AppColors.destructiveText;
   static const Color _tertiary = Color(0xFFFFB4AC);
   static const Color _secondary = Color(0xFFB6CCB5);
 
   // ─── Image Assets ──────────────────────────────────────────────────────────
   static const String _atlasAvatarUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCZXnrASjVdkjrub-V3MolnXsShGW3LdPz9Uprz347UzeA1aItL__BKEKaRXR3FYsk-qO8dmUvRBdoaGAR22wVjkUy6d6iBKuRHfvgg3Npz-IgdLIpm5eoph8I0FgPpTftR4jTW4SrZlD29MLK4LrjZdTZpUNBkEck84fdZpmdqsFP4i4lDkYNy6XFerF8hwK2X2fYfRrKUZWI2VRozG1u650h1X9M4z52n0gUU5Ynks1j01m_jQWw';
+      'assets/images/photo_viewer_1.jpg';
 
   static const String _dogCardAvatarUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCf2gWY9JxtkURkm0aW9PMdijBje6fhA4-oC68MCLJZyz8t7SaprwJ0N5EoOkmn6czwL_pcPp4cmkN7DPb-z7dsctasqNNcowjdwWGFPqxKd8aL5Tn_b0GXh-ZIck9LXZ09-l0P_1UZ_QhDb_BzjkfsEc0tV7FZwazPjD2tx6uoEr0tzSD1Zb9vBxmaC4G1_WD1s2d5FZCFNSvwzC2gNkXOHTMYTXycYQTFO3IqPKvcs-9D-ZR0GZI';
+      'assets/images/photo_viewer_2.jpg';
 
   static const String _agilityPhotoUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAMfj32SNwRKCBsOeBz-RO2mqg-bQbocK9tbF4ZXyZajrofeN4TC6LhkIIsYi-mlg26NjXwLbeoFoRGepPW_8dlyG2v91FCfh8Ig2enAT5CRzTRjoeaEBrGalmozcExgyRqrU2abFKI6n5OX6Kodmm5nCUeCkyeIyyBINn1E55QGgU4nHqMLjh1eIo9MliJTflotG-oZ-xMEncQf0iZiNv10ADDtO0SqNT2ktgidgMtSaa-IUk1MDw';
+      'assets/images/calendar_dog_thumb.jpg';
 
   // ─── State Variables ────────────────────────────────────────────────────────
   late bool _isEmptyState;
@@ -176,7 +177,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
         subtitle: '45 min · 3 Skills · 3 Exercises',
         statusBadge: 'COMPLETED',
       ),
-      const DashboardEventItem(
+      DashboardEventItem(
         id: 'ev-dash-2',
         title: 'Weight Recorded — 28.4 kg',
         timeLabel: '08:15 AM',
@@ -189,7 +190,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
       ),
 
       // YESTERDAY
-      const DashboardEventItem(
+      DashboardEventItem(
         id: 'ev-dash-3',
         title: 'Off-Leash Recall — Goal Achieved',
         timeLabel: '05:45 PM',
@@ -212,7 +213,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
         categoryLabel: 'S&C',
         subtitle: '6 x 50m intervals · High sprint velocity · Heart rate: 168 bpm',
       ),
-      const DashboardEventItem(
+      DashboardEventItem(
         id: 'ev-dash-5',
         title: 'Vet Visit',
         timeLabel: '09:30 AM',
@@ -455,7 +456,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                               tempMediaOnly = false;
                             });
                           },
-                          child: const Text('Reset All',
+                          child: Text('Reset All',
                               style: TextStyle(color: _mint, fontSize: 13)),
                         ),
                       ],
@@ -582,7 +583,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                               color: isSel ? const Color(0xFFAAE9D0) : _stoneGrey,
                               fontSize: 12),
                           side: BorderSide(
-                              color: isSel ? Colors.transparent : const Color(0x24FFFFFF)),
+                              color: isSel ? Colors.transparent : AppColors.cardBorder),
                           onSelected: (_) {
                             setModalState(() => tempDateRange = d);
                           },
@@ -691,7 +692,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           color: isSelected ? _forest : _surfaceContainer,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? _mint : const Color(0x24FFFFFF),
+            color: isSelected ? _mint : AppColors.cardBorder,
             width: 1,
           ),
         ),
@@ -755,7 +756,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               ListTile(
                 leading: CircleAvatar(
                   radius: 18,
-                  backgroundImage: const NetworkImage(_atlasAvatarUrl),
+                  backgroundImage: appImageProvider(_atlasAvatarUrl),
                 ),
                 title: Text('Atlas',
                     style: TextStyle(
@@ -765,7 +766,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 subtitle: Text('Belgian Malinois · 3 yrs (847 Events — Populated State)',
                     style: TextStyle(color: _stoneGrey, fontSize: 12)),
                 trailing: _selectedDog == 'Atlas'
-                    ? const Icon(Icons.check, color: _mint, size: 20)
+                    ? Icon(Icons.check, color: _mint, size: 20)
                     : null,
                 onTap: () {
                   _selectDog('Atlas');
@@ -776,7 +777,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 leading: CircleAvatar(
                   radius: 18,
                   backgroundColor: _forest,
-                  child: const Text('N',
+                  child: Text('N',
                       style: TextStyle(
                           color: _mint, fontWeight: FontWeight.w700)),
                 ),
@@ -788,7 +789,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 subtitle: Text('German Shepherd Puppy · 6 mos (0 Events — Empty State)',
                     style: TextStyle(color: _stoneGrey, fontSize: 12)),
                 trailing: _selectedDog == 'Nova'
-                    ? const Icon(Icons.check, color: _mint, size: 20)
+                    ? Icon(Icons.check, color: _mint, size: 20)
                     : null,
                 onTap: () {
                   _selectDog('Nova');
@@ -900,7 +901,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
             if (item.photoUrl != null) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(
+                child: appImage(
                   item.photoUrl!,
                   height: 160,
                   width: double.infinity,
@@ -917,7 +918,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _offWhite,
-                        side: const BorderSide(color: Color(0x24FFFFFF)),
+                        side: BorderSide(color: AppColors.cardBorder),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10)),
@@ -1072,7 +1073,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       );
                     },
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Option 2: Health & Weight Record -> WeightTrackerScreen
                   ListTile(
@@ -1084,14 +1085,14 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                         color: _error.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.scale, color: _error),
+                      child: Icon(Icons.scale, color: _error),
                     ),
                     title: Text('Health & Weight Record',
                         style: TextStyle(
                             color: _offWhite, fontWeight: FontWeight.w600, fontSize: 15)),
                     subtitle: Text('Open Weight & Body Condition Tracker dashboard',
                         style: TextStyle(color: _stoneGrey, fontSize: 12)),
-                    trailing: const UlvenikIcon(UlvenikIcons.details, color: _error, size: 14),
+                    trailing: UlvenikIcon(UlvenikIcons.details, color: _error, size: 14),
                     onTap: () {
                       Navigator.pop(modalCtx);
                       Navigator.push(
@@ -1102,7 +1103,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       );
                     },
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Option 3: Strength & Conditioning -> StrengthConditioningDashboardScreen
                   ListTile(
@@ -1132,10 +1133,10 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       );
                     },
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 24),
+                  Divider(color: AppColors.cardBorder, height: 24),
 
                   // Direct Inline Quick Event Logger
-                  const Text(
+                  Text(
                     'OR LOG DIRECTLY TO THIS TIMELINE',
                     style: TextStyle(
                       color: _mint,
@@ -1151,7 +1152,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     decoration: BoxDecoration(
                       color: _surfaceContainer,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0x24FFFFFF)),
+                      border: Border.all(color: AppColors.cardBorder),
                     ),
                     child: TextField(
                       controller: customTitleCtrl,
@@ -1209,7 +1210,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                           fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
                         ),
                         side: BorderSide(
-                          color: isSel ? Colors.transparent : const Color(0x24FFFFFF),
+                          color: isSel ? Colors.transparent : AppColors.cardBorder,
                         ),
                         onSelected: (_) => setModalState(() => selectedCat = cat),
                       );
@@ -1288,8 +1289,8 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           : _buildPopulatedStateContent(),
       floatingActionButton: FloatingActionButton(
         onPressed: _showQuickAddModal,
-        backgroundColor: _mint,
-        foregroundColor: const Color(0xFF002117),
+        backgroundColor: AppColors.primaryForestGreen,
+        foregroundColor: AppColors.onForestGreen,
         elevation: 4,
         shape: const CircleBorder(),
         child: const UlvenikIcon(UlvenikIcons.add, size: 28),
@@ -1307,7 +1308,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const UlvenikIcon(UlvenikIcons.back, color: _mint),
+          icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
           onPressed: () {
             setState(() {
               _isSearchActive = false;
@@ -1362,7 +1363,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(color: const Color(0x14FFFFFF), height: 1),
+          child: Container(color: AppColors.cardBorder, height: 1),
         ),
       );
     }
@@ -1372,7 +1373,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: const UlvenikIcon(UlvenikIcons.back, color: _mint),
+        icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
         onPressed: () => Navigator.maybePop(context),
       ),
       titleSpacing: 0,
@@ -1387,22 +1388,25 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               ),
               child: CircleAvatar(
                 radius: 17,
-                backgroundImage: const NetworkImage(_atlasAvatarUrl),
+                backgroundImage: appImageProvider(_atlasAvatarUrl),
               ),
             ),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _selectedDog,
-                  style: TextStyle(
-                    color: _offWhite,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _selectedDog,
+                    style: TextStyle(
+                      color: _offWhite,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
                 Text(
                   'Timeline',
                   style: TextStyle(
@@ -1413,9 +1417,10 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    ),
       actions: [
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 22),
@@ -1444,7 +1449,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                   child: Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: _mint,
                       shape: BoxShape.circle,
                     ),
@@ -1712,7 +1717,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
       ],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
-        child: Container(color: const Color(0x14FFFFFF), height: 1),
+        child: Container(color: AppColors.cardBorder, height: 1),
       ),
     );
   }
@@ -1770,7 +1775,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                   const SizedBox(height: 10),
                   TextButton(
                     onPressed: () => _selectQuickFilter('All'),
-                    child: const Text('Reset All Filters',
+                    child: Text('Reset All Filters',
                         style: TextStyle(color: _mint)),
                   ),
                 ],
@@ -1796,42 +1801,51 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
         decoration: BoxDecoration(
           color: _carbon,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+          border: Border.all(color: AppColors.cardBorder, width: 1),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundImage: const NetworkImage(_dogCardAvatarUrl),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _selectedDog,
-                      style: TextStyle(
-                        color: _offWhite,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
+            Expanded(
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundImage: appImageProvider(_dogCardAvatarUrl),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _selectedDog,
+                          style: TextStyle(
+                            color: _offWhite,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Belgian Malinois · 3 yrs',
+                          style: TextStyle(
+                            color: _stoneGrey,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Belgian Malinois · 3 yrs',
-                      style: TextStyle(
-                        color: _stoneGrey,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             const Icon(Icons.keyboard_arrow_down, color: Color(0xFF404944), size: 24),
           ],
         ),
@@ -1846,7 +1860,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
       ),
       child: Column(
         children: [
@@ -1942,10 +1956,10 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           color: isSelected ? _forest.withValues(alpha: 0.25) : Colors.transparent,
           border: Border(
             right: hasRightBorder
-                ? const BorderSide(color: Color(0x14FFFFFF), width: 1)
+                ? BorderSide(color: AppColors.cardBorder, width: 1)
                 : BorderSide.none,
             bottom: hasBottomBorder
-                ? const BorderSide(color: Color(0x14FFFFFF), width: 1)
+                ? BorderSide(color: AppColors.cardBorder, width: 1)
                 : BorderSide.none,
           ),
         ),
@@ -1987,7 +2001,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1996,7 +2010,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
                   UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 16),
                   SizedBox(width: 8),
@@ -2134,7 +2148,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                                 : (_selectedMetric == 'DISTANCE' ? 'km' : 'events');
                             return LineTooltipItem(
                               '${s.y.toStringAsFixed(1)} $unit',
-                              const TextStyle(
+                              TextStyle(
                                 color: _mint,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -2230,7 +2244,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
       ),
       child: Row(
         children: [
@@ -2301,7 +2315,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                           child: Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: _mint,
                               shape: BoxShape.circle,
                             ),
@@ -2352,7 +2366,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                   color: isSel ? _forest : Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSel ? _forest : const Color(0x24FFFFFF),
+                    color: isSel ? _forest : AppColors.cardBorder,
                     width: 1,
                   ),
                 ),
@@ -2470,7 +2484,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           decoration: BoxDecoration(
             color: _carbon,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+            border: Border.all(color: AppColors.cardBorder, width: 1),
           ),
           child: Stack(
             children: [
@@ -2533,7 +2547,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                           ],
                         ),
                         if (item.hasStar)
-                          const Icon(Icons.star, color: _mint, size: 18)
+                          Icon(Icons.star, color: _mint, size: 18)
                         else
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -2588,7 +2602,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                           const SizedBox(width: 12),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
+                            child: appImage(
                               item.photoUrl!,
                               width: 64,
                               height: 64,
@@ -2630,8 +2644,8 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       const SizedBox(height: 10),
                       Container(
                         padding: const EdgeInsets.only(top: 8),
-                        decoration: const BoxDecoration(
-                          border: Border(top: BorderSide(color: Color(0x14FFFFFF))),
+                        decoration: BoxDecoration(
+                          border: Border(top: BorderSide(color: AppColors.cardBorder)),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2657,7 +2671,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                                 ),
                                 child: Text(
                                   item.statusBadge!,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: _mint,
                                     fontSize: 9,
                                     fontWeight: FontWeight.w700,
@@ -2745,7 +2759,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                   color: _obsidian,
                   border: Border.all(color: _forest, width: 2),
                 ),
-                child: const Center(
+                child: Center(
                   child: UlvenikIcon(UlvenikIcons.add, color: _mint, size: 16),
                 ),
               ),
@@ -2818,12 +2832,12 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _stoneGrey,
-                  side: const BorderSide(color: Color(0x24FFFFFF)),
+                  side: BorderSide(color: AppColors.cardBorder),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
                 ),
-                icon: const Icon(Icons.sync, size: 16, color: _mint),
+                icon: Icon(Icons.sync, size: 16, color: _mint),
                 label: const Text('Load Atlas Populated Timeline'),
                 onPressed: () => _selectDog('Atlas'),
               ),
@@ -2844,7 +2858,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           color: isSelected ? _surfaceVariant : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? _forest : const Color(0x24FFFFFF),
+            color: isSelected ? _forest : AppColors.cardBorder,
             width: 1,
           ),
         ),
@@ -2852,7 +2866,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isSelected) ...[
-              const Icon(Icons.check, color: _mint, size: 15),
+              Icon(Icons.check, color: _mint, size: 15),
               const SizedBox(width: 6),
             ],
             Text(
@@ -2876,7 +2890,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
       height: 64,
       decoration: BoxDecoration(
         color: _carbon,
-        border: Border(top: BorderSide(color: Color(0x14FFFFFF))),
+        border: Border(top: BorderSide(color: AppColors.cardBorder)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,

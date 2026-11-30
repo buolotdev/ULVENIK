@@ -156,7 +156,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
             _buildTopHeader(),
             Container(
               height: 1,
-              color: Colors.white.withValues(alpha: 0.06),
+              color: AppColors.surfaceElevated,
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -420,7 +420,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.07),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -489,7 +489,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
       onTap: () => _openTypeEditorSheet(),
       child: CustomPaint(
         painter: _DashedRoundedRectPainter(
-          color: Colors.white.withValues(alpha: 0.16),
+          color: AppColors.cardBorder,
           radius: 14,
         ),
         child: Container(
@@ -624,7 +624,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.20),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -734,7 +734,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                           color: selected
                               ? AppColors.primaryForestGreen
                                   .withValues(alpha: 0.16)
-                              : Colors.white.withValues(alpha: 0.03),
+                              : AppColors.surfaceElevated,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: selected
@@ -851,7 +851,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                   child: TextButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                     style: TextButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: 0.04),
+                      backgroundColor: AppColors.surfaceElevated,
                       foregroundColor: AppColors.secondaryTextStoneGrey,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),

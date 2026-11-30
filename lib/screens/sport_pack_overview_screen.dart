@@ -650,7 +650,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -731,8 +731,8 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                               ),
                             ),
                             if (selected)
-                              const UlvenikIcon(UlvenikIcons.completed,
-                                color: Color(0xFF95D3BB),
+                              UlvenikIcon(UlvenikIcons.completed,
+                                color: AppColors.accentMint,
                                 size: 20,
                               ),
                           ],
@@ -769,7 +769,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -882,7 +882,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                   color: AppColors.primaryForestGreen.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: UlvenikIcon.fromMaterial(icon, color: const Color(0xFF95D3BB), size: 20),
+                child: UlvenikIcon.fromMaterial(icon, color: AppColors.accentMint, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -941,7 +941,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -953,7 +953,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: AppColors.surfaceElevated,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.cardBorder),
                       ),
@@ -1360,7 +1360,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
             icon: UlvenikIcon.fromMaterial(
               _searchActive ? Icons.close : Icons.search,
               color: _searchActive
-                  ? const Color(0xFF95D3BB)
+                  ? AppColors.accentMint
                   : AppColors.secondaryTextStoneGrey,
               size: 22,
             ),
@@ -1494,7 +1494,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
         color: AppColors.backgroundObsidian,
         shape: BoxShape.circle,
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.12),
+          color: AppColors.cardBorder,
           width: 1,
         ),
       ),
@@ -1911,7 +1911,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: AppColors.cardBorder),
                           ),
@@ -2033,7 +2033,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: AppColors.surfaceElevated,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.cardBorder),
                 ),

@@ -684,7 +684,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -699,8 +699,8 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                       color: _forest.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const UlvenikIcon(UlvenikIcons.training,
-                      color: Color(0xFF95D3BB),
+                    child: UlvenikIcon(UlvenikIcons.training,
+                      color: AppColors.accentMint,
                       size: 22,
                     ),
                   ),
@@ -990,10 +990,10 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                         _buildSectionLabel('NOTES'),
                         GestureDetector(
                           onTap: _showEditNotesDialog,
-                          child: const Text(
+                          child: Text(
                             'Edit',
                             style: TextStyle(
-                              color: Color(0xFF95D3BB),
+                              color: AppColors.accentMint,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               fontFamily: 'Inter',
@@ -1077,7 +1077,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                     });
                   },
                   icon: UlvenikIcon(UlvenikIcons.search,
-                    color: _showSearchBar ? const Color(0xFF95D3BB) : _offWhite,
+                    color: _showSearchBar ? AppColors.accentMint : _offWhite,
                     size: 21,
                   ),
                 ),
@@ -1231,7 +1231,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                       color: Colors.black.withValues(alpha: 0.72),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.12),
+                        color: AppColors.cardBorder,
                       ),
                     ),
                     child: Text(
@@ -1611,7 +1611,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                       child: Text(
                         term,
                         style: TextStyle(
-                          color: active ? const Color(0xFF95D3BB) : _stoneGrey,
+                          color: active ? AppColors.accentMint : _stoneGrey,
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
                           fontFamily: 'Inter',
@@ -1848,7 +1848,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                 ? Icons.download_done_rounded
                 : Icons.download_rounded,
             iconColor:
-                _isDownloadedOffline ? const Color(0xFF95D3BB) : _stoneGrey,
+                _isDownloadedOffline ? AppColors.accentMint : _stoneGrey,
             label: _isDownloadedOffline ? 'Saved' : 'Download',
             onTap: () {
               setState(() => _isDownloadedOffline = !_isDownloadedOffline);
@@ -2025,7 +2025,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
             child: Text(
               tag,
               style: TextStyle(
-                color: isSelected ? const Color(0xFF95D3BB) : _offWhite,
+                color: isSelected ? AppColors.accentMint : _offWhite,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,
                 fontFamily: 'Inter',

@@ -59,17 +59,17 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
   // Scandinavian Obsidian / Carbon Dark Theme
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _surfaceHigh = Color(0xFF272B29);
+  static Color get _surfaceHigh => AppColors.surfaceElevated;
   static Color get _surfaceVariant => AppColors.cardsCarbon;
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const _forest = Color(0xFF2F5D50);
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
 
   static final _hairlineSide =
-      BorderSide(color: Colors.white.withValues(alpha: 0.08));
+      BorderSide(color: AppColors.cardBorder);
   static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+      Border.all(color: AppColors.cardBorder);
 
   late bool _isEmpty;
   final TextEditingController _searchCtrl = TextEditingController();
@@ -327,7 +327,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     fontSize: 14,
                   ),
                 ),
-                trailing: isSel ? const Icon(Icons.check, color: _mint, size: 20) : null,
+                trailing: isSel ? Icon(Icons.check, color: _mint, size: 20) : null,
                 onTap: () {
                   setState(() => _currentSort = opt['value'] as String);
                   Navigator.pop(ctx);
@@ -393,7 +393,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       setState(() => _selectedActivityFilter = 'All Activities');
                       Navigator.pop(ctx);
                     },
-                    child: const Text(
+                    child: Text(
                       'Reset Filter',
                       style: TextStyle(
                         color: _mint,
@@ -481,7 +481,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                         borderRadius: BorderRadius.circular(12),
                         border: _hairlineBorder,
                       ),
-                      child: const Center(
+                      child: Center(
                         child: UlvenikIcon(UlvenikIcons.training, color: _mint, size: 24),
                       ),
                     ),
@@ -530,7 +530,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                Divider(color: AppColors.cardBorder, height: 1),
                 const SizedBox(height: 16),
 
                 // Specs Breakdown
@@ -557,7 +557,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                         children: [
                           Text('Lifetime Usage', style: TextStyle(color: _stoneGrey, fontSize: 13)),
                           Text('${item.usedCount} times',
-                              style: const TextStyle(color: _mint, fontWeight: FontWeight.w600)),
+                              style: TextStyle(color: _mint, fontWeight: FontWeight.w600)),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -587,7 +587,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                               child: Text(
                                 item.customMetrics.map((m) => '${m.name} (${m.unit})').join(', '),
                                 textAlign: TextAlign.end,
-                                style: const TextStyle(color: _mint, fontWeight: FontWeight.w600, fontSize: 13),
+                                style: TextStyle(color: _mint, fontWeight: FontWeight.w600, fontSize: 13),
                               ),
                             ),
                           ],
@@ -626,7 +626,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                          side: BorderSide(color: AppColors.cardBorder),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
@@ -752,7 +752,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                         value: activity,
                         dropdownColor: _carbon,
                         isExpanded: true,
-                        icon: const Icon(Icons.keyboard_arrow_down, color: _mint),
+                        icon: Icon(Icons.keyboard_arrow_down, color: _mint),
                         style: TextStyle(color: _offWhite, fontSize: 14),
                         items: [
                           'Treadmill Running',
@@ -953,7 +953,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFFFB4AB),
+                      foregroundColor: AppColors.destructiveText,
                       side: const BorderSide(color: Color(0xFF690005)),
                     ),
                     onPressed: () {
@@ -1002,7 +1002,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const UlvenikIcon(UlvenikIcons.back, color: _mint),
+          icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: GestureDetector(
@@ -1020,7 +1020,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
         centerTitle: true,
         actions: [
           PopupMenuButton<String>(
-            icon: const UlvenikIcon(UlvenikIcons.more, color: _mint),
+            icon: UlvenikIcon(UlvenikIcons.more, color: _mint),
             color: _carbon,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1113,7 +1113,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'archive',
                 child: Row(
                   children: [
@@ -1203,13 +1203,54 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                 ),
               IconButton(
                 icon: Icon(Icons.mic_none, color: _stoneGrey, size: 20),
-                tooltip: 'Voice Search',
-                onPressed: () {},
+                tooltip: 'Quick Search Suggestions',
+                onPressed: _openQuickFilterKeywords,
               ),
             ],
           ),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        ),
+      ),
+    );
+  }
+
+  void _openQuickFilterKeywords() {
+    const keywords = ['Recall', 'Heelwork', 'Conditioning', 'Cavaletti', 'Tracking', 'Agility'];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: _carbon,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Quick Search Topics',
+                  style: TextStyle(color: _offWhite, fontSize: 17, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final kw in keywords)
+                    ActionChip(
+                      label: Text(kw, style: TextStyle(color: _offWhite, fontSize: 13)),
+                      backgroundColor: _surfaceVariant,
+                      side: BorderSide(color: AppColors.cardBorder),
+                      onPressed: () {
+                        _searchCtrl.text = kw;
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1325,7 +1366,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                                     width: 6,
                                     height: 6,
                                     margin: const EdgeInsets.only(right: 5),
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       color: _mint,
                                       shape: BoxShape.circle,
                                     ),
@@ -1374,7 +1415,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   children: [
                     Text(
                       'Filter: $_selectedActivityFilter',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _mint,
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
@@ -1385,7 +1426,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       onTap: () {
                         setState(() => _selectedActivityFilter = 'All Activities');
                       },
-                      child: const Icon(Icons.close, color: _mint, size: 14),
+                      child: Icon(Icons.close, color: _mint, size: 14),
                     ),
                   ],
                 ),
@@ -1526,7 +1567,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     ),
                     child: Text(
                       '${cm.name} (${cm.unit})',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _mint,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w500,
@@ -1597,14 +1638,14 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
           width: 96,
           height: 96,
           decoration: BoxDecoration(
-            color: const Color(0xFF1E2825),
+            color: AppColors.surfaceElevated,
             shape: BoxShape.circle,
             border: Border.all(
               color: _forest.withValues(alpha: 0.25),
               width: 1,
             ),
           ),
-          child: const Center(
+          child: Center(
             child: Icon(Icons.bolt,
               color: _mint,
               size: 40,

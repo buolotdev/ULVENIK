@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -75,15 +76,15 @@ class _StrengthConditioningDashboardScreenState
   // Theme Constants
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _surfaceHigh = Color(0xFF272B29);
-  static const _surfaceDeep = Color(0xFF15181A);
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _surfaceHigh => AppColors.surfaceElevated;
+  static Color get _surfaceDeep => AppColors.surfaceElevated;
+  static Color get _mint => AppColors.accentMint;
   static const _forest = Color(0xFF2F5D50);
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _muted => AppColors.secondaryTextStoneGrey;
 
   static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+      Border.all(color: AppColors.cardBorder);
 
   late bool _isEmpty;
   late AnimationController _chartAnimController;
@@ -96,7 +97,7 @@ class _StrengthConditioningDashboardScreenState
       breed: 'Border Collie',
       age: '2yr',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuAdDW8A4WGIiYdWeCAtZKduQJ2QmUSNc9gAwO2IaTcjjJuYQPKfk89WMU6UUmxK7urh4l_xzkv8D8tr1smcw6PP7QQc8viFAkYknrqymPBd6t0gyfLokq7BAEvPoiWX23d3qlL_94hp92Sy2FJiEJIcBtPBmLLQpHg30Jd0qmlw7w6oPUDahgsOAvkzOt60PEKu78U4eQ55NMtDP27xicUqPYAsC6-1fzlrWHj7jfkXmn_CDlmfybM',
+          'assets/images/photo_viewer_1.jpg',
       hasData: true,
     ),
     SCDogProfile(
@@ -104,7 +105,7 @@ class _StrengthConditioningDashboardScreenState
       breed: 'Belgian Malinois',
       age: '3yr',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuCEEEZqYjnCtyUkkdWFmJD5gjvME_CawWVeC4M8yr3BJHy2pLiY3DrKJnnN4Zj1pW7LTRhRC6tWVlizBZ12z_bZp-gDBmeQ2PuDaOqDosZRxZ6U-nNipgYyvAVBbPYXn0vXvpZc6snv4amyKsgr8upqHDjMfTrO2Rcc5rQWZFywvb_jsZUlIs1plG1tmoIUhKi9niSiK2KAJG2PVpUxFTRskaWF3-D7BB12aCEwhM1NN_dbIyortMQ',
+          'assets/images/photo_viewer_2.jpg',
       hasData: true,
     ),
     SCDogProfile(
@@ -112,7 +113,7 @@ class _StrengthConditioningDashboardScreenState
       breed: 'Working Malinois',
       age: '1yr 4m',
       avatarUrl:
-          'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
       hasData: false,
     ),
   ];
@@ -156,7 +157,7 @@ class _StrengthConditioningDashboardScreenState
         sessionCount: 24,
         lastTrained: '2 days ago',
         imageUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuD0tv-caVYxMzioxPycLH9wYX0cuS93HnRJhWtdkZGCyN2vDTlRjMoOW03-vTKnLdJhZ6wkzTgtWt7ZAeAGAScEQESqfK2ccNJU7Q9U1ECZgu3kk0L5RVpKT8qDcZr71mJH2CH-D5c1A_8Uwpt1DKrMBiVLXAkKyrn3sMqUGp1-iu0z7lMR-RptsD2RlOvTfVkRT6vide1OS2vaJFlZmA21mL4flRTknQeSHxqgTBwMwzNiMmdQ4_8',
+            'assets/images/calendar_dog_thumb.jpg',
         category: 'Endurance & Speed',
         equipment: 'Canine Treadmill, Heart Monitor',
       ),
@@ -166,7 +167,7 @@ class _StrengthConditioningDashboardScreenState
         sessionCount: 18,
         lastTrained: '1 week ago',
         imageUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuBnswTOXQkQ27w1JDyHodwmWD2zok1u22riI1126Yg-p5Z7I69vM0386KCivbsHEtIHFsS9GwL4gV1WJMbLS_eRbp4S-nDxPf3tYjnS3w1gNBi_2e7SUiE4vEUdzG8tycF6RMzG2MDg6MwXcUeLnlI_e-Y2_hboL8NlIgXbN5qb1St8DF_tE0GvVENV_ccQWCa9C3dIUnMRuTK_5ePMzVCQVBNNYrWAPsb6B4q0-5eW689_8RsOboY',
+            'assets/images/calendar_hero_banner.jpg',
         category: 'Strength & Hypertrophy',
         equipment: 'Weighted Vest, Saddlebags (2.2kg)',
       ),
@@ -176,7 +177,7 @@ class _StrengthConditioningDashboardScreenState
         sessionCount: 12,
         lastTrained: '3 days ago',
         imageUrl:
-            'https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=600&q=80',
+            'assets/images/photo_viewer_2.jpg',
         category: 'Explosive Power',
         equipment: '15-degree Incline Grass Slope',
       ),
@@ -186,7 +187,7 @@ class _StrengthConditioningDashboardScreenState
         sessionCount: 9,
         lastTrained: '5 days ago',
         imageUrl:
-            'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=80',
+            'assets/images/calendar_dog_thumb.jpg',
         category: 'Posterior Chain',
         equipment: 'Sled / Tire Drag Harness (4kg)',
       ),
@@ -247,7 +248,7 @@ class _StrengthConditioningDashboardScreenState
                   ),
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundImage: NetworkImage(d.avatarUrl),
+                      backgroundImage: appImageProvider(d.avatarUrl),
                       radius: 20,
                     ),
                     title: Text(
@@ -262,14 +263,14 @@ class _StrengthConditioningDashboardScreenState
                       style: TextStyle(color: _muted, fontSize: 12),
                     ),
                     trailing: isSelected
-                        ? const UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
+                        ? UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
                         : (d.hasData
                             ? null
                             : Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.05),
+                                  color: AppColors.surfaceElevated,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text('No Activities',
@@ -332,7 +333,7 @@ class _StrengthConditioningDashboardScreenState
                     ),
                     child: Text(
                       activity.category.toUpperCase(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _mint,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
@@ -369,7 +370,7 @@ class _StrengthConditioningDashboardScreenState
                     _buildDetailRow('Total Completed Sessions',
                         '${activity.sessionCount} sessions'),
                     Divider(
-                        height: 16, color: Colors.white.withValues(alpha: 0.06)),
+                        height: 16, color: AppColors.surfaceElevated),
                     _buildDetailRow('Prescribed Equipment', activity.equipment),
                   ],
                 ),
@@ -397,7 +398,7 @@ class _StrengthConditioningDashboardScreenState
                     ),
                   );
                 },
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -424,7 +425,7 @@ class _StrengthConditioningDashboardScreenState
                       onPressed: () => Navigator.pop(ctx),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.15)),
+                            color: AppColors.cardBorder),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8)),
@@ -518,7 +519,7 @@ class _StrengthConditioningDashboardScreenState
             sessionCount: 0,
             lastTrained: 'Just created',
             imageUrl:
-                'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=80',
+                'assets/images/calendar_hero_banner.jpg',
             category: created.category,
             equipment: created.equipment,
           ),
@@ -582,7 +583,7 @@ class _StrengthConditioningDashboardScreenState
           ),
           IconButton(
             tooltip: 'Export Data',
-            icon: const Icon(Icons.ios_share, color: _mint),
+            icon: Icon(Icons.ios_share, color: _mint),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -593,7 +594,7 @@ class _StrengthConditioningDashboardScreenState
           ),
           IconButton(
             tooltip: 'Archive',
-            icon: const Icon(Icons.inventory_2_outlined, color: _mint),
+            icon: Icon(Icons.inventory_2_outlined, color: _mint),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -604,7 +605,7 @@ class _StrengthConditioningDashboardScreenState
           ),
           IconButton(
             tooltip: 'S & C Settings',
-            icon: const Icon(Icons.settings_outlined, color: _mint),
+            icon: Icon(Icons.settings_outlined, color: _mint),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -642,7 +643,7 @@ class _StrengthConditioningDashboardScreenState
               }
             },
             itemBuilder: (ctx) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'settings',
                 child: Row(
                   children: [
@@ -740,7 +741,7 @@ class _StrengthConditioningDashboardScreenState
                 shape: BoxShape.circle,
                 border: Border.all(color: _forest, width: 2),
                 image: DecorationImage(
-                  image: NetworkImage(_dog.avatarUrl),
+                  image: appImageProvider(_dog.avatarUrl),
                   fit: BoxFit.cover,
                 ),
               ),
@@ -807,7 +808,7 @@ class _StrengthConditioningDashboardScreenState
               children: [
                 InkWell(
                   onTap: _openCreateActivityScreen,
-                  child: const Row(
+                  child: Row(
                     children: [
                       UlvenikIcon(UlvenikIcons.add, color: _mint, size: 14),
                       SizedBox(width: 4),
@@ -831,7 +832,7 @@ class _StrengthConditioningDashboardScreenState
                       ),
                     );
                   },
-                  child: const Row(
+                  child: Row(
                     children: [
                       Text(
                         'View All',
@@ -890,7 +891,7 @@ class _StrengthConditioningDashboardScreenState
                   value: '7',
                 ),
               ),
-              Container(width: 1, height: 80, color: Colors.white.withValues(alpha: 0.08)),
+              Container(width: 1, height: 80, color: AppColors.cardBorder),
               Expanded(
                 child: _buildMetricCell(
                   icon: Icons.schedule_outlined,
@@ -900,7 +901,7 @@ class _StrengthConditioningDashboardScreenState
               ),
             ],
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
           Row(
             children: [
               Expanded(
@@ -910,7 +911,7 @@ class _StrengthConditioningDashboardScreenState
                   value: '${_activities.length}',
                 ),
               ),
-              Container(width: 1, height: 80, color: Colors.white.withValues(alpha: 0.08)),
+              Container(width: 1, height: 80, color: AppColors.cardBorder),
               Expanded(
                 child: _buildMetricCell(
                   icon: Icons.track_changes_outlined,
@@ -939,9 +940,13 @@ class _StrengthConditioningDashboardScreenState
             children: [
               UlvenikIcon.fromMaterial(icon, color: _muted, size: 16),
               const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(color: _muted, fontSize: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(color: _muted, fontSize: 12),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -1046,7 +1051,7 @@ class _StrengthConditioningDashboardScreenState
                             final pt = _weeklyPoints[idx];
                             return LineTooltipItem(
                               '${pt.day} · ${pt.activityName}\n',
-                              const TextStyle(
+                              TextStyle(
                                   color: _mint,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 11),
@@ -1082,7 +1087,7 @@ class _StrengthConditioningDashboardScreenState
                       drawVerticalLine: false,
                       horizontalInterval: isDuration ? 20 : 100,
                       getDrawingHorizontalLine: (_) => FlLine(
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: AppColors.surfaceElevated,
                         strokeWidth: 1,
                       ),
                     ),
@@ -1235,7 +1240,7 @@ class _StrengthConditioningDashboardScreenState
                     Positioned.fill(
                       child: Opacity(
                         opacity: 0.18,
-                        child: Image.network(
+                        child: appImage(
                           act.imageUrl,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) =>
@@ -1333,7 +1338,7 @@ class _StrengthConditioningDashboardScreenState
         Center(
           child: Transform.rotate(
             angle: 0.785, // 45 degrees
-            child: const UlvenikIcon(UlvenikIcons.exercises, color: _mint, size: 40),
+            child: UlvenikIcon(UlvenikIcons.exercises, color: _mint, size: 40),
           ),
         ),
         const SizedBox(height: 18),

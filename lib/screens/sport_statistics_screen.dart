@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -88,7 +89,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
   static Color get _bg => AppColors.backgroundObsidian; // #121212
   static Color get _card => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _alpineBlue => AppColors.infoAlpineBlue; // #5D8FAF
   static Color get _offWhite => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _stone => AppColors.secondaryTextStoneGrey; // #A7B0AB
@@ -593,7 +594,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   child: Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: _mint,
                       shape: BoxShape.circle,
                     ),
@@ -672,7 +673,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
       ),
       child: Row(
         children: [
-          const Icon(Icons.filter_alt_outlined, color: _mint, size: 16),
+          Icon(Icons.filter_alt_outlined, color: _mint, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -694,7 +695,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
               });
               _animController.forward(from: 0.0);
             },
-            child: const Text(
+            child: Text(
               'Reset',
               style: TextStyle(
                 color: _mint,
@@ -933,18 +934,23 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                _showHoursLineMode
-                    ? 'MONTHLY TRAINING HOURS'
-                    : 'MONTHLY SESSION VOLUME',
-                style: TextStyle(
-                  color: _stone,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.9,
-                  fontFamily: 'Inter',
+              Expanded(
+                child: Text(
+                  _showHoursLineMode
+                      ? 'MONTHLY TRAINING HOURS'
+                      : 'MONTHLY SESSION VOLUME',
+                  style: TextStyle(
+                    color: _stone,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.9,
+                    fontFamily: 'Inter',
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {
                   setState(() {
@@ -958,8 +964,8 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   children: [
                     Text(
                       snap.rangeSubtitle,
-                      style: const TextStyle(
-                        color: Color(0xFF3E8E72),
+                      style: TextStyle(
+                        color: AppColors.accentMint,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'Inter',
@@ -970,7 +976,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                       _showHoursLineMode
                           ? Icons.bar_chart_rounded
                           : Icons.show_chart_rounded,
-                      color: const Color(0xFF3E8E72),
+                      color: AppColors.accentMint,
                       size: 15,
                     ),
                   ],
@@ -992,7 +998,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: _mint,
                       shape: BoxShape.circle,
                     ),
@@ -1490,17 +1496,27 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                             start: DateTime(2026, 4, 1),
                             end: DateTime(2026, 9, 30),
                           ),
-                          builder: (context, child) => Theme(
-                            data: ThemeData.dark().copyWith(
-                              colorScheme: ColorScheme.dark(
-                                primary: _forest,
-                                onPrimary: _offWhite,
-                                surface: _card,
-                                onSurface: _offWhite,
+                          builder: (context, child) {
+                            final isDark = AppSettings.instance.isDark;
+                            final base = isDark
+                                ? ThemeData.dark()
+                                : ThemeData.light();
+                            return Theme(
+                              data: base.copyWith(
+                                colorScheme:
+                                    (isDark
+                                            ? const ColorScheme.dark()
+                                            : const ColorScheme.light())
+                                        .copyWith(
+                                          primary: _forest,
+                                          onPrimary: AppColors.onForestGreen,
+                                          surface: _card,
+                                          onSurface: _offWhite,
+                                        ),
                               ),
-                            ),
-                            child: child!,
-                          ),
+                              child: child!,
+                            );
+                          },
                         );
                         if (picked != null) {
                           const m = [
@@ -1535,7 +1551,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      icon: const UlvenikIcon(UlvenikIcons.calendar,
+                      icon: UlvenikIcon(UlvenikIcons.calendar,
                         color: _mint,
                         size: 18,
                       ),
@@ -1791,7 +1807,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                     ),
                     Text(
                       totalLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _mint,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
@@ -1890,7 +1906,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
           child: LinearProgressIndicator(
             value: (value / total).clamp(0.0, 1.0),
             minHeight: 7,
-            backgroundColor: Colors.white.withValues(alpha: 0.08),
+            backgroundColor: AppColors.surfaceElevated,
             valueColor: AlwaysStoppedAnimation<Color>(barColor),
           ),
         ),
@@ -2090,7 +2106,7 @@ class _MonthlyVolumeChartPainter extends CustomPainter {
   });
 
   static Color get _forest => AppColors.primaryForestGreen;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _stone => AppColors.secondaryTextStoneGrey;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
 
@@ -2107,7 +2123,7 @@ class _MonthlyVolumeChartPainter extends CustomPainter {
         hoursLineMode ? const [0, 12, 24, 36] : const [0, 20, 40, 60];
 
     final gridPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.07)
+      ..color = AppColors.cardBorder
       ..strokeWidth = 1.0;
 
     // Horizontal grid lines + right-aligned Y-axis labels matching Figma

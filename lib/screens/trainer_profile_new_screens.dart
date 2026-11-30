@@ -636,7 +636,7 @@ class _QualificationFormScreenState extends State<QualificationFormScreen> {
                 await _persist(context);
                 if (context.mounted) Navigator.pop(context);
               },
-              child: const Text('Remove Qualification', style: TextStyle(color: Color(0xFFFFB4AB))),
+              child: Text('Remove Qualification', style: TextStyle(color: AppColors.destructiveText)),
             ),
         ]),
       );
@@ -745,7 +745,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                 await _persist(context);
                 if (context.mounted) Navigator.pop(context);
               },
-              child: const Text('Remove Service', style: TextStyle(color: Color(0xFFFFB4AB))),
+              child: Text('Remove Service', style: TextStyle(color: AppColors.destructiveText)),
             ),
         ]),
       );

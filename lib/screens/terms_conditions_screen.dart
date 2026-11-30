@@ -18,7 +18,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _cardBorder => AppColors.cardBorder;
@@ -150,7 +150,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                           color: _forest.withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
+                        child: Text(
                           'REV 4.2',
                           style: TextStyle(
                             color: _mint,
@@ -327,7 +327,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'support@ulvenik.com',
                     style: TextStyle(
                       color: _mint,
@@ -621,7 +621,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                     color: _forest.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
+                  child: Text(
                     'REV 4.2',
                     style: TextStyle(
                       color: _mint,
@@ -915,7 +915,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                   TextSpan(
                     text: 'support@ulvenik.com',
                     recognizer: _terminationEmailRecognizer,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _mint,
                       decoration: TextDecoration.underline,
                       decorationColor: _mint,

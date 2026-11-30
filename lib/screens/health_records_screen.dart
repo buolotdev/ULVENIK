@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import 'add_health_record_screen.dart';
@@ -177,10 +178,10 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0xFF2F5D50), width: 2),
                 image: DecorationImage(
-                  image: NetworkImage(
+                  image: appImageProvider(
                     _selectedDog == 'Koda' 
-                      ? 'https://images.unsplash.com/photo-1601633512349-2e1d09e51f89?q=80&w=2070&auto=format&fit=crop'
-                      : 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?q=80&w=600&auto=format&fit=crop',
+                      ? 'assets/images/photo_viewer_1.jpg'
+                      : 'assets/images/photo_viewer_2.jpg',
                   ),
                   fit: BoxFit.cover,
                 ),
@@ -328,13 +329,17 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
   Widget _buildFilterChips() {
     if (_activeFilters.isEmpty) return const SizedBox.shrink();
     
-    return Row(
-      children: _activeFilters.map((filter) {
-        return Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: _buildFilterChip(filter),
-        );
-      }).toList(),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: _activeFilters.map((filter) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: _buildFilterChip(filter),
+          );
+        }).toList(),
+      ),
     );
   }
 
@@ -458,15 +463,20 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            category,
-                            style: TextStyle(
-                              color: AppColors.secondaryTextStoneGrey,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
+                          Expanded(
+                            child: Text(
+                              category,
+                              style: TextStyle(
+                                color: AppColors.secondaryTextStoneGrey,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
@@ -549,12 +559,12 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
       children: [
         GestureDetector(
           onTap: () => setState(() => _selectedDog = 'Koda'),
-          child: _buildAvatarCircle('Koda', 'https://images.unsplash.com/photo-1601633512349-2e1d09e51f89?q=80&w=2070&auto=format&fit=crop', _selectedDog == 'Koda'),
+          child: _buildAvatarCircle('Koda', 'assets/images/calendar_dog_thumb.jpg', _selectedDog == 'Koda'),
         ),
         const SizedBox(width: 16),
         GestureDetector(
           onTap: () => setState(() => _selectedDog = 'Finn'),
-          child: _buildAvatarCircle('Finn', 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?q=80&w=600&auto=format&fit=crop', _selectedDog == 'Finn'),
+          child: _buildAvatarCircle('Finn', 'assets/images/calendar_hero_banner.jpg', _selectedDog == 'Finn'),
         ),
       ],
     );
@@ -578,7 +588,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               image: DecorationImage(
-                image: NetworkImage(imgUrl),
+                image: appImageProvider(imgUrl),
                 fit: BoxFit.cover,
                 colorFilter: isSelected ? null : ColorFilter.mode(Colors.black.withValues(alpha: 0.5), BlendMode.darken),
               ),

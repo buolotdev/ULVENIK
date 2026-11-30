@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
@@ -67,21 +68,21 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBMPYlFQQqz_r79g0Wem9n6WSLYdImlrRmp8S988qp8pBCRqlp7T3j09IiZExN-08n1f4UP_umB94sEL9AL4OgF-dweKUwWwd4G7nU1r9pGJEzR7eKrikx9G95Uyd81QiyAyVRMWyqPeb7h9RSPB8sX-qCKP-uKsTQaMjXX-_8vsOLoLRtSll6HISzuI2G-pXcmI68tALgUS-721QycVbycEEAYp8UGaNAvzxKWVazA2OHKMwkRG5M',
+          'assets/images/photo_viewer_1.jpg',
     ),
     DogProfile(
       name: 'Koda',
       breed: 'Belgian Malinois',
       age: '3y 2m',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBr_VJmHZE56JGN_MKaqBxjql_dWzuwgd8_u7Cg5v9emxxzrLMd-q0uEzNPLRnTDRLSDSwlvg4a3B7iJHZ_psMLbCo7pBzYvh7LnaDIVWSm1xzp1ljVksHA-ede6cZVj-m6PZTvIBKrHdQgQE0ZCp5mGDk5Rgdd8sdlA3dqATiv6-qLDU87fDK7J5hc2qlShDZnoXO0eijdi2H5k4mtTE9vjlwdVZKXZATLtdF05mZoU8fFSi_XYig',
+          'assets/images/photo_viewer_2.jpg',
     ),
     DogProfile(
       name: 'Luna',
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
     ),
   ];
   DogProfile get _dog => _dogs[_dogIndex];
@@ -299,7 +300,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: child,
     );
@@ -337,10 +338,10 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: _forest,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: ClipOval(
-        child: Image.network(
+        child: appImage(
           url,
           width: size,
           height: size,
@@ -379,10 +380,9 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            InkWell(
-              onTap: () => setState(() => _filter = 'Active Issues'),
-              child: SizedBox(
-                width: (MediaQuery.of(context).size.width - 40 - 32) / 2,
+            Expanded(
+              child: InkWell(
+                onTap: () => setState(() => _filter = 'Active Issues'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -456,7 +456,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                 decoration: BoxDecoration(
                   color: sel ? _forest : Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: sel ? _forest : Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(color: sel ? _forest : AppColors.cardBorder),
                 ),
                 child: Text(f,
                     style: TextStyle(
@@ -477,7 +477,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Row(
         children: [
@@ -524,7 +524,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
       decoration: BoxDecoration(
         color: isIssue ? _red.withValues(alpha: 0.2) : Colors.transparent,
         borderRadius: BorderRadius.circular(4),
-        border: isIssue ? null : Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: isIssue ? null : Border.all(color: AppColors.cardBorder),
       ),
       child: Text(label,
           style: TextStyle(
@@ -566,7 +566,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
           Container(
             padding: const EdgeInsets.only(top: 12),
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+              border: Border(top: BorderSide(color: AppColors.cardBorder)),
             ),
             child: _recordFooter(r, isIssue),
           ),
@@ -582,7 +582,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: isIssue
             ? IntrinsicHeight(
@@ -682,7 +682,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                       decoration: BoxDecoration(
                         color: done ? _forest.withValues(alpha: 0.25) : Colors.transparent,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: done ? _forest : Colors.white.withValues(alpha: 0.1)),
+                        border: Border.all(color: done ? _forest : AppColors.cardBorder),
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         if (done) const Padding(
@@ -764,7 +764,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.cardsCarbon,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: const Icon(Icons.sentiment_satisfied_alt_outlined, color: _mint, size: 44),
             ),
@@ -840,7 +840,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
           decoration: BoxDecoration(
             color: AppColors.backgroundObsidian,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: TextField(
             controller: c,
@@ -869,7 +869,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
         decoration: BoxDecoration(
           color: sel ? (color ?? _forest) : AppColors.backgroundObsidian,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: sel ? (color ?? _forest) : Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: sel ? (color ?? _forest) : AppColors.cardBorder),
         ),
         child: Text(label,
             style: TextStyle(
@@ -1170,7 +1170,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                       decoration: BoxDecoration(
                         color: sel ? _forest.withValues(alpha: 0.25) : AppColors.backgroundObsidian,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: sel ? _forest : Colors.white.withValues(alpha: 0.06)),
+                        border: Border.all(color: sel ? _forest : AppColors.cardBorder),
                       ),
                       child: Row(children: [
                         _avatar(d.avatarUrl, 38),

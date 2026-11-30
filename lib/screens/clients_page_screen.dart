@@ -20,14 +20,14 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
   static Color get _bg => AppColors.backgroundObsidian; // #121212
   static Color get _cardBg => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _sage = Color(0xFFB6CCB5);
   static Color get _sageIcon => AppColors.secondarySage; // #7A8F7A
   static Color get _alpineBlue => AppColors.infoAlpineBlue; // #5D8FAF
   static Color get _gold => AppColors.favouriteGold; // #B8920A
   static const Color _terracotta = Color(0xFF8D504A);
-  static const Color _charcoalEdit = Color(0xFF323533);
-  static const Color _inactivePillBg = Color(0xFF272B29);
+  static Color get _charcoalEdit => AppColors.surfaceElevated;
+  static Color get _inactivePillBg => AppColors.surfaceElevated;
   static Color get _textPrimary => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey; // #A7B0AB
   static Color get _border => AppColors.cardBorder;
@@ -291,7 +291,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
@@ -317,7 +317,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                             });
                             setModalState(() {});
                           },
-                          child: const Text(
+                          child: Text(
                             'Reset All',
                             style: TextStyle(
                               color: _mint,
@@ -337,7 +337,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                         return FilterChip(
                           selected: active,
                           showCheckmark: false,
-                          backgroundColor: const Color(0xFF212629),
+                          backgroundColor: AppColors.surfaceElevated,
                           selectedColor: _forest.withValues(alpha: 0.24),
                           side: BorderSide(
                             color: active ? _forest : _border,
@@ -436,7 +436,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -470,7 +470,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                       ),
                     ),
                     trailing: selected
-                        ? const Icon(Icons.check_rounded,
+                        ? Icon(Icons.check_rounded,
                             color: _mint, size: 20)
                         : null,
                   );
@@ -502,7 +502,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -520,7 +520,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const UlvenikIcon(UlvenikIcons.edit, color: _mint),
+                  leading: UlvenikIcon(UlvenikIcons.edit, color: _mint),
                   title: Text(
                     'Edit Client Details',
                     style: TextStyle(color: _textPrimary),
@@ -861,7 +861,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   ),
                   if (active) ...[
                     const SizedBox(width: 6),
-                    const Icon(Icons.close_rounded,
+                    Icon(Icons.close_rounded,
                       color: _mint,
                       size: 13,
                     ),
@@ -879,15 +879,20 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          '$count ${count == 1 ? 'Client' : 'Clients'}',
-          style: TextStyle(
-            color: _textSecondary,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            fontFamily: 'Inter',
+        Expanded(
+          child: Text(
+            '$count ${count == 1 ? 'Client' : 'Clients'}',
+            style: TextStyle(
+              color: _textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Inter',
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: _showSortBottomSheet,
           behavior: HitTestBehavior.opaque,
@@ -964,7 +969,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                     bg: _terracotta,
                     icon: Icons.archive_outlined,
                     label: client.status == 'Archived' ? 'RESTORE' : 'ARCHIVE',
-                    fg: _textPrimary,
+                    fg: AppColors.onForestGreen,
                     onTap: () => _toggleArchiveClient(client),
                   ),
                 ],
@@ -1074,8 +1079,8 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                         height: 48,
                         decoration: BoxDecoration(
                           color: isInactive
-                              ? const Color(0xFF15191C)
-                              : const Color(0xFF1F2F29),
+                              ? AppColors.surfaceElevated
+                              : _forest.withValues(alpha: 0.16),
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isInactive
@@ -1091,7 +1096,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                               )
                             : Text(
                                 client.initials,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: _mint,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -1107,7 +1112,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                             width: 18,
                             height: 18,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF232826),
+                              color: AppColors.surfaceElevated,
                               shape: BoxShape.circle,
                               border: Border.all(color: _border),
                             ),
@@ -1284,11 +1289,11 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4.5),
         decoration: BoxDecoration(
-          color: const Color(0xFF223524),
+          color: _forest.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: _forest.withValues(alpha: 0.7)),
         ),
-        child: const Text(
+        child: Text(
           'ACTIVE',
           style: TextStyle(
             color: _mint,
@@ -1341,10 +1346,10 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          const Text(
+          Text(
             'SESSION TODAY',
             style: TextStyle(
-              color: Color(0xFF8BB8D6),
+              color: _alpineBlue,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
@@ -1364,10 +1369,10 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: _terracotta.withValues(alpha: 0.65)),
       ),
-      child: const Text(
+      child: Text(
         'HOMEWORK DUE',
         style: TextStyle(
-          color: Color(0xFFE5B5AF),
+          color: AppColors.destructiveText,
           fontSize: 10,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.5,
@@ -1381,16 +1386,21 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          'DIRECTORY REFERENCE (EMPTY STATE)',
-          style: TextStyle(
-            color: _textSecondary,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.85,
-            fontFamily: 'Inter',
+        Expanded(
+          child: Text(
+            'DIRECTORY REFERENCE (EMPTY STATE)',
+            style: TextStyle(
+              color: _textSecondary,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.85,
+              fontFamily: 'Inter',
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
+        const SizedBox(width: 8),
         Text(
           'SPEC PREVIEW',
           style: TextStyle(
@@ -1431,7 +1441,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF212628),
+                    color: AppColors.surfaceElevated,
                     shape: BoxShape.circle,
                     border: Border.all(color: _border),
                   ),

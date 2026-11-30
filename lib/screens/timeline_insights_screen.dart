@@ -13,13 +13,13 @@ import 'training_screen.dart';
 import 'record_session_screen.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
-const Color _obsidian = Color(0xFF121212);
-const Color _carbon = Color(0xFF1C1C1C);
-const Color _cardBorder = Color(0x14FFFFFF);
+Color get _obsidian => AppColors.backgroundObsidian;
+Color get _carbon => AppColors.cardsCarbon;
+Color get _cardBorder => AppColors.cardBorder;
 const Color _forest = Color(0xFF2F5D50);
-const Color _mint = Color(0xFFAAE9D0);
-const Color _offWhite = Color(0xFFF5F6F2);
-const Color _stoneGrey = Color(0xFFA7B0AB);
+Color get _mint => AppColors.accentMint;
+Color get _offWhite => AppColors.primaryTextOffWhite;
+Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
 
 // Category Colors
 const Color _catTraining = Color(0xFF5D8FAF); // Alpine Blue
@@ -158,7 +158,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
 
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   color: _offWhite,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -168,7 +168,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: const TextStyle(color: _stoneGrey, fontSize: 13, fontFamily: 'Inter'),
+                style: TextStyle(color: _stoneGrey, fontSize: 13, fontFamily: 'Inter'),
               ),
               const SizedBox(height: 18),
 
@@ -177,14 +177,14 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF131618),
+                  color: AppColors.surfaceElevated,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: _cardBorder),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'CURRENT VALUE',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -208,7 +208,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               const SizedBox(height: 20),
 
               // Animated Trend Chart
-              const Text(
+              Text(
                 '6-MONTH TREND ANALYSIS',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -239,7 +239,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Text(
                                   months[idx],
-                                  style: const TextStyle(color: _stoneGrey, fontSize: 10),
+                                  style: TextStyle(color: _stoneGrey, fontSize: 10),
                                 ),
                               );
                             }
@@ -285,7 +285,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Close', style: TextStyle(color: _offWhite)),
+                  child: Text('Close', style: TextStyle(color: _offWhite)),
                 ),
               ),
             ],
@@ -324,7 +324,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'FILTER INSIGHT CATEGORIES',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -377,7 +377,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                           });
                           Navigator.pop(ctx);
                         },
-                        child: const Text('Apply Filter', style: TextStyle(color: _offWhite)),
+                        child: Text('Apply Filter', style: TextStyle(color: _offWhite)),
                       ),
                     ),
                   ],
@@ -404,7 +404,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? _forest : const Color(0xFF242A2E),
+          color: isSelected ? _forest : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: isSelected ? _mint : _cardBorder),
         ),
@@ -448,7 +448,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
       elevation: 0,
       centerTitle: true,
       leading: IconButton(
-        icon: const UlvenikIcon(UlvenikIcons.back, color: _offWhite),
+        icon: UlvenikIcon(UlvenikIcons.back, color: _offWhite),
         onPressed: () {
           if (Navigator.canPop(context)) {
             Navigator.pop(context);
@@ -460,7 +460,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           }
         },
       ),
-      title: const Text(
+      title: Text(
         'Timeline Insights',
         style: TextStyle(
           color: _offWhite,
@@ -489,7 +489,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 child: Container(
                   width: 7,
                   height: 7,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: _mint,
                     shape: BoxShape.circle,
                   ),
@@ -509,11 +509,11 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           },
         ),
         PopupMenuButton<String>(
-          icon: const UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey),
+          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey),
           color: _carbon,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: Color(0xFF272B29)),
+            side: BorderSide(color: AppColors.cardBorder),
           ),
           onSelected: (val) {
             if (val == 'toggle') {
@@ -555,7 +555,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   const SizedBox(width: 10),
                   Text(
                     _isEmptyState ? 'Switch to Populated' : 'Switch to Empty State',
-                    style: const TextStyle(color: _offWhite, fontSize: 13),
+                    style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
                 ],
               ),
@@ -564,14 +564,14 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               value: 'dog',
               child: Row(
                 children: [
-                  const UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 18),
+                  UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 18),
                   const SizedBox(width: 10),
                   Text('Switch Dog ($_selectedDog)',
-                      style: const TextStyle(color: _offWhite, fontSize: 13)),
+                      style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'refresh',
               child: Row(
                 children: [
@@ -581,7 +581,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'export',
               child: Row(
                 children: [
@@ -592,7 +592,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               ),
             ),
             const PopupMenuDivider(height: 1),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'stats',
               child: Row(
                 children: [
@@ -602,7 +602,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'settings',
               child: Row(
                 children: [
@@ -636,7 +636,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       color: _carbon,
                       border: Border.all(color: _cardBorder),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Icon(Icons.lightbulb_outline,
                         size: 48,
                         color: _stoneGrey,
@@ -644,7 +644,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     ),
                   ),
                   const SizedBox(height: 28),
-                  const Text(
+                  Text(
                     'Not Enough Timeline Data',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -655,7 +655,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Add more records to your Timeline and insights will be generated automatically.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -685,7 +685,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                           ),
                         );
                       },
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
@@ -711,9 +711,9 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
 
         // Bottom Action Bar for Empty State
         Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: _obsidian,
-            border: Border(top: BorderSide(color: Color(0x1AFFFFFF), width: 1)),
+            border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1)),
           ),
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
@@ -738,7 +738,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   ),
                 ),
               ),
-              Container(width: 1, height: 20, color: const Color(0x1AFFFFFF)),
+              Container(width: 1, height: 20, color: AppColors.cardBorder),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
@@ -808,17 +808,17 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
         children: [
           Row(
             children: [
-              const Icon(Icons.filter_alt, color: _mint, size: 16),
+              Icon(Icons.filter_alt, color: _mint, size: 16),
               const SizedBox(width: 8),
               Text(
                 'Filtered by: $_selectedCategoryFilter',
-                style: const TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ],
           ),
           InkWell(
             onTap: () => setState(() => _selectedCategoryFilter = null),
-            child: const Row(
+            child: Row(
               children: [
                 Text('Clear Filter', style: TextStyle(color: _mint, fontSize: 12, fontWeight: FontWeight.w600)),
                 SizedBox(width: 4),
@@ -849,7 +849,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       '24',
                       style: TextStyle(
                         color: _offWhite,
@@ -859,7 +859,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'ACTIVE\nINSIGHTS',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -881,7 +881,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       child: Text(
                         _isRefreshing ? 'Updating...' : 'Just Now',
                         maxLines: 1,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _offWhite,
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -890,7 +890,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'LAST\nUPDATED',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -906,7 +906,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       '3 Years',
                       style: TextStyle(
                         color: _offWhite,
@@ -916,7 +916,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'PERIOD\nANALYSED',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -932,7 +932,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           ),
 
           const SizedBox(height: 14),
-          const Divider(color: Color(0x14FFFFFF), height: 1),
+          Divider(color: AppColors.cardBorder, height: 1),
           const SizedBox(height: 12),
 
           // Bottom refresh row
@@ -942,13 +942,13 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.lightbulb_outline, color: _stoneGrey, size: 14),
+                    Icon(Icons.lightbulb_outline, color: _stoneGrey, size: 14),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         'Insights for $_selectedDog • Updates automatically',
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: _stoneGrey, fontSize: 11),
+                        style: TextStyle(color: _stoneGrey, fontSize: 11),
                       ),
                     ),
                   ],
@@ -960,14 +960,14 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _isRefreshing
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 12,
                             height: 12,
                             child: CircularProgressIndicator(strokeWidth: 2, color: _mint),
                           )
-                        : const Icon(Icons.refresh, color: _mint, size: 14),
+                        : Icon(Icons.refresh, color: _mint, size: 14),
                     const SizedBox(width: 4),
-                    const Text(
+                    Text(
                       'Refresh',
                       style: TextStyle(color: _mint, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
@@ -998,7 +998,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'RECENTLY DISCOVERED',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1010,7 +1010,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFF2E2A15),
+                color: _catGoals.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: _catGoals.withValues(alpha: 0.4)),
               ),
@@ -1116,7 +1116,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF362E12),
+                        color: _catGoals.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: const Text(
@@ -1140,7 +1140,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     Expanded(
                       child: Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _offWhite,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -1154,7 +1154,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       children: [
                         Text(
                           metricVal,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _offWhite,
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
@@ -1163,7 +1163,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                         ),
                         Text(
                           metricLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _stoneGrey,
                             fontSize: 11,
                             fontFamily: 'Inter',
@@ -1175,7 +1175,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 ),
 
                 const SizedBox(height: 14),
-                const Divider(color: Color(0x14FFFFFF), height: 1),
+                Divider(color: AppColors.cardBorder, height: 1),
                 const SizedBox(height: 10),
 
                 // Footer row
@@ -1186,10 +1186,10 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       child: Text(
                         detailText,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: _stoneGrey, fontSize: 12),
+                        style: TextStyle(color: _stoneGrey, fontSize: 12),
                       ),
                     ),
-                    const UlvenikIcon(UlvenikIcons.details, color: _stoneGrey, size: 12),
+                    UlvenikIcon(UlvenikIcons.details, color: _stoneGrey, size: 12),
                   ],
                 ),
               ],
@@ -1203,10 +1203,10 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
   Widget _buildFilterExportRow() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          top: BorderSide(color: Color(0x14FFFFFF)),
-          bottom: BorderSide(color: Color(0x14FFFFFF)),
+          top: BorderSide(color: AppColors.cardBorder),
+          bottom: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(
@@ -1214,7 +1214,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           Expanded(
             child: InkWell(
               onTap: _showFilterModal,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1227,7 +1227,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               ),
             ),
           ),
-          Container(width: 1, height: 20, color: const Color(0x14FFFFFF)),
+          Container(width: 1, height: 20, color: AppColors.cardBorder),
           Expanded(
             child: InkWell(
               onTap: () {
@@ -1236,7 +1236,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   MaterialPageRoute(builder: (_) => const TimelineExportScreen()),
                 );
               },
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1266,7 +1266,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'INSIGHT CATEGORIES',
           style: TextStyle(
             color: _stoneGrey,
@@ -1582,25 +1582,29 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   const SizedBox(width: 8),
                   UlvenikIcon.fromMaterial(icon, color: _offWhite, size: 18),
                   const SizedBox(width: 10),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: _offWhite,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _offWhite,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Inter',
+                      ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF242A2E),
+                      color: AppColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       '$insightCount insights',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _stoneGrey,
                         fontSize: 11,
                         fontFamily: 'Inter',
@@ -1612,7 +1616,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     turns: isExpanded ? 0.5 : 0.0,
                     duration: const Duration(milliseconds: 260),
                     curve: Curves.easeInOutCubic,
-                    child: const Icon(Icons.keyboard_arrow_down,
+                    child: Icon(Icons.keyboard_arrow_down,
                       color: _stoneGrey,
                       size: 18,
                     ),
@@ -1627,7 +1631,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
             firstChild: const SizedBox.shrink(),
             secondChild: Column(
               children: [
-                const Divider(color: Color(0x14FFFFFF), height: 1),
+                Divider(color: AppColors.cardBorder, height: 1),
                 ...items,
               ],
             ),
@@ -1671,7 +1675,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _offWhite,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -1681,7 +1685,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _stoneGrey,
                       fontSize: 11,
                       fontFamily: 'Inter',
@@ -1694,7 +1698,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               children: [
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _offWhite,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -1702,7 +1706,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   ),
                 ),
                 const SizedBox(width: 4),
-                const UlvenikIcon(UlvenikIcons.details, color: _stoneGrey, size: 16),
+                UlvenikIcon(UlvenikIcons.details, color: _stoneGrey, size: 16),
               ],
             ),
           ],
@@ -1713,10 +1717,10 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
 
   Widget _buildBottomNav() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: _obsidian,
         border: Border(
-          top: BorderSide(color: Color(0x14FFFFFF), width: 1),
+          top: BorderSide(color: AppColors.cardBorder, width: 1),
         ),
       ),
       child: SafeArea(

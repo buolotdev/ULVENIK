@@ -48,11 +48,11 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
   static Color get _bg => AppColors.backgroundObsidian; // #121212
   static Color get _cardBg => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _greenAccent = Color(0xFF479A7B);
-  static const Color _mintBright = Color(0xFFB1F0D6);
+  static Color get _greenAccent => AppColors.primaryForestGreen;
+  static Color get _mintBright => AppColors.accentMint;
   static Color get _sage => AppColors.secondarySage; // #7A8F7A
   static Color get _alpineBlue => AppColors.infoAlpineBlue; // #5D8FAF
-  static const Color _destructiveText = Color(0xFFA84C4C);
+  static Color get _destructiveText => AppColors.destructiveText;
   static Color get _textPrimary => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey; // #A7B0AB
   static Color get _border => AppColors.cardBorder;
@@ -173,7 +173,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -271,7 +271,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
         labelText: label,
         labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
         filled: true,
-        fillColor: const Color(0xFF22272A),
+        fillColor: AppColors.surfaceElevated,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         border: OutlineInputBorder(
@@ -387,7 +387,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
         fit: StackFit.expand,
         children: [
           CustomPaint(
-            painter: _HeroDogForestPainter(),
+            painter: _HeroDogForestPainter(bgColor: _bg),
           ),
           SafeArea(
             bottom: false,
@@ -590,14 +590,14 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
               );
             },
             style: OutlinedButton.styleFrom(
-              backgroundColor: const Color(0xFF121618),
+              backgroundColor: _cardBg,
               foregroundColor: _textPrimary,
               side: BorderSide(color: _forest.withValues(alpha: 0.65)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            icon: const UlvenikIcon(UlvenikIcons.exercises,
+            icon: UlvenikIcon(UlvenikIcons.exercises,
               color: _greenAccent,
               size: 17,
             ),
@@ -723,7 +723,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   '12 Days Active \u{1F525}',
                   style: TextStyle(
                     color: _greenAccent,
@@ -1100,7 +1100,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       decoration: BoxDecoration(
                         color: item.$2
                             ? _forest.withValues(alpha: 0.20)
-                            : const Color(0xFF22272A),
+                            : AppColors.surfaceElevated,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: UlvenikIcon.fromMaterial(
@@ -1251,7 +1251,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                               width: double.infinity,
                               child: Stack(
                                 children: [
-                                  Container(color: const Color(0xFF262D30)),
+                                  Container(color: AppColors.surfaceElevated),
                                   FractionallySizedBox(
                                     widthFactor: animatedRatio,
                                     child: Container(
@@ -1574,7 +1574,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(color: _forest.withValues(alpha: 0.4)),
                                 ),
-                                child: const UlvenikIcon(UlvenikIcons.health,
+                                child: UlvenikIcon(UlvenikIcons.health,
                                   color: _mintBright,
                                   size: 22,
                                 ),
@@ -1605,7 +1605,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                             ],
                           ),
                           IconButton(
-                            icon: const UlvenikIcon(UlvenikIcons.edit, color: _mintBright),
+                            icon: UlvenikIcon(UlvenikIcons.edit, color: _mintBright),
                             tooltip: 'Edit Safety Information',
                             onPressed: () {
                               Navigator.pop(ctx);
@@ -1701,8 +1701,8 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                             Navigator.pop(ctx);
                             _openEditHealthSafetySheet();
                           },
-                          icon: const UlvenikIcon(UlvenikIcons.edit, color: _mintBright, size: 18),
-                          label: const Text(
+                          icon: UlvenikIcon(UlvenikIcons.edit, color: _mintBright, size: 18),
+                          label: Text(
                             'Edit Health & Safety Notes',
                             style: TextStyle(
                               color: _mintBright,
@@ -2108,7 +2108,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       decoration: BoxDecoration(
                         color: active
                             ? _forest.withValues(alpha: 0.18)
-                            : const Color(0xFF22272A),
+                            : AppColors.surfaceElevated,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: active ? _forest : _border,
@@ -2142,7 +2142,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF151C20),
+                  color: _alpineBlue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: _alpineBlue.withValues(alpha: 0.28),
@@ -2241,7 +2241,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
               width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
+                color: AppColors.cardBorder,
                 borderRadius: BorderRadius.circular(99),
               ),
             ),
@@ -2354,9 +2354,9 @@ class _HeroTagChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFF181D20),
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Text(
         label,
@@ -2373,6 +2373,10 @@ class _HeroTagChip extends StatelessWidget {
 }
 
 class _HeroDogForestPainter extends CustomPainter {
+  final Color bgColor;
+
+  const _HeroDogForestPainter({required this.bgColor});
+
   @override
   void paint(Canvas canvas, Size size) {
     final sky = Paint()
@@ -2502,8 +2506,8 @@ class _HeroDogForestPainter extends CustomPainter {
         end: Alignment.bottomCenter,
         colors: [
           Colors.transparent,
-          const Color(0xFF121212).withValues(alpha: 0.78),
-          const Color(0xFF121212),
+          bgColor.withValues(alpha: 0.78),
+          bgColor,
         ],
         stops: const [0.42, 0.72, 0.96],
       ).createShader(Offset.zero & size);
@@ -2511,7 +2515,8 @@ class _HeroDogForestPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _HeroDogForestPainter oldDelegate) =>
+      oldDelegate.bgColor != bgColor;
 }
 
 class _VideoScenePainter extends CustomPainter {

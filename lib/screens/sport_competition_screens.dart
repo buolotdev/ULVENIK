@@ -243,8 +243,8 @@ class CompetitionDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-                        title: const Text('Delete Competition', style: TextStyle(color: Color(0xFFFFB4AB))),
+                        leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+                        title: Text('Delete Competition', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () async {
                           Navigator.pop(ctx);
                           final ok = await confirmDelete(context,
@@ -476,7 +476,7 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
           if (_sportError != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_sportError!, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+              child: Text(_sportError!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
           const FieldLabel('Competition Date', required: true),
           DateField(

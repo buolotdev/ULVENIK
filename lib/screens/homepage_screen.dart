@@ -1,6 +1,7 @@
 import 'home_widgets.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../data/sample_data.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
@@ -280,14 +281,178 @@ class _HomepageScreenState extends State<HomepageScreen> {
                   subtitle: opt.$3,
                   onTap: () {
                     Navigator.pop(ctx);
-                    _push(GlobalCalendarScreen(hasSportPack: widget.hasSportPack));
+                    _openScheduleEntrySheet(
+                      opt.$2 == 'Custom Reminder' ? 'Reminder' : opt.$2,
+                    );
                   },
                 ),
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _push(GlobalCalendarScreen(hasSportPack: widget.hasSportPack));
+                  },
+                  child: Text(
+                    'Open Full Calendar',
+                    style: TextStyle(color: AppColors.accentMint, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  void _openScheduleEntrySheet(String defaultCategory) {
+    final titleCtrl = TextEditingController();
+    final dogs = [for (final d in SampleData.dogs) d.name];
+    String? selectedDog = dogs.isNotEmpty ? dogs.first : null;
+    DateTime pickedDate = _today.add(const Duration(days: 1));
+    TimeOfDay pickedTime = const TimeOfDay(hour: 9, minute: 0);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 12, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _SheetHandle(),
+                Text('Schedule $defaultCategory',
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: titleCtrl,
+                  autofocus: true,
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+                  decoration: InputDecoration(
+                    hintText: defaultCategory == 'Reminder'
+                        ? 'e.g. Book annual check-up'
+                        : 'e.g. Heelwork in distractions',
+                    hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                    filled: true,
+                    fillColor: AppColors.backgroundObsidian,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: AppColors.cardBorder),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: AppColors.cardBorder),
+                    ),
+                  ),
+                ),
+                if (dogs.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final d in dogs)
+                        ChoiceChip(
+                          label: Text(d),
+                          selected: selectedDog == d,
+                          showCheckmark: false,
+                          onSelected: (_) => setSheet(() => selectedDog = d),
+                          backgroundColor: AppColors.backgroundObsidian,
+                          selectedColor: AppColors.primaryForestGreen,
+                          labelStyle: TextStyle(
+                            color: selectedDog == d ? AppColors.onForestGreen : AppColors.secondaryTextStoneGrey,
+                            fontSize: 12.5,
+                          ),
+                          side: BorderSide(color: AppColors.cardBorder),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final d = await showDatePicker(
+                            context: ctx,
+                            initialDate: pickedDate,
+                            firstDate: _today,
+                            lastDate: _today.add(const Duration(days: 365 * 2)),
+                          );
+                          if (d != null) setSheet(() => pickedDate = d);
+                        },
+                        icon: const Icon(Icons.calendar_today_outlined, size: 16),
+                        label: Text('${pickedDate.day} ${_months[pickedDate.month - 1]}'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primaryTextOffWhite,
+                          side: BorderSide(color: AppColors.cardBorder),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final t = await showTimePicker(context: ctx, initialTime: pickedTime);
+                          if (t != null) setSheet(() => pickedTime = t);
+                        },
+                        icon: const Icon(Icons.access_time, size: 16),
+                        label: Text('${_two(pickedTime.hour)}:${_two(pickedTime.minute)}'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primaryTextOffWhite,
+                          side: BorderSide(color: AppColors.cardBorder),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    final title = titleCtrl.text.trim().isEmpty
+                        ? (defaultCategory == 'Reminder' ? 'Custom Reminder' : '$defaultCategory Session')
+                        : titleCtrl.text.trim();
+                    final when = DateTime(
+                      pickedDate.year,
+                      pickedDate.month,
+                      pickedDate.day,
+                      pickedTime.hour,
+                      pickedTime.minute,
+                    );
+                    setState(() {
+                      _hasData = true;
+                      _upcoming.add(_UpcomingItem(
+                        title: title,
+                        category: defaultCategory,
+                        dog: selectedDog,
+                        when: when,
+                      ));
+                      _upcoming.sort((a, b) => a.when.compareTo(b.when));
+                    });
+                    Navigator.pop(ctx);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryForestGreen,
+                    foregroundColor: AppColors.onForestGreen,
+                    minimumSize: const Size(double.infinity, 46),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const Text('Save to Schedule', style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ).whenComplete(titleCtrl.dispose);
   }
 
   // ── Build ───────────────────────────────────────────────────────────────

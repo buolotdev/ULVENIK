@@ -125,13 +125,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                     child: Container(
                       width: 44,
                       height: 44,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF1E2328),
+                      decoration: BoxDecoration(
+                        color: AppColors.cardsCarbon,
                         shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.cardBorder),
                       ),
                       alignment: Alignment.center,
                       child: UlvenikIcon(UlvenikIcons.back,
-                        color: AppColors.secondaryTextStoneGrey,
+                        color: AppColors.primaryTextOffWhite,
                         size: 20,
                       ),
                     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/health_ui.dart';
@@ -63,7 +64,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
   static const _error = Color(0xFFFFB4AB);
   static const _amber = Color(0xFFF59E0B);
 
-  static final _hairlineBorder = Border.all(color: Colors.white.withValues(alpha: 0.08));
+  static final _hairlineBorder = Border.all(color: AppColors.cardBorder);
 
   late bool _isEmpty;
   late AnimationController _chartAnimController;
@@ -76,7 +77,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
       breed: 'Belgian Malinois',
       age: '3yr',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuCEEEZqYjnCtyUkkdWFmJD5gjvME_CawWVeC4M8yr3BJHy2pLiY3DrKJnnN4Zj1pW7LTRhRC6tWVlizBZ12z_bZp-gDBmeQ2PuDaOqDosZRxZ6U-nNipgYyvAVBbPYXn0vXvpZc6snv4amyKsgr8upqHDjMfTrO2Rcc5rQWZFywvb_jsZUlIs1plG1tmoIUhKi9niSiK2KAJG2PVpUxFTRskaWF3-D7BB12aCEwhM1NN_dbIyortMQ',
+          'assets/images/photo_viewer_1.jpg',
       hasData: true,
     ),
     DashboardDogProfile(
@@ -84,7 +85,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDA43LSpqLueVgbV65C1BaUj8KmxU2uKYKkeOe869GPR6xGf7rZKXYqunE1wBNA3oSCOAA6IO77wsbLpg7BoDxBt6fbKNFh7r3Rn3RouJQxRp8-Hq_3F4IODz3kTbyfHFv6A--BsaKYHIF3RBVJYYuof7iNi_Hdc1xgK3cictN40i8cC7BjM-6V0mkqZI8G1GrUnzmduUQqWjvoRs4b0QiEbgtMpLPEF96BWQuexFVl7uRcedhssAc',
+          'assets/images/photo_viewer_2.jpg',
       hasData: true,
     ),
     DashboardDogProfile(
@@ -92,7 +93,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
       breed: 'Working Malinois',
       age: '3 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
       hasData: false,
     ),
   ];
@@ -184,7 +185,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                   ),
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundImage: NetworkImage(d.avatarUrl),
+                      backgroundImage: appImageProvider(d.avatarUrl),
                       radius: 20,
                     ),
                     title: Text(
@@ -205,7 +206,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                             : Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.05),
+                                  color: AppColors.cardBorder,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text('No Records', style: TextStyle(color: _muted, fontSize: 10)),
@@ -511,7 +512,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                 shape: BoxShape.circle,
                 border: _hairlineBorder,
                 image: DecorationImage(
-                  image: NetworkImage(_dog.avatarUrl),
+                  image: appImageProvider(_dog.avatarUrl),
                   fit: BoxFit.cover,
                 ),
               ),
@@ -625,7 +626,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
               ),
             ],
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
           Row(
             children: [
               Expanded(
@@ -649,7 +650,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
               ),
             ],
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
           Row(
             children: [
               Expanded(
@@ -844,7 +845,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                       drawVerticalLine: false,
                       horizontalInterval: isWeight ? 1.0 : 10.0,
                       getDrawingHorizontalLine: (_) => FlLine(
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: AppColors.cardBorder,
                         strokeWidth: 1,
                       ),
                     ),
@@ -990,7 +991,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                   ),
                 ),
                 if (!_dismissedFollowUp || !_dismissedMedicationAlert || !_dismissedWeightCheckAlert)
-                  Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+                  Divider(height: 1, color: AppColors.cardBorder),
               ],
               if (!_dismissedFollowUp) ...[
                 _buildAlertItem(
@@ -1007,7 +1008,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                   ),
                 ),
                 if (!_dismissedMedicationAlert || !_dismissedWeightCheckAlert)
-                  Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+                  Divider(height: 1, color: AppColors.cardBorder),
               ],
               if (!_dismissedMedicationAlert) ...[
                 _buildAlertItem(
@@ -1024,7 +1025,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                   ),
                 ),
                 if (!_dismissedWeightCheckAlert)
-                  Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+                  Divider(height: 1, color: AppColors.cardBorder),
               ],
               if (!_dismissedWeightCheckAlert)
                 _buildAlertItem(
@@ -1369,7 +1370,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
       decoration: BoxDecoration(
         color: _carbon,
         border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+          top: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(

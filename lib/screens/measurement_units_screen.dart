@@ -411,7 +411,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
@@ -607,7 +607,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF1D201F),
+              color: AppColors.surfaceElevated,
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
@@ -647,9 +647,9 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: AppColors.surfaceElevated,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Text(
               _systemBadge,
@@ -715,7 +715,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
         height: 92,
         padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF15241F) : AppColors.cardsCarbon,
+          color: isSelected ? AppColors.primaryForestGreen.withValues(alpha: 0.14) : AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected
@@ -884,7 +884,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.025),
+        color: AppColors.surfaceElevated,
         border: Border(
           top: BorderSide(color: AppColors.cardBorder, width: 1),
           bottom: BorderSide(color: AppColors.cardBorder, width: 1),
@@ -1062,7 +1062,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: const Color(0xFF1D201F),
+          color: AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.cardBorder, width: 1),
         ),
@@ -1112,9 +1112,9 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: _hasPendingChanges
                 ? AppColors.primaryForestGreen
-                : const Color(0xFF1A332B),
+                : AppColors.surfaceElevated,
             foregroundColor: _hasPendingChanges
-                ? AppColors.primaryTextOffWhite
+                ? AppColors.onForestGreen
                 : AppColors.secondarySage,
             elevation: 0,
             shape: RoundedRectangleBorder(

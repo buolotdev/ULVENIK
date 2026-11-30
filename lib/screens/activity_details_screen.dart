@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../theme/app_colors.dart';
 import '../widgets/session_rating.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -56,18 +57,18 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
   // Scandinavian Theme Palette
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _surfaceHigh = Color(0xFF272B29);
+  static Color get _surfaceHigh => AppColors.surfaceElevated;
   static Color get _surfaceContainer => AppColors.cardsCarbon;
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const _forest = Color(0xFF2F5D50);
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _muted => AppColors.secondaryTextStoneGrey;
   static Color get _sage => AppColors.secondarySage;
 
   static final _hairlineSide =
-      BorderSide(color: Colors.white.withValues(alpha: 0.08));
+      BorderSide(color: AppColors.cardBorder);
   static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+      Border.all(color: AppColors.cardBorder);
 
   late bool _isEmpty;
   late AnimationController _chartAnimController;
@@ -125,7 +126,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
         notes: 'Felt strong, water temperature was perfect...',
         photoCount: 3,
         imageUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuCNEGPfEr1XvxNFvDCRpVLO0QD1kD1MA6NK9FjmAB3G0XR90sAsPM3AJOZ0bLoIpzEyqfyHhCP2_WJCKaKsEDXMIPhcT9hrxh72E_NfN6nGTtleb1fo8Ahvv9Y9flsrBMtYrlJ_lsEzoEtZzA5Lz2JBllURLqCChSaKMfsNslHww3KAY6nmwedF2ughhxrcY750onofRrGXcmgq7Um3skvysnLOG8a53wrNnPZvH9WjUsiC4xpJErs',
+            'assets/images/photo_viewer_1.jpg',
       ),
       const ActivityRecordedSession(
         id: 's-2',
@@ -136,7 +137,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
         notes: 'Quick recovery swim, focused on technique.',
         photoCount: 0,
         imageUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuAIwFVySrx2Ia9ACo3xOEfJT7mxeh8PPm0_lQjcRWA8Zn0C8WyhNQN5BOGopclrTrUcbiFjj0yKYy_MjdNVxSGu6xSN8y_LPcX1QyT7J7B6EHEaZsZ6PhrCZz3fHdLK3PWifvJer-3wuSsK1-8ukiiBgYPk9qw8X4ODgoIx5U6I0YPdCvP4kYShf0V7nSq0V-EMxWPQHaMI2LP8DlCUknYKRtBZhb_zZBL9atWM7iaBt7e6er_inuA',
+            'assets/images/photo_viewer_2.jpg',
       ),
       const ActivityRecordedSession(
         id: 's-3',
@@ -157,7 +158,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
         notes: 'Choppy water today, tough conditions.',
         photoCount: 0,
         imageUrl:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuAVUKalnHyV3_mLGgNZ5Lr8gy0OithftSTn_nflji31NHOnFTasnhssqjku4Gka07mGLckcRxQqckBaefWojWfVN5Axl081wUD7j1G-ZWc0eRtmsPhCB8f4Wbm_Ytsyl0Tpml_0_A8x7H61LjDIaABKPBJGJLqMSh9Up8oi6bG1pAeOk_YligyZlMXE23jni9ffkHXuPTMGHrfhEs92MUD1mxV4JJE87Rulz4_F_tncYjbHXfYgAtk',
+            'assets/images/calendar_dog_thumb.jpg',
       ),
     ];
   }
@@ -410,17 +411,17 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                   style: TextStyle(color: _offWhite, fontSize: 13),
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'archive',
                 child: Text('View Archive',
                     style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'export',
                 child: Text('Export Training Data',
                     style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'templates',
                 child: Text('Session Templates',
                     style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
@@ -430,7 +431,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                 child: Text('Equipment Inventory',
                     style: TextStyle(color: _offWhite, fontSize: 13)),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'insights',
                 child: Text('Activity Insights',
                     style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
@@ -579,7 +580,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
             ],
           ),
           const SizedBox(height: 16),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
           const SizedBox(height: 14),
 
           // Sub-meta indicators
@@ -722,36 +723,39 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'SESSION DURATION PROGRESSION',
-                    style: TextStyle(
-                      color: _muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'SESSION DURATION PROGRESSION',
+                      style: TextStyle(
+                        color: _muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Recent Trend',
-                    style: TextStyle(
-                      color: _offWhite,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                    const SizedBox(height: 2),
+                    Text(
+                      'Recent Trend',
+                      style: TextStyle(
+                        color: _offWhite,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: _forest.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(Icons.touch_app, color: _mint, size: 14),
                     SizedBox(width: 4),
@@ -789,7 +793,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                       drawVerticalLine: false,
                       horizontalInterval: 60,
                       getDrawingHorizontalLine: (_) => FlLine(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: AppColors.surfaceElevated,
                         strokeWidth: 1,
                       ),
                     ),
@@ -929,7 +933,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                   type: SnackbarType.info,
                 );
               },
-              child: const Row(
+              child: Row(
                 children: [
                   Text(
                     'View All',
@@ -958,7 +962,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _sessions.length,
             separatorBuilder: (context, index) =>
-                Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+                Divider(height: 1, color: AppColors.cardBorder),
             itemBuilder: (ctx, idx) {
               final sess = _sessions[idx];
               return InkWell(
@@ -1000,7 +1004,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                             ? Stack(
                                 children: [
                                   Positioned.fill(
-                                    child: Image.network(
+                                    child: appImage(
                                       sess.imageUrl!,
                                       fit: BoxFit.cover,
                                       errorBuilder:
@@ -1030,13 +1034,18 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  '${sess.date} • ${sess.duration}',
-                                  style: TextStyle(
-                                    color: _muted,
-                                    fontSize: 13,
+                                Expanded(
+                                  child: Text(
+                                    '${sess.date} • ${sess.duration}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: _muted,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 SessionRatingBadge(
                                   rating: SessionRating.fromScore(sess.rating),
                                 ),
@@ -1105,7 +1114,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
               color: _surfaceHigh,
               border: _hairlineBorder,
             ),
-            child: const UlvenikIcon(UlvenikIcons.trainingTime,
+            child: UlvenikIcon(UlvenikIcons.trainingTime,
               color: _mint,
               size: 32,
             ),
@@ -1153,7 +1162,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
           const SizedBox(height: 16),
           InkWell(
             onTap: _showEditActivitySheet,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,

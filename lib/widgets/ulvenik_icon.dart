@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../theme/app_colors.dart';
 
 /// Standard Ulvenik Icon identifiers corresponding to the 27 official icons
 /// from the Ulvenik Icon Guide.
@@ -231,7 +232,7 @@ class UlvenikIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveColor =
-        color ?? IconTheme.of(context).color ?? Colors.white;
+        color ?? IconTheme.of(context).color ?? AppColors.primaryTextOffWhite;
     final fallback = _materialFallback;
     if (fallback != null) {
       return Icon(fallback,

@@ -22,8 +22,8 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
   static Color get _bg => AppColors.backgroundObsidian; // #121212
   static Color get _cardBg => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _greenAccent = Color(0xFF479A7B);
-  static const Color _mintBright = Color(0xFFB1F0D6);
+  static Color get _greenAccent => AppColors.primaryForestGreen;
+  static Color get _mintBright => AppColors.accentMint;
   static Color get _sage => AppColors.secondarySage; // #7A8F7A
   static Color get _textPrimary => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey; // #A7B0AB
@@ -69,7 +69,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -92,7 +92,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                   labelText: 'Dog Name',
                   labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
                   filled: true,
-                  fillColor: const Color(0xFF21272A),
+                  fillColor: AppColors.surfaceElevated,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(color: _border),
@@ -107,7 +107,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                   labelText: 'Breed',
                   labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
                   filled: true,
-                  fillColor: const Color(0xFF21272A),
+                  fillColor: AppColors.surfaceElevated,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(color: _border),
@@ -122,7 +122,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                   labelText: 'Age / Life Stage',
                   labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
                   filled: true,
-                  fillColor: const Color(0xFF21272A),
+                  fillColor: AppColors.surfaceElevated,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(color: _border),
@@ -378,7 +378,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF242B28),
+                        color: AppColors.surfaceElevated,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(color: _border),
                       ),
@@ -388,7 +388,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: _greenAccent,
                               shape: BoxShape.circle,
                             ),
@@ -423,11 +423,11 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF222927),
+                          color: _forest.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: _forest.withValues(alpha: 0.4)),
                         ),
-                        child: const Text(
+                        child: Text(
                           'IGP',
                           style: TextStyle(
                             color: _mintBright,
@@ -440,44 +440,58 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Icon(Icons.flash_on_rounded, color: _greenAccent, size: 14),
-                    const SizedBox(width: 5),
-                    Text(
-                      streakText,
-                      style: TextStyle(
-                        color: _textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: 'Inter',
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.flash_on_rounded, color: _greenAccent, size: 14),
+                        const SizedBox(width: 5),
+                        Text(
+                          streakText,
+                          style: TextStyle(
+                            color: _textPrimary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            fontFamily: 'Inter',
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
                     Text('•', style: TextStyle(color: _textSecondary, fontSize: 12)),
-                    const SizedBox(width: 10),
-                    UlvenikIcon(UlvenikIcons.trainingTime, color: _sage, size: 13),
-                    const SizedBox(width: 4),
-                    Text(
-                      lastActivity,
-                      style: TextStyle(
-                        color: _textSecondary,
-                        fontSize: 12,
-                        fontFamily: 'Inter',
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        UlvenikIcon(UlvenikIcons.trainingTime, color: _sage, size: 13),
+                        const SizedBox(width: 4),
+                        Text(
+                          lastActivity,
+                          style: TextStyle(
+                            color: _textSecondary,
+                            fontSize: 12,
+                            fontFamily: 'Inter',
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
                     Text('•', style: TextStyle(color: _textSecondary, fontSize: 12)),
-                    const SizedBox(width: 10),
-                    Icon(Icons.flag_outlined, color: _sage, size: 13),
-                    const SizedBox(width: 4),
-                    Text(
-                      goalsText,
-                      style: TextStyle(
-                        color: _textSecondary,
-                        fontSize: 12,
-                        fontFamily: 'Inter',
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.flag_outlined, color: _sage, size: 13),
+                        const SizedBox(width: 4),
+                        Text(
+                          goalsText,
+                          style: TextStyle(
+                            color: _textSecondary,
+                            fontSize: 12,
+                            fontFamily: 'Inter',
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -489,7 +503,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF22282B),
+                      color: AppColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: _border),
                     ),
@@ -526,7 +540,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B2320),
+        color: _forest.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: _forest.withValues(alpha: 0.35)),
       ),
@@ -535,7 +549,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
           Container(
             width: 7,
             height: 7,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: _greenAccent,
               shape: BoxShape.circle,
             ),
@@ -552,7 +566,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
               ),
             ),
           ),
-          const Text(
+          Text(
             'Check →',
             style: TextStyle(
               color: _mintBright,

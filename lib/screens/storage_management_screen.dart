@@ -18,7 +18,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
   static Color get _sage => AppColors.secondarySage;
   static const Color _bronze = Color(0xFF9B6B3D);
@@ -1313,13 +1313,17 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                     size: 20,
                   ),
                   SizedBox(width: 12),
-                  Text(
-                    'Remove All Local Downloads',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: _destructiveText,
+                  Expanded(
+                    child: Text(
+                      'Remove All Local Downloads',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: _destructiveText,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

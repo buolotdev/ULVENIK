@@ -1,3 +1,4 @@
+import '../data/app_settings.dart';
 import '../theme/app_colors.dart';
 import 'activity_library_screen.dart';
 import 'package:flutter/material.dart';
@@ -31,19 +32,30 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
   // Scandinavian Obsidian / Carbon Dark Theme
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _surfaceHigh = Color(0xFF272B29);
+  static Color get _surfaceHigh => AppColors.surfaceElevated;
   static const _forestGreen = Color(0xFF2F5D50);
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _sage => AppColors.secondarySage;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static const _outline = Color(0xFF89938E);
   static const _outlineVariant = Color(0xFF404944);
 
-  static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
-  static final _hairlineSide =
-      BorderSide(color: Colors.white.withValues(alpha: 0.08));
+  static Border get _hairlineBorder => Border.all(color: AppColors.cardBorder);
+  static BorderSide get _hairlineSide => BorderSide(color: AppColors.cardBorder);
+
+  ThemeData get _pickerTheme {
+    final base = AppSettings.instance.isDark ? ThemeData.dark() : ThemeData.light();
+    return base.copyWith(
+      colorScheme: base.colorScheme.copyWith(
+        primary: _forestGreen,
+        onPrimary: AppColors.onForestGreen,
+        surface: _carbon,
+        onSurface: _offWhite,
+      ),
+      dialogTheme: DialogThemeData(backgroundColor: _carbon),
+    );
+  }
 
   // Activity Selection State
   late bool _hasActivity;
@@ -205,17 +217,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
       lastDate: DateTime(2030),
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: _forestGreen,
-              onPrimary: _offWhite,
-              surface: _carbon,
-              onSurface: _offWhite,
-            ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: _carbon,
-            ),
-          ),
+          data: _pickerTheme,
           child: child!,
         );
       },
@@ -231,17 +233,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
       initialTime: _startTime,
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: _forestGreen,
-              onPrimary: _offWhite,
-              surface: _carbon,
-              onSurface: _offWhite,
-            ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: _carbon,
-            ),
-          ),
+          data: _pickerTheme,
           child: child!,
         );
       },
@@ -257,17 +249,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
       initialTime: _endTime,
       builder: (context, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: _forestGreen,
-              onPrimary: _offWhite,
-              surface: _carbon,
-              onSurface: _offWhite,
-            ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: _carbon,
-            ),
-          ),
+          data: _pickerTheme,
           child: child!,
         );
       },
@@ -349,7 +331,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 type: SnackbarType.info,
               );
             },
-            child: const Text('Discard', style: TextStyle(color: Color(0xFFFFB4AB))),
+            child: Text('Discard', style: TextStyle(color: AppColors.destructiveText)),
           ),
         ],
       ),
@@ -405,10 +387,10 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                         type: SnackbarType.info,
                       );
                     },
-                    child: const Text(
+                    child: Text(
                       'Clear Selection',
                       style: TextStyle(
-                        color: Color(0xFFFFB4AB),
+                        color: AppColors.destructiveText,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -460,7 +442,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                       border: Border.all(
                         color: isSelected
                             ? _forestGreen
-                            : Colors.white.withValues(alpha: 0.06),
+                            : AppColors.cardBorder,
                         width: isSelected ? 1.5 : 1.0,
                       ),
                     ),
@@ -500,7 +482,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                           ),
                         ),
                         if (isSelected)
-                          const UlvenikIcon(UlvenikIcons.completed,
+                          UlvenikIcon(UlvenikIcons.completed,
                               color: _mint, size: 20),
                       ],
                     ),
@@ -578,7 +560,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const UlvenikIcon(UlvenikIcons.back, color: _mint, size: 24),
+          icon: UlvenikIcon(UlvenikIcons.back, color: _mint, size: 24),
           onPressed: () => Navigator.of(context).maybePop(),
           tooltip: 'Back',
         ),
@@ -613,8 +595,8 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
               child: InkWell(
                 onTap: _discardSession,
                 borderRadius: BorderRadius.circular(4),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                   child: Text(
                     'DISCARD',
                     style: TextStyle(
@@ -722,47 +704,56 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: _forestGreen,
-                  shape: BoxShape.circle,
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(
+                    color: _forestGreen,
+                    shape: BoxShape.circle,
+                  ),
+                  child: UlvenikIcon.fromMaterial(_activityIcon, color: _offWhite, size: 22),
                 ),
-                child: UlvenikIcon.fromMaterial(_activityIcon, color: _offWhite, size: 22),
-              ),
-              const SizedBox(width: 14),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _activityName,
-                    style: TextStyle(
-                      color: _offWhite,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _activityName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _offWhite,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _stoneGrey,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    _category,
-                    style: TextStyle(
-                      color: _stoneGrey,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           InkWell(
             onTap: _showActivityPickerSheet,
             borderRadius: BorderRadius.circular(4),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 'Change',
                 style: TextStyle(
@@ -827,7 +818,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     ),
                   ),
                 ),
-                Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                Divider(color: AppColors.cardBorder, height: 1),
 
                 // Start Time Row
                 InkWell(
@@ -864,7 +855,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     ),
                   ),
                 ),
-                Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                Divider(color: AppColors.cardBorder, height: 1),
 
                 // End Time Row
                 InkWell(
@@ -1121,12 +1112,18 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
-                  value,
-                  style: TextStyle(
-                    color: _offWhite,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      value,
+                      style: TextStyle(
+                        color: _offWhite,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -1240,7 +1237,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.camera_alt_outlined, color: _mint),
+                  leading: Icon(Icons.camera_alt_outlined, color: _mint),
                   title: Text('Capture with Camera',
                       style: TextStyle(
                           color: _offWhite, fontWeight: FontWeight.w600)),
@@ -1251,7 +1248,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     setState(() {
                       _attachedMedia.add({
                         'url':
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuAA6MpFhgm_ya4naDvk30iHXXw0S4bepNDThgPkAckv3Hc-D2AuLO2x49hfQt16v2C11kr-MPg5WEDxWYAzQ65ps64CBmdg52V3AAzvO6PRetWJc4lHen01H0IHsjCVpS8zhVGDDE_0jqFyakfSuhKSaVuDNhZLSwU5r_TWezJSXfa6W0vxXHDNyOoFNYEjDDh1Q2JW3o-1lDsOMSDDel84xZtJffr0D_Z55DYrzL_6G6JB7tJgHu4',
+                            'assets/images/photo_viewer_1.jpg',
                         'isVideo': false,
                         'source': 'Camera',
                         'caption': 'Captured session photo',
@@ -1277,7 +1274,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     setState(() {
                       _attachedMedia.add({
                         'url':
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuBgTCj489HAbnhTX_kWdzYawL_TLnu7f6kRayI4YE4uuuCL0T_FkF3voiho_bcLD6WYBq_1EG2eEV8OAX1Yp27PvJIHpCc1CTeUBf8T7JymDOALuzvHyllbsnhgc2drthTedkyrqWwfXQ0R8cGNSMe9tcAihlgH_V8QL2ExBQHTrck54DLL97xb7761FyRVutjPpLn4CpyVogRFiOAIK2OrMzejEcBPhvr4g3Gb4_jboqCWfW3J720',
+                            'assets/images/photo_viewer_2.jpg',
                         'isVideo': false,
                         'source': 'Library',
                         'caption': 'Selected library photo',
@@ -1329,7 +1326,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.videocam_outlined, color: _mint),
+                  leading: Icon(Icons.videocam_outlined, color: _mint),
                   title: Text('Record with Camera',
                       style: TextStyle(
                           color: _offWhite, fontWeight: FontWeight.w600)),
@@ -1340,7 +1337,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     setState(() {
                       _attachedMedia.add({
                         'url':
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuDtaD_VcUUqG8-da9mao4g5Tx-yY7TwHuvpIs8oTPw-couiKtMUvFiOihlnRpLeuT60Kk5YKVlj0w90w6O7nTd40bNXIW3OwJ-mrDFMCAzYadO0nStnFMO5TCElw5nKsh3xmiKlU8mZsQPeYwroA-90lrF_aFmfPQ9SQdbs7E61NgTBTPD86AJvCJp2J9SlVhfLR6rhy07LYQSkhrKSAHeJpC4guCiB3-FmRdebiz6xb4qGSZOeZdc',
+                            'assets/images/calendar_dog_thumb.jpg',
                         'isVideo': true,
                         'source': 'Camera',
                         'caption': 'Recorded session video clip',
@@ -1366,7 +1363,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     setState(() {
                       _attachedMedia.add({
                         'url':
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuDtaD_VcUUqG8-da9mao4g5Tx-yY7TwHuvpIs8oTPw-couiKtMUvFiOihlnRpLeuT60Kk5YKVlj0w90w6O7nTd40bNXIW3OwJ-mrDFMCAzYadO0nStnFMO5TCElw5nKsh3xmiKlU8mZsQPeYwroA-90lrF_aFmfPQ9SQdbs7E61NgTBTPD86AJvCJp2J9SlVhfLR6rhy07LYQSkhrKSAHeJpC4guCiB3-FmRdebiz6xb4qGSZOeZdc',
+                            'assets/images/calendar_hero_banner.jpg',
                         'isVideo': true,
                         'source': 'Library',
                         'caption': 'Selected library video clip',
@@ -1465,7 +1462,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                       border: Border.all(
                         color: hasAttachment
                             ? _mint.withValues(alpha: 0.4)
-                            : Colors.white.withValues(alpha: 0.08),
+                            : AppColors.cardBorder,
                         style: BorderStyle.solid,
                       ),
                     ),
@@ -1558,7 +1555,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                       width: 1.5,
                     ),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: UlvenikIcon(UlvenikIcons.add, color: _mint, size: 22),
                   ),
                 ),
@@ -1587,7 +1584,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     ],
                   ),
                 ),
-                const Row(
+                Row(
                   children: [
                     Text(
                       'Browse',
@@ -1653,7 +1650,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   ),
                 ),
               ),
-              Divider(color: Colors.white.withValues(alpha: 0.08), height: 18),
+              Divider(color: AppColors.cardBorder, height: 18),
 
               // Row 2: 08:00 | 45 min
               InkWell(
