@@ -61,7 +61,7 @@ class ClientPermissionsScreen extends StatefulWidget {
 class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
   static Color get _bg => AppColors.backgroundObsidian;
   static Color get _cardBg => AppColors.cardsCarbon;
-  static const Color _forest = Color(0xFF2F5D50);
+  static Color get _forest => AppColors.primaryForestGreen;
   static Color get _sage => AppColors.secondarySage;
   static Color get _infoBlue => AppColors.infoAlpineBlue;
   static Color get _textPrimary => AppColors.primaryTextOffWhite;
@@ -465,7 +465,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -481,8 +481,8 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: _forest),
                       ),
-                      child: const Icon(Icons.verified_user_outlined,
-                        color: Color(0xFF429679),
+                      child: Icon(Icons.verified_user_outlined,
+                        color: AppColors.accentMint,
                         size: 20,
                       ),
                     ),
@@ -518,7 +518,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                     color: _bg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.cardBorder,
                     ),
                   ),
                   child: Row(
@@ -550,7 +550,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                       Text(
                         '$_enabledCount / ${_allItems.length} Enabled',
                         style: GoogleFonts.inter(
-                          color: const Color(0xFF429679),
+                          color: AppColors.accentMint,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -566,7 +566,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: _textSecondary,
                           side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.14),
+                            color: AppColors.cardBorder,
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
@@ -709,7 +709,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
       decoration: BoxDecoration(
         color: _bg,
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.07)),
+          bottom: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(
@@ -769,7 +769,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
               child: Text(
                 'Save',
                 style: GoogleFonts.inter(
-                  color: dirty ? const Color(0xFF429679) : _forest,
+                  color: dirty ? AppColors.accentMint : _forest,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -787,7 +787,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
       decoration: BoxDecoration(
         color: _cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -845,7 +845,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
             child: Text(
               _selectedPreset.toUpperCase(),
               style: GoogleFonts.inter(
-                color: const Color(0xFF3E8E72),
+                color: AppColors.accentMint,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
@@ -913,15 +913,15 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
       onTap: () => _applyPreset(title),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        height: 122,
-        padding: const EdgeInsets.all(14),
+        constraints: const BoxConstraints(minHeight: 128),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF152520) : _cardBg,
+          color: selected ? _forest.withValues(alpha: 0.14) : _cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected
                 ? _forest
-                : Colors.white.withValues(alpha: 0.07),
+                : AppColors.cardBorder,
             width: selected ? 1.2 : 1.0,
           ),
         ),
@@ -934,20 +934,20 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                 UlvenikIcon.fromMaterial(
                   icon,
                   size: 19,
-                  color: selected ? const Color(0xFF429679) : _textSecondary,
+                  color: selected ? AppColors.accentMint : _textSecondary,
                 ),
                 if (selected)
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF3E8E72),
+                    decoration: BoxDecoration(
+                      color: AppColors.accentMint,
                       shape: BoxShape.circle,
                     ),
                   ),
               ],
             ),
-            const Spacer(),
+            const SizedBox(height: 10),
             Text(
               title,
               style: GoogleFonts.inter(
@@ -978,7 +978,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
       decoration: BoxDecoration(
         color: _cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1004,7 +1004,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
             if (i > 0)
               Divider(
                 height: 1,
-                color: Colors.white.withValues(alpha: 0.055),
+                color: AppColors.cardBorder,
               ),
             _buildPermissionSwitchRow(section.items[i]),
           ],
@@ -1054,7 +1054,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
               height: 26,
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: enabled ? _forest : const Color(0xFF2B3135),
+                color: enabled ? _forest : AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: enabled ? Alignment.centerRight : Alignment.centerLeft,
@@ -1126,7 +1126,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
           decoration: BoxDecoration(
             color: _cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: Stack(
             children: [
@@ -1136,7 +1136,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                 bottom: 8,
                 width: 1,
                 child: Container(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: AppColors.cardBorder,
                 ),
               ),
               Column(
@@ -1215,7 +1215,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
             style: OutlinedButton.styleFrom(
               backgroundColor: _cardBg,
               foregroundColor: _textPrimary,
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              side: BorderSide(color: AppColors.cardBorder),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1237,10 +1237,10 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor:
-                  dirty ? _forest : const Color(0xFF192D26),
+                  dirty ? _forest : AppColors.surfaceElevated,
               foregroundColor: dirty
-                  ? _textPrimary
-                  : _textSecondary.withValues(alpha: 0.8),
+                  ? AppColors.onForestGreen
+                  : _textSecondary,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

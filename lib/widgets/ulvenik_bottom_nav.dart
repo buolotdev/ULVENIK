@@ -3,7 +3,7 @@ import '../theme/app_colors.dart';
 import 'ulvenik_icon.dart';
 import '../screens/homepage_screen.dart';
 import '../screens/main_layout.dart';
-import '../screens/more_page_screen.dart';
+import '../screens/more_hub_screen.dart';
 import '../screens/my_dogs_screen.dart';
 import '../screens/timeline_screen.dart';
 import '../screens/training_screen.dart';
@@ -25,9 +25,9 @@ class UlvenikBottomNav extends StatelessWidget {
 
   static WidgetBuilder? globalMoreScreenBuilder;
 
-  static Color get _bg => AppColors.backgroundObsidian;
+  static Color get _bg => AppColors.cardsCarbon;
   static Color get _border => AppColors.cardBorder;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _active => AppColors.primaryForestGreen;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
 
   @override
@@ -119,7 +119,7 @@ class UlvenikBottomNav extends StatelessWidget {
         break;
       case UlvenikNavTab.more:
         final builder = moreScreenBuilder ?? globalMoreScreenBuilder;
-        destination = builder != null ? builder(context) : const MorePageScreen();
+        destination = builder != null ? builder(context) : const MoreHubScreen();
         break;
     }
 
@@ -144,14 +144,14 @@ class UlvenikBottomNav extends StatelessWidget {
           children: [
             UlvenikIcon(
               iconKey,
-              color: isSelected ? _mint : _stoneGrey,
+              color: isSelected ? _active : _stoneGrey,
               size: 22,
             ),
             const SizedBox(height: 4),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? _mint : _stoneGrey,
+                color: isSelected ? _active : _stoneGrey,
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 fontFamily: 'Inter',

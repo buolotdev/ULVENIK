@@ -277,7 +277,7 @@ class DogSquarePhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final placeholder = Container(
-      color: const Color(0xFF26302C),
+      color: AppColors.surfaceElevated,
       alignment: Alignment.center,
       child: UlvenikIcon(UlvenikIcons.dogs, size: size * 0.45, color: AppColors.secondarySage),
     );
@@ -461,7 +461,7 @@ class _GoalCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(meta,
                       style: TextStyle(
-                        color: overdue ? const Color(0xFFE08A8A) : AppColors.secondaryTextStoneGrey,
+                        color: overdue ? AppColors.destructiveText : AppColors.secondaryTextStoneGrey,
                         fontSize: 12.5,
                       )),
                 ]),
@@ -485,7 +485,7 @@ class _GoalCard extends StatelessWidget {
               AnimatedProgressBar(
                 value: goal.progress!,
                 height: 5,
-                backgroundColor: const Color(0xFF2C302E),
+                backgroundColor: AppColors.surfaceElevated,
                 color: AppColors.primaryForestGreen,
               ),
             ] else if (!completed) ...[

@@ -60,7 +60,9 @@ class DogInfo {
   /// The photo to show: a user-picked photo first, else the seeded one.
   ImageProvider? get photoProvider {
     if (localPhotoPath != null && localPhotoPath!.isNotEmpty) return FileImage(File(localPhotoPath!));
-    if (photoUrl != null) return NetworkImage(photoUrl!);
+    if (photoUrl != null && photoUrl!.isNotEmpty) {
+      return photoUrl!.startsWith('assets/') ? AssetImage(photoUrl!) : NetworkImage(photoUrl!);
+    }
     return null;
   }
 
@@ -131,10 +133,26 @@ class DogsStore extends ChangeNotifier {
   List<DogInfo> get clientDogs => all.where((d) => d.isClient).toList();
   List<DogInfo> get archivedDogs => _dogs.where((d) => d.archived).toList();
 
-  DogInfo dogNamed(String name) => _dogs.firstWhere(
-        (d) => d.name == name,
-        orElse: () => all.isNotEmpty ? all.first : _dogs.first,
-      );
+  DogInfo dogNamed(String name) {
+    final clean = name.trim().toLowerCase();
+    return _dogs.firstWhere(
+      (d) => d.name.trim().toLowerCase() == clean,
+      orElse: () {
+        if (all.isNotEmpty) return all.first;
+        if (_dogs.isNotEmpty) return _dogs.first;
+        return DogInfo(
+          id: 'fallback_$name',
+          name: name,
+          breed: 'Golden Retriever',
+          age: '2 yrs',
+          sex: 'Male',
+          photoUrl: 'assets/images/calendar_dog_thumb.jpg',
+          sessionCount: 128,
+          totalMinutes: 2520,
+        );
+      },
+    );
+  }
 
   /// Adds a new, user-created dog profile and saves it immediately.
   DogInfo create({
@@ -176,6 +194,20 @@ class DogsStore extends ChangeNotifier {
     _touch();
   }
 
+  void updateDog(
+    DogInfo d, {
+    String? name,
+    String? breed,
+    String? age,
+    String? sex,
+  }) {
+    if (name != null && name.trim().isNotEmpty) d.name = name.trim();
+    if (breed != null && breed.trim().isNotEmpty) d.breed = breed.trim();
+    if (age != null && age.trim().isNotEmpty) d.age = age.trim();
+    if (sex != null && sex.trim().isNotEmpty) d.sex = sex.trim();
+    _touch();
+  }
+
   void delete(String id) {
     _dogs.removeWhere((d) => d.id == id);
     _touch();
@@ -184,29 +216,28 @@ class DogsStore extends ChangeNotifier {
   /// The illustrative starting dogs, seeded once when nothing has been saved
   /// yet (e.g. a fresh install). Never re-added once the user has any dogs.
   void _seedOnce() {
-    const img = 'https://lh3.googleusercontent.com/aida-public/';
     _dogs.addAll([
       DogInfo(
         id: _newId(), name: 'Murphy', breed: 'Golden Retriever', age: '4 yrs', sex: 'Male',
-        photoUrl: '${img}AB6AXuDAm6Qjx7r8IjMbUPAoPZtLHLuvG0GSyXyqNYoE-0HvkL8R0uhRqzAJo_IppFqkRZBUCIxwx_3DkTS4wwh3N2HO0mGuLtzrdN0LrtKI6IeWju_DR5KZ5RlBnWoTDSUEt2FYMzjNLNcwt6GWeEOnLyHpsSF0KVQmVQ98Mpd5SIk2NoCP5PUwyYhXrhnZdD80Ah582bGM_kFuz7Z7DQoRmDKYzIqnKSgMYx8MPX4YMiDSzEnfyRyHxdQ',
+        photoUrl: 'assets/images/calendar_dog_thumb.jpg',
         lastActive: DateTime.now().subtract(const Duration(hours: 2)),
         sessionCount: 128, totalMinutes: 2520,
       ),
       DogInfo(
         id: _newId(), name: 'Bella', breed: 'Belgian Malinois', age: '2 yrs', sex: 'Female',
-        photoUrl: '${img}AB6AXuA_FGLheOQECXltZJ7TsUvazbqLiSre1yRRKuQezkUBBZQ72U7xo9pc_zOrINWFZo7mLR2Ml-xjS2Z8_yKiR8etkKnpixjmkyGf5DtZF637KRF0kKrTTdiJ8u__KVQnHJ65-PQgSPDIQh8eLlq1BHg9yEN2POU9Xfc1RSkS8yEXEGlkysd7ZGtZLiWvC9iVPdKV30xIgiL3ooXAxC9Z0iLRQxJkidNmE7oJrDOQA7GdhUFY_apTsHQ',
+        photoUrl: 'assets/images/photo_viewer_1.jpg',
         lastActive: DateTime.now().subtract(const Duration(days: 1)),
         sessionCount: 64, totalMinutes: 1310,
       ),
       DogInfo(id: _newId(), name: 'Monty', breed: 'Mixed Breed', age: '1 yr', sex: 'Male'),
       DogInfo(
         id: _newId(), name: 'Luna', breed: 'Border Collie', age: '5 yrs', sex: 'Female',
-        photoUrl: '${img}AB6AXuD-dBzJ3N-iY9n3LL7Zjg-9n9zNG8t0rH2uPeaa4gsfQeqLIyVQ9EfpR71y6T19BFQFcx2pR9R0b-D2q9nV9zEk-1GGDSB3MyGVoEfUgINo-TBo_H7kxre8TJ3nJtnamMVrZHYDCh3yFMH9hhETUUce8CvddXDdjljTpk4DRmnO7MPoXouW9jaMcJZiL9iR3sPBW056jR8HpE4xVtatKp4IOVIwTtw0dPKosa_kZxvey903ZD03YVA',
+        photoUrl: 'assets/images/photo_viewer_2.jpg',
         lastActive: DateTime.now().subtract(const Duration(days: 3)),
       ),
       DogInfo(
         id: _newId(), name: 'Axel', breed: 'Dutch Shepherd', age: '3 yrs', sex: 'Male',
-        photoUrl: '${img}AB6AXuDvoTz5a9TC8u0P6-Md-scQcGedKfr4MXS6Ie8LAbxJyqbiVSDXuswe5WMfqrcXgK1s_YinkrDcT3cJA9UGsimRU0FgiHrxtMc0wZsYzNUajf_uPPHrYen5iRNaMD4_V7SkMj-abO0YqW5ydXjqfTvaWiimGC222XSr8xkdo8-ZRh9wtLIghLjSVf6OlVKj43jAkmQ98l9R9zgAoO7JzPugZGsSnyF6j8IkQjXebvcBQa3Th9WsTbE',
+        photoUrl: 'assets/images/calendar_hero_banner.jpg',
         lastActive: DateTime.now().subtract(const Duration(days: 7)),
       ),
       DogInfo(id: _newId(), name: 'Nova', breed: 'German Shepherd', age: '6 mos', sex: 'Female'),

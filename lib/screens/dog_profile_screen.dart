@@ -34,7 +34,8 @@ class _Draft {
   final String title;
   final String type; // Training / S&C / Sport
   final DateTime savedAt;
-  const _Draft(this.title, this.type, this.savedAt);
+  final TrainingSession? session;
+  const _Draft(this.title, this.type, this.savedAt, {this.session});
 }
 
 class _UpcomingItem {
@@ -65,7 +66,9 @@ class DogProfileScreen extends StatefulWidget {
 }
 
 class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerProviderStateMixin {
-  late final DogInfo _dog = SampleData.dogNamed(widget.dogName ?? SampleData.myDogs.first.name);
+  late final DogInfo _dog = SampleData.dogNamed(
+    widget.dogName ?? (SampleData.myDogs.isNotEmpty ? SampleData.myDogs.first.name : 'Murphy'),
+  );
   late final TabController _tabController;
   late final List<String> _tabs = [
     'Overview', 'Training', 'S&C', if (widget.hasSportPack) 'Sport', 'Health', 'Media',
@@ -137,8 +140,25 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
 
   int get _activeGoals => SampleData.goalsFor(_dog.name).where((g) => g.status == GoalStatus.active).length;
 
+  int get _liveSessionsCount {
+    if (!_hasData) return 0;
+    final storeSessions = TrainingSessionStore.sessionsNotifier.value
+        .where((s) => s.dogName == _dog.name && s.status != SessionStatus.draft)
+        .length;
+    return storeSessions > 0 ? storeSessions : _dog.sessionCount;
+  }
+
+  int get _liveTotalMinutes {
+    if (!_hasData) return 0;
+    final storeSessions = TrainingSessionStore.sessionsNotifier.value
+        .where((s) => s.dogName == _dog.name && s.status != SessionStatus.draft)
+        .toList();
+    if (storeSessions.isEmpty) return _dog.totalMinutes;
+    return storeSessions.fold<int>(0, (sum, s) => sum + (s.durationMinutes ?? 0));
+  }
+
   String get _totalTime {
-    final m = _hasData ? _dog.totalMinutes : 0;
+    final m = _liveTotalMinutes;
     if (m == 0) return '0h';
     final h = m ~/ 60;
     final r = m % 60;
@@ -181,6 +201,151 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
     }
   }
 
+  void _editDogDetails() {
+    final nameCtrl = TextEditingController(text: _dog.name);
+    final breedCtrl = TextEditingController(text: _dog.breed);
+    final ageCtrl = TextEditingController(text: _dog.age);
+    String sex = _dog.sex;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.backgroundObsidian,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Edit Dog Details',
+                        style: TextStyle(
+                          color: AppColors.primaryTextOffWhite,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.close, color: AppColors.secondaryTextStoneGrey),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text('Dog Name', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: nameCtrl,
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: AppColors.cardsCarbon,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.cardBorder)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.cardBorder)),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text('Breed', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: breedCtrl,
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: AppColors.cardsCarbon,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.cardBorder)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.cardBorder)),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text('Age', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: ageCtrl,
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: AppColors.cardsCarbon,
+                      hintText: 'e.g. 2 yrs',
+                      hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.cardBorder)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.cardBorder)),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text('Sex', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      for (final s in const ['Male', 'Female'])
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => setSheetState(() => sex = s),
+                            child: Container(
+                              height: 44,
+                              margin: EdgeInsets.only(right: s == 'Male' ? 8 : 0, left: s == 'Female' ? 8 : 0),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: sex == s ? AppColors.primaryForestGreen : AppColors.cardsCarbon,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: sex == s ? AppColors.primaryForestGreen : AppColors.cardBorder),
+                              ),
+                              child: Text(
+                                s,
+                                style: TextStyle(
+                                  color: sex == s ? AppColors.onForestGreen : AppColors.secondaryTextStoneGrey,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  SizedBox(
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        final newName = nameCtrl.text.trim();
+                        final newBreed = breedCtrl.text.trim();
+                        final newAge = ageCtrl.text.trim();
+                        if (newName.isEmpty) return;
+                        DogsStore.instance.updateDog(
+                          _dog,
+                          name: newName,
+                          breed: newBreed.isEmpty ? 'Mixed Breed' : newBreed,
+                          age: newAge.isEmpty ? '2 yrs' : newAge,
+                          sex: sex,
+                        );
+                        Navigator.pop(ctx);
+                        setState(() {});
+                        AppSnackbar.show(context, message: 'Dog details updated', type: SnackbarType.success);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryForestGreen,
+                        foregroundColor: AppColors.onForestGreen,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      child: const Text('Save Changes', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openProfileMenu() {
     showModalBottomSheet<void>(
       context: context,
@@ -192,8 +357,18 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             ListTile(
               leading: UlvenikIcon(UlvenikIcons.edit, size: 22, color: AppColors.primaryTextOffWhite),
-              title: Text('Edit Profile', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-              subtitle: Text('Dog details and profile photograph',
+              title: Text('Edit Dog Details', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              subtitle: Text('Change name, breed, age, and sex',
+                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _editDogDetails();
+              },
+            ),
+            ListTile(
+              leading: UlvenikIcon(UlvenikIcons.play, size: 22, color: AppColors.primaryTextOffWhite),
+              title: Text('Edit Cover Photo', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              subtitle: Text('Update cover photo and repositioning',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               onTap: () {
                 Navigator.pop(ctx);
@@ -219,7 +394,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
             ),
             ListTile(
               leading: const SizedBox(width: 22),
-              title: const Text('Delete Dog', style: TextStyle(color: Color(0xFFE08A8A))),
+              title: Text('Delete Dog', style: TextStyle(color: AppColors.destructiveText)),
               onTap: () {
                 Navigator.pop(ctx);
                 _confirm(
@@ -329,7 +504,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
 
   Widget _buildCover() {
     final placeholder = Container(
-      color: const Color(0xFF1E2522),
+      color: AppColors.surfaceElevated,
       alignment: Alignment.center,
       child: UlvenikIcon(UlvenikIcons.dogs, size: 56, color: AppColors.secondarySage),
     );
@@ -338,16 +513,32 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
       pinned: true,
       backgroundColor: AppColors.backgroundObsidian,
       surfaceTintColor: Colors.transparent,
-      leading: IconButton(
-        tooltip: 'Back',
-        icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite),
-        onPressed: () => Navigator.maybePop(context),
+      leading: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Material(
+          color: const Color(0x88121212),
+          shape: const CircleBorder(),
+          child: IconButton(
+            tooltip: 'Back',
+            padding: EdgeInsets.zero,
+            icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.onForestGreen, size: 20),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+        ),
       ),
       actions: [
-        IconButton(
-          tooltip: 'Profile options',
-          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
-          onPressed: _openProfileMenu,
+        Padding(
+          padding: const EdgeInsets.only(right: 8, top: 8, bottom: 8),
+          child: Material(
+            color: const Color(0x88121212),
+            shape: const CircleBorder(),
+            child: IconButton(
+              tooltip: 'Profile options',
+              padding: EdgeInsets.zero,
+              icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.onForestGreen, size: 20),
+              onPressed: _openProfileMenu,
+            ),
+          ),
         ),
       ],
       flexibleSpace: FlexibleSpaceBar(
@@ -358,13 +549,13 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
             crop: _coverCrop,
             placeholder: placeholder,
           ),
-          DecoratedBox(
+          const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: [0.0, 0.3, 0.6, 1.0],
-                colors: [Color(0x66121212), Colors.transparent, Color(0x80121212), AppColors.backgroundObsidian],
+                stops: [0.0, 0.35, 0.65, 1.0],
+                colors: [Color(0x66121212), Colors.transparent, Color(0x80121212), Color(0xD9121212)],
               ),
             ),
           ),
@@ -379,7 +570,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: AppColors.primaryTextOffWhite, fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+                        color: AppColors.onForestGreen, fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
                 const SizedBox(height: 2),
                 Text(_dog.details, style: const TextStyle(color: Color(0xFFD5DAD7), fontSize: 14)),
               ]),
@@ -411,9 +602,9 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
           Expanded(
             child: _StatCard(
               icon: UlvenikIcons.recordSession,
-              value: '${_hasData ? _dog.sessionCount : 0}',
+              value: '$_liveSessionsCount',
               label: 'Sessions',
-              onTap: () => _push(const TrainingScreen()),
+              onTap: () => _push(TrainingScreen(initialDogName: _dog.name)),
             ),
           ),
           const SizedBox(width: 10),
@@ -441,28 +632,83 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
 
   Widget _buildTabBar() {
     return Container(
-      color: AppColors.backgroundObsidian,
-      child: TabBar(
-        controller: _tabController,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        indicatorColor: AppColors.primaryForestGreen,
-        indicatorWeight: 2.5,
-        labelColor: AppColors.primaryTextOffWhite,
-        unselectedLabelColor: AppColors.secondaryTextStoneGrey,
-        labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
-        dividerColor: AppColors.cardBorder,
-        tabs: [for (final t in _tabs) Tab(text: t)],
+      height: 60,
+      decoration: BoxDecoration(
+        color: AppColors.backgroundObsidian,
+        border: Border(bottom: BorderSide(color: AppColors.cardBorder)),
+      ),
+      child: Row(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, right: 2),
+            child: IconButton(
+              tooltip: 'Back',
+              icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite, size: 20),
+              onPressed: () => Navigator.maybePop(context),
+            ),
+          ),
+          Expanded(
+            child: TabBar(
+              controller: _tabController,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              indicatorColor: AppColors.primaryForestGreen,
+              indicatorWeight: 2.5,
+              labelColor: AppColors.primaryTextOffWhite,
+              unselectedLabelColor: AppColors.secondaryTextStoneGrey,
+              labelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              unselectedLabelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400),
+              dividerColor: Colors.transparent,
+              tabs: [
+                for (final t in _tabs)
+                  Tab(
+                    icon: UlvenikIcon(
+                      switch (t) {
+                        'Overview' => UlvenikIcons.dogs,
+                        'Training' => UlvenikIcons.training,
+                        'S&C' => UlvenikIcons.strengthConditioning,
+                        'Sport' => UlvenikIcons.goals,
+                        'Health' => UlvenikIcons.health,
+                        _ => UlvenikIcons.play,
+                      },
+                      size: 18,
+                    ),
+                    text: t,
+                    iconMargin: const EdgeInsets.only(bottom: 2),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
   // ── Overview ────────────────────────────────────────────────────────────
   Widget _buildOverview() {
+    return ValueListenableBuilder<List<TrainingSession>>(
+      valueListenable: TrainingSessionStore.sessionsNotifier,
+      builder: (context, sessions, _) => _buildOverviewBody(sessions),
+    );
+  }
+
+  Widget _buildOverviewBody(List<TrainingSession> sessions) {
     final focus = _hasData ? _focus : <_FocusItem>[];
-    final drafts = _hasData ? _drafts : <_Draft>[];
+    final liveTrainingDrafts = _hasData
+        ? [
+            for (final s in sessions)
+              if (s.dogName == _dog.name && s.status == SessionStatus.draft)
+                _Draft(s.title, 'Training', s.date, session: s),
+          ]
+        : <_Draft>[];
+    final drafts = _hasData
+        ? <_Draft>[
+            ...liveTrainingDrafts,
+            for (final d in _drafts)
+              if (d.type != 'Training' || liveTrainingDrafts.isEmpty) d,
+          ]
+        : <_Draft>[];
     final upcoming = _hasData
         ? ([..._upcoming.where((u) => u.when.isAfter(DateTime.now()))]..sort((a, b) => a.when.compareTo(b.when)))
         : <_UpcomingItem>[];
@@ -686,6 +932,10 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
       _push(RecordSessionScreen(initialActivityName: d.title));
       return;
     }
+    if (d.session != null) {
+      _push(TrainingSessionScreen(session: d.session!));
+      return;
+    }
     _push(TrainingSessionScreen(
       session: TrainingSession(
         id: 'draft_${d.savedAt.millisecondsSinceEpoch}',
@@ -792,7 +1042,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
                   PopupMenuItem(value: 'edit', child: Text('Edit', style: TextStyle(color: AppColors.primaryTextOffWhite))),
                   PopupMenuItem(
                       value: 'reschedule', child: Text('Reschedule', style: TextStyle(color: AppColors.primaryTextOffWhite))),
-                  PopupMenuItem(value: 'cancel', child: Text('Cancel', style: TextStyle(color: Color(0xFFE08A8A)))),
+                  PopupMenuItem(value: 'cancel', child: Text('Cancel', style: TextStyle(color: AppColors.destructiveText))),
                 ],
               ),
             ]),
@@ -899,7 +1149,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
               setState(() => _upcoming.remove(u));
               Navigator.pop(ctx);
             },
-            child: const Text('Cancel Activity', style: TextStyle(color: Color(0xFFE08A8A))),
+            child: Text('Cancel Activity', style: TextStyle(color: AppColors.destructiveText)),
           ),
         ],
       ),
@@ -966,8 +1216,17 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
                 Text('Skills & Exercises',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(_hasData ? '6 skills · 21 exercises' : 'No skills yet',
-                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                Text(
+                  _hasData
+                      ? () {
+                          final catalog = TrainingSessionStore.skillCatalogNotifier.value;
+                          final skillCount = catalog.length;
+                          final exCount = catalog.fold<int>(0, (s, e) => s + e.exercises.length);
+                          return '$skillCount ${skillCount == 1 ? 'skill' : 'skills'} · $exCount ${exCount == 1 ? 'exercise' : 'exercises'}';
+                        }()
+                      : 'No skills yet',
+                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
+                ),
               ]),
             ),
             UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
@@ -985,7 +1244,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
         const SizedBox(height: 16),
         _card(
           title: 'Training Sessions',
-          subtitle: '${_hasData ? _dog.sessionCount : 0} sessions recorded',
+          subtitle: '$_liveSessionsCount sessions recorded',
           icon: UlvenikIcons.training,
           actions: [
             ElevatedButton.icon(
@@ -1209,10 +1468,10 @@ class _StickyTabBarDelegate extends SliverPersistentHeaderDelegate {
   const _StickyTabBarDelegate({required this.tabBar});
 
   @override
-  double get minExtent => 48;
+  double get minExtent => 60;
 
   @override
-  double get maxExtent => 48;
+  double get maxExtent => 60;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => tabBar;

@@ -585,7 +585,7 @@ class TrainingSessionStore {
           photoCount: 2,
           videoCount: 1,
           thumbnailUrl:
-              'https://lh3.googleusercontent.com/aida-public/AB6AXuBtnZIiE99uRwgthfLqDzuxeWGd8cxQATNqJM6VzC9pZrTZ31-ffB290LDjDtqheyJspt7ofm9yqIF0X0XFWx8dXCBjZbDHG8qdo0Mz-AuhKHlvFxLL-nAsQLvNI8DUFO-kmO-ZgtFTq-76pxDki6E3kNW1JrHqExT9Q5CibVDY4kJsbdsMkr3D67qmyZ2g8T-9UQBq28KytbkJ3sLu0KU1xi9Y5Mh_ZXxXm2p22Nih4geUdfZm0yE',
+              'assets/images/photo_viewer_1.jpg',
           recordedSkills: const [
             RecordedSkillEntry(
               id: 'sk_jax_1',
@@ -1087,7 +1087,8 @@ class TrainingSessionStore {
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 class TrainingScreen extends StatefulWidget {
-  const TrainingScreen({super.key});
+  final String? initialDogName;
+  const TrainingScreen({super.key, this.initialDogName});
 
   @override
   State<TrainingScreen> createState() => _TrainingScreenState();
@@ -1115,6 +1116,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   int _activeFilter = 0;
   bool _sortNewest = true;
   _TrainingPeriod _period = _TrainingPeriod.lifetime;
+  late String? _dogFilterName = widget.initialDogName;
 
   // Subscription tier: Client Dogs only appear with access to client dogs.
   final TrainingSubscriptionTier _subscriptionTier = TrainingSubscriptionTier.complete;
@@ -1169,6 +1171,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   List<TrainingSession> _filteredSessionsFrom(List<TrainingSession> all) {
     final list = all.where((s) {
       if (s.status == SessionStatus.draft) return false; // drafts live under Continue Draft
+      if (_dogFilterName != null && s.dogName != _dogFilterName) return false;
       if (_selectedFilter != 'All Dogs' && s.dogCategory != _selectedFilter) return false;
       if (!_inPeriod(_recordedAt(s))) return false;
       if (_searchQuery.isNotEmpty) {
@@ -1292,55 +1295,82 @@ class _TrainingScreenState extends State<TrainingScreen> {
       builder: (context, allSessions, _) {
         final completed = allSessions.where((s) => s.status != SessionStatus.draft).toList();
         final filtered = _filteredSessionsFrom(allSessions);
-        final drafts = (_hasData ? allSessions.where((s) => s.status == SessionStatus.draft).toList() : <TrainingSession>[])
+        final drafts = (_hasData
+            ? allSessions
+                .where((s) => s.status == SessionStatus.draft && (_dogFilterName == null || s.dogName == _dogFilterName))
+                .toList()
+            : <TrainingSession>[])
           ..sort((a, b) => _recordedAt(b).compareTo(_recordedAt(a)));
 
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return Scaffold(
           backgroundColor: AppColors.backgroundObsidian,
-          body: SafeArea(
-            bottom: false,
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 100),
-              children: [
-                _buildHeader(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    _ActionRow(
-                      label: 'Record Session',
-                      icon: UlvenikIcons.recordSession,
-                      primary: true,
-                      onTap: _showNewSessionSheet,
+          body: Stack(
+            children: [
+              // Large Ulvenik mountain watermark brand backdrop across top half of screen
+              Positioned(
+                top: 0,
+                right: -40,
+                width: 580,
+                height: 290,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: isDark ? 0.28 : 0.20,
+                    child: Image.asset(
+                      'assets/images/brand_mountain_cropped.png',
+                      fit: BoxFit.fitHeight,
+                      alignment: Alignment.topRight,
+                      excludeFromSemantics: true,
                     ),
-                    const SizedBox(height: 10),
-                    _ActionRow(
-                      label: 'Strength & Conditioning',
-                      icon: UlvenikIcons.strengthConditioning,
-                      onTap: _openSandC,
-                    ),
-                    if (drafts.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      _ActionRow(
-                        label: 'Continue Draft',
-                        icon: UlvenikIcons.play,
-                        onTap: () => _continueDraft(drafts),
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-                    _buildSearchBar(),
-                    const SizedBox(height: 14),
-                    _buildFilters(),
-                    const SizedBox(height: 20),
-                    if (_hasData && completed.isNotEmpty) ...[
-                      _buildSessionListHeader(),
-                      const SizedBox(height: 10),
-                      _buildSessionList(filtered),
-                    ] else
-                      _buildEmptyState(),
-                  ]),
+                  ),
                 ),
-              ],
-            ),
+              ),
+              SafeArea(
+                bottom: false,
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 100),
+                  children: [
+                    _buildHeader(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        _ActionRow(
+                          label: 'Record Session',
+                          icon: UlvenikIcons.recordSession,
+                          primary: true,
+                          onTap: _showNewSessionSheet,
+                        ),
+                        const SizedBox(height: 10),
+                        _ActionRow(
+                          label: 'Strength & Conditioning',
+                          icon: UlvenikIcons.strengthConditioning,
+                          onTap: _openSandC,
+                        ),
+                        if (drafts.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          _ActionRow(
+                            label: 'Continue Draft',
+                            icon: UlvenikIcons.play,
+                            onTap: () => _continueDraft(drafts),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        _buildSearchBar(),
+                        const SizedBox(height: 14),
+                        _buildFilters(),
+                        const SizedBox(height: 20),
+                        if (_hasData && completed.isNotEmpty) ...[
+                          _buildSessionListHeader(),
+                          const SizedBox(height: 10),
+                          _buildSessionList(filtered),
+                        ] else
+                          _buildEmptyState(),
+                      ]),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -1348,37 +1378,17 @@ class _TrainingScreenState extends State<TrainingScreen> {
   }
 
   Widget _buildHeader() {
-    return SizedBox(
-      height: 116,
-      child: ClipRect(
-        child: Stack(children: [
-          // Original Ulvenik mark, large, faded and cropped at the right edge.
-          Positioned(
-            right: -70,
-            top: -14,
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: 0.16,
-                child: Image.asset('assets/images/brand.png', width: 260, cacheWidth: 600, excludeFromSemantics: true),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 20,
-            right: 120,
-            bottom: 18,
-            child: GestureDetector(
-              onDoubleTap: () => setState(() => _hasData = !_hasData),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text('Training Sessions',
-                    style: TextStyle(
-                        color: AppColors.primaryTextOffWhite, fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-                const SizedBox(height: 2),
-                Text(_selectedFilter == 'All Dogs' ? 'Across all dogs' : _selectedFilter,
-                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 15)),
-              ]),
-            ),
-          ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+      child: GestureDetector(
+        onDoubleTap: () => setState(() => _hasData = !_hasData),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text('Training Sessions',
+              style: TextStyle(
+                  color: AppColors.primaryTextOffWhite, fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+          const SizedBox(height: 4),
+          Text(_dogFilterName ?? (_selectedFilter == 'All Dogs' ? 'Across all dogs' : _selectedFilter),
+              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 15)),
         ]),
       ),
     );
@@ -1420,6 +1430,14 @@ class _TrainingScreenState extends State<TrainingScreen> {
   Widget _buildFilters() {
     final isLifetime = _period == _TrainingPeriod.lifetime;
     return Wrap(spacing: 8, runSpacing: 10, children: [
+      if (_dogFilterName != null)
+        InputChip(
+          label: Text('Dog: $_dogFilterName', style: TextStyle(color: AppColors.onForestGreen, fontSize: 13)),
+          backgroundColor: AppColors.primaryForestGreen,
+          deleteIconColor: AppColors.onForestGreen,
+          onDeleted: () => setState(() => _dogFilterName = null),
+          side: BorderSide.none,
+        ),
       for (var i = 0; i < _availableFilters.length; i++)
         _Pill(
           label: _availableFilters[i],
@@ -1486,6 +1504,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           TextButton(
             onPressed: () => setState(() {
               _activeFilter = 0;
+              _dogFilterName = null;
               _period = _TrainingPeriod.lifetime;
               _searchController.clear();
             }),
@@ -1545,12 +1564,16 @@ class _ActionRow extends StatelessWidget {
             border: Border.all(color: primary ? AppColors.primaryForestGreen : AppColors.cardBorder),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            UlvenikIcon(icon, size: 24, color: primary ? AppColors.primaryTextOffWhite : const Color(0xFF6FBF8E)),
+            UlvenikIcon(icon, size: 22, color: primary ? AppColors.onForestGreen : AppColors.accentMint),
             const SizedBox(width: 12),
             Flexible(
               child: Text(label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
+                  style: TextStyle(
+                    color: primary ? AppColors.onForestGreen : AppColors.primaryTextOffWhite,
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w600,
+                  )),
             ),
           ]),
         ),

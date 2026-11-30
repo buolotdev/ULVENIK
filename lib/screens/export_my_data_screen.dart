@@ -640,7 +640,8 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _buildSectionLabel('SELECT DATA TO INCLUDE'),
+        Expanded(child: _buildSectionLabel('SELECT DATA TO INCLUDE')),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: _toggleSelectAll,
           behavior: HitTestBehavior.opaque,
@@ -652,7 +653,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
               border: Border.all(
                 color: _allSelected
                     ? _forest.withValues(alpha: 0.7)
-                    : Colors.white.withValues(alpha: 0.14),
+                    : AppColors.cardBorder,
               ),
             ),
             child: Row(
@@ -730,13 +731,17 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                       children: [
                         Row(
                           children: [
-                            Text(
-                              group.title,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: _offWhite,
+                            Flexible(
+                              child: Text(
+                                group.title,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: _offWhite,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             if (!isExpanded && selectedInGroup > 0) ...[
@@ -850,7 +855,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                 border: Border.all(
                   color: checked
                       ? _forest
-                      : Colors.white.withValues(alpha: 0.25),
+                      : AppColors.cardBorder,
                   width: 1.2,
                 ),
               ),
@@ -1094,15 +1099,20 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Estimated export size: ${_formatSize(totalMb)}',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                  color: _stoneGrey,
+              Expanded(
+                child: Text(
+                  'Estimated export size: ${_formatSize(totalMb)}',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: _stoneGrey,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '${_selectedOptionIds.length} of $_totalOptionCount scopes',
                 style: TextStyle(
@@ -1384,7 +1394,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                   activeThumbColor: _offWhite,
                   activeTrackColor: _forest,
                   inactiveThumbColor: _offWhite,
-                  inactiveTrackColor: Colors.white.withValues(alpha: 0.16),
+                  inactiveTrackColor: AppColors.surfaceElevated,
                   onChanged: (val) {
                     setState(() {
                       _protectWithPassword = val;
@@ -1756,7 +1766,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: selected ? _forest : Colors.white.withValues(alpha: 0.20),
+          color: selected ? _forest : AppColors.cardBorder,
           width: selected ? 1.8 : 1.3,
         ),
       ),

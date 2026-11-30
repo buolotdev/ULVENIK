@@ -20,7 +20,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
   static Color get _carbon => AppColors.cardsCarbon;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _checkboxBlue = Color(0xFF1A73E8);
   static const Color _errorRed = Color(0xFFCC5050);
   static const Color _errorBorder = Color(0x668B3A3A);
@@ -215,7 +215,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     shrinkWrap: true,
                     itemCount: activities.length,
                     separatorBuilder: (_, index) =>
-                        const Divider(color: Color(0x14FFFFFF), height: 1),
+                        Divider(color: AppColors.cardBorder, height: 1),
                     itemBuilder: (c, idx) {
                       final item = activities[idx];
                       final isSelected = item == _defaultActivity;
@@ -234,7 +234,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                           ),
                         ),
                         trailing: isSelected
-                            ? const Icon(Icons.check, color: _mint, size: 18)
+                            ? Icon(Icons.check, color: _mint, size: 18)
                             : null,
                         onTap: () {
                           setState(() => _defaultActivity = item);
@@ -304,7 +304,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     shrinkWrap: true,
                     itemCount: sortOptions.length,
                     separatorBuilder: (_, index) =>
-                        const Divider(color: Color(0x14FFFFFF), height: 1),
+                        Divider(color: AppColors.cardBorder, height: 1),
                     itemBuilder: (c, idx) {
                       final item = sortOptions[idx];
                       final isSelected = item == _defaultSortOrder;
@@ -323,7 +323,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                           ),
                         ),
                         trailing: isSelected
-                            ? const Icon(Icons.check, color: _mint, size: 18)
+                            ? Icon(Icons.check, color: _mint, size: 18)
                             : null,
                         onTap: () {
                           setState(() => _defaultSortOrder = item);
@@ -393,7 +393,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     shrinkWrap: true,
                     itemCount: filterOptions.length,
                     separatorBuilder: (_, index) =>
-                        const Divider(color: Color(0x14FFFFFF), height: 1),
+                        Divider(color: AppColors.cardBorder, height: 1),
                     itemBuilder: (c, idx) {
                       final item = filterOptions[idx];
                       final isSelected = item == _defaultFilter;
@@ -412,7 +412,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                           ),
                         ),
                         trailing: isSelected
-                            ? const Icon(Icons.check, color: _mint, size: 18)
+                            ? Icon(Icons.check, color: _mint, size: 18)
                             : null,
                         onTap: () {
                           setState(() => _defaultFilter = item);
@@ -483,7 +483,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     shrinkWrap: true,
                     itemCount: rangeOptions.length,
                     separatorBuilder: (_, index) =>
-                        const Divider(color: Color(0x14FFFFFF), height: 1),
+                        Divider(color: AppColors.cardBorder, height: 1),
                     itemBuilder: (c, idx) {
                       final item = rangeOptions[idx];
                       final isSelected = item == _defaultDateRange;
@@ -502,7 +502,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                           ),
                         ),
                         trailing: isSelected
-                            ? const Icon(Icons.check, color: _mint, size: 18)
+                            ? Icon(Icons.check, color: _mint, size: 18)
                             : null,
                         onTap: () {
                           setState(() {
@@ -609,8 +609,8 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
         backgroundColor: _obsidian,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        shape: const Border(
-          bottom: BorderSide(color: Color(0x14FFFFFF), width: 1),
+        shape: Border(
+          bottom: BorderSide(color: AppColors.cardBorder, width: 1),
         ),
         leading: IconButton(
           icon: UlvenikIcon(UlvenikIcons.back, color: _offWhite, size: 20),
@@ -639,7 +639,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
                 child: _isSavedRecently
-                    ? const Row(
+                    ? Row(
                         key: ValueKey('saved'),
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -684,7 +684,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
               decoration: BoxDecoration(
                 color: _carbon,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+                border: Border.all(color: AppColors.cardBorder, width: 1),
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -696,7 +696,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     value: _defaultActivity,
                     onTap: _pickDefaultActivity,
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Row 3: Auto-Save Draft Sessions
                   _buildToggleRow(
@@ -706,7 +706,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     value: _autoSaveDrafts,
                     onChanged: (val) => setState(() => _autoSaveDrafts = val),
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Row 4: Auto-Attach Location
                   _buildToggleRow(
@@ -716,7 +716,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     onChanged: (val) =>
                         setState(() => _autoAttachLocation = val),
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Row 5: Auto-Record Weather
                   _buildToggleRow(
@@ -738,7 +738,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
               decoration: BoxDecoration(
                 color: _carbon,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+                border: Border.all(color: AppColors.cardBorder, width: 1),
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -750,7 +750,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     value: _defaultSortOrder,
                     onTap: _pickSortOrder,
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Row 2: Default Filter
                   _buildNavigationRow(
@@ -759,7 +759,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     value: _defaultFilter,
                     onTap: _pickDefaultFilter,
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Row 3: Show Archived Activities
                   _buildToggleRow(
@@ -769,7 +769,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     onChanged: (val) =>
                         setState(() => _showArchivedActivities = val),
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Row 4: Display Favourite Activities First
                   _buildToggleRow(
@@ -791,7 +791,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
               decoration: BoxDecoration(
                 color: _carbon,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+                border: Border.all(color: AppColors.cardBorder, width: 1),
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -803,7 +803,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     value: _defaultDateRange,
                     onTap: _pickDateRange,
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Row 2: Show Activity Insights on Dashboard
                   _buildToggleRow(
@@ -813,7 +813,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     onChanged: (val) =>
                         setState(() => _showInsightsOnDashboard = val),
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Row 3: Show Milestones
                   _buildToggleRow(
@@ -823,7 +823,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     value: _showMilestones,
                     onChanged: (val) => setState(() => _showMilestones = val),
                   ),
-                  const Divider(color: Color(0x14FFFFFF), height: 1),
+                  Divider(color: AppColors.cardBorder, height: 1),
 
                   // Row 4: Animate Charts
                   _buildToggleRow(
@@ -863,20 +863,27 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: _errorBorder, width: 1),
                 ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.delete_outline, color: _errorRed, size: 20),
-                    SizedBox(width: 8),
-                    Text(
-                      'Reset Strength & Conditioning Settings',
-                      style: TextStyle(
-                        color: _errorRed,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.delete_outline, color: _errorRed, size: 20),
+                      SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Reset Strength & Conditioning Settings',
+                          style: TextStyle(
+                            color: _errorRed,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1026,7 +1033,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x14FFFFFF), width: 1),
+        border: Border.all(color: AppColors.cardBorder, width: 1),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -1035,21 +1042,27 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    'LIVE CHART PREVIEW (${_defaultDateRange.toUpperCase()})',
-                    style: const TextStyle(
-                      color: _mint,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
+              Expanded(
+                child: Row(
+                  children: [
+                    UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'LIVE CHART PREVIEW (${_defaultDateRange.toUpperCase()})',
+                        style: TextStyle(
+                          color: _mint,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               IconButton(
                 icon: Icon(Icons.replay, color: _stoneGrey, size: 18),
                 tooltip: 'Replay Animation',
@@ -1089,8 +1102,8 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                       show: true,
                       drawVerticalLine: false,
                       horizontalInterval: 15,
-                      getDrawingHorizontalLine: (value) => const FlLine(
-                        color: Color(0x0FFFFFFF),
+                      getDrawingHorizontalLine: (value) => FlLine(
+                        color: AppColors.cardBorder,
                         strokeWidth: 1,
                       ),
                     ),
@@ -1158,7 +1171,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                           return touchedSpots.map((spot) {
                             return LineTooltipItem(
                               '${spot.y.toStringAsFixed(1)} kg\nLoad Score',
-                              const TextStyle(
+                              TextStyle(
                                 color: _mint,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,

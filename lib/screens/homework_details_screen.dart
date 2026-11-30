@@ -303,7 +303,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -391,7 +391,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -500,7 +500,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -536,7 +536,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                         color: _bg,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: AppColors.cardBorder,
                         ),
                       ),
                       child: Row(
@@ -590,7 +590,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: ex.isDone
-                              ? Colors.white.withValues(alpha: 0.1)
+                              ? AppColors.cardBorder
                               : _forest,
                           foregroundColor: _textPrimary,
                           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -650,7 +650,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -755,7 +755,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: AppColors.cardBorder,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -790,7 +790,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                               border: Border.all(
                                 color: selected
                                     ? _forest
-                                    : Colors.white.withValues(alpha: 0.12),
+                                    : AppColors.cardBorder,
                               ),
                             ),
                             child: Text(
@@ -893,7 +893,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -986,11 +986,11 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
       fillColor: _bg,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+        borderSide: BorderSide(color: AppColors.cardBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+        borderSide: BorderSide(color: AppColors.cardBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -1144,7 +1144,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
       decoration: BoxDecoration(
         color: _bg,
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.07)),
+          bottom: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(
@@ -1205,7 +1205,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
       decoration: BoxDecoration(
         color: _cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1259,7 +1259,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
           const SizedBox(height: 16),
           Divider(
             height: 1,
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.surfaceElevated,
           ),
           const SizedBox(height: 14),
           Row(
@@ -1319,7 +1319,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                             color: _bg,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.08),
+                              color: AppColors.cardBorder,
                             ),
                           ),
                           child: Row(
@@ -1352,14 +1352,16 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: _isComplete
-                    ? const Color(0xFF24332E)
+                    ? _forest.withValues(alpha: 0.14)
                     : _forest,
-                foregroundColor: _textPrimary,
+                foregroundColor: _isComplete
+                    ? AppColors.accentMint
+                    : AppColors.onForestGreen,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                   side: _isComplete
-                      ? const BorderSide(color: _forest)
+                      ? BorderSide(color: _forest)
                       : BorderSide.none,
                 ),
               ),
@@ -1451,7 +1453,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
       decoration: BoxDecoration(
         color: _cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         children: [
@@ -1516,7 +1518,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+          Divider(height: 1, color: AppColors.surfaceElevated),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: IntrinsicHeight(
@@ -1550,7 +1552,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   ),
                   VerticalDivider(
                     width: 1,
-                    color: Colors.white.withValues(alpha: 0.07),
+                    color: AppColors.cardBorder,
                   ),
                   Expanded(
                     child: GestureDetector(
@@ -1580,7 +1582,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   ),
                   VerticalDivider(
                     width: 1,
-                    color: Colors.white.withValues(alpha: 0.07),
+                    color: AppColors.cardBorder,
                   ),
                   Expanded(
                     child: Column(
@@ -1608,7 +1610,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               ),
             ),
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+          Divider(height: 1, color: AppColors.surfaceElevated),
           const SizedBox(height: 12),
           Text(
             _lastUpdatedLabel,
@@ -1639,7 +1641,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
         decoration: BoxDecoration(
           color: _cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           children: [
@@ -1649,7 +1651,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               decoration: BoxDecoration(
                 color: _bg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                border: Border.all(color: AppColors.surfaceElevated),
               ),
               child: UlvenikIcon(UlvenikIcons.training,
                 color: _sage,
@@ -1723,7 +1725,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
           border: Border.all(
             color: ex.isDone
                 ? _forest.withValues(alpha: 0.55)
-                : Colors.white.withValues(alpha: 0.07),
+                : AppColors.cardBorder,
           ),
         ),
         child: Row(
@@ -1742,12 +1744,12 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   border: Border.all(
                     color: ex.isDone
                         ? _forest
-                        : Colors.white.withValues(alpha: 0.22),
+                        : AppColors.cardBorder,
                     width: 1.5,
                   ),
                 ),
                 child: ex.isDone
-                    ? Icon(Icons.check, size: 14, color: _textPrimary)
+                    ? Icon(Icons.check, size: 14, color: AppColors.onForestGreen)
                     : null,
               ),
             ),
@@ -1840,7 +1842,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
         decoration: BoxDecoration(
           color: _cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           children: [
@@ -1850,7 +1852,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               decoration: BoxDecoration(
                 color: _bg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                border: Border.all(color: AppColors.surfaceElevated),
               ),
               child: isVideo
                   ? Column(
@@ -1914,7 +1916,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
         decoration: BoxDecoration(
           color: _cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Stack(
           children: [
@@ -1935,7 +1937,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       const SizedBox(height: 14),
                       Divider(
                         height: 1,
-                        color: Colors.white.withValues(alpha: 0.06),
+                        color: AppColors.surfaceElevated,
                       ),
                       const SizedBox(height: 14),
                     ],
@@ -2044,7 +2046,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
         decoration: BoxDecoration(
           color: _cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2064,10 +2066,10 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(5),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.14),
+                      color: AppColors.cardBorder,
                     ),
                   ),
                   child: Text(
@@ -2123,7 +2125,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               decoration: BoxDecoration(
                 color: _cardBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2208,7 +2210,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               decoration: BoxDecoration(
                 color: _cardBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

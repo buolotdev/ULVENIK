@@ -36,8 +36,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
   ImageProvider? _picked;
   String? _nameError;
 
-  static const _customImage =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAqfED1yR4MNlwfxQjsX1NiOvzwKl-PnfDSH0HN0-ky-NB4uHMPVILmbDnEvKiZrGMlc5lUMBbltsFeHWEg7-hK9ZtW1gxGFCMUTGvstXsIiacR3rAxLDmbyfu9ZQC2rMm8QoGweIvNu4JhsgrKndNsVV-_-NY6mEDGYS2eF-E_RvUdJPNlCGOxi0ai19mVF4PmvdgaPjZT2I8k_3t8FeeKmBJbL3gdCEgFwRHRCNt7PdySOkplDSc';
+  static const _customImage = 'assets/images/photo_viewer_2.jpg';
 
   @override
   void dispose() {
@@ -73,7 +72,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
           hintText: hint,
           hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
           errorText: error,
-          errorStyle: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5),
+          errorStyle: TextStyle(color: AppColors.destructiveText, fontSize: 12.5),
           filled: true,
           fillColor: AppColors.cardsCarbon,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -157,7 +156,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                   height: 64,
                   child: _hasCustomImage
                       ? Image(
-                          image: _picked ?? const NetworkImage(_customImage),
+                          image: _picked ?? const AssetImage(_customImage),
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => ColoredBox(color: AppColors.backgroundObsidian))
                       : ColoredBox(

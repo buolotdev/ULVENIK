@@ -34,7 +34,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
   // Theme Color Palette
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const _forest = Color(0xFF2F5D50);
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
@@ -431,7 +431,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
             const SizedBox(height: 6),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 color: _mint,
                 fontSize: 28,
                 fontWeight: FontWeight.w700,
@@ -481,7 +481,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const UlvenikIcon(UlvenikIcons.back, color: _mint),
+          icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: GestureDetector(
@@ -512,7 +512,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
         centerTitle: true,
         actions: [
           PopupMenuButton<String>(
-            icon: const UlvenikIcon(UlvenikIcons.overflowMenu, color: _mint),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _mint),
             color: _carbon,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -878,8 +878,10 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                 ),
               ),
             ),
-            child: Row(
-              children: ['Sessions', 'Duration', 'Avg Duration'].map((tab) {
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: ['Sessions', 'Duration', 'Avg Duration'].map((tab) {
                 final isSelected = _selectedTrendTab == tab;
                 return GestureDetector(
                   onTap: () {
@@ -893,7 +895,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                     padding: const EdgeInsets.only(bottom: 8, right: 18),
                     decoration: BoxDecoration(
                       border: isSelected
-                          ? const Border(
+                          ? Border(
                               bottom: BorderSide(color: _mint, width: 2),
                             )
                           : null,
@@ -912,6 +914,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               }).toList(),
             ),
           ),
+        ),
           const SizedBox(height: 20),
 
           // Chart Area with Y-axis Labels and Animated Line
@@ -964,7 +967,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                               children: [
                                 TextSpan(
                                   text: val,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: _mint,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -1063,20 +1066,26 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
           Padding(
             padding: const EdgeInsets.only(left: 26),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: List.generate(xLabels.length, (i) {
                 final isSelected = i == _selectedSpotIndex;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() => _selectedSpotIndex = i);
-                  },
-                  child: Text(
-                    xLabels[i].toUpperCase(),
-                    style: TextStyle(
-                      color: isSelected ? _mint : _stoneGrey,
-                      fontSize: 9,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                return Expanded(
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() => _selectedSpotIndex = i);
+                      },
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          xLabels[i].toUpperCase(),
+                          style: TextStyle(
+                            color: isSelected ? _mint : _stoneGrey,
+                            fontSize: 9,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 );
@@ -1421,14 +1430,14 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
           width: 96,
           height: 96,
           decoration: BoxDecoration(
-            color: const Color(0xFF1E2825),
+            color: AppColors.surfaceElevated,
             shape: BoxShape.circle,
             border: Border.all(
               color: _forest.withValues(alpha: 0.25),
               width: 1,
             ),
           ),
-          child: const Center(
+          child: Center(
             child: UlvenikIcon(UlvenikIcons.progress,
               color: _mint,
               size: 38,

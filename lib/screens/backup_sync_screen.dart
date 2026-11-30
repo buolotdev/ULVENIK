@@ -16,7 +16,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
   static Color get _sage => AppColors.secondarySage;
   static Color get _offWhite => AppColors.primaryTextOffWhite;

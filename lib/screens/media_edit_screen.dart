@@ -134,7 +134,7 @@ class _MediaEditScreenState extends State<MediaEditScreen> {
                     ),
                     TextButton(
                       onPressed: () => store.unlink(widget.item, l.key),
-                      child: const Text('Unlink', style: TextStyle(color: Color(0xFFFFB4AB))),
+                      child: Text('Unlink', style: TextStyle(color: AppColors.destructiveText)),
                     ),
                   ]),
                 ),

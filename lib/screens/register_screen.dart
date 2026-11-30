@@ -240,13 +240,14 @@ class _RegisterScreenState extends State<RegisterScreen>
                         child: Container(
                           width: 44,
                           height: 44,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF1E2328),
+                          decoration: BoxDecoration(
+                            color: AppColors.cardsCarbon,
                             shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.cardBorder),
                           ),
                           alignment: Alignment.center,
                           child: UlvenikIcon(UlvenikIcons.back,
-                            color: AppColors.secondaryTextStoneGrey,
+                            color: AppColors.primaryTextOffWhite,
                             size: 20,
                           ),
                         ),
@@ -515,18 +516,22 @@ class _RegisterScreenState extends State<RegisterScreen>
                             children: [
                               // Apple
                               ElevatedButton.icon(
-                                onPressed: () => AppSnackbar.show(context, message: 'Coming soon', type: SnackbarType.info),
+                                onPressed: () => AppSnackbar.show(
+                                  context,
+                                  message: "Sign in with Apple isn't connected in this build yet.",
+                                  type: SnackbarType.info,
+                                ),
                                 icon: SvgPicture.asset(
                                   'assets/icons/apple_logo.svg',
                                   width: 20,
                                   height: 20,
-                                  colorFilter: const ColorFilter.mode(
-                                      Colors.white, BlendMode.srcIn),
+                                  colorFilter: ColorFilter.mode(
+                                      AppColors.primaryTextOffWhite, BlendMode.srcIn),
                                 ),
                                 label: const Text('Continue with Apple'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.black,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: AppColors.cardsCarbon,
+                                  foregroundColor: AppColors.primaryTextOffWhite,
                                   padding: const EdgeInsets.symmetric(vertical: 20),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -540,7 +545,11 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                               // Google
                               ElevatedButton.icon(
-                                onPressed: () => AppSnackbar.show(context, message: 'Coming soon', type: SnackbarType.info),
+                                onPressed: () => AppSnackbar.show(
+                                  context,
+                                  message: "Sign in with Google isn't connected in this build yet.",
+                                  type: SnackbarType.info,
+                                ),
                                 icon: SvgPicture.asset(
                                   'assets/icons/google_logo.svg',
                                   width: 20,

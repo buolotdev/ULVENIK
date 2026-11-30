@@ -8,13 +8,13 @@ import 'my_dogs_screen.dart';
 import 'training_screen.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
-const Color _obsidian = Color(0xFF121212);
-const Color _carbon = Color(0xFF1C1C1C);
-const Color _cardBorder = Color(0x14FFFFFF);
+Color get _obsidian => AppColors.backgroundObsidian;
+Color get _carbon => AppColors.cardsCarbon;
+Color get _cardBorder => AppColors.cardBorder;
 const Color _forest = Color(0xFF2F5D50);
-const Color _mint = Color(0xFFAAE9D0);
-const Color _offWhite = Color(0xFFF5F6F2);
-const Color _stoneGrey = Color(0xFFA7B0AB);
+Color get _mint => AppColors.accentMint;
+Color get _offWhite => AppColors.primaryTextOffWhite;
+Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
 const Color _destructive = Color(0xFFE53E3E);
 
 class TimelineSettingsScreen extends StatefulWidget {
@@ -127,7 +127,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
               const SizedBox(height: 16),
               Text(
                 title.toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   color: _stoneGrey,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -195,9 +195,9 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
         backgroundColor: _carbon,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: _cardBorder),
+          side: BorderSide(color: _cardBorder),
         ),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.refresh, color: _destructive, size: 22),
             SizedBox(width: 10),
@@ -214,7 +214,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             ),
           ],
         ),
-        content: const Text(
+        content: Text(
           'Are you sure you want to reset all Timeline settings to their default values?',
           style: TextStyle(
             color: _stoneGrey,
@@ -230,14 +230,14 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
               Expanded(
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: _cardBorder),
+                    side: BorderSide(color: _cardBorder),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text(
+                  child: Text(
                     'Cancel',
                     style: TextStyle(color: _stoneGrey, fontWeight: FontWeight.w600),
                   ),
@@ -281,14 +281,14 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                     });
                     _triggerSaved();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text('Timeline settings have been reset to defaults.'),
                         backgroundColor: _carbon,
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
-                  child: const Text(
+                  child: Text(
                     'Reset Settings',
                     style: TextStyle(color: _offWhite, fontWeight: FontWeight.w700),
                   ),
@@ -310,7 +310,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const UlvenikIcon(UlvenikIcons.back, color: _offWhite),
+          icon: UlvenikIcon(UlvenikIcons.back, color: _offWhite),
           onPressed: () {
             if (Navigator.canPop(context)) {
               Navigator.pop(context);
@@ -322,7 +322,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             }
           },
         ),
-        title: const Text(
+        title: Text(
           'Timeline Settings',
           style: TextStyle(
             color: _offWhite,
@@ -342,7 +342,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 _statusLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   color: _stoneGrey,
                   fontSize: 11,
                   fontFamily: 'Inter',
@@ -815,19 +815,23 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                 children: [
                   UlvenikIcon.fromMaterial(icon, color: isExpanded ? _mint : _offWhite, size: 20),
                   const SizedBox(width: 12),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: _offWhite,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _offWhite,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Inter',
+                      ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   Text(
                     '$settingCount ${settingCount == 1 ? 'setting' : 'settings'}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _stoneGrey,
                       fontSize: 12,
                       fontFamily: 'Inter',
@@ -838,7 +842,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                     turns: isExpanded ? 0.5 : 0.0,
                     duration: const Duration(milliseconds: 260),
                     curve: Curves.easeInOutCubic,
-                    child: const Icon(Icons.keyboard_arrow_down,
+                    child: Icon(Icons.keyboard_arrow_down,
                       color: _stoneGrey,
                       size: 18,
                     ),
@@ -853,7 +857,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             firstChild: const SizedBox.shrink(),
             secondChild: Column(
               children: [
-                const Divider(color: Color(0x14FFFFFF), height: 1),
+                Divider(color: AppColors.cardBorder, height: 1),
                 ...children,
               ],
             ),
@@ -895,7 +899,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _offWhite,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -905,7 +909,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _stoneGrey,
                       fontSize: 12,
                       fontFamily: 'Inter',
@@ -914,7 +918,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     value,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _mint,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -953,7 +957,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _offWhite,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -963,7 +967,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _stoneGrey,
                     fontSize: 12,
                     fontFamily: 'Inter',
@@ -977,7 +981,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             activeThumbColor: _mint,
             activeTrackColor: _forest,
             inactiveThumbColor: _stoneGrey,
-            inactiveTrackColor: const Color(0xFF242A2E),
+            inactiveTrackColor: AppColors.surfaceElevated,
             onChanged: onChanged,
           ),
         ],
@@ -986,15 +990,15 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
   }
 
   Widget _buildDivider() {
-    return const Divider(color: Color(0x14FFFFFF), height: 1);
+    return Divider(color: AppColors.cardBorder, height: 1);
   }
 
   Widget _buildBottomNav() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: _obsidian,
         border: Border(
-          top: BorderSide(color: Color(0x14FFFFFF), width: 1),
+          top: BorderSide(color: AppColors.cardBorder, width: 1),
         ),
       ),
       child: SafeArea(

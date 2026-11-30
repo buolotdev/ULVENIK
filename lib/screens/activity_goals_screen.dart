@@ -30,15 +30,15 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
   // Theme Color Palette
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const _forest = Color(0xFF2F5D50);
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
 
   static final _hairlineSide =
-      BorderSide(color: Colors.white.withValues(alpha: 0.08));
+      BorderSide(color: AppColors.cardBorder);
   static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+      Border.all(color: AppColors.cardBorder);
 
   late bool _isEmpty;
   late AnimationController _progressAnimController;
@@ -453,7 +453,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                   ),
                   Text(
                     '${(goal.ratio * 100).toInt()}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _mint,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
@@ -580,7 +580,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                   controller: scrollCtrl,
                   itemCount: _completedGoals.length,
                   separatorBuilder: (context, index) =>
-                      Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+                      Divider(height: 1, color: AppColors.cardBorder),
                   itemBuilder: (context, index) {
                     final cg = _completedGoals[index];
                     return Padding(
@@ -872,7 +872,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
               ),
             ),
             VerticalDivider(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.cardBorder,
               thickness: 1,
               width: 1,
             ),
@@ -884,7 +884,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
               ),
             ),
             VerticalDivider(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.cardBorder,
               thickness: 1,
               width: 1,
             ),
@@ -1124,7 +1124,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
               ),
               if (!isLast)
                 Container(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.cardBorder,
                   height: 1,
                 ),
             ],
@@ -1176,7 +1176,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                   child: _buildEmptySummaryColumn('ACTIVE GOALS'),
                 ),
                 VerticalDivider(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.cardBorder,
                   thickness: 1,
                   width: 1,
                 ),
@@ -1184,7 +1184,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                   child: _buildEmptySummaryColumn('COMPLETED'),
                 ),
                 VerticalDivider(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.cardBorder,
                   thickness: 1,
                   width: 1,
                 ),
@@ -1210,7 +1210,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                 width: 2,
               ),
             ),
-            child: const Center(
+            child: Center(
               child: UlvenikIcon(UlvenikIcons.goals,
                 color: _mint,
                 size: 32,

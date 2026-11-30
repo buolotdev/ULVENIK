@@ -445,7 +445,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -461,8 +461,8 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                             .withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const UlvenikIcon(UlvenikIcons.training,
-                        color: Color(0xFF3BA383),
+                      child: UlvenikIcon(UlvenikIcons.training,
+                        color: AppColors.accentMint,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -561,7 +561,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -584,8 +584,8 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.upload_file_outlined,
-                    color: Color(0xFF3BA383),
+                  leading: Icon(Icons.upload_file_outlined,
+                    color: AppColors.accentMint,
                   ),
                   title: Text(
                     'Add Scorebook / Schedule PDF',
@@ -831,7 +831,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
               style: TextStyle(
                 color: isCompleted
                     ? AppColors.infoAlpineBlue
-                    : const Color(0xFF3BA383),
+                    : AppColors.accentMint,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 fontFamily: 'Inter',
@@ -1025,24 +1025,29 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  item.$1,
-                                  style: TextStyle(
-                                    color: selected
-                                        ? AppColors.primaryTextOffWhite
-                                        : AppColors.secondaryTextStoneGrey,
-                                    fontSize: 12.5,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    fontFamily: 'Inter',
+                                Expanded(
+                                  child: Text(
+                                    item.$1,
+                                    style: TextStyle(
+                                      color: selected
+                                          ? AppColors.primaryTextOffWhite
+                                          : AppColors.secondaryTextStoneGrey,
+                                      fontSize: 12.5,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      fontFamily: 'Inter',
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   '$val / 100 target',
                                   style: TextStyle(
                                     color: selected
-                                        ? const Color(0xFF3BA383)
+                                        ? AppColors.accentMint
                                         : AppColors.secondaryTextStoneGrey,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -1073,8 +1078,8 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   }),
                   Text(
                     selectedReadiness.$3,
-                    style: const TextStyle(
-                      color: Color(0xFF95D3BB),
+                    style: TextStyle(
+                      color: AppColors.accentMint,
                       fontSize: 12,
                       fontFamily: 'Inter',
                     ),
@@ -1099,7 +1104,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
     final phases = [
       ('Section A', 'Tracking', pA, AppColors.primaryForestGreen),
       ('Section B', 'Obedience', pB, AppColors.infoAlpineBlue),
-      ('Section C', 'Protection', pC, const Color(0xFF3BA383)),
+      ('Section C', 'Protection', pC, AppColors.accentMint),
     ];
 
     return AnimatedBuilder(
@@ -1134,8 +1139,8 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                       const SizedBox(height: 4),
                       Text(
                         '${comp.placement ?? '1st Place'}  ·  ${comp.qualificationResult ?? 'Qualified'}',
-                        style: const TextStyle(
-                          color: Color(0xFF3BA383),
+                        style: TextStyle(
+                          color: AppColors.accentMint,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'Inter',
@@ -1153,10 +1158,10 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                           AppColors.primaryForestGreen.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Official Score',
                       style: TextStyle(
-                        color: Color(0xFF95D3BB),
+                        color: AppColors.accentMint,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'Inter',
@@ -1271,8 +1276,8 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
               color: AppColors.primaryForestGreen.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.emoji_events_outlined,
-              color: Color(0xFF3BA383),
+            child: Icon(Icons.emoji_events_outlined,
+              color: AppColors.accentMint,
               size: 20,
             ),
           ),
@@ -1334,13 +1339,13 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.add,
                     size: 16,
-                    color: Color(0xFF3BA383),
+                    color: AppColors.accentMint,
                   ),
                   SizedBox(width: 4),
                   Text(
                     'Add Note',
                     style: TextStyle(
-                      color: Color(0xFF3BA383),
+                      color: AppColors.accentMint,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       fontFamily: 'Inter',
@@ -1379,10 +1384,10 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
             alignment: Alignment.centerRight,
             child: GestureDetector(
               onTap: _openEditNotesSheet,
-              child: const Text(
+              child: Text(
                 'Edit Notes',
                 style: TextStyle(
-                  color: Color(0xFF3BA383),
+                  color: AppColors.accentMint,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Inter',
@@ -1447,10 +1452,10 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                           ],
                         ),
                       ),
-                      const Text(
+                      Text(
                         'Open',
                         style: TextStyle(
-                          color: Color(0xFF3BA383),
+                          color: AppColors.accentMint,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'Inter',
@@ -1556,7 +1561,7 @@ class _CompPhaseRingPainter extends CustomPainter {
     final radius = (size.width / 2) - stroke;
 
     final trackPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.08)
+      ..color = AppColors.cardBorder
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
 

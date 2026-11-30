@@ -374,7 +374,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
                                     'Only this leftover entry will be removed. Any files stored separately stay in your Media Library.');
                             if (ok) _store.restore([r.eventId]);
                           },
-                          child: const Text('Remove Reference', style: TextStyle(color: Color(0xFFFFB4AB))),
+                          child: Text('Remove Reference', style: TextStyle(color: AppColors.destructiveText)),
                         ),
                       ),
                     ]),
@@ -537,7 +537,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
         if (reason != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(reason, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+            child: Text(reason, textAlign: TextAlign.center, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
           ),
         SizedBox(
           width: double.infinity,

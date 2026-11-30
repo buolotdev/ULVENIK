@@ -150,7 +150,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                         hintText: 'Enter new password',
                         hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.04),
+                        fillColor: AppColors.cardsCarbon,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -213,7 +213,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                         hintText: 'Confirm your new password',
                         hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.04),
+                        fillColor: AppColors.cardsCarbon,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),

@@ -479,7 +479,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: AppColors.surfaceElevated,
                   shape: BoxShape.circle,
                   border: Border.all(color: _cardBorder, width: 1),
                 ),
@@ -517,14 +517,19 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${pack.isAnnual ? 'Annual' : 'Monthly'} · Renews ${pack.renewalDate}',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 13,
-                  color: _stoneGrey,
+              Expanded(
+                child: Text(
+                  '${pack.isAnnual ? 'Annual' : 'Monthly'} · Renews ${pack.renewalDate}',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    color: _stoneGrey,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => _openManagePackSheet(pack),
                 behavior: HitTestBehavior.opaque,
@@ -572,7 +577,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: AppColors.surfaceElevated,
                   shape: BoxShape.circle,
                   border: Border.all(color: _cardBorder, width: 1),
                 ),

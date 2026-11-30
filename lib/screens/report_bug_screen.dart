@@ -41,7 +41,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
   static Color get _carbon => AppColors.cardsCarbon;
   static Color get _dashedFill => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _cardBorder => AppColors.cardBorder;
@@ -274,7 +274,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           ),
                           if (selected) ...[
                             const SizedBox(width: 10),
-                            const Icon(Icons.check_rounded,
+                            Icon(Icons.check_rounded,
                               color: _mint,
                               size: 19,
                             ),
@@ -1221,7 +1221,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                       color: _forest.withValues(alpha: 0.25),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.bug_report_outlined,
+                    child: Icon(Icons.bug_report_outlined,
                       color: _mint,
                       size: 22,
                     ),
@@ -1243,7 +1243,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                         const SizedBox(height: 2),
                         Text(
                           'Issue $_submittedBugId · Routed to QA & Engineering',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _mint,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
@@ -1416,7 +1416,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
         height: 26,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: value ? _forest : const Color(0xFF2B3135),
+          color: value ? _forest : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(999),
         ),
         alignment: value ? Alignment.centerRight : Alignment.centerLeft,

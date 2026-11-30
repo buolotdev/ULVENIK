@@ -81,7 +81,7 @@ class _TrainerWorkspaceSettingsScreenState
   static Color get _bg => AppColors.backgroundObsidian;
   static Color get _cardBg => AppColors.cardsCarbon;
   static Color get _cardBorder => AppColors.cardBorder;
-  static const Color _mintBright = Color(0xFF34D399);
+  static Color get _mintBright => AppColors.accentMint;
   static const Color _emerald = Color(0xFF10B981);
   static const Color _emeraldBorder = Color(0xFF059669);
   static const Color _emeraldDark = Color(0xFF064E3B);
@@ -90,7 +90,7 @@ class _TrainerWorkspaceSettingsScreenState
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey;
   static Color get _textMuted => AppColors.secondaryTextStoneGrey;
   static Color get _textLight => AppColors.primaryTextOffWhite;
-  static Color get _trackBg => AppColors.cardsCarbon;
+  static Color get _trackBg => AppColors.surfaceElevated;
 
   static const List<String> _periods = [
     'This Week',
@@ -423,10 +423,10 @@ class _TrainerWorkspaceSettingsScreenState
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Select Timeframe',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: _textLight,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     fontFamily: 'Inter',
@@ -450,7 +450,7 @@ class _TrainerWorkspaceSettingsScreenState
                     title: Text(
                       period,
                       style: TextStyle(
-                        color: isSelected ? _mintBright : Colors.white,
+                        color: isSelected ? _mintBright : _textLight,
                         fontSize: 14,
                         fontWeight:
                             isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -458,7 +458,7 @@ class _TrainerWorkspaceSettingsScreenState
                       ),
                     ),
                     trailing: isSelected
-                        ? const Icon(Icons.check_rounded,
+                        ? Icon(Icons.check_rounded,
                             color: _mintBright,
                             size: 20,
                           )
@@ -531,7 +531,7 @@ class _TrainerWorkspaceSettingsScreenState
                 border: Border.all(color: _cardBorder),
               ),
               child: UlvenikIcon(UlvenikIcons.back,
-                color: Colors.white,
+                color: _textLight,
                 size: 15,
               ),
             ),
@@ -544,7 +544,7 @@ class _TrainerWorkspaceSettingsScreenState
               Text(
                 'Analytics',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: _textLight,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
@@ -767,7 +767,7 @@ class _TrainerWorkspaceSettingsScreenState
                 if (badge != null)
                   Text(
                     badge,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _mintBright,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -779,8 +779,8 @@ class _TrainerWorkspaceSettingsScreenState
             const SizedBox(height: 10),
             Text(
               value,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: _textLight,
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
@@ -830,10 +830,10 @@ class _TrainerWorkspaceSettingsScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Training Time',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: _textLight,
                   fontSize: 15.5,
                   fontWeight: FontWeight.w700,
                   fontFamily: 'Inter',
@@ -936,15 +936,20 @@ class _TrainerWorkspaceSettingsScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Session Breakdown',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: 'Inter',
+              Expanded(
+                child: Text(
+                  'Session Breakdown',
+                  style: TextStyle(
+                    color: _textLight,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Inter',
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'Time spent',
                 style: TextStyle(
@@ -991,8 +996,8 @@ class _TrainerWorkspaceSettingsScreenState
                         children: [
                           Text(
                             activeSeg != null ? activeSeg.$2 : data.totalTime,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: _textLight,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               fontFamily: 'Inter',
@@ -1050,9 +1055,7 @@ class _TrainerWorkspaceSettingsScreenState
                                   child: Text(
                                     seg.$1,
                                     style: TextStyle(
-                                      color: isSelected
-                                          ? Colors.white
-                                          : _textLight,
+                                      color: _textLight,
                                       fontSize: 12,
                                       fontWeight: isSelected
                                           ? FontWeight.w600
@@ -1063,8 +1066,8 @@ class _TrainerWorkspaceSettingsScreenState
                                 ),
                                 Text(
                                   seg.$2,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: _textLight,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     fontFamily: 'Inter',
@@ -1150,10 +1153,10 @@ class _TrainerWorkspaceSettingsScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Training Heatmap',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: _textLight,
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                         fontFamily: 'Inter',
@@ -1175,7 +1178,7 @@ class _TrainerWorkspaceSettingsScreenState
               ),
               Text(
                 data.peakLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   color: _mintBright,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -1228,9 +1231,9 @@ class _TrainerWorkspaceSettingsScreenState
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: isSelected
-                                  ? Colors.white
+                                  ? _textLight
                                   : isPeak
-                                      ? const Color(0xFF6EE7B7)
+                                      ? _emeraldBorder
                                       : Colors.transparent,
                               width: isSelected ? 1.5 : 1,
                             ),
@@ -1310,8 +1313,8 @@ class _TrainerWorkspaceSettingsScreenState
           const SizedBox(height: 4),
           Text(
             '${data.streakDays} days',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: _textLight,
               fontSize: 22,
               fontWeight: FontWeight.w700,
               fontFamily: 'Inter',
@@ -1320,7 +1323,7 @@ class _TrainerWorkspaceSettingsScreenState
           const SizedBox(height: 4),
           Text(
             data.streakSubtext,
-            style: const TextStyle(
+            style: TextStyle(
               color: _mintBright,
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -1411,7 +1414,7 @@ class _WeeklyTrendPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final gridPaint = Paint()
-      ..color = const Color(0xFF1E252B)
+      ..color = AppColors.cardBorder
       ..strokeWidth = 1;
 
     for (var g = 1; g <= 3; g++) {
@@ -1478,13 +1481,13 @@ class _WeeklyTrendPainter extends CustomPainter {
       canvas.drawCircle(
         pt,
         isSel ? 5.5 : 4.0,
-        Paint()..color = const Color(0xFF0A0C0E),
+        Paint()..color = AppColors.cardsCarbon,
       );
       canvas.drawCircle(
         pt,
         isSel ? 5.5 : 4.0,
         Paint()
-          ..color = isSel ? Colors.white : const Color(0xFF34D399)
+          ..color = isSel ? AppColors.primaryTextOffWhite : AppColors.accentMint
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.2,
       );
@@ -1522,7 +1525,7 @@ class _DonutBreakdownPainter extends CustomPainter {
       center,
       radius,
       Paint()
-        ..color = const Color(0xFF1E293B)
+        ..color = AppColors.surfaceElevated
         ..style = PaintingStyle.stroke
         ..strokeWidth = 12,
     );

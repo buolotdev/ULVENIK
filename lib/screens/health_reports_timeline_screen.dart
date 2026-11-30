@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/health_ui.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -184,21 +185,21 @@ class _HealthReportsTimelineScreenState
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuAdPi5IF7xuadCUOJ8WoAel6gkwTRefaDtau4H0iqehtbxEq9OSmnwtdxQatBzYZXu7QW1Z91tOlnO1C7X1ra3hxAXYouz_B10NTFIrKea2fhQdo3lIzn2l-rJz4SkMum4C7PVXdHKxh9rWe5fQL7_88pBzRRjJBBwS4FUy0FpQ0j9MuKUTAKmS8KYNsE44n-ksx3_zQcu3bDhXlW59UuZLt48EURFtTe3a5h6w9vERnEvh-Ie02ZY',
+          'assets/images/photo_viewer_1.jpg',
     ),
     DogProfile(
       name: 'Koda',
       breed: 'Belgian Malinois',
       age: '3y 2m',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBr_VJmHZE56JGN_MKaqBxjql_dWzuwgd8_u7Cg5v9emxxzrLMd-q0uEzNPLRnTDRLSDSwlvg4a3B7iJHZ_psMLbCo7pBzYvh7LnaDIVWSm1xzp1ljVksHA-ede6cZVj-m6PZTvIBKrHdQgQE0ZCp5mGDk5Rgdd8sdlA3dqATiv6-qLDU87fDK7J5hc2qlShDZnoXO0eijdi2H5k4mtTE9vjlwdVZKXZATLtdF05mZoU8fFSi_XYig',
+          'assets/images/photo_viewer_2.jpg',
     ),
     DogProfile(
       name: 'Luna',
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
     ),
   ];
   DogProfile get _dog => _dogs[_dogIndex];
@@ -508,10 +509,10 @@ class _HealthReportsTimelineScreenState
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: _forest,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: ClipOval(
-        child: Image.network(
+        child: appImage(
           url,
           width: size,
           height: size,
@@ -531,7 +532,7 @@ class _HealthReportsTimelineScreenState
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(children: [
           _avatar(_dog.avatarUrl, 46),
@@ -569,7 +570,7 @@ class _HealthReportsTimelineScreenState
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -685,7 +686,7 @@ class _HealthReportsTimelineScreenState
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -694,30 +695,37 @@ class _HealthReportsTimelineScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  UlvenikIcon.fromMaterial(
-                    isWeight ? Icons.show_chart_rounded : Icons.bar_chart_rounded,
-                    color: _mint,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'HEALTH TREND & WEIGHT',
-                    style: TextStyle(
-                      color: AppColors.secondaryTextStoneGrey,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
+              Expanded(
+                child: Row(
+                  children: [
+                    UlvenikIcon.fromMaterial(
+                      isWeight ? Icons.show_chart_rounded : Icons.bar_chart_rounded,
+                      color: _mint,
+                      size: 18,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'HEALTH TREND & WEIGHT',
+                        style: TextStyle(
+                          color: AppColors.secondaryTextStoneGrey,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.backgroundObsidian,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(color: AppColors.cardBorder),
                 ),
                 padding: const EdgeInsets.all(2),
                 child: Row(
@@ -870,7 +878,7 @@ class _HealthReportsTimelineScreenState
                             drawVerticalLine: false,
                             horizontalInterval: isWeight ? 3.0 : 2.5,
                             getDrawingHorizontalLine: (value) => FlLine(
-                              color: Colors.white.withValues(alpha: 0.04),
+                              color: AppColors.cardBorder,
                               strokeWidth: 1,
                               dashArray: [4, 4],
                             ),
@@ -960,15 +968,19 @@ class _HealthReportsTimelineScreenState
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _rangeChip('3 Months', 0),
-              const SizedBox(width: 8),
-              _rangeChip('6 Months', 1),
-              const SizedBox(width: 8),
-              _rangeChip('All Year', 2),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _rangeChip('3 Months', 0),
+                const SizedBox(width: 8),
+                _rangeChip('6 Months', 1),
+                const SizedBox(width: 8),
+                _rangeChip('All Year', 2),
+              ],
+            ),
           ),
         ],
       ),
@@ -1023,7 +1035,7 @@ class _HealthReportsTimelineScreenState
           color: sel ? _forest.withValues(alpha: 0.25) : AppColors.backgroundObsidian,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: sel ? _mint.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.08),
+            color: sel ? _mint.withValues(alpha: 0.6) : AppColors.cardBorder,
           ),
         ),
         child: Text(
@@ -1090,7 +1102,7 @@ class _HealthReportsTimelineScreenState
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text('Add Filter',
@@ -1110,7 +1122,7 @@ class _HealthReportsTimelineScreenState
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Row(children: [
         UlvenikIcon(UlvenikIcons.search, color: AppColors.secondaryTextStoneGrey, size: 20),
@@ -1149,7 +1161,7 @@ class _HealthReportsTimelineScreenState
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(children: [
         Text('No records match these filters.',
@@ -1247,7 +1259,7 @@ class _HealthReportsTimelineScreenState
               decoration: BoxDecoration(
                 color: AppColors.cardsCarbon,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1331,7 +1343,7 @@ class _HealthReportsTimelineScreenState
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.cardsCarbon,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: Icon(Icons.favorite_border, color: _mint, size: 52),
             ),
@@ -1388,7 +1400,7 @@ class _HealthReportsTimelineScreenState
           decoration: BoxDecoration(
             color: sel ? _forest : AppColors.backgroundObsidian,
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: sel ? _forest : Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: sel ? _forest : AppColors.cardBorder),
           ),
           child: Text(label,
               style: TextStyle(
@@ -1411,7 +1423,7 @@ class _HealthReportsTimelineScreenState
           decoration: BoxDecoration(
             color: AppColors.backgroundObsidian,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: TextField(
             controller: c,
@@ -1728,7 +1740,7 @@ class _HealthReportsTimelineScreenState
                       decoration: BoxDecoration(
                         color: sel ? _forest.withValues(alpha: 0.25) : AppColors.backgroundObsidian,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: sel ? _forest : Colors.white.withValues(alpha: 0.06)),
+                        border: Border.all(color: sel ? _forest : AppColors.cardBorder),
                       ),
                       child: Row(children: [
                         _avatar(d.avatarUrl, 38),

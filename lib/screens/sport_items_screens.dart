@@ -358,8 +358,8 @@ class SportItemDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-                        title: Text('Delete ${i.kindLabel}', style: const TextStyle(color: Color(0xFFFFB4AB))),
+                        leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+                        title: Text('Delete ${i.kindLabel}', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () async {
                           Navigator.pop(ctx);
                           final ok = await confirmDelete(context,

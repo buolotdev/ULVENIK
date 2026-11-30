@@ -115,7 +115,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: isFilled
                                     ? color
-                                    : Colors.white.withValues(alpha: 0.08),
+                                    : AppColors.surfaceElevated,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                             ),

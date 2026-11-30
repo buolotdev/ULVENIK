@@ -47,3 +47,16 @@ app.*.map.json
 # Local tooling & scratch scripts
 scratch/
 .agents/
+.claude/
+.github/modernize/
+ios/Pods/
+ios/.symlinks/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.h
+ios/Runner/GeneratedPluginRegistrant.m
+macos/Flutter/GeneratedPluginRegistrant.swift

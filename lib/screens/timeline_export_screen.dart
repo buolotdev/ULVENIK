@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
+import '../data/app_settings.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'timeline_statistics_screen.dart';
@@ -30,7 +32,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
   static Color get _carbonBorder => AppColors.cardBorder;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _forestGreen = Color(0xFF2F5D50);
   static Color get _whiteText => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
@@ -62,19 +64,19 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
       'breed': 'Border Collie',
       'age': '3 Years',
       'avatar':
-          'https://images.unsplash.com/photo-1517849845537-4d257902454a?w=150&auto=format&fit=crop&q=80',
+          'assets/images/photo_viewer_1.jpg',
     },
     'Atlas': {
       'breed': 'German Shepherd',
       'age': '4 Years',
       'avatar':
-          'https://images.unsplash.com/photo-1589941013453-ec89f33b5455?w=150&auto=format&fit=crop&q=80',
+          'assets/images/photo_viewer_2.jpg',
     },
     'Nova': {
       'breed': 'Belgian Malinois',
       'age': '2 Years',
       'avatar':
-          'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=150&auto=format&fit=crop&q=80',
+          'assets/images/calendar_dog_thumb.jpg',
     },
   };
 
@@ -114,11 +116,12 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
       lastDate: DateTime(2027),
       initialDateRange: DateTimeRange(start: _startDate, end: _endDate),
       builder: (context, child) {
+        final base = AppSettings.instance.isDark ? ThemeData.dark() : ThemeData.light();
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: _mint,
-              onPrimary: _obsidian,
+          data: base.copyWith(
+            colorScheme: base.colorScheme.copyWith(
+              primary: _forestGreen,
+              onPrimary: AppColors.onForestGreen,
               surface: _carbon,
               onSurface: _whiteText,
             ),
@@ -194,7 +197,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                   child: ListTile(
                     leading: CircleAvatar(
                       radius: 18,
-                      backgroundImage: NetworkImage(meta['avatar']!),
+                      backgroundImage: appImageProvider(meta['avatar']!),
                     ),
                     title: Text(
                       dog,
@@ -208,7 +211,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                       style: TextStyle(color: _stoneGrey, fontSize: 12),
                     ),
                     trailing: isSelected
-                        ? const UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
+                        ? UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
                         : null,
                     onTap: () {
                       setState(() {
@@ -413,7 +416,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                   children: [
                     CircleAvatar(
                       radius: 20,
-                      backgroundImage: NetworkImage(meta['avatar']!),
+                      backgroundImage: appImageProvider(meta['avatar']!),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -575,7 +578,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
         shape: BoxShape.circle,
         color: isSelected ? _forestGreen : Colors.transparent,
         border: Border.all(
-          color: isSelected ? _mint : const Color(0xFF3E4549),
+          color: isSelected ? _mint : AppColors.surfaceElevated,
           width: 1.5,
         ),
       ),
@@ -584,7 +587,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
               child: Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: _mint,
                 ),
@@ -639,17 +642,22 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    _formatDateRange(_startDate, _endDate),
-                    style: TextStyle(
-                      color: _whiteText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                  Expanded(
+                    child: Text(
+                      _formatDateRange(_startDate, _endDate),
+                      style: TextStyle(
+                        color: _whiteText,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '$_dayCount Days',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _mint,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -681,7 +689,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
           color: isSelected ? _forestGreen : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? _forestGreen : const Color(0xFF2E3438),
+            color: isSelected ? _forestGreen : _carbonBorder,
             width: 1,
           ),
         ),
@@ -757,7 +765,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: _carbonBorder),
                     ),
-                    child: const Icon(Icons.picture_as_pdf_outlined, color: _mint, size: 22),
+                    child: Icon(Icons.picture_as_pdf_outlined, color: _mint, size: 22),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -931,7 +939,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
   // -------------------------------------------------------------
   Widget _buildBottomActionBar({required bool isEnabled}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: _obsidian,
         border: Border(top: BorderSide(color: _carbonBorder.withValues(alpha: 0.8))),
@@ -961,12 +969,12 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
             ElevatedButton(
               onPressed: isEnabled ? _startExportProcess : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: isEnabled ? _forestGreen : const Color(0xFF1E2428),
-                foregroundColor: isEnabled ? Colors.white : const Color(0xFF5D6468),
-                disabledBackgroundColor: const Color(0xFF1E2428),
-                disabledForegroundColor: const Color(0xFF5D6468),
+                backgroundColor: isEnabled ? _forestGreen : AppColors.surfaceElevated,
+                foregroundColor: isEnabled ? AppColors.onForestGreen : _stoneGrey,
+                disabledBackgroundColor: AppColors.surfaceElevated,
+                disabledForegroundColor: _stoneGrey,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -979,13 +987,13 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: isEnabled ? Colors.white : const Color(0xFF5D6468),
+                      color: isEnabled ? AppColors.onForestGreen : _stoneGrey,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Icon(Icons.file_download_outlined,
                     size: 18,
-                    color: isEnabled ? Colors.white : const Color(0xFF5D6468),
+                    color: isEnabled ? AppColors.onForestGreen : _stoneGrey,
                   ),
                 ],
               ),
@@ -1085,7 +1093,7 @@ class _ExportProgressModal extends StatefulWidget {
 class _ExportProgressModalState extends State<_ExportProgressModal> {
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbonBorder => AppColors.cardBorder;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _forestGreen = Color(0xFF2F5D50);
   static Color get _whiteText => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
@@ -1178,7 +1186,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
               child: LinearProgressIndicator(
                 value: _progress,
                 backgroundColor: _obsidian,
-                valueColor: const AlwaysStoppedAnimation<Color>(_mint),
+                valueColor: AlwaysStoppedAnimation<Color>(_mint),
                 minHeight: 8,
               ),
             ),

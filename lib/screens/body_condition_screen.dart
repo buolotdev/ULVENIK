@@ -292,7 +292,7 @@ class _BcsFormState extends State<_BcsForm> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+              child: Text(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
           const FieldLabel('Date', required: true),
           DateField(value: _date, onChanged: (d) => setState(() => _date = d), allowFuture: false),

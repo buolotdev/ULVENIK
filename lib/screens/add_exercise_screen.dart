@@ -17,8 +17,7 @@ class AddExerciseScreen extends StatefulWidget {
 }
 
 class _AddExerciseScreenState extends State<AddExerciseScreen> {
-  static const _inheritedImage =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDrhfrdwNLRqDNJGjuknICW_ZG9DEZQ8gftDHhjtAJskS0KuUQRZsUdhWt9JDN2qw5wVjB9-SH1FCzb9TltDALLsF47aHQK0lQ0YOGXbWuQdFAbgF1qU-0DX1zy-IDSPgNExG9mo2f56Fot7Juee_WO_boF_79Seufb5BLnYPSnhZ9OXY685-wyswoeoe_E70QNWi7RfHpTLzvSKzqN9XN5NVyxbte4y0SQPsdu4Auxvq5FCrus-v8';
+  static const _inheritedImage = 'assets/images/photo_viewer_1.jpg';
 
   final _nameController = TextEditingController();
   final _descController = TextEditingController();
@@ -274,7 +273,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(7),
                               child: Image(
-                                image: _customPhoto ?? NetworkImage(_inheritedImage),
+                                image: _customPhoto ?? const AssetImage(_inheritedImage),
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, _, _) => Container(
                                   color: AppColors.cardBorder,
@@ -416,7 +415,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
       decoration: InputDecoration(
         errorText: error,
-        errorStyle: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5),
+        errorStyle: TextStyle(color: AppColors.destructiveText, fontSize: 12.5),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: Color(0xFF8B3A3A)),

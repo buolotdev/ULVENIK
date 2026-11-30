@@ -597,7 +597,7 @@ class _CertificatesDocumentsScreenState
                       width: 44,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: AppColors.cardBorder,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -1567,10 +1567,10 @@ class _CertificatesDocumentsScreenState
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF232A2E),
+                    color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: AppColors.cardBorder,
                     ),
                   ),
                   child: item.hasThumbnail
@@ -1580,7 +1580,7 @@ class _CertificatesDocumentsScreenState
                             fit: StackFit.expand,
                             children: [
                               Container(
-                                color: const Color(0xFF1E2824),
+                                color: AppColors.surfaceElevated,
                                 child: Icon(Icons.shield_outlined,
                                   color: AppColors.primaryForestGreen,
                                   size: 26,
@@ -1632,10 +1632,10 @@ class _CertificatesDocumentsScreenState
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF232A2E),
+                              color: AppColors.surfaceElevated,
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.06),
+                                color: AppColors.cardBorder,
                               ),
                             ),
                             child: Text(
@@ -1658,12 +1658,16 @@ class _CertificatesDocumentsScreenState
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            item.dateLabel,
-                            style: TextStyle(
-                              color: AppColors.secondaryTextStoneGrey,
-                              fontSize: 12,
-                              fontFamily: 'Inter',
+                          Flexible(
+                            child: Text(
+                              item.dateLabel,
+                              style: TextStyle(
+                                color: AppColors.secondaryTextStoneGrey,
+                                fontSize: 12,
+                                fontFamily: 'Inter',
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],

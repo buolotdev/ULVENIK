@@ -13,7 +13,7 @@ import 'training_session_screen.dart';
 import 'goals_list_screen.dart';
 import 'photo_viewer_screen.dart';
 import 'video_viewer_screen.dart';
-import 'media_library_screen.dart';
+import 'dog_media_library.dart';
 import 'cover_photo_editor_screen.dart';
 
 class _SkillSessionRecord {
@@ -48,8 +48,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
       'Currently responding well to the whistle, but environmental distractions (especially other dogs playing) are still causing hesitation. Need to increase reward value in high-distraction scenarios and work more on intermediate distances before pushing range.';
   CoverCrop _coverCrop = CoverCrop.none;
   static const _moss = Color(0xFF5E7D68); // muted forest green
-  static const _coverUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDY3-D7uDa6UVSFWdzwIDiVgIXMfrPq8xUIF00RNYpeYcXHFhC4SIwPHWloidY-mly7XhrzMlw_zKvuxoL8dKgv5lgSNs6NzNoBS3gKFBJOk7eDPxyPazW65y37IPvR7GaJrb1ceoTA7VocVqJbNN_Gj1ovA89vv5JgFL6W3163VK2DHOqk9jLb1SBRLCYOk-z9QQupHmc0yYEvGZzG6vN3p2yszP28oURDUoFUFvvy55R49XWjzv0';
+  static const _coverUrl = 'assets/images/calendar_hero_banner.jpg';
 
   final List<_SkillSessionRecord> _sessions = [
     _SkillSessionRecord(
@@ -263,7 +262,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
             ),
             ListTile(
               leading: const SizedBox(width: 22),
-              title: const Text('Delete Skill', style: TextStyle(color: Color(0xFFE08A8A))),
+              title: Text('Delete Skill', style: TextStyle(color: AppColors.destructiveText)),
               onTap: () {
                 Navigator.pop(ctx);
                 _confirm(
@@ -397,7 +396,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
     final r = await Navigator.push<CoverCrop>(
       context,
       MaterialPageRoute(
-        builder: (_) => CoverPhotoEditorScreen(image: const NetworkImage(_coverUrl), dogName: widget.skillName, initial: _coverCrop),
+        builder: (_) => CoverPhotoEditorScreen(image: const AssetImage(_coverUrl), dogName: widget.skillName, initial: _coverCrop),
       ),
     );
     if (r != null && mounted) setState(() => _coverCrop = r);
@@ -461,7 +460,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
           // Full bleed image
           Positioned.fill(
             child: CroppedCover(
-              image: const NetworkImage(_coverUrl),
+              image: const AssetImage(_coverUrl),
               crop: _coverCrop,
               placeholder: ColoredBox(color: AppColors.cardsCarbon),
             ),
@@ -608,7 +607,11 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Current Goal', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
+              Expanded(
+                child: Text('Current Goal',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
+              ),
               InkWell(
                 borderRadius: BorderRadius.circular(8),
                 onTap: _showProgressDialog,
@@ -743,14 +746,17 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey, size: 20),
             ],
           ),
@@ -836,7 +842,26 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
           child: Row(children: [
             Expanded(child: Text('Media', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite))),
             TextButton(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MediaLibraryScreen())),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => Scaffold(
+                    backgroundColor: AppColors.backgroundObsidian,
+                    appBar: AppBar(
+                      backgroundColor: AppColors.backgroundObsidian,
+                      surfaceTintColor: Colors.transparent,
+                      elevation: 0,
+                      leading: IconButton(
+                        icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      title: Text('${widget.dogName} Media',
+                          style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+                    ),
+                    body: DogMediaLibrary(dogName: widget.dogName),
+                  ),
+                ),
+              ),
               style: TextButton.styleFrom(foregroundColor: AppColors.primaryTextOffWhite.withValues(alpha: 0.85)),
               child: const Text('View All', style: TextStyle(fontSize: 13)),
             ),
@@ -849,13 +874,13 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             children: [
-              _mediaThumb(context, 'https://lh3.googleusercontent.com/aida-public/AB6AXuAWdcOCoMvbNFAGZR3-ZeA-ng9wdnZWH0A8hqEnQjIjOrAESkliugFTkFXqKqK39CxGhYAuWzTV2VXb_IiPYna8RmjZSORcUAmPvLahrByZGKy0RY9SWPUjHKVRoYXUz1ju_UCBPaJCU6BvtvtEqhu3fJ_IHDlLgWjrJxMjuLp1Zg9ShY9djAmSbT3hSnQRZaCayhAw4B44G7dLTyZCa-COeORAJyYehWXnZ4uMWJRhLAtBGqG6HaI', false),
+              _mediaThumb(context, 'assets/images/photo_viewer_1.jpg', false),
               const SizedBox(width: 12),
-              _mediaThumb(context, 'https://lh3.googleusercontent.com/aida-public/AB6AXuCa2aWzuH0UPmHSQgCMt7frfI2jQ_NcJNZ_N0djoUVIoyPvQwYoZBrmOmsTWvPc7_2uRxQyxC6-YAZt_umSvYPQI_9rTFLUSpMem6ipS-l-HiJ6nY6i7uWrEpoD9gpYPLfLDhEHwRoenhR-0B5y2bnL4uPY1Gw7a956QhJsWtIPbFahQCBB3ksytPtlzGWHzi1qQcT6byT5cwpl65EI98dXW75C-dA86xu1NEdp8wInj7BmnBEufAU', true),
+              _mediaThumb(context, 'assets/images/video_viewer_thumb.jpg', true),
               const SizedBox(width: 12),
-              _mediaThumb(context, 'https://lh3.googleusercontent.com/aida-public/AB6AXuBO3BowfrjkdK40p267-lzO09xEWnNX0iq90gZVi1s-sTLTUl8bTQyZ4swRy5qcCwmWf_jjlIKI5YxoQrGjIOzMhUiaIczXVfOBdMD6udvDPLdWBnYb1w-BJLCoMll3LqB62JQsHU3_mlJ2uzTxM55WuPojySqEKcNOwRuCUYMRf_HYFKkoJSbdj8NEjHR3EC2zQavX3EIJj0gfFYDLKgWJRLb_Z2pwTvEq79Pr_gez-QZV9vloylo', false),
+              _mediaThumb(context, 'assets/images/photo_viewer_2.jpg', false),
               const SizedBox(width: 12),
-              _mediaThumb(context, 'https://lh3.googleusercontent.com/aida-public/AB6AXuDwH3FVo8zqd_wGLwquwjabB2HTKLkb9X1X7LbiRm6AJIW4iZcpfSMQ2NZQmHM_TkBnOXGlMLXww4yFK947McK_d2iyHDoNou7LvE9QVjnhlUP3pA4AweNpizBGe5ERh4VT5CJxfvoHy6aG4vtb4n1od_t5KsDMn8drswas_caOYspXo1r_l7X7BYplrn5D9GduG79Kq1k9ai0FrRFqas6w_i_txfqJHXSnlf4YkEj5wMipNcUdNP4', false),
+              _mediaThumb(context, 'assets/images/calendar_dog_thumb.jpg', false),
             ],
           ),
         ),
@@ -878,7 +903,9 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.network(url, fit: BoxFit.cover),
+              url.startsWith('assets/')
+                  ? Image.asset(url, fit: BoxFit.cover)
+                  : Image.network(url, fit: BoxFit.cover),
               if (isVideo)
                 Container(
                   color: Colors.black38,

@@ -434,7 +434,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
       decoration: InputDecoration(
         errorText: error,
-        errorStyle: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5),
+        errorStyle: TextStyle(color: AppColors.destructiveText, fontSize: 12.5),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
           borderSide: const BorderSide(color: Color(0xFF8B3A3A)),

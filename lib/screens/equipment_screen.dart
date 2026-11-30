@@ -53,18 +53,18 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
   // Theme Color Palette
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _surfaceHigh = Color(0xFF272B29);
+  static Color get _surfaceHigh => AppColors.surfaceElevated;
   static Color get _surfaceVariant => AppColors.cardsCarbon;
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const _forest = Color(0xFF2F5D50);
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static const _outline = Color(0xFF89938E);
 
   static final _hairlineSide =
-      BorderSide(color: Colors.white.withValues(alpha: 0.08));
+      BorderSide(color: AppColors.cardBorder);
   static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+      Border.all(color: AppColors.cardBorder);
 
   late bool _isEmpty;
   final TextEditingController _searchCtrl = TextEditingController();
@@ -355,7 +355,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   ),
                 ),
                 trailing: isSel
-                    ? const Icon(Icons.check, color: _mint, size: 20)
+                    ? Icon(Icons.check, color: _mint, size: 20)
                     : null,
                 onTap: () {
                   setState(() => _currentSort = opt['value'] as String);
@@ -528,7 +528,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                             ),
                             child: Text(
                               item.category,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: _mint,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
@@ -552,7 +552,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                Divider(color: AppColors.cardBorder, height: 1),
                 const SizedBox(height: 16),
 
                 // Usage Statistics Card
@@ -591,7 +591,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                       Container(
                         width: 1,
                         height: 28,
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: AppColors.cardBorder,
                       ),
                       Column(
                         children: [
@@ -607,7 +607,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                           const SizedBox(height: 4),
                           Text(
                             item.lastUsed,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: _mint,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -664,7 +664,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                          side: BorderSide(color: AppColors.cardBorder),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -791,7 +791,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: _mint),
+                        borderSide: BorderSide(color: _mint),
                       ),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
@@ -822,7 +822,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: _mint),
+                        borderSide: BorderSide(color: _mint),
                       ),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
@@ -847,7 +847,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                         value: category,
                         dropdownColor: _carbon,
                         isExpanded: true,
-                        icon: const Icon(Icons.keyboard_arrow_down, color: _mint),
+                        icon: Icon(Icons.keyboard_arrow_down, color: _mint),
                         style: TextStyle(color: _offWhite, fontSize: 14),
                         items: [
                           'Harnesses & Vests',
@@ -897,7 +897,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: _mint),
+                        borderSide: BorderSide(color: _mint),
                       ),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
@@ -1075,7 +1075,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFFFB4AB),
+                      foregroundColor: AppColors.destructiveText,
                       side: const BorderSide(color: Color(0xFF690005)),
                     ),
                     onPressed: () {
@@ -1138,7 +1138,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const UlvenikIcon(UlvenikIcons.back, color: _mint),
+          icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: GestureDetector(
@@ -1156,7 +1156,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
         centerTitle: true,
         actions: [
           PopupMenuButton<String>(
-            icon: const UlvenikIcon(UlvenikIcons.overflowMenu, color: _mint),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _mint),
             color: _carbon,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1243,7 +1243,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'archive',
                 child: Row(
                   children: [
@@ -1440,7 +1440,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                                     width: 6,
                                     height: 6,
                                     margin: const EdgeInsets.only(right: 5),
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       color: _mint,
                                       shape: BoxShape.circle,
                                     ),
@@ -1488,7 +1488,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   children: [
                     Text(
                       'Filter: $_selectedCategory',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _mint,
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
@@ -1499,7 +1499,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                       onTap: () {
                         setState(() => _selectedCategory = 'All Types');
                       },
-                      child: const Icon(Icons.close, color: _mint, size: 14),
+                      child: Icon(Icons.close, color: _mint, size: 14),
                     ),
                   ],
                 ),
@@ -1529,7 +1529,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                 borderRadius: BorderRadius.circular(9999),
                 border: Border.all(color: _forest),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Text(
                     'All Types',
@@ -1710,7 +1710,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   ),
                 ),
                 const SizedBox(width: 2),
-                const UlvenikIcon(UlvenikIcons.details,
+                UlvenikIcon(UlvenikIcons.details,
                   color: _mint,
                   size: 20,
                 ),
@@ -1735,14 +1735,14 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
           width: 96,
           height: 96,
           decoration: BoxDecoration(
-            color: const Color(0xFF1E2825),
+            color: AppColors.surfaceElevated,
             shape: BoxShape.circle,
             border: Border.all(
               color: _forest.withValues(alpha: 0.25),
               width: 1,
             ),
           ),
-          child: const Center(
+          child: Center(
             child: UlvenikIcon(UlvenikIcons.exercises,
               color: _mint,
               size: 38,

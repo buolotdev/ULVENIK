@@ -245,7 +245,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                       width: 38,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: AppColors.cardBorder,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -365,8 +365,8 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                                 ),
                                 Text(
                                   '${item.sizeMb.round()} MB',
-                                  style: const TextStyle(
-                                    color: Color(0xFF95D3BB),
+                                  style: TextStyle(
+                                    color: AppColors.accentMint,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
                                     fontFamily: 'Inter',
@@ -557,7 +557,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
       ('videos', _videosMb, _alpineBlue, 'Videos'),
       ('offline', _offlineMb, AppColors.secondarySage, 'Offline'),
       ('cache', _totalCacheMb, AppColors.bronzeAccent, 'Cache'),
-      ('documents', _documentsMb, const Color(0xFF95D3BB), 'Docs'),
+      ('documents', _documentsMb, AppColors.accentMint, 'Docs'),
     ];
     final totalSegMb = segments.fold<double>(
       1.0,
@@ -908,10 +908,10 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
               ),
               Switch(
                 value: _optimiseDeviceStorage,
-                activeThumbColor: _offWhite,
+                activeThumbColor: AppColors.onForestGreen,
                 activeTrackColor: _forest,
-                inactiveThumbColor: const Color(0xFFB5BDB8),
-                inactiveTrackColor: const Color(0xFF393E41),
+                inactiveThumbColor: _stoneGrey,
+                inactiveTrackColor: AppColors.surfaceElevated,
                 onChanged: (val) {
                   setState(() => _optimiseDeviceStorage = val);
                   AppSnackbar.show(
@@ -955,7 +955,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                       : 'Optimisation is currently disabled',
                   style: TextStyle(
                     color: _optimiseDeviceStorage
-                        ? const Color(0xFF95D3BB)
+                        ? AppColors.accentMint
                         : _stoneGrey,
                     fontSize: 12.5,
                     fontFamily: 'Inter',
@@ -1173,14 +1173,19 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: _stoneGrey,
-            fontSize: 13.5,
-            fontFamily: 'Inter',
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: _stoneGrey,
+              fontSize: 13.5,
+              fontFamily: 'Inter',
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
+        const SizedBox(width: 8),
         Text(
           value,
           style: TextStyle(
@@ -1249,7 +1254,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFF15191C),
+          color: AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isDestructive

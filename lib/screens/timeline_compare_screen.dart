@@ -1094,7 +1094,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 10),
       height: 1,
-      color: Colors.white.withValues(alpha: 0.05),
+      color: AppColors.cardBorder,
     );
   }
 

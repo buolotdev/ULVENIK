@@ -53,7 +53,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey; // #A7B0AB
   static Color get _cardBorder => AppColors.cardBorder;
   static Color get _destructive => AppColors.errorDestructive; // #8B3A3A
-  static const Color _iconBoxBg = Color(0xFF0C0F0D);
+  static Color get _iconBoxBg => AppColors.surfaceElevated;
   static Color get _trackBg => AppColors.cardsCarbon;
 
   late final AnimationController _pulseController;
@@ -487,7 +487,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -604,7 +604,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                 color: _forest.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: UlvenikIcon.fromMaterial(icon, color: const Color(0xFF95D3BB), size: 20),
+              child: UlvenikIcon.fromMaterial(icon, color: AppColors.accentMint, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -795,7 +795,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
               child: Text(
                 _isEditMode ? 'Done' : 'Edit',
                 style: TextStyle(
-                  color: _isEditMode ? const Color(0xFF95D3BB) : _stoneGrey,
+                  color: _isEditMode ? AppColors.accentMint : _stoneGrey,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w500,
                   fontFamily: 'Inter',
@@ -885,16 +885,20 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                isSyncActive
-                    ? '${mbNow.toStringAsFixed(1)} MB uploading now'
-                    : 'Queue idle · 0.0 MB active',
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 13,
-                  fontFamily: 'Inter',
+              Expanded(
+                child: Text(
+                  isSyncActive
+                      ? '${mbNow.toStringAsFixed(1)} MB uploading now'
+                      : 'Queue idle · 0.0 MB active',
+                  style: TextStyle(
+                    color: _stoneGrey,
+                    fontSize: 13,
+                    fontFamily: 'Inter',
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               FadeTransition(
                 opacity: isSyncActive
                     ? Tween<double>(begin: 0.55, end: 1.0)
@@ -963,60 +967,66 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
   }
 
   Widget _buildMasterQueueControls() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: _retryAllFailed,
-            child: Text(
-              'Retry All Failed',
-              style: TextStyle(
-                color: _destructive,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Inter',
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: _retryAllFailed,
+              child: Text(
+                'Retry All Failed',
+                style: TextStyle(
+                  color: _destructive,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Inter',
+                ),
               ),
             ),
-          ),
-          GestureDetector(
-            onTap: _pauseAll,
-            child: Text(
-              'Pause All',
-              style: TextStyle(
-                color: _stoneGrey,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                fontFamily: 'Inter',
+            const SizedBox(width: 18),
+            GestureDetector(
+              onTap: _pauseAll,
+              child: Text(
+                'Pause All',
+                style: TextStyle(
+                  color: _stoneGrey,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'Inter',
+                ),
               ),
             ),
-          ),
-          GestureDetector(
-            onTap: _resumeAll,
-            child: Text(
-              'Resume All',
-              style: TextStyle(
-                color: _forest,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Inter',
+            const SizedBox(width: 18),
+            GestureDetector(
+              onTap: _resumeAll,
+              child: Text(
+                'Resume All',
+                style: TextStyle(
+                  color: _forest,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Inter',
+                ),
               ),
             ),
-          ),
-          GestureDetector(
-            onTap: _cancelAllActiveAndWaiting,
-            child: Text(
-              'Cancel All',
-              style: TextStyle(
-                color: _stoneGrey,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                fontFamily: 'Inter',
+            const SizedBox(width: 18),
+            GestureDetector(
+              onTap: _cancelAllActiveAndWaiting,
+              child: Text(
+                'Cancel All',
+                style: TextStyle(
+                  color: _stoneGrey,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'Inter',
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1033,7 +1043,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
         children: [
           UlvenikIcon.fromMaterial(
             _wifiOnly ? Icons.wifi_rounded : Icons.cell_tower_rounded,
-            color: _wifiOnly ? const Color(0xFF95D3BB) : _stoneGrey,
+            color: _wifiOnly ? AppColors.accentMint : _stoneGrey,
             size: 18,
           ),
           const SizedBox(width: 8),
@@ -1091,15 +1101,15 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: _forest),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  UlvenikIcon(UlvenikIcons.add, color: Color(0xFF95D3BB), size: 15),
+                  UlvenikIcon(UlvenikIcons.add, color: AppColors.accentMint, size: 15),
                   SizedBox(width: 3),
                   Text(
                     'Add Media',
                     style: TextStyle(
-                      color: Color(0xFF95D3BB),
+                      color: AppColors.accentMint,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                       fontFamily: 'Inter',
@@ -1269,16 +1279,16 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                           ),
                           decoration: BoxDecoration(
                             color: isPaused
-                                ? const Color(0xFF3A3528)
-                                : const Color(0xFF3A4E3C),
+                                ? AppColors.favouriteGold.withValues(alpha: 0.14)
+                                : AppColors.primaryForestGreen.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             isPaused ? 'PAUSED' : 'UPLOADING',
                             style: TextStyle(
                               color: isPaused
-                                  ? const Color(0xFFE5C98B)
-                                  : const Color(0xFFA8BEA7),
+                                  ? AppColors.favouriteGold
+                                  : AppColors.accentMint,
                               fontSize: 9.5,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
@@ -1433,7 +1443,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF272B29),
+                              color: AppColors.surfaceElevated,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
@@ -1628,15 +1638,19 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Upload interrupted — tap Retry',
-                  style: TextStyle(
-                    color: _destructive,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                    fontFamily: 'Inter',
+                Expanded(
+                  child: Text(
+                    'Upload interrupted — tap Retry',
+                    style: TextStyle(
+                      color: _destructive,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: 'Inter',
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '$pct%',
                   style: TextStyle(

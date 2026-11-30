@@ -1360,15 +1360,20 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          '6-Week Activity & Adherence',
-                          style: TextStyle(
-                            color: _textPrimary,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'Inter',
+                        Expanded(
+                          child: Text(
+                            '6-Week Activity & Adherence',
+                            style: TextStyle(
+                              color: _textPrimary,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Inter',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           '${_weekLabels[_selectedWeekBar]}: ${_weekSessions[_selectedWeekBar]} logs · $adherencePct%',
                           style: const TextStyle(
@@ -1660,14 +1665,19 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        lastText,
-                                        style: TextStyle(
-                                          color: _textSecondary,
-                                          fontSize: 11.5,
-                                          fontFamily: 'Inter',
+                                      Expanded(
+                                        child: Text(
+                                          lastText,
+                                          style: TextStyle(
+                                            color: _textSecondary,
+                                            fontSize: 11.5,
+                                            fontFamily: 'Inter',
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
+                                      const SizedBox(width: 8),
                                       UlvenikIcon(UlvenikIcons.details,
                                         color: _textSecondary,
                                         size: 16,
@@ -1903,14 +1913,19 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'No trainer notes added yet',
-                            style: TextStyle(
-                              color: _textSecondary,
-                              fontSize: 13.5,
-                              fontFamily: 'Inter',
+                          Expanded(
+                            child: Text(
+                              'No trainer notes added yet',
+                              style: TextStyle(
+                                color: _textSecondary,
+                                fontSize: 13.5,
+                                fontFamily: 'Inter',
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Row(
                             children: [
                               UlvenikIcon(UlvenikIcons.add, size: 16, color: _greenText),

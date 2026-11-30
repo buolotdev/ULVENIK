@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
@@ -161,7 +162,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDA43LSpqLueVgbV65C1BaUj8KmxU2uKYKkeOe869GPR6xGf7rZKXYqunE1wBNA3oSCOAA6IO77wsbLpg7BoDxBt6fbKNFh7r3Rn3RouJQxRp8-Hq_3F4IODz3kTbyfHFv6A--BsaKYHIF3RBVJYYuof7iNi_Hdc1xgK3cictN40i8cC7BjM-6V0mkqZI8G1GrUnzmduUQqWjvoRs4b0QiEbgtMpLPEF96BWQuexFVl7uRcedhssAc',
+          'assets/images/photo_viewer_1.jpg',
       isEmpty: false,
     ),
     DogProfile(
@@ -176,7 +177,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
       isEmpty: false,
     ),
   ];
@@ -643,7 +644,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                         fillColor: const Color(0xFF111412),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                          borderSide: BorderSide(color: AppColors.cardBorder),
                         ),
                       ),
                     ),
@@ -700,7 +701,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                               decoration: BoxDecoration(
                                 color: const Color(0xFF111412),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                                border: Border.all(color: AppColors.cardBorder),
                               ),
                               child: Row(
                                 children: [
@@ -735,7 +736,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                               decoration: BoxDecoration(
                                 color: const Color(0xFF111412),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                                border: Border.all(color: AppColors.cardBorder),
                               ),
                               child: Row(
                                 children: [
@@ -801,7 +802,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                         fillColor: const Color(0xFF111412),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                          borderSide: BorderSide(color: AppColors.cardBorder),
                         ),
                       ),
                     ),
@@ -921,7 +922,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                     decoration: BoxDecoration(
                       color: isSelected ? _forest.withValues(alpha: 0.25) : const Color(0xFF111412),
                       border: Border.all(
-                        color: isSelected ? _mint : Colors.white.withValues(alpha: 0.08),
+                        color: isSelected ? _mint : AppColors.cardBorder,
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -931,7 +932,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                           radius: 20,
                           backgroundColor: const Color(0xFF272B29),
                           backgroundImage:
-                              dog.avatarUrl != null ? NetworkImage(dog.avatarUrl!) : null,
+                              dog.avatarUrl != null ? appImageProvider(dog.avatarUrl!) : null,
                           child: dog.avatarUrl == null
                               ? const UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 20)
                               : null,
@@ -1084,7 +1085,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Container(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.cardBorder,
           height: 1,
         ),
       ),
@@ -1142,7 +1143,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
         decoration: BoxDecoration(
           color: const Color(0xFF1C1C1C),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           children: [
@@ -1154,7 +1155,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                 border: Border.all(color: _forest, width: 2),
                 image: _dog.avatarUrl != null
                     ? DecorationImage(
-                        image: NetworkImage(_dog.avatarUrl!),
+                        image: appImageProvider(_dog.avatarUrl!),
                         fit: BoxFit.cover,
                       )
                     : null,
@@ -1199,7 +1200,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1C1C1C),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1277,7 +1278,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
         decoration: BoxDecoration(
           color: const Color(0xFF111412).withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1326,7 +1327,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
         decoration: BoxDecoration(
           color: const Color(0xFF1C1C1C),
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1390,7 +1391,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                 color: isSelected ? _forest : Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isSelected ? _forest : Colors.white.withValues(alpha: 0.08),
+                  color: isSelected ? _forest : AppColors.cardBorder,
                 ),
               ),
               child: Text(
@@ -1418,7 +1419,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1C1C1C),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1690,7 +1691,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
         decoration: BoxDecoration(
           color: const Color(0xFF1C1C1C),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           children: [
@@ -1850,7 +1851,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       decoration: BoxDecoration(
         color: accentColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -2044,7 +2045,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1C1C1C),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2121,7 +2122,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1C1C1C).withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2194,7 +2195,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                   decoration: BoxDecoration(
                     color: const Color(0xFF1C1C1C),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: AppColors.cardBorder),
                   ),
                   child: Row(
                     children: [
@@ -2202,7 +2203,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                         radius: 10,
                         backgroundColor: _forest,
                         backgroundImage:
-                            _dog.avatarUrl != null ? NetworkImage(_dog.avatarUrl!) : null,
+                            _dog.avatarUrl != null ? appImageProvider(_dog.avatarUrl!) : null,
                         child: _dog.avatarUrl == null
                             ? const UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 12)
                             : null,
@@ -2228,7 +2229,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                 decoration: BoxDecoration(
                   color: const Color(0xFF1C1C1C),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(color: AppColors.cardBorder),
                 ),
                 child: Row(
                   children: [
@@ -2293,7 +2294,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: const Color(0xFF1C1C1C),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: const UlvenikIcon(UlvenikIcons.notifications,
                 size: 38,
@@ -2363,7 +2364,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1C1C1C),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2399,7 +2400,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
         color: isSelected ? const Color(0xFF272B29) : const Color(0xFF1C1C1C),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isSelected ? _mint.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.08),
+          color: isSelected ? _mint.withValues(alpha: 0.5) : AppColors.cardBorder,
         ),
       ),
       child: Text(

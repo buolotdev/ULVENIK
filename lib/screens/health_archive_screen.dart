@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 
@@ -160,7 +161,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
   // Subtle border hairline that blends with the dark theme
 
-  static final _hairlineBorder = Border.all(color: Colors.white.withValues(alpha: 0.07));
+  static final _hairlineBorder = Border.all(color: AppColors.cardBorder);
 
 
 
@@ -200,7 +201,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
       avatarUrl:
 
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuA8KyYHGdNo9slfVCJ4d5ObsgPLVXpVm7HtrbLEbB3GCpICQHei-p36TLcE6XUBMSwa8H_rzfQMhuFhx9uPCst10cC02J5JER4HfoxwTfphzo8iUeyiMJ-q5GjO1ZMoKxD2xwzJ28a4jT2aProgpZds1xACb9TdGV9TewoJaXMQqTP1zsbxJcbJiIPPtR3oiVt1H0H_RrA-VAYgvW5h5QlwgLQvm7iYPmxewQZOjmo7b2k4nahBYlI',
+          'assets/images/photo_viewer_1.jpg',
 
       hasRecords: true,
 
@@ -216,7 +217,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
       avatarUrl:
 
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDA43LSpqLueVgbV65C1BaUj8KmxU2uKYKkeOe869GPR6xGf7rZKXYqunE1wBNA3oSCOAA6IO77wsbLpg7BoDxBt6fbKNFh7r3Rn3RouJQxRp8-Hq_3F4IODz3kTbyfHFv6A--BsaKYHIF3RBVJYYuof7iNi_Hdc1xgK3cictN40i8cC7BjM-6V0mkqZI8G1GrUnzmduUQqWjvoRs4b0QiEbgtMpLPEF96BWQuexFVl7uRcedhssAc',
+          'assets/images/photo_viewer_2.jpg',
 
       hasRecords: true,
 
@@ -232,7 +233,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
       avatarUrl:
 
-          'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
 
       hasRecords: false,
 
@@ -248,7 +249,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
       avatarUrl:
 
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_2.jpg',
 
       hasRecords: true,
 
@@ -730,7 +731,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                       style: OutlinedButton.styleFrom(
 
-                        side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                        side: BorderSide(color: AppColors.cardBorder),
 
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
 
@@ -806,7 +807,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                                   borderRadius: BorderRadius.circular(10),
 
-                                  side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+                                  side: BorderSide(color: AppColors.cardBorder),
 
                                 ),
 
@@ -1270,7 +1271,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                     leading: CircleAvatar(
 
-                      backgroundImage: NetworkImage(dog.avatarUrl),
+                      backgroundImage: appImageProvider(dog.avatarUrl),
 
                       radius: 20,
 
@@ -1312,7 +1313,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                                 decoration: BoxDecoration(
 
-                                  color: Colors.white.withValues(alpha: 0.05),
+                                  color: AppColors.cardBorder,
 
                                   borderRadius: BorderRadius.circular(4),
 
@@ -1534,7 +1535,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                         side: BorderSide(
 
-                          color: isSelected ? _forest : Colors.white.withValues(alpha: 0.08),
+                          color: isSelected ? _forest : AppColors.cardBorder,
 
                         ),
 
@@ -1968,7 +1969,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                 image: DecorationImage(
 
-                  image: NetworkImage(_currentDog.avatarUrl),
+                  image: appImageProvider(_currentDog.avatarUrl),
 
                   fit: BoxFit.cover,
 
@@ -2374,68 +2375,42 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
   }) {
 
     return Row(
-
       crossAxisAlignment: CrossAxisAlignment.start,
-
       children: [
-
         UlvenikIcon.fromMaterial(icon, color: _sage, size: 20),
-
         const SizedBox(width: 8),
-
-        Column(
-
-          crossAxisAlignment: CrossAxisAlignment.start,
-
-          children: [
-
-            Text(
-
-              label,
-
-              style: TextStyle(
-
-                color: _muted,
-
-                fontSize: 10,
-
-                fontWeight: FontWeight.w700,
-
-                letterSpacing: 0.5,
-
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  color: _muted,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-
-            ),
-
-            const SizedBox(height: 2),
-
-            Text(
-
-              value,
-
-              style: TextStyle(
-
-                color: _offWhite,
-
-                fontSize: 20,
-
-                fontWeight: FontWeight.w600,
-
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: TextStyle(
+                  color: _offWhite,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-
-            ),
-
-          ],
-
+            ],
+          ),
         ),
-
       ],
-
     );
-
   }
-
-
 
   // ==========================================
 
@@ -2691,7 +2666,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                       getDrawingHorizontalLine: (_) => FlLine(
 
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: AppColors.cardBorder,
 
                         strokeWidth: 1,
 
@@ -3194,28 +3169,22 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
                       children: [
 
                         Row(
-
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
                           children: [
-
-                            Text(
-
-                              record.category.toUpperCase(),
-
-                              style: TextStyle(
-
-                                color: record.categoryColor,
-
-                                fontSize: 11,
-
-                                fontWeight: FontWeight.w700,
-
-                                letterSpacing: 0.6,
-
+                            Expanded(
+                              child: Text(
+                                record.category.toUpperCase(),
+                                style: TextStyle(
+                                  color: record.categoryColor,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.6,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-
                             ),
+                            const SizedBox(width: 8),
 
                             Text(
 
@@ -3321,7 +3290,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                 border: Border(
 
-                  top: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+                  top: BorderSide(color: AppColors.cardBorder),
 
                 ),
 
@@ -3669,7 +3638,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
         border: Border(
 
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+          top: BorderSide(color: AppColors.cardBorder),
 
         ),
 

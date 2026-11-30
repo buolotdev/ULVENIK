@@ -522,10 +522,10 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                   vertical: 4.5,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: AppColors.surfaceElevated,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.cardBorder,
                   ),
                 ),
                 child: Text(
@@ -815,7 +815,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.025),
+        color: AppColors.surfaceElevated,
         border: Border(
           top: BorderSide(color: AppColors.cardBorder, width: 1),
           bottom: BorderSide(color: AppColors.cardBorder, width: 1),
@@ -1072,9 +1072,9 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: _hasPendingChanges
                 ? AppColors.primaryForestGreen
-                : const Color(0xFF1A332B),
+                : AppColors.surfaceElevated,
             foregroundColor: _hasPendingChanges
-                ? AppColors.primaryTextOffWhite
+                ? AppColors.onForestGreen
                 : AppColors.secondarySage,
             elevation: 0,
             shape: RoundedRectangleBorder(
@@ -1115,7 +1115,7 @@ class _UlvenikPillSwitch extends StatelessWidget {
         height: 26,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: value ? AppColors.primaryForestGreen : const Color(0xFF343A3D),
+          color: value ? AppColors.primaryForestGreen : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(999),
         ),
         child: AnimatedAlign(
@@ -1127,7 +1127,7 @@ class _UlvenikPillSwitch extends StatelessWidget {
             height: 20,
             decoration: BoxDecoration(
               color: value
-                  ? AppColors.primaryTextOffWhite
+                  ? AppColors.onForestGreen
                   : const Color(0xFFB7BFBA),
               shape: BoxShape.circle,
             ),

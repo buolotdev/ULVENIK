@@ -627,7 +627,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: AppColors.surfaceElevated,
                   shape: BoxShape.circle,
                   border: Border.all(color: _cardBorder, width: 1),
                 ),

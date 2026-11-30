@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
@@ -88,21 +89,21 @@ class _AllergiesSensitivitiesScreenState
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuC0fX8ehfwLDKuXof0BYGnCFQyfzTRYeenv5B9eK4cbHeXdq-_mw_JO_EIaSFjFVGojq-q5qIT6jwQR7xiGeM06lgtVf6J93yRMTsVm4W2t-_xJpDCfNk6ErYW_GsnuP2HmowhOh8Zmgru8LS9B_4j4d7M9odPKKSpDyOy3sPYcS-CIPOYT8ZEt-1CSKAkZsTfp_2buTmEaBMivAsXkjiVJsML17F6xy9JmV3qQaC99QnirPDybsXA',
+          'assets/images/photo_viewer_1.jpg',
     ),
     DogProfile(
       name: 'Koda',
       breed: 'Belgian Malinois',
       age: '3y 2m',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBr_VJmHZE56JGN_MKaqBxjql_dWzuwgd8_u7Cg5v9emxxzrLMd-q0uEzNPLRnTDRLSDSwlvg4a3B7iJHZ_psMLbCo7pBzYvh7LnaDIVWSm1xzp1ljVksHA-ede6cZVj-m6PZTvIBKrHdQgQE0ZCp5mGDk5Rgdd8sdlA3dqATiv6-qLDU87fDK7J5hc2qlShDZnoXO0eijdi2H5k4mtTE9vjlwdVZKXZATLtdF05mZoU8fFSi_XYig',
+          'assets/images/photo_viewer_2.jpg',
     ),
     DogProfile(
       name: 'Luna',
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
     ),
   ];
 
@@ -436,7 +437,7 @@ class _AllergiesSensitivitiesScreenState
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           children: [
@@ -574,7 +575,7 @@ class _AllergiesSensitivitiesScreenState
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -640,7 +641,7 @@ class _AllergiesSensitivitiesScreenState
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -794,7 +795,7 @@ class _AllergiesSensitivitiesScreenState
                             drawVerticalLine: false,
                             horizontalInterval: 5,
                             getDrawingHorizontalLine: (value) => FlLine(
-                              color: Colors.white.withValues(alpha: 0.04),
+                              color: AppColors.cardBorder,
                               strokeWidth: 1,
                               dashArray: [4, 4],
                             ),
@@ -967,7 +968,7 @@ class _AllergiesSensitivitiesScreenState
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
@@ -1029,7 +1030,7 @@ class _AllergiesSensitivitiesScreenState
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Center(
           child: Text(
@@ -1113,7 +1114,7 @@ class _AllergiesSensitivitiesScreenState
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: IntrinsicHeight(
@@ -1139,7 +1140,7 @@ class _AllergiesSensitivitiesScreenState
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: const Color(0xFF111412),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                              border: Border.all(color: AppColors.cardBorder),
                             ),
                             child: UlvenikIcon.fromMaterial(typeIcon, size: 18, color: AppColors.secondaryTextStoneGrey),
                           ),
@@ -1207,7 +1208,7 @@ class _AllergiesSensitivitiesScreenState
                       Container(
                         padding: const EdgeInsets.only(top: 12),
                         decoration: BoxDecoration(
-                          border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+                          border: Border(top: BorderSide(color: AppColors.cardBorder)),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1319,7 +1320,7 @@ class _AllergiesSensitivitiesScreenState
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1355,7 +1356,7 @@ class _AllergiesSensitivitiesScreenState
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: Text(
                 'SUSPECTED',
@@ -1433,7 +1434,7 @@ class _AllergiesSensitivitiesScreenState
             decoration: BoxDecoration(
               color: AppColors.cardsCarbon,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Row(
               children: [
@@ -1476,7 +1477,7 @@ class _AllergiesSensitivitiesScreenState
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.cardsCarbon,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1.5),
+                border: Border.all(color: AppColors.cardBorder, width: 1.5),
               ),
               child: const Icon(Icons.shield_outlined,
                 color: Color(0xFF95D3BB),
@@ -1567,7 +1568,7 @@ class _AllergiesSensitivitiesScreenState
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
-        child: Image.network(
+        child: appImage(
           url,
           width: size,
           height: size,
@@ -2016,7 +2017,7 @@ class _AllergiesSensitivitiesScreenState
           decoration: BoxDecoration(
             color: AppColors.backgroundObsidian,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: TextField(
             controller: controller,
@@ -2077,7 +2078,7 @@ class _AllergiesSensitivitiesScreenState
                         color: isSelected ? const Color(0xFF2F5D50).withValues(alpha: 0.25) : AppColors.backgroundObsidian,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.06),
+                          color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardBorder,
                         ),
                       ),
                       child: Row(
