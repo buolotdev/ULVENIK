@@ -305,7 +305,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -392,7 +392,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                               entry.$2,
                               style: TextStyle(
                                 color: selected
-                                    ? const Color(0xFF95D3BB)
+                                    ? AppColors.accentMint
                                     : AppColors.secondaryTextStoneGrey,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
@@ -509,7 +509,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -536,8 +536,8 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                           AppColors.primaryForestGreen.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const UlvenikIcon(UlvenikIcons.calendar,
-                      color: Color(0xFF95D3BB),
+                    child: UlvenikIcon(UlvenikIcons.calendar,
+                      color: AppColors.accentMint,
                       size: 20,
                     ),
                   ),
@@ -686,7 +686,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                                 st,
                                 style: TextStyle(
                                   color: active
-                                      ? const Color(0xFF95D3BB)
+                                      ? AppColors.accentMint
                                       : AppColors.secondaryTextStoneGrey,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
@@ -987,7 +987,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
             icon: UlvenikIcon.fromMaterial(
               _searchVisible ? Icons.close : Icons.search,
               color: _searchVisible
-                  ? const Color(0xFF95D3BB)
+                  ? AppColors.accentMint
                   : AppColors.secondaryTextStoneGrey,
               size: 21,
             ),
@@ -998,7 +998,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
             onPressed: _openFilterSheet,
             icon: Icon(Icons.filter_list_rounded,
               color: hasFilter
-                  ? const Color(0xFF95D3BB)
+                  ? AppColors.accentMint
                   : AppColors.secondaryTextStoneGrey,
               size: 21,
             ),
@@ -1160,7 +1160,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                           child: _buildSummaryMetric(
                             value: '${(upcomingCount * t).round()}',
                             label: 'Upcoming',
-                            valueColor: const Color(0xFF95D3BB),
+                            valueColor: AppColors.accentMint,
                           ),
                         ),
                       ],
@@ -1373,7 +1373,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                             vertical: 4.5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Text(
@@ -1445,8 +1445,8 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                         const SizedBox(height: 2),
                         Text(
                           '${selectedTrial.totalScore}/${selectedTrial.maxScore} pts ($pct%) · ${selectedTrial.placement ?? 'Qualified'}',
-                          style: const TextStyle(
-                            color: Color(0xFF95D3BB),
+                          style: TextStyle(
+                            color: AppColors.accentMint,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Inter',
@@ -1505,7 +1505,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                               '${(ratio * 100).round()}%',
                               style: TextStyle(
                                 color: isSelected
-                                    ? const Color(0xFF95D3BB)
+                                    ? AppColors.accentMint
                                     : AppColors.secondaryTextStoneGrey,
                                 fontSize: 10.5,
                                 fontWeight: isSelected
@@ -1526,7 +1526,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                                 borderRadius: BorderRadius.circular(6),
                                 border: isSelected
                                     ? Border.all(
-                                        color: const Color(0xFF95D3BB),
+                                        color: AppColors.accentMint,
                                         width: 1,
                                       )
                                     : null,
@@ -1604,10 +1604,10 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                 _searchQuery = '';
               });
             },
-            child: const Text(
+            child: Text(
               'Show All Competitions',
               style: TextStyle(
-                color: Color(0xFF95D3BB),
+                color: AppColors.accentMint,
                 fontWeight: FontWeight.w600,
                 fontFamily: 'Inter',
               ),

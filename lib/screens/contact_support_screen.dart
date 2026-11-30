@@ -40,7 +40,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _cardBorder => AppColors.cardBorder;
@@ -239,7 +239,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                             ),
                           ),
                           if (selected)
-                            const Icon(Icons.check_rounded,
+                            Icon(Icons.check_rounded,
                               color: _mint,
                               size: 20,
                             ),
@@ -1164,7 +1164,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                       color: _forest.withValues(alpha: 0.25),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.check_rounded,
+                    child: Icon(Icons.check_rounded,
                       color: _mint,
                       size: 22,
                     ),
@@ -1186,7 +1186,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                         const SizedBox(height: 2),
                         Text(
                           'Ticket $_submittedTicketId · Typical response < 24h',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _mint,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
@@ -1361,7 +1361,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
         height: 26,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: value ? _forest : const Color(0xFF2B3135),
+          color: value ? _forest : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(999),
         ),
         alignment: value ? Alignment.centerRight : Alignment.centerLeft,

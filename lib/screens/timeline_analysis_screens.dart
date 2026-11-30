@@ -418,7 +418,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(error!, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+                    child: Text(error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
                   ),
                 const SizedBox(height: 16),
                 Row(children: [
@@ -789,7 +789,9 @@ class TimelineCalendarScreen extends StatefulWidget {
 
 class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
   final _store = TimelineStore.instance;
-  late String _dog = widget.initialDog == kAllDogs ? SampleData.myDogs.first.name : widget.initialDog;
+  late String _dog = widget.initialDog == kAllDogs
+      ? (SampleData.myDogs.isNotEmpty ? SampleData.myDogs.first.name : 'Murphy')
+      : widget.initialDog;
   String _category = kAllCategories;
   String _view = 'Month';
   DateTime _selected = _day(DateTime.now());

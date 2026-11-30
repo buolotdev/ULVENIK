@@ -72,10 +72,10 @@ class ClientHomeworkScreen extends StatefulWidget {
 class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
   static Color get _bg => AppColors.backgroundObsidian;
   static Color get _cardBg => AppColors.cardsCarbon;
-  static const Color _forest = Color(0xFF2F5D50);
+  static Color get _forest => AppColors.primaryForestGreen;
   static Color get _sage => AppColors.secondarySage;
-  static const Color _crimson = Color(0xFF8B3A3A);
-  static const Color _crimsonText = Color(0xFFB45A5A);
+  static Color get _crimson => AppColors.errorDestructive;
+  static Color get _crimsonText => AppColors.destructiveText;
   static Color get _textPrimary => AppColors.primaryTextOffWhite;
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey;
 
@@ -341,7 +341,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
           backgroundColor: _cardBg,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+            side: BorderSide(color: AppColors.cardBorder),
           ),
           title: Text(
             'Archive Homework?',
@@ -412,7 +412,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
         ),
         action: SnackBarAction(
           label: 'Undo',
-          textColor: const Color(0xFF5CC09B),
+          textColor: AppColors.accentMint,
           onPressed: () {
             setState(() {
               item.isArchived = wasArchived;
@@ -453,7 +453,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -638,7 +638,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -761,7 +761,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                                 border: Border.all(
                                   color: highPriority
                                       ? _crimsonText
-                                      : Colors.white.withValues(alpha: 0.1),
+                                      : AppColors.cardBorder,
                                 ),
                               ),
                               child: Row(
@@ -826,9 +826,8 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                       SliderTheme(
                         data: SliderTheme.of(context).copyWith(
                           activeTrackColor: _forest,
-                          inactiveTrackColor:
-                              Colors.white.withValues(alpha: 0.1),
-                          thumbColor: const Color(0xFF5DC49E),
+                          inactiveTrackColor: AppColors.cardBorder,
+                          thumbColor: AppColors.accentMint,
                         ),
                         child: Slider(
                           value: completedTasks.toDouble(),
@@ -973,15 +972,15 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
       fillColor: _bg,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+        borderSide: BorderSide(color: AppColors.cardBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+        borderSide: BorderSide(color: AppColors.cardBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _forest),
+        borderSide: BorderSide(color: _forest),
       ),
     );
   }
@@ -998,16 +997,16 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
         decoration: BoxDecoration(
           color: selected
               ? _forest.withValues(alpha: 0.22)
-              : Colors.white.withValues(alpha: 0.05),
+              : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? _forest : Colors.white.withValues(alpha: 0.1),
+            color: selected ? _forest : AppColors.cardBorder,
           ),
         ),
         child: Text(
           label,
           style: GoogleFonts.inter(
-            color: selected ? const Color(0xFF5DC49E) : _textSecondary,
+            color: selected ? AppColors.accentMint : _textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -1081,7 +1080,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
       decoration: BoxDecoration(
         color: _bg,
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.07)),
+          bottom: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(
@@ -1124,7 +1123,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                     height: 8,
                     decoration: BoxDecoration(
                       color: _hasModalFilter
-                          ? const Color(0xFF5CC09B)
+                          ? AppColors.accentMint
                           : _forest,
                       shape: BoxShape.circle,
                     ),
@@ -1148,7 +1147,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          bottom: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(
@@ -1164,7 +1163,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                 color: _bg,
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.26),
+                  color: AppColors.cardBorder,
                   width: 0.9,
                 ),
               ),
@@ -1243,14 +1242,14 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                 border: Border.all(
                   color: isSelected
                       ? _forest
-                      : Colors.white.withValues(alpha: 0.06),
+                      : AppColors.cardBorder,
                   width: 1.1,
                 ),
               ),
               child: Text(
                 chip,
                 style: GoogleFonts.inter(
-                  color: isSelected ? const Color(0xFF3E8E72) : _textSecondary,
+                  color: isSelected ? AppColors.accentMint : _textSecondary,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,
@@ -1298,7 +1297,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             child: Text(
               'Clear',
               style: GoogleFonts.inter(
-                color: const Color(0xFF5CC09B),
+                color: AppColors.accentMint,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -1344,7 +1343,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
       decoration: BoxDecoration(
         color: _cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         children: [
@@ -1389,10 +1388,10 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF15191C),
+                color: AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: AppColors.cardBorder,
                 ),
               ),
               child: Row(
@@ -1401,7 +1400,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                   _buildQuickSwipeButton(
                     icon: Icons.visibility_outlined,
                     label: 'VIEW',
-                    bgColor: const Color(0xFF282F32),
+                    bgColor: AppColors.surfaceElevated,
                     iconColor: _sage,
                     textColor: _textPrimary,
                     onTap: () => _openHomeworkDetails(item),
@@ -1409,8 +1408,8 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                   _buildQuickSwipeButton(
                     icon: Icons.edit_outlined,
                     label: 'EDIT',
-                    bgColor: const Color(0xFF192B24),
-                    iconColor: const Color(0xFF3E8E72),
+                    bgColor: _forest.withValues(alpha: 0.14),
+                    iconColor: AppColors.accentMint,
                     textColor: _textPrimary,
                     onTap: () {
                       setState(() => _openSwipeId = null);
@@ -1420,7 +1419,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                   _buildQuickSwipeButton(
                     icon: Icons.inventory_2_outlined,
                     label: item.isArchived ? 'RESTORE' : 'ARCHIVE',
-                    bgColor: const Color(0xFF252A2D),
+                    bgColor: AppColors.surfaceElevated,
                     iconColor: _textSecondary,
                     textColor: _textSecondary,
                     isRightEnd: true,
@@ -1482,7 +1481,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             color: _cardBg,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.07),
+              color: AppColors.cardBorder,
               width: 1,
             ),
           ),
@@ -1554,7 +1553,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                       child: Container(
                         height: 4,
                         width: double.infinity,
-                        color: Colors.white.withValues(alpha: 0.07),
+                        color: AppColors.surfaceElevated,
                         alignment: Alignment.centerLeft,
                         child: TweenAnimationBuilder<double>(
                           key: ValueKey('${item.id}_${_selectedChip}_$_sortMode'),
@@ -1583,7 +1582,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                     Divider(
                       height: 1,
                       thickness: 1,
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: AppColors.cardBorder,
                     ),
                     const SizedBox(height: 11),
                     Row(
@@ -1666,7 +1665,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
           child: Text(
             'IN PROGRESS',
             style: GoogleFonts.inter(
-              color: const Color(0xFF3E8E72),
+              color: AppColors.accentMint,
               fontSize: 10.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.6,
@@ -1677,7 +1676,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.surfaceElevated,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -1733,7 +1732,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.045),
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -1831,7 +1830,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             color: _cardBg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.07),
+              color: AppColors.cardBorder,
             ),
           ),
           child: Row(
@@ -1849,7 +1848,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
               _buildQuickSwipeButton(
                 icon: Icons.visibility_outlined,
                 label: 'VIEW',
-                bgColor: const Color(0xFF282F32),
+                bgColor: AppColors.surfaceElevated,
                 iconColor: _sage,
                 textColor: _textPrimary,
                 onTap: () => _openHomeworkDetails(activeTarget),
@@ -1857,8 +1856,8 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
               _buildQuickSwipeButton(
                 icon: Icons.edit_outlined,
                 label: 'EDIT',
-                bgColor: const Color(0xFF192B24),
-                iconColor: const Color(0xFF3E8E72),
+                bgColor: _forest.withValues(alpha: 0.14),
+                iconColor: AppColors.accentMint,
                 textColor: _textPrimary,
                 onTap: () =>
                     _showAssignOrEditHomeworkSheet(existing: activeTarget),
@@ -1866,7 +1865,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
               _buildQuickSwipeButton(
                 icon: Icons.inventory_2_outlined,
                 label: activeTarget.isArchived ? 'RESTORE' : 'ARCHIVE',
-                bgColor: const Color(0xFF252A2D),
+                bgColor: AppColors.surfaceElevated,
                 iconColor: _textSecondary,
                 textColor: _textSecondary,
                 isRightEnd: true,

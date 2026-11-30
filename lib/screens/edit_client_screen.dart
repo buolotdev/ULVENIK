@@ -467,7 +467,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -722,7 +722,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                         height: 80,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFF1E2824),
+                          color: AppColors.surfaceElevated,
                           border: Border.all(
                             color: AppColors.primaryForestGreen,
                             width: 2,

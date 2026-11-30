@@ -119,7 +119,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -149,7 +149,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                       ),
                       child: UlvenikIcon.fromMaterial(
                         opt.$1,
-                        color: const Color(0xFF95D3BB),
+                        color: AppColors.accentMint,
                         size: 19,
                       ),
                     ),
@@ -341,7 +341,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                                   '+ ${tpl.$1}',
                                   style: TextStyle(
                                     color: selected
-                                        ? const Color(0xFF95D3BB)
+                                        ? AppColors.accentMint
                                         : AppColors.secondaryTextStoneGrey,
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
@@ -474,7 +474,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                         child: UlvenikIcon.fromMaterial(
                           _selectedPhotoEmblem ?? Icons.camera_alt_outlined,
                           color: _selectedPhotoEmblem != null
-                              ? const Color(0xFF95D3BB)
+                              ? AppColors.accentMint
                               : AppColors.secondaryTextStoneGrey,
                           size: 24,
                         ),
@@ -486,7 +486,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                     _selectedPhotoLabel ?? 'Add photo (optional)',
                     style: TextStyle(
                       color: _selectedPhotoLabel != null
-                          ? const Color(0xFF95D3BB)
+                          ? AppColors.accentMint
                           : AppColors.secondaryTextStoneGrey,
                       fontSize: 12.5,
                       fontFamily: 'Inter',
@@ -522,7 +522,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
               ),
               focusedBorder: UnderlineInputBorder(
                 borderSide: BorderSide(
-                  color: Color(0xFF95D3BB),
+                  color: AppColors.accentMint,
                   width: 1.5,
                 ),
               ),

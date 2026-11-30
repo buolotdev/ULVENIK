@@ -41,7 +41,7 @@ class WhatsNewScreen extends StatefulWidget {
 }
 
 class _WhatsNewScreenState extends State<WhatsNewScreen> {
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _statusGreen = Color(0xFF479878);
 
   final TextEditingController _searchController = TextEditingController();
@@ -337,7 +337,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 18, 16, 12),
                       child: Row(
                         children: [
-                          const Icon(Icons.auto_awesome_outlined,
+                          Icon(Icons.auto_awesome_outlined,
                             color: _mint,
                             size: 20,
                           ),
@@ -494,7 +494,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                                   isAck
                                       ? 'Release Notes Acknowledged'
                                       : 'Acknowledge Release Notes',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontFamily: 'Inter',
                                     color: _mint,
                                     fontSize: 13.5,
@@ -587,7 +587,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
           color: AppColors.primaryForestGreen.withValues(alpha: 0.45),
         ),
       ),
-      child: const Text(
+      child: Text(
         'CURRENT',
         style: TextStyle(
           fontFamily: 'Inter',
@@ -776,7 +776,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                         _selectedCategoryFilter = 'All';
                       });
                     },
-                    child: const Text(
+                    child: Text(
                       'Reset filter',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -873,7 +873,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Icon(Icons.auto_awesome_outlined,
+              Icon(Icons.auto_awesome_outlined,
                 color: _mint,
                 size: 19,
               ),
@@ -921,7 +921,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
               ),
               child: Text(
                 'Your feedback: $reaction',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Inter',
                   color: _mint,
                   fontSize: 11.5,
@@ -946,7 +946,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                   color: AppColors.primaryForestGreen.withValues(alpha: 0.45),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
@@ -1115,7 +1115,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           'Feedback: $reaction',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Inter',
                             color: _mint,
                             fontSize: 12,

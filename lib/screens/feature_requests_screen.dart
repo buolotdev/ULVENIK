@@ -42,7 +42,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
   static Color get _carbon => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
   static const Color _votedGreen = Color(0xFF3A876E);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _plannedBlue => AppColors.infoAlpineBlue;
   static const Color _reviewAmber = Color(0xFFB4823C);
   static const Color _inDevPurple = Color(0xFF6E50A0);
@@ -248,7 +248,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                         const SizedBox(height: 16),
                         Row(
                           children: [
-                            const Icon(Icons.lightbulb_outline_rounded,
+                            Icon(Icons.lightbulb_outline_rounded,
                               color: _mint,
                               size: 20,
                             ),

@@ -23,7 +23,7 @@ import 'support_forms_screens.dart';
 import 'terms_conditions_screen.dart';
 import 'trainer_clients_screens.dart';
 import 'trainer_profile_new_screens.dart';
-import 'trainer_dashboard_screen.dart';
+import 'trainer_workspace_settings_screen.dart';
 import '../data/item_library.dart';
 import 'timeline_common.dart';
 import 'whats_new_screen.dart';
@@ -191,7 +191,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                 ?_row(icon: Icons.construction, title: 'Equipment', onTap: () => _go(context, const ItemLibraryScreen(kind: LibraryKind.equipment))),
                 ?_row(icon: Icons.person_outline, title: 'Clients', onTap: () => _go(context, const TrainerClientsScreen())),
                 ?_row(icon: Icons.badge_outlined, title: 'Trainer Profile', onTap: () => _go(context, const TrainerProfileScreen())),
-                ?_row(icon: Icons.groups_outlined, title: 'Trainer Workspace', onTap: () => _go(context, const TrainerDashboardScreen())),
+                ?_row(icon: Icons.groups_outlined, title: 'Trainer Workspace', onTap: () => _go(context, const TrainerWorkspaceSettingsScreen())),
               ]),
               _group('Settings', [
                 ?_row(icon: Icons.manage_accounts_outlined, title: 'Account Settings', onTap: () => _sheet(context, 'account')),

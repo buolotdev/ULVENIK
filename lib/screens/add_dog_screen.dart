@@ -51,10 +51,15 @@ class _AddDogScreenState extends State<AddDogScreen> {
       return;
     }
     _saving = true;
+    final enteredAge = _age.text.trim();
+    final formattedAge = enteredAge.isEmpty
+        ? '2 yrs'
+        : (RegExp(r'^\d+$').hasMatch(enteredAge) ? '$enteredAge yrs' : enteredAge);
+
     final dog = DogsStore.instance.create(
       name: _name.text.trim(),
       breed: _breed.text.trim().isEmpty ? 'Mixed Breed' : _breed.text.trim(),
-      age: _age.text.trim(),
+      age: formattedAge,
       sex: _sex,
       isClient: _isClient,
       ownerName: _isClient && _owner.text.trim().isNotEmpty ? _owner.text.trim() : null,

@@ -38,9 +38,9 @@ class AppSettingsScreen extends StatefulWidget {
 }
 
 class _AppSettingsScreenState extends State<AppSettingsScreen> {
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const Color _sageIcon = Color(0xFFB6CCB5);
-  static const Color _avatarBg = Color(0xFF272B29);
+  static Color get _avatarBg => AppColors.surfaceElevated;
   static const Color _destructiveRed = Color(0xFF9E4747);
 
   String get _userSubscriptionLabel {
@@ -230,11 +230,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.person_outline_rounded,
+                    icon: Icon(Icons.person_outline_rounded,
                       size: 17,
                       color: _mint,
                     ),
-                    label: const Text(
+                    label: Text(
                       'Open Full Profile Page',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -497,11 +497,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.security_rounded,
+                      icon: Icon(Icons.security_rounded,
                         size: 17,
                         color: _mint,
                       ),
-                      label: const Text(
+                      label: Text(
                         'Configure Two-Factor Authentication',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -602,7 +602,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                                     .withValues(alpha: 0.22),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'CURRENT',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -881,8 +881,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.code_rounded, size: 17, color: _mint),
-                  label: const Text(
+                  icon: Icon(Icons.code_rounded, size: 17, color: _mint),
+                  label: Text(
                     'View Open Source Licences',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1569,7 +1569,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   color: _avatarBg,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: AppColors.cardBorder,
                     width: 1,
                   ),
                 ),
@@ -1625,7 +1625,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       ),
                       child: Text(
                         _userSubscriptionLabel.toUpperCase(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Inter',
                           color: _mint,
                           fontSize: 10,
@@ -2039,7 +2039,7 @@ class _StorageSyncSheetBody extends StatefulWidget {
 
 class _StorageSyncSheetBodyState extends State<_StorageSyncSheetBody>
     with SingleTickerProviderStateMixin {
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
 
   late final AnimationController _animController;
   late bool _wifiOnly;

@@ -627,7 +627,7 @@ class _Chip extends StatelessWidget {
 }
 
 Widget _pawPlaceholder({double size = 32}) => Container(
-      color: const Color(0xFF26302C),
+      color: AppColors.surfaceElevated,
       alignment: Alignment.center,
       child: UlvenikIcon(UlvenikIcons.dogs, size: size, color: AppColors.secondarySage),
     );
@@ -734,7 +734,7 @@ class _WideDogCard extends StatelessWidget {
                       Text(dog.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w600)),
+                          style: TextStyle(color: AppColors.onForestGreen, fontSize: 22, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
                       Text(dog.details,
                           maxLines: 1,

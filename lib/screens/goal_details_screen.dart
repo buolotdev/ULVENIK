@@ -111,7 +111,7 @@ class _GoalDetailsScreenState extends State<GoalDetailsScreen> {
             ),
             ListTile(
               leading: const SizedBox(width: 22),
-              title: const Text('Delete Goal', style: TextStyle(color: Color(0xFFE08A8A))),
+              title: Text('Delete Goal', style: TextStyle(color: AppColors.destructiveText)),
               onTap: () {
                 Navigator.pop(ctx);
                 _confirm(
@@ -391,7 +391,7 @@ class _GoalDetailsScreenState extends State<GoalDetailsScreen> {
               AnimatedProgressBar(
                 value: _progress!,
                 height: 6,
-                backgroundColor: const Color(0xFF2C302E),
+                backgroundColor: AppColors.surfaceElevated,
                 color: AppColors.primaryForestGreen,
               ),
             ] else

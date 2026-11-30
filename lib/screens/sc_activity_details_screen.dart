@@ -109,8 +109,8 @@ class SCActivityDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-                        title: const Text('Delete Activity', style: TextStyle(color: Color(0xFFFFB4AB))),
+                        leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+                        title: Text('Delete Activity', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () {
                           Navigator.pop(ctx);
                           _delete(context, a);

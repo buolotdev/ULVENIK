@@ -130,9 +130,9 @@ class _SupportFormScreenState extends State<_SupportFormScreen> {
                     }),
                   ),
                   if (_errors.contains(f.key))
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 6),
-                      child: Text('Choose an option.', style: TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+                      child: Text('Choose an option.', style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
                     ),
                 ])
               else

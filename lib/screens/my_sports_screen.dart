@@ -134,7 +134,7 @@ class _MySportsScreenState extends State<MySportsScreen>
       AppColors.infoAlpineBlue,
       AppColors.secondarySage,
       AppColors.bronzeAccent,
-      Color(0xFF95D3BB),
+      AppColors.accentMint,
     ];
     return palette[index % palette.length];
   }
@@ -161,7 +161,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -350,7 +350,7 @@ class _MySportsScreenState extends State<MySportsScreen>
           label,
           style: TextStyle(
             color: selected
-                ? const Color(0xFF95D3BB)
+                ? AppColors.accentMint
                 : AppColors.secondaryTextStoneGrey,
             fontSize: 12.5,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
@@ -381,7 +381,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -400,8 +400,8 @@ class _MySportsScreenState extends State<MySportsScreen>
                 const SizedBox(height: 12),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.open_in_new_rounded,
-                    color: Color(0xFF95D3BB),
+                  leading: Icon(Icons.open_in_new_rounded,
+                    color: AppColors.accentMint,
                   ),
                   title: Text(
                     'Open Sport Details',
@@ -708,7 +708,7 @@ class _MySportsScreenState extends State<MySportsScreen>
             icon: UlvenikIcon.fromMaterial(
               _searchVisible ? Icons.close : Icons.search,
               color: _searchVisible
-                  ? const Color(0xFF95D3BB)
+                  ? AppColors.accentMint
                   : AppColors.secondaryTextStoneGrey,
               size: 21,
             ),
@@ -719,7 +719,7 @@ class _MySportsScreenState extends State<MySportsScreen>
             onPressed: _openFilterSheet,
             icon: Icon(Icons.filter_list_rounded,
               color: hasActiveFilter
-                  ? const Color(0xFF95D3BB)
+                  ? AppColors.accentMint
                   : AppColors.secondaryTextStoneGrey,
               size: 21,
             ),
@@ -937,16 +937,21 @@ class _MySportsScreenState extends State<MySportsScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      selectedSport != null
-                          ? '${selectedSport.name}: ${selectedSport.sessionsCount} sessions (${((selectedSport.sessionsCount / totalSessions) * 100).round()}%)'
-                          : 'Session Share · Tap bar segment to focus',
-                      style: TextStyle(
-                        color: AppColors.secondaryTextStoneGrey,
-                        fontSize: 11.5,
-                        fontFamily: 'Inter',
+                    Expanded(
+                      child: Text(
+                        selectedSport != null
+                            ? '${selectedSport.name}: ${selectedSport.sessionsCount} sessions (${((selectedSport.sessionsCount / totalSessions) * 100).round()}%)'
+                            : 'Session Share · Tap bar segment to focus',
+                        style: TextStyle(
+                          color: AppColors.secondaryTextStoneGrey,
+                          fontSize: 11.5,
+                          fontFamily: 'Inter',
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    const SizedBox(width: 8),
                     if (selectedSport != null)
                       GestureDetector(
                         onTap: () =>
@@ -1029,7 +1034,7 @@ class _MySportsScreenState extends State<MySportsScreen>
               value,
               style: TextStyle(
                 color: highlighted
-                    ? const Color(0xFF95D3BB)
+                    ? AppColors.accentMint
                     : AppColors.primaryTextOffWhite,
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -1088,10 +1093,10 @@ class _MySportsScreenState extends State<MySportsScreen>
                     width: 52,
                     height: 52,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF14181B),
+                      color: AppColors.surfaceElevated,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.10),
+                        color: AppColors.cardBorder,
                         width: 1,
                       ),
                     ),
@@ -1129,7 +1134,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                               vertical: 2.5,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.07),
+                              color: AppColors.cardBorder,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
@@ -1348,10 +1353,10 @@ class _MySportsScreenState extends State<MySportsScreen>
                 _searchQuery = '';
               });
             },
-            child: const Text(
+            child: Text(
               'Show All Sports',
               style: TextStyle(
-                color: Color(0xFF95D3BB),
+                color: AppColors.accentMint,
                 fontWeight: FontWeight.w600,
                 fontFamily: 'Inter',
               ),

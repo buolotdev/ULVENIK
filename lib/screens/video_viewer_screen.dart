@@ -1053,64 +1053,74 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildActionItem(
-            icon: _isFavourite
-                ? Icons.favorite_rounded
-                : Icons.favorite_border_rounded,
-            iconColor: _isFavourite ? _favGold : _stoneGrey,
-            label: 'Favourite',
-            onTap: () {
-              setState(() => _isFavourite = !_isFavourite);
-              AppSnackbar.show(
-                context,
-                title: _isFavourite
-                    ? 'Added to Favourites'
-                    : 'Removed from Favourites',
-                message: _title,
-                type: _isFavourite ? SnackbarType.success : SnackbarType.info,
-              );
-            },
+          Expanded(
+            child: _buildActionItem(
+              icon: _isFavourite
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+              iconColor: _isFavourite ? _favGold : _stoneGrey,
+              label: 'Favourite',
+              onTap: () {
+                setState(() => _isFavourite = !_isFavourite);
+                AppSnackbar.show(
+                  context,
+                  title: _isFavourite
+                      ? 'Added to Favourites'
+                      : 'Removed from Favourites',
+                  message: _title,
+                  type: _isFavourite ? SnackbarType.success : SnackbarType.info,
+                );
+              },
+            ),
           ),
-          _buildActionItem(
-            icon: Icons.ios_share_rounded,
-            iconColor: _stoneGrey,
-            label: 'Share',
-            onTap: () {
-              AppSnackbar.show(
-                context,
-                title: 'Share Clip',
-                message: 'Prepared shareable link for $_title.',
-                type: SnackbarType.info,
-              );
-            },
+          Expanded(
+            child: _buildActionItem(
+              icon: Icons.ios_share_rounded,
+              iconColor: _stoneGrey,
+              label: 'Share',
+              onTap: () {
+                AppSnackbar.show(
+                  context,
+                  title: 'Share Clip',
+                  message: 'Prepared shareable link for $_title.',
+                  type: SnackbarType.info,
+                );
+              },
+            ),
           ),
-          _buildActionItem(
-            icon: _isDownloaded
-                ? Icons.download_done_rounded
-                : Icons.download_rounded,
-            iconColor: _isDownloaded ? _forest : _stoneGrey,
-            label: _isDownloaded ? 'Saved' : 'Download',
-            onTap: () {
-              setState(() => _isDownloaded = true);
-              AppSnackbar.show(
-                context,
-                title: 'Saved Offline',
-                message: '$_title ($_resolutionAndSize) stored on device.',
-                type: SnackbarType.success,
-              );
-            },
+          Expanded(
+            child: _buildActionItem(
+              icon: _isDownloaded
+                  ? Icons.download_done_rounded
+                  : Icons.download_rounded,
+              iconColor: _isDownloaded ? _forest : _stoneGrey,
+              label: _isDownloaded ? 'Saved' : 'Download',
+              onTap: () {
+                setState(() => _isDownloaded = true);
+                AppSnackbar.show(
+                  context,
+                  title: 'Saved Offline',
+                  message: '$_title ($_resolutionAndSize) stored on device.',
+                  type: SnackbarType.success,
+                );
+              },
+            ),
           ),
-          _buildActionItem(
-            icon: Icons.open_in_new_rounded,
-            iconColor: _stoneGrey,
-            label: 'Open Record',
-            onTap: _showLinkedRecordSheet,
+          Expanded(
+            child: _buildActionItem(
+              icon: Icons.open_in_new_rounded,
+              iconColor: _stoneGrey,
+              label: 'Open Record',
+              onTap: _showLinkedRecordSheet,
+            ),
           ),
-          _buildActionItem(
-            icon: Icons.delete_outline_rounded,
-            iconColor: _stoneGrey,
-            label: 'Delete',
-            onTap: _confirmDelete,
+          Expanded(
+            child: _buildActionItem(
+              icon: Icons.delete_outline_rounded,
+              iconColor: _stoneGrey,
+              label: 'Delete',
+              onTap: _confirmDelete,
+            ),
           ),
         ],
       ),
@@ -1127,7 +1137,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1135,9 +1145,12 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
             const SizedBox(height: 6),
             Text(
               label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 11,
+                fontSize: 10,
                 fontWeight: FontWeight.w500,
                 color: _stoneGrey,
               ),

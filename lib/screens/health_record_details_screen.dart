@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/media_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -23,11 +24,174 @@ class HealthRecordDetailsScreen extends StatefulWidget {
 
 class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
   late String _activeType;
+  late String _recoveryStatus;
+  late String _medicationStatus;
+  String _injuryTitle = 'Left Paw Laceration';
+  String _injuryNotes =
+      'Koda caught paw on fence post during agility run. Cleaned with saline and applied sterile bandage. Keeping him off it for 3 days minimum. Monitored for signs of infection. Swelling seems to be going down today.';
+  String _medicationTitle = 'Metacam 1.5mg — Daily';
+  String _medicationNotes =
+      'Started Metacam following soft tissue inflammation diagnosis in left shoulder. Dog is responding well, showing increased mobility after 2 days of treatment. Will monitor for any gastrointestinal side effects.';
+  final List<MediaFile> _pickedAttachments = [];
 
   @override
   void initState() {
     super.initState();
     _activeType = widget.recordType.toLowerCase();
+    _recoveryStatus = widget.recoveryStatus;
+    _medicationStatus = widget.medicationStatus;
+  }
+
+  Future<void> _addAttachment() async {
+    final files = await pickMediaFiles();
+    if (!mounted || files.isEmpty) return;
+    setState(() {
+      for (final f in files) {
+        if (!_pickedAttachments.any((e) => e.path == f.path && e.name == f.name)) {
+          _pickedAttachments.add(f);
+        }
+      }
+    });
+    AppSnackbar.show(
+      context,
+      message: '${files.length} attachment${files.length == 1 ? '' : 's'} added',
+      type: SnackbarType.success,
+    );
+  }
+
+  Future<void> _showEditRecordDialog() async {
+    final isMed = _activeType == 'medication';
+    final titleCtrl = TextEditingController(text: isMed ? _medicationTitle : _injuryTitle);
+    final notesCtrl = TextEditingController(text: isMed ? _medicationNotes : _injuryNotes);
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: AppColors.cardsCarbon,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          'Edit Health Record',
+          style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600, fontSize: 18),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: titleCtrl,
+                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
+                decoration: InputDecoration(
+                  labelText: 'Title',
+                  labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: AppColors.cardBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: AppColors.primaryForestGreen),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: notesCtrl,
+                minLines: 3,
+                maxLines: 5,
+                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
+                decoration: InputDecoration(
+                  labelText: 'Notes',
+                  labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: AppColors.cardBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: AppColors.primaryForestGreen),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: Text('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryForestGreen,
+              foregroundColor: AppColors.onForestGreen,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (saved == true && mounted) {
+      setState(() {
+        final newTitle = titleCtrl.text.trim();
+        final newNotes = notesCtrl.text.trim();
+        if (isMed) {
+          if (newTitle.isNotEmpty) _medicationTitle = newTitle;
+          _medicationNotes = newNotes;
+        } else {
+          if (newTitle.isNotEmpty) _injuryTitle = newTitle;
+          _injuryNotes = newNotes;
+        }
+      });
+      AppSnackbar.show(context, message: 'Health record updated', type: SnackbarType.success);
+    }
+    titleCtrl.dispose();
+    notesCtrl.dispose();
+  }
+
+  void _showUpdateStatusSheet() {
+    final isMed = _activeType == 'medication';
+    final options = isMed ? const ['Active', 'Completed', 'Discontinued'] : const ['ONGOING', 'RECOVERING', 'RESOLVED'];
+    final current = isMed ? _medicationStatus : _recoveryStatus;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Update Status',
+                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 12),
+              for (final opt in options)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(opt, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+                  trailing: current == opt ? Icon(Icons.check, color: AppColors.primaryForestGreen) : null,
+                  onTap: () {
+                    setState(() {
+                      if (isMed) {
+                        _medicationStatus = opt;
+                      } else {
+                        _recoveryStatus = opt;
+                      }
+                    });
+                    Navigator.pop(ctx);
+                    AppSnackbar.show(context, message: 'Status updated to $opt', type: SnackbarType.success);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _confirmDelete() {
@@ -264,16 +428,16 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF95d3bb),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentMint,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      widget.recoveryStatus,
-                      style: const TextStyle(
-                        color: Color(0xFF95d3bb),
+                      _recoveryStatus,
+                      style: TextStyle(
+                        color: AppColors.accentMint,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -286,7 +450,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Left Paw Laceration',
+            _injuryTitle,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
               fontSize: 22,
@@ -294,20 +458,32 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              UlvenikIcon(UlvenikIcons.calendar, color: AppColors.secondaryTextStoneGrey, size: 14),
-              SizedBox(width: 4),
-              Text(
-                '28 Jan 2025',
-                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  UlvenikIcon(UlvenikIcons.calendar, color: AppColors.secondaryTextStoneGrey, size: 14),
+                  const SizedBox(width: 4),
+                  Text(
+                    '28 Jan 2025',
+                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
+                  ),
+                ],
               ),
-              SizedBox(width: 16),
-              Icon(Icons.location_on_outlined, color: AppColors.secondaryTextStoneGrey, size: 14),
-              SizedBox(width: 4),
-              Text(
-                'Training Ground',
-                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.location_on_outlined, color: AppColors.secondaryTextStoneGrey, size: 14),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Training Ground',
+                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
+                  ),
+                ],
               ),
             ],
           ),
@@ -323,31 +499,34 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
           const SizedBox(height: 16),
           Divider(color: AppColors.cardBorder, height: 1),
           const SizedBox(height: 16),
-          Row(
+          Wrap(
+            spacing: 20,
+            runSpacing: 10,
             children: [
               InkWell(
-                onTap: () => AppSnackbar.show(context, message: 'Edit record coming soon', type: SnackbarType.info),
-                child: const Row(
+                onTap: _showEditRecordDialog,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    UlvenikIcon(UlvenikIcons.edit, color: Color(0xFF95d3bb), size: 16),
-                    SizedBox(width: 4),
+                    UlvenikIcon(UlvenikIcons.edit, color: AppColors.accentMint, size: 16),
+                    const SizedBox(width: 4),
                     Text(
                       'Edit Record',
-                      style: TextStyle(color: Color(0xFF95d3bb), fontSize: 13, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 24),
               InkWell(
-                onTap: () => AppSnackbar.show(context, message: 'Update status coming soon', type: SnackbarType.info),
-                child: const Row(
+                onTap: _showUpdateStatusSheet,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.update_outlined, color: Color(0xFF95d3bb), size: 16),
-                    SizedBox(width: 4),
+                    Icon(Icons.update_outlined, color: AppColors.accentMint, size: 16),
+                    const SizedBox(width: 4),
                     Text(
                       'Update Status',
-                      style: TextStyle(color: Color(0xFF95d3bb), fontSize: 13, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
                   ],
                 ),
@@ -456,7 +635,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
-        'Koda caught paw on fence post during agility run. Cleaned with saline and applied sterile bandage. Keeping him off it for 3 days minimum. Monitored for signs of infection. Swelling seems to be going down today.',
+        _injuryNotes,
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
           fontSize: 14,
@@ -476,44 +655,64 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
       ),
       child: Column(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: const BoxDecoration(
-              color: Color(0xFF1d201f),
-              shape: BoxShape.circle,
+          if (_pickedAttachments.isEmpty) ...[
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceElevated,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.photo_camera_outlined, color: AppColors.secondaryTextStoneGrey),
             ),
-            child: Icon(Icons.photo_camera_outlined, color: AppColors.secondaryTextStoneGrey),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'No Attachments',
-            style: TextStyle(
-              color: AppColors.primaryTextOffWhite,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
+            const SizedBox(height: 16),
+            Text(
+              'No Attachments',
+              style: TextStyle(
+                color: AppColors.primaryTextOffWhite,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'No photos, videos or documents\nlinked to this record.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.secondaryTextStoneGrey,
-              fontSize: 12,
+            const SizedBox(height: 4),
+            Text(
+              'No photos, videos or documents\nlinked to this record.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.secondaryTextStoneGrey,
+                fontSize: 12,
+              ),
             ),
-          ),
+          ] else
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final f in _pickedAttachments)
+                  InputChip(
+                    label: Text(
+                      f.name,
+                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5),
+                    ),
+                    backgroundColor: AppColors.backgroundObsidian,
+                    side: BorderSide(color: AppColors.cardBorder),
+                    deleteIconColor: AppColors.secondaryTextStoneGrey,
+                    onDeleted: () => setState(() => _pickedAttachments.remove(f)),
+                  ),
+              ],
+            ),
           const SizedBox(height: 16),
           InkWell(
-            onTap: () => AppSnackbar.show(context, message: 'Add attachment coming soon', type: SnackbarType.info),
-            child: const Row(
+            onTap: _addAttachment,
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                UlvenikIcon(UlvenikIcons.add, color: Color(0xFF95d3bb), size: 18),
+                UlvenikIcon(UlvenikIcons.add, color: AppColors.accentMint, size: 18),
                 SizedBox(width: 4),
                 Text(
                   'Add Attachment',
-                  style: TextStyle(color: Color(0xFF95d3bb), fontSize: 13, fontWeight: FontWeight.w500),
+                  style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                 ),
               ],
             ),
@@ -538,7 +737,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             _buildTimelineItem(
               title: 'Notes Updated',
               time: 'Today, 09:41 AM',
-              dotColor: const Color(0xFF95d3bb),
+              dotColor: AppColors.accentMint,
               isFirst: true,
               isLast: false,
             ),
@@ -611,16 +810,16 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF95d3bb),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentMint,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      widget.medicationStatus.toUpperCase(),
-                      style: const TextStyle(
-                        color: Color(0xFF95d3bb),
+                      _medicationStatus.toUpperCase(),
+                      style: TextStyle(
+                        color: AppColors.accentMint,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -633,7 +832,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Metacam 1.5mg — Daily',
+            _medicationTitle,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
               fontSize: 22,
@@ -670,31 +869,34 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
           const SizedBox(height: 16),
           Divider(color: AppColors.cardBorder, height: 1),
           const SizedBox(height: 16),
-          Row(
+          Wrap(
+            spacing: 20,
+            runSpacing: 10,
             children: [
               InkWell(
-                onTap: () => AppSnackbar.show(context, message: 'Edit record coming soon', type: SnackbarType.info),
-                child: const Row(
+                onTap: _showEditRecordDialog,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    UlvenikIcon(UlvenikIcons.edit, color: Color(0xFF95d3bb), size: 16),
-                    SizedBox(width: 4),
+                    UlvenikIcon(UlvenikIcons.edit, color: AppColors.accentMint, size: 16),
+                    const SizedBox(width: 4),
                     Text(
                       'Edit Record',
-                      style: TextStyle(color: Color(0xFF95d3bb), fontSize: 13, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 24),
               InkWell(
-                onTap: () => AppSnackbar.show(context, message: 'Update status coming soon', type: SnackbarType.info),
-                child: const Row(
+                onTap: _showUpdateStatusSheet,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.update_outlined, color: Color(0xFF95d3bb), size: 16),
-                    SizedBox(width: 4),
+                    Icon(Icons.update_outlined, color: AppColors.accentMint, size: 16),
+                    const SizedBox(width: 4),
                     Text(
                       'Update Status',
-                      style: TextStyle(color: Color(0xFF95d3bb), fontSize: 13, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
                   ],
                 ),
@@ -773,7 +975,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
-        'Started Metacam following soft tissue inflammation diagnosis in left shoulder. Dog is responding well, showing increased mobility after 2 days of treatment. Will monitor for any gastrointestinal side effects.',
+        _medicationNotes,
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
           fontSize: 14,
@@ -826,7 +1028,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.open_in_new, color: Color(0xFF95d3bb), size: 18),
+                icon: Icon(Icons.open_in_new, color: AppColors.accentMint, size: 18),
                 onPressed: () => AppSnackbar.show(context, message: 'Opening attachment...', type: SnackbarType.info),
               ),
             ],
@@ -851,8 +1053,8 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF95d3bb),
+                decoration: BoxDecoration(
+                  color: AppColors.accentMint,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -869,8 +1071,8 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF95d3bb),
+                decoration: BoxDecoration(
+                  color: AppColors.accentMint,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -901,7 +1103,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             _buildTimelineItem(
               title: 'Status Updated',
               time: 'Today, 09:15 AM',
-              dotColor: const Color(0xFF95d3bb),
+              dotColor: AppColors.accentMint,
               isFirst: true,
               isLast: false,
             ),
@@ -997,7 +1199,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
     return Column(
       children: [
         ElevatedButton.icon(
-          onPressed: () => AppSnackbar.show(context, message: 'Edit record coming soon', type: SnackbarType.info),
+          onPressed: _showEditRecordDialog,
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF2F5D50),
             foregroundColor: const Color(0xFFaae9d0),

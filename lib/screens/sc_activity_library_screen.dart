@@ -322,7 +322,11 @@ class SCArchivedActivitiesScreen extends StatelessWidget {
                       SCActivityCard(
                         dogName: dogName,
                         activity: a,
-                        onTap: () {},
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SCActivityDetailsScreen(dogName: dogName, activityId: a.id),
+                          ),
+                        ),
                         trailing: TextButton(
                           onPressed: () {
                             store.setArchived(dogName, a.id, false);

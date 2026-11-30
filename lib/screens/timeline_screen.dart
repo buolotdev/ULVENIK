@@ -112,7 +112,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   onSelected: (_) => setSheet(() => draft.categories.clear()),
                   showCheckmark: false,
                   labelStyle: TextStyle(
-                      color: draft.categories.isEmpty ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
+                      color: draft.categories.isEmpty ? AppColors.onForestGreen : AppColors.secondaryTextStoneGrey,
                       fontSize: 13),
                   backgroundColor: AppColors.backgroundObsidian,
                   selectedColor: AppColors.primaryForestGreen,
@@ -125,7 +125,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     onSelected: (v) => setSheet(() => v ? draft.categories.add(c) : draft.categories.remove(c)),
                     showCheckmark: false,
                     labelStyle: TextStyle(
-                        color: draft.categories.contains(c) ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
+                        color: draft.categories.contains(c) ? AppColors.onForestGreen : AppColors.secondaryTextStoneGrey,
                         fontSize: 13),
                     backgroundColor: AppColors.backgroundObsidian,
                     selectedColor: AppColors.primaryForestGreen,

@@ -253,7 +253,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.20),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -514,7 +514,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                     contentPadding: const EdgeInsets.only(top: 10, bottom: 16),
                     enabledBorder: UnderlineInputBorder(
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.10),
+                        color: AppColors.cardBorder,
                         width: 1,
                       ),
                     ),
@@ -562,7 +562,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                   child: TextButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                     style: TextButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: 0.04),
+                      backgroundColor: AppColors.surfaceElevated,
                       foregroundColor: AppColors.secondaryTextStoneGrey,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -642,12 +642,12 @@ class _EditRewardTypePill extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primaryForestGreen.withValues(alpha: 0.16)
-              : Colors.white.withValues(alpha: 0.03),
+              : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
                 ? AppColors.primaryForestGreen
-                : Colors.white.withValues(alpha: 0.10),
+                : AppColors.cardBorder,
             width: 1.1,
           ),
         ),
@@ -690,7 +690,7 @@ class _EditDashedNewTypePill extends StatelessWidget {
       onTap: onTap,
       child: CustomPaint(
         painter: _EditDashedBorderPainter(
-          color: Colors.white.withValues(alpha: 0.18),
+          color: AppColors.cardBorder,
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8.5),

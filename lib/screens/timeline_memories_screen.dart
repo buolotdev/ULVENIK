@@ -1,4 +1,5 @@
 import '../theme/app_colors.dart';
+import '../widgets/app_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -77,9 +78,9 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
 
   // Curated decorative hero image bank (rotates per Handover rule)
   static const List<String> _heroImageBank = [
-    'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=900&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?q=80&w=900&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1534361960057-19889db9621e?q=80&w=900&auto=format&fit=crop',
+    'assets/images/photo_viewer_1.jpg',
+    'assets/images/photo_viewer_2.jpg',
+    'assets/images/calendar_dog_thumb.jpg',
   ];
 
   late bool _isEmptyState;
@@ -105,7 +106,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
       dateLabel: '14 Sep 2023',
       subtitle: 'Riverside Trail · 45 min · 3 skills',
       imageUrl:
-          'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?q=80&w=300&auto=format&fit=crop',
+          'assets/images/calendar_hero_banner.jpg',
     ),
     _MemoryItem(
       id: 'm2',
@@ -146,7 +147,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
       dateLabel: '3 Sep 2023',
       subtitle: 'Baseline recorded — 8 exercises logged',
       imageUrl:
-          'https://images.unsplash.com/photo-1551730459-92db2a308d6a?q=80&w=300&auto=format&fit=crop',
+          'assets/images/handler_profile_photo.jpg',
     ),
     _MemoryItem(
       id: 'm5',
@@ -234,7 +235,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
       dateLabel: 'March 2025',
       subtitle: '31 consecutive recording days logged',
       imageUrl:
-          'https://images.unsplash.com/photo-1534361960057-19889db9621e?q=80&w=300&auto=format&fit=crop',
+          'assets/images/video_viewer_thumb.jpg',
     ),
     // PREVIOUS YEARS — 2024
     _MemoryItem(
@@ -269,7 +270,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
       title: 'Heeling under High Distraction',
       subtitle: 'Suburban perimeter session · 40 mins',
       imageUrl:
-          'https://images.unsplash.com/photo-1568572933382-74d440642117?q=80&w=300&auto=format&fit=crop',
+          'assets/images/photo_viewer_1.jpg',
     ),
     _MemoryItem(
       id: 'm14',
@@ -864,7 +865,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.network(
+                appImage(
                   _heroImageBank[_heroImageIndex],
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(color: _carbon),
@@ -1064,7 +1065,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                     child: SizedBox(
                       width: 56,
                       height: 56,
-                      child: Image.network(
+                      child: appImage(
                         item.imageUrl!,
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => Container(
@@ -1253,12 +1254,16 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                 children: [
                   Icon(Icons.filter_list, color: textColor, size: 17),
                   const SizedBox(width: 8),
-                  Text(
-                    _isEmptyState ? 'Filter' : 'Filter Categories',
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                  Flexible(
+                    child: Text(
+                      _isEmptyState ? 'Filter' : 'Filter Categories',
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

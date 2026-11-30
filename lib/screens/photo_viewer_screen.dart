@@ -1072,66 +1072,76 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildActionItem(
-            icon: slide.isFavourite
-                ? Icons.favorite_rounded
-                : Icons.favorite_border_rounded,
-            iconColor: slide.isFavourite ? _favGold : _stoneGrey,
-            label: 'Favourite',
-            onTap: () {
-              setState(() => slide.isFavourite = !slide.isFavourite);
-              AppSnackbar.show(
-                context,
-                title: slide.isFavourite
-                    ? 'Added to Favourites'
-                    : 'Removed from Favourites',
-                message: slide.cardTitle,
-                type: slide.isFavourite
-                    ? SnackbarType.success
-                    : SnackbarType.info,
-              );
-            },
+          Expanded(
+            child: _buildActionItem(
+              icon: slide.isFavourite
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+              iconColor: slide.isFavourite ? _favGold : _stoneGrey,
+              label: 'Favourite',
+              onTap: () {
+                setState(() => slide.isFavourite = !slide.isFavourite);
+                AppSnackbar.show(
+                  context,
+                  title: slide.isFavourite
+                      ? 'Added to Favourites'
+                      : 'Removed from Favourites',
+                  message: slide.cardTitle,
+                  type: slide.isFavourite
+                      ? SnackbarType.success
+                      : SnackbarType.info,
+                );
+              },
+            ),
           ),
-          _buildActionItem(
-            icon: Icons.ios_share_rounded,
-            iconColor: _stoneGrey,
-            label: 'Share',
-            onTap: () {
-              AppSnackbar.show(
-                context,
-                title: 'Share Photo',
-                message: 'Prepared full-resolution photo for sharing.',
-                type: SnackbarType.info,
-              );
-            },
+          Expanded(
+            child: _buildActionItem(
+              icon: Icons.ios_share_rounded,
+              iconColor: _stoneGrey,
+              label: 'Share',
+              onTap: () {
+                AppSnackbar.show(
+                  context,
+                  title: 'Share Photo',
+                  message: 'Prepared full-resolution photo for sharing.',
+                  type: SnackbarType.info,
+                );
+              },
+            ),
           ),
-          _buildActionItem(
-            icon: _isSavedOffline
-                ? Icons.download_done_rounded
-                : Icons.download_rounded,
-            iconColor: _isSavedOffline ? _forest : _stoneGrey,
-            label: _isSavedOffline ? 'Saved' : 'Download',
-            onTap: () {
-              setState(() => _isSavedOffline = true);
-              AppSnackbar.show(
-                context,
-                title: 'Photo Downloaded',
-                message: '${slide.cardTitle} saved to device roll.',
-                type: SnackbarType.success,
-              );
-            },
+          Expanded(
+            child: _buildActionItem(
+              icon: _isSavedOffline
+                  ? Icons.download_done_rounded
+                  : Icons.download_rounded,
+              iconColor: _isSavedOffline ? _forest : _stoneGrey,
+              label: _isSavedOffline ? 'Saved' : 'Download',
+              onTap: () {
+                setState(() => _isSavedOffline = true);
+                AppSnackbar.show(
+                  context,
+                  title: 'Photo Downloaded',
+                  message: '${slide.cardTitle} saved to device roll.',
+                  type: SnackbarType.success,
+                );
+              },
+            ),
           ),
-          _buildActionItem(
-            icon: Icons.open_in_new_rounded,
-            iconColor: _stoneGrey,
-            label: 'Open Record',
-            onTap: _showLinkedRecordSheet,
+          Expanded(
+            child: _buildActionItem(
+              icon: Icons.open_in_new_rounded,
+              iconColor: _stoneGrey,
+              label: 'Open Record',
+              onTap: _showLinkedRecordSheet,
+            ),
           ),
-          _buildActionItem(
-            icon: Icons.delete_outline_rounded,
-            iconColor: _stoneGrey,
-            label: 'Delete',
-            onTap: _confirmDelete,
+          Expanded(
+            child: _buildActionItem(
+              icon: Icons.delete_outline_rounded,
+              iconColor: _stoneGrey,
+              label: 'Delete',
+              onTap: _confirmDelete,
+            ),
           ),
         ],
       ),
@@ -1156,9 +1166,12 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
             const SizedBox(height: 6),
             Text(
               label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 10.5,
+                fontSize: 10,
                 fontWeight: FontWeight.w500,
                 color: _stoneGrey,
               ),

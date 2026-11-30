@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../widgets/app_image.dart';
 import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -117,9 +118,9 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
   static Color get _cardBorder => AppColors.cardBorder;
 
   static const String _dogFieldThumb =
-      'https://images.unsplash.com/photo-1551730459-92db2a308d6a?q=80&w=300&auto=format&fit=crop';
+      'assets/images/photo_viewer_1.jpg';
   static const String _ridgeThumb =
-      'https://images.unsplash.com/photo-1534361960057-19889db9621e?q=80&w=300&auto=format&fit=crop';
+      'assets/images/photo_viewer_2.jpg';
 
   late bool _isEmptyState;
   late bool _hasSportPack;
@@ -1152,7 +1153,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                 color: _obsidian,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.06)),
+                                    color: AppColors.cardBorder),
                               ),
                               child: Icon(Icons.directions_run,
                                 color: _alpineBlue,
@@ -2340,7 +2341,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
             if (session.thumbnailUrl != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.network(
+                child: appImage(
                   session.thumbnailUrl!,
                   width: 44,
                   height: 44,
@@ -2648,7 +2649,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                               shape: BoxShape.circle,
                               color: const Color(0xFF252C30),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.08),
+                                color: AppColors.cardBorder,
                               ),
                             ),
                             child: Icon(Icons.location_off_outlined,

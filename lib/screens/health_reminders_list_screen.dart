@@ -202,8 +202,8 @@ class _HealthReminderFormState extends State<HealthReminderForm> {
                   value: 'done',
                   child: Text(widget.entry!.completed ? 'Mark as Upcoming' : 'Mark as Completed',
                       style: TextStyle(color: AppColors.primaryTextOffWhite))),
-              const PopupMenuItem(
-                  value: 'delete', child: Text('Delete Reminder', style: TextStyle(color: Color(0xFFFFB4AB)))),
+              PopupMenuItem(
+                  value: 'delete', child: Text('Delete Reminder', style: TextStyle(color: AppColors.destructiveText))),
             ],
           ),
       ],

@@ -870,10 +870,10 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
     with SingleTickerProviderStateMixin {
   static Color get _bg => AppColors.backgroundObsidian; // #121212
   static Color get _cardBg => AppColors.cardsCarbon; // #1C1C1C
-  static const Color _tileBg = Color(0xFF212629);
+  static Color get _tileBg => AppColors.surfaceElevated;
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _mintBright = Color(0xFFB1F0D6);
-  static const Color _sage = Color(0xFFB6CCB5);
+  static Color get _mintBright => AppColors.accentMint;
+  static Color get _sage => AppColors.secondarySage;
   static Color get _alpineBlue => AppColors.infoAlpineBlue; // #5D8FAF
   static Color get _textPrimary => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey; // #A7B0AB
@@ -1141,7 +1141,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -1299,7 +1299,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -1309,7 +1309,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   children: [
                     Text(
                       lesson.time,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _mintBright,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -1467,7 +1467,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -1511,7 +1511,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                       backgroundColor: _forest.withValues(alpha: 0.22),
                       child: Text(
                         client.initials,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _mintBright,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -1535,7 +1535,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         fontSize: 12,
                       ),
                     ),
-                    trailing: const UlvenikIcon(UlvenikIcons.play,
+                    trailing: UlvenikIcon(UlvenikIcons.play,
                       color: _mintBright,
                       size: 20,
                     ),
@@ -1580,7 +1580,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: AppColors.cardBorder,
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
@@ -1735,7 +1735,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -1758,7 +1758,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         Navigator.pop(ctx);
                         _openClientNotes();
                       },
-                      child: const Text(
+                      child: Text(
                         'Client Notes →',
                         style: TextStyle(
                           color: _mintBright,
@@ -2010,7 +2010,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF15191C),
+                          color: AppColors.surfaceElevated,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: _forest.withValues(alpha: 0.85),
@@ -2060,7 +2060,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                   color: _forest.withValues(alpha: 0.85),
                                 ),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'TRAINER PACK',
                                 style: TextStyle(
                                   color: _mintBright,
@@ -2269,7 +2269,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
             children: [
               Text(
                 'CLIENT & DOG MATCHES (${matches.length})',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _mintBright,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -2312,7 +2312,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         backgroundColor: _forest.withValues(alpha: 0.2),
                         child: Text(
                           client.initials,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _mintBright,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -2611,7 +2611,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
-                    children: const [
+                    children: [
                       Text(
                         'View Full Calendar',
                         style: TextStyle(
@@ -2621,7 +2621,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                           fontFamily: 'Inter',
                         ),
                       ),
-                      SizedBox(width: 5),
+                      const SizedBox(width: 5),
                       UlvenikIcon(UlvenikIcons.details,
                         color: _mintBright,
                         size: 15,
@@ -2644,12 +2644,12 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
       decoration: BoxDecoration(
         color: isConfirmed
             ? _forest.withValues(alpha: 0.22)
-            : const Color(0xFF252B2E),
+            : AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: isConfirmed
               ? _forest.withValues(alpha: 0.85)
-              : Colors.white.withValues(alpha: 0.14),
+              : AppColors.cardBorder,
         ),
       ),
       child: Text(
@@ -2779,7 +2779,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -2867,7 +2867,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                   color: _tileBg,
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.07),
+                                    color: AppColors.cardBorder,
                                   ),
                                 ),
                                 child: Text(
@@ -2914,7 +2914,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
-                    children: const [
+                    children: [
                       Text(
                         'View All Activity',
                         style: TextStyle(
@@ -2924,7 +2924,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                           fontFamily: 'Inter',
                         ),
                       ),
-                      SizedBox(width: 5),
+                      const SizedBox(width: 5),
                       UlvenikIcon(UlvenikIcons.details,
                         color: _mintBright,
                         size: 15,
@@ -3032,15 +3032,20 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Weekly Session Volume',
-                          style: TextStyle(
-                            color: _textPrimary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: 'Inter',
+                        Expanded(
+                          child: Text(
+                            'Weekly Session Volume',
+                            style: TextStyle(
+                              color: _textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'Inter',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 8),
                         GestureDetector(
                           onTap: () => setState(() => _selectedDayIndex = 3),
                           child: Text(

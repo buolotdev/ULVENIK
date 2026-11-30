@@ -742,7 +742,7 @@ class HomeworkListScreen extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text([if (!h.assigned) 'Draft', h.progress, h.timing].join(' · '),
                                 style: TextStyle(
-                                    color: h.timing == 'Overdue' ? const Color(0xFFE08A8A) : AppColors.secondarySage, fontSize: 12.5)),
+                                    color: h.timing == 'Overdue' ? AppColors.destructiveText : AppColors.secondarySage, fontSize: 12.5)),
                           ]),
                         ),
                       ),
@@ -829,7 +829,7 @@ class _HomeworkFormScreenState extends State<HomeworkFormScreen> {
           ? [
               IconButton(
                 tooltip: 'Delete homework',
-                icon: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
+                icon: Icon(Icons.delete_outline, color: AppColors.destructiveText),
                 onPressed: () async {
                   final ok = await confirmDelete(context,
                       title: 'Delete homework?', message: 'This homework task will be permanently deleted.');
@@ -888,7 +888,7 @@ class _HomeworkFormScreenState extends State<HomeworkFormScreen> {
             if (_dogError != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(_dogError!, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+                child: Text(_dogError!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
               ),
           ],
           const FieldLabel('Due date'),

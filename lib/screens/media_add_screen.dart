@@ -122,7 +122,7 @@ class _MediaAddScreenState extends State<MediaAddScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+              child: Text(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
           if (_files.length == 1) ...[
             const FieldLabel('Title'),

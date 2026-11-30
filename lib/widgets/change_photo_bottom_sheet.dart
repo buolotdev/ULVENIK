@@ -234,7 +234,7 @@ class ChangePhotoBottomSheet extends StatelessWidget {
             height: 88,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF222526),
+              color: AppColors.surfaceElevated,
               border: Border.all(
                 color: hasActivePhoto
                     ? AppColors.primaryForestGreen

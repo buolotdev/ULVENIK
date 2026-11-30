@@ -57,7 +57,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _cardBorder => AppColors.cardBorder;
@@ -789,7 +789,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                         padding: const EdgeInsets.fromLTRB(20, 16, 16, 8),
                         child: Row(
                           children: [
-                            const Icon(Icons.menu_book_outlined,
+                            Icon(Icons.menu_book_outlined,
                               color: _mint,
                               size: 20,
                             ),
@@ -905,7 +905,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                               children: [
                                                 Text(
                                                   faq.category.toUpperCase(),
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     color: _mint,
                                                     fontSize: 10,
                                                     fontWeight: FontWeight.w700,
@@ -1028,7 +1028,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                               ),
                               child: Text(
                                 article.section.toUpperCase(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: _mint,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
@@ -1169,7 +1169,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                           ),
                                           child: Text(
                                             '${i + 1}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: _mint,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,
@@ -1208,7 +1208,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(Icons.tips_and_updates_outlined,
+                                  Icon(Icons.tips_and_updates_outlined,
                                     color: _mint,
                                     size: 18,
                                   ),
@@ -1451,7 +1451,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                   ),
                                   if (helpfulVote == true) ...[
                                     const SizedBox(height: 10),
-                                    const Text(
+                                    Text(
                                       'Thanks for your feedback — glad this helped!',
                                       style: TextStyle(
                                         color: _mint,
@@ -2084,8 +2084,8 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Container(
-          height: 88,
-          padding: const EdgeInsets.all(16),
+          constraints: const BoxConstraints(minHeight: 88),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: _cardBorder),

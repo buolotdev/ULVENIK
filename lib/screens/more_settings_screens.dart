@@ -114,7 +114,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           ),
           if (_photo.isNotEmpty)
             ListTile(
-              title: const Text('Remove Photo', style: TextStyle(color: Color(0xFFFFB4AB))),
+              title: Text('Remove Photo', style: TextStyle(color: AppColors.destructiveText)),
               onTap: () {
                 Navigator.pop(ctx);
                 setState(() => _photo = '');
@@ -645,8 +645,8 @@ class NotificationPrefsScreen extends StatelessWidget {
                   onTap: () => _pickTime(context, s.quietEnd, s.setQuietEnd),
                 ),
                 if (s.quietStart == s.quietEnd)
-                  const Text('Start and end times are the same, so quiet hours are ambiguous.',
-                      style: TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+                  Text('Start and end times are the same, so quiet hours are ambiguous.',
+                      style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
                 Text('Saved reminders are still delivered at their saved time.',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               ],

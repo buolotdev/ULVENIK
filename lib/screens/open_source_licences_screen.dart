@@ -34,8 +34,8 @@ class OpenSourceLicencesScreen extends StatefulWidget {
 }
 
 class _OpenSourceLicencesScreenState extends State<OpenSourceLicencesScreen> {
-  static const Color _mint = Color(0xFF95D3BB);
-  static const Color _badgeBg = Color(0xFF323533);
+  static Color get _mint => AppColors.accentMint;
+  static Color get _badgeBg => AppColors.surfaceElevated;
 
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
@@ -359,11 +359,11 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                                     type: SnackbarType.success,
                                   );
                                 },
-                                icon: const Icon(Icons.copy_rounded,
+                                icon: Icon(Icons.copy_rounded,
                                   size: 16,
                                   color: _mint,
                                 ),
-                                label: const Text(
+                                label: Text(
                                   'Copy Licence Text',
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -701,7 +701,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                           _selectedLicenceFilter = 'All';
                         });
                       },
-                      child: const Text(
+                      child: Text(
                         'Show all libraries',
                         style: TextStyle(
                           fontFamily: 'Inter',

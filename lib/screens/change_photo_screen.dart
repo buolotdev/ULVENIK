@@ -447,7 +447,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
           ),
           Container(
             height: 1,
-            color: Colors.white.withValues(alpha: 0.22),
+            color: AppColors.cardBorder,
           ),
           Expanded(
             child: Center(
@@ -468,10 +468,10 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                               width: 124,
                               height: 124,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF222526),
+                                color: AppColors.surfaceElevated,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.08),
+                                  color: AppColors.cardBorder,
                                   width: 1,
                                 ),
                               ),
@@ -494,17 +494,17 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF191C1E),
+                                  color: AppColors.cardsCarbon,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.08),
+                                    color: AppColors.cardBorder,
                                     width: 1,
                                   ),
                                 ),
                                 alignment: Alignment.center,
-                                child: const Icon(Icons.photo_camera_outlined,
+                                child: Icon(Icons.photo_camera_outlined,
                                   size: 16,
-                                  color: Color(0xFFD5D8D4),
+                                  color: AppColors.secondaryTextStoneGrey,
                                 ),
                               ),
                             ),
@@ -523,14 +523,14 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       'Add a profile photo to personalise your\naccount.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 14.5,
                         height: 1.45,
-                        color: Color(0xFFC7CCC8),
+                        color: AppColors.secondaryTextStoneGrey,
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -545,9 +545,9 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                             assetPath: 'assets/images/photo_viewer_1.jpg',
                             fromCamera: true,
                           ),
-                          icon: const Icon(Icons.photo_camera_outlined,
+                          icon: Icon(Icons.photo_camera_outlined,
                             size: 18,
-                            color: Color(0xFFC7CCC8),
+                            color: AppColors.secondaryTextStoneGrey,
                           ),
                           label: Text(
                             'Take Photo',
@@ -565,7 +565,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                               vertical: 12,
                             ),
                             side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.45),
+                              color: AppColors.cardBorder,
                               width: 1,
                             ),
                             shape: RoundedRectangleBorder(

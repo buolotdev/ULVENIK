@@ -78,6 +78,74 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     });
   }
 
+  void _showEmailInboxSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Check Your Email',
+                style: TextStyle(
+                  color: AppColors.primaryTextOffWhite,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Open your email app on this device and look for the verification message sent to ${widget.email}. Check Spam or Promotions if it does not appear within a minute.',
+                style: TextStyle(
+                  color: AppColors.secondaryTextStoneGrey,
+                  fontSize: 13.5,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 18),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _verifyEmail();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryForestGreen,
+                  foregroundColor: AppColors.onForestGreen,
+                  minimumSize: const Size(double.infinity, 48),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: const Text('I Confirmed the Link'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _startTimer();
+                  AppSnackbar.show(context, message: 'Verification email resent to ${widget.email}', type: SnackbarType.success);
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryTextOffWhite,
+                  side: BorderSide(color: AppColors.cardBorder),
+                  minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: const Text('Resend Verification Email'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -224,7 +292,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           
           // Actions
           ElevatedButton.icon(
-            onPressed: () => AppSnackbar.show(context, message: 'Coming soon', type: SnackbarType.info),
+            onPressed: _showEmailInboxSheet,
             icon: const Icon(Icons.mark_email_unread_outlined, size: 20),
             label: const Text('Open Email App'),
             style: ElevatedButton.styleFrom(
@@ -292,7 +360,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   ),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primaryTextOffWhite,
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    backgroundColor: AppColors.surfaceElevated,
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(999),

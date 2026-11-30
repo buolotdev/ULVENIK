@@ -1158,7 +1158,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
               child: Container(
                 height: 4.5,
                 width: double.infinity,
-                color: Colors.white.withValues(alpha: 0.08),
+                color: AppColors.cardBorder,
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
                   widthFactor: 0.68 * p,
@@ -1544,7 +1544,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
           child: Container(
             height: 3.5,
             width: double.infinity,
-            color: Colors.white.withValues(alpha: 0.08),
+            color: AppColors.cardBorder,
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: ratio.clamp(0.05, 1.0),

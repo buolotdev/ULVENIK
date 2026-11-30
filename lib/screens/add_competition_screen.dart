@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -16,7 +17,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
   static Color get _bg => AppColors.backgroundObsidian; // #121212
   static Color get _card => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _offWhite => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _stone => AppColors.secondaryTextStoneGrey; // #A7B0AB
   static const Color _mutedHint = Color(0xFF6E7772);
@@ -209,17 +210,20 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
       initialDate: _selectedDate ?? DateTime(2026, 10, 18),
       firstDate: DateTime(2022, 1, 1),
       lastDate: DateTime(2030, 12, 31),
-      builder: (context, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: ColorScheme.dark(
-            primary: _forest,
-            onPrimary: _offWhite,
-            surface: _card,
-            onSurface: _offWhite,
+      builder: (context, child) {
+        final base = AppSettings.instance.isDark ? ThemeData.dark() : ThemeData.light();
+        return Theme(
+          data: base.copyWith(
+            colorScheme: base.colorScheme.copyWith(
+              primary: _forest,
+              onPrimary: AppColors.onForestGreen,
+              surface: _card,
+              onSurface: _offWhite,
+            ),
           ),
-        ),
-        child: child!,
-      ),
+          child: child!,
+        );
+      },
     );
     if (chosen != null) {
       setState(() {
@@ -239,17 +243,20 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
     final chosen = await showTimePicker(
       context: context,
       initialTime: initial,
-      builder: (context, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: ColorScheme.dark(
-            primary: _forest,
-            onPrimary: _offWhite,
-            surface: _card,
-            onSurface: _offWhite,
+      builder: (context, child) {
+        final base = AppSettings.instance.isDark ? ThemeData.dark() : ThemeData.light();
+        return Theme(
+          data: base.copyWith(
+            colorScheme: base.colorScheme.copyWith(
+              primary: _forest,
+              onPrimary: AppColors.onForestGreen,
+              surface: _card,
+              onSurface: _offWhite,
+            ),
           ),
-        ),
-        child: child!,
-      ),
+          child: child!,
+        );
+      },
     );
     if (chosen != null) {
       setState(() {
@@ -516,7 +523,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                 _validationError = null;
               });
             },
-            child: const Text(
+            child: Text(
               'Quick Fill',
               style: TextStyle(
                 color: _mint,
@@ -840,11 +847,11 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                 fontFamily: 'Inter',
               ),
               children: requiredField
-                  ? const [
+                  ? [
                       TextSpan(
                         text: ' *',
                         style: TextStyle(
-                          color: Color(0xFF3E8E72),
+                          color: AppColors.accentMint,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1020,7 +1027,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: active
-                              ? const Color(0xFF3E8E72)
+                              ? AppColors.accentMint
                               : _border,
                         ),
                       ),
@@ -1139,7 +1146,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
             behavior: HitTestBehavior.opaque,
             child: CustomPaint(
               painter: _DashedBorderPainter(
-                color: Colors.white.withValues(alpha: 0.14),
+                color: AppColors.cardBorder,
                 radius: 10,
               ),
               child: Container(
@@ -1242,7 +1249,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
             behavior: HitTestBehavior.opaque,
             child: CustomPaint(
               painter: _DashedBorderPainter(
-                color: Colors.white.withValues(alpha: 0.14),
+                color: AppColors.cardBorder,
                 radius: 10,
               ),
               child: Container(
@@ -1397,7 +1404,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                     ),
                     child: Text(
                       '${items.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _mint,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -1697,7 +1704,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                         ),
                         child: Row(
                           children: [
-                            const UlvenikIcon(UlvenikIcons.dogs,
+                            UlvenikIcon(UlvenikIcons.dogs,
                               color: _mint,
                               size: 18,
                             ),
@@ -1714,7 +1721,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                               ),
                             ),
                             if (sel)
-                              const UlvenikIcon(UlvenikIcons.completed,
+                              UlvenikIcon(UlvenikIcons.completed,
                                 color: _mint,
                                 size: 19,
                               ),
@@ -1815,7 +1822,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                                     ),
                                   ),
                                   if (sel)
-                                    const UlvenikIcon(UlvenikIcons.completed,
+                                    UlvenikIcon(UlvenikIcons.completed,
                                       color: _mint,
                                       size: 19,
                                     ),
@@ -2055,7 +2062,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.attach_file_rounded,
+                            Icon(Icons.attach_file_rounded,
                               color: _mint,
                               size: 18,
                             ),

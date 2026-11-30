@@ -621,7 +621,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -1022,7 +1022,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
       width: 38,
       height: 38,
       decoration: BoxDecoration(
-        color: const Color(0xFF191C1B),
+        color: AppColors.surfaceElevated,
         shape: BoxShape.circle,
         border: Border.all(
           color: AppColors.primaryForestGreen,
@@ -1032,11 +1032,11 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
       child: Center(
         child: Text(
           initials,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Inter',
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF95D3BB),
+            color: AppColors.accentMint,
             letterSpacing: 0.3,
           ),
         ),
@@ -1198,7 +1198,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                   color: Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     width: 1,
                   ),
                 ),
@@ -1295,7 +1295,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
               fontWeight:
                   _showBreakdownBar ? FontWeight.w600 : FontWeight.w400,
               color: _showBreakdownBar
-                  ? const Color(0xFF95D3BB)
+                  ? AppColors.accentMint
                   : AppColors.secondaryTextStoneGrey,
             ),
           ),
@@ -1313,7 +1313,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
       AppColors.infoAlpineBlue,
       AppColors.secondarySage,
       AppColors.bronzeAccent,
-      const Color(0xFF95D3BB),
+      AppColors.accentMint,
     ];
 
     final activeTypes = _store.activeTypes;
@@ -1499,7 +1499,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                           vertical: 2.5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppColors.surfaceElevated,
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text(

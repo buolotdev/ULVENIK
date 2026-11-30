@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
@@ -50,7 +51,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       breed: 'Malinois',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBO7dxu8rgEvNHhhhDnIip7Wk7F800MCwuyKoBO3l-FhRWVQPhE0vZiQI6tMJF3zC8tsTUV9020HltiJVp3kwyofzH5GFMF_IeMCwKWYx5sLSBMK9_ji8U9H3pF4r1pxXvIZluPnUyXtk2oukFTGcTe_tJuLw1L70uZXND5aZrr0CTtoc5_-2_4sAg_5wmiIR5AS3UKCo4WTHb-NtK_Q8KUVm5eDxwS4kzmTII4ebQigmHwUDWMl6w',
+          'assets/images/photo_viewer_1.jpg',
       currentWeightKg: 29.8,
       targetWeightKg: 30.5,
     ),
@@ -59,7 +60,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDA43LSpqLueVgbV65C1BaUj8KmxU2uKYKkeOe869GPR6xGf7rZKXYqunE1wBNA3oSCOAA6IO77wsbLpg7BoDxBt6fbKNFh7r3Rn3RouJQxRp8-Hq_3F4IODz3kTbyfHFv6A--BsaKYHIF3RBVJYYuof7iNi_Hdc1xgK3cictN40i8cC7BjM-6V0mkqZI8G1GrUnzmduUQqWjvoRs4b0QiEbgtMpLPEF96BWQuexFVl7uRcedhssAc',
+          'assets/images/photo_viewer_2.jpg',
       currentWeightKg: 28.4,
       targetWeightKg: 29.0,
     ),
@@ -68,7 +69,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
       currentWeightKg: 19.2,
       targetWeightKg: 20.0,
     ),
@@ -77,7 +78,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       breed: 'Working Malinois',
       age: '3 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_2.jpg',
       currentWeightKg: 31.0,
       targetWeightKg: 31.5,
     ),
@@ -236,7 +237,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                     decoration: BoxDecoration(
                       color: isSelected ? _forest.withValues(alpha: 0.25) : _obsidian,
                       border: Border.all(
-                        color: isSelected ? _mint : Colors.white.withValues(alpha: 0.08),
+                        color: isSelected ? _mint : AppColors.cardBorder,
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -245,7 +246,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                         CircleAvatar(
                           radius: 20,
                           backgroundColor: const Color(0xFF272B29),
-                          backgroundImage: NetworkImage(dog.avatarUrl),
+                          backgroundImage: appImageProvider(dog.avatarUrl),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -358,7 +359,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
           color: isSelected ? _forest.withValues(alpha: 0.25) : _obsidian,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? _mint : Colors.white.withValues(alpha: 0.08),
+            color: isSelected ? _mint : AppColors.cardBorder,
           ),
         ),
         child: Row(
@@ -482,7 +483,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Container(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.cardBorder,
           height: 1,
         ),
       ),
@@ -494,7 +495,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -514,7 +515,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                         shape: BoxShape.circle,
                         border: Border.all(color: _forest, width: 2),
                         image: DecorationImage(
-                          image: NetworkImage(_dog.avatarUrl),
+                          image: appImageProvider(_dog.avatarUrl),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -553,7 +554,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
             padding: const EdgeInsets.only(top: 10),
             decoration: BoxDecoration(
               border: Border(
-                top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+                top: BorderSide(color: AppColors.cardBorder),
               ),
             ),
             child: Text(
@@ -591,7 +592,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: InkWell(
         onTap: _showWeightUnitSheet,
@@ -658,7 +659,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -666,45 +667,54 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'IDEAL BODY CONDITION CORRIDOR',
-                    style: TextStyle(
-                      color: AppColors.secondaryTextStoneGrey,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'IDEAL BODY CONDITION CORRIDOR',
+                      style: TextStyle(
+                        color: AppColors.secondaryTextStoneGrey,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        'Target: ${_targetWeight.toStringAsFixed(1)} $unit',
-                        style: TextStyle(
-                          color: AppColors.primaryTextOffWhite,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        children: [
+                          Text(
+                            'Target: ${_targetWeight.toStringAsFixed(1)} $unit',
+                            style: TextStyle(
+                              color: AppColors.primaryTextOffWhite,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: _forest.withValues(alpha: 0.3),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              '±${_targetTolerance.toStringAsFixed(1)}$unit',
+                              style: const TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: _forest.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          '±${_targetTolerance.toStringAsFixed(1)}$unit',
-                          style: const TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               // Quick Stepper
               Row(
                 children: [
@@ -872,13 +882,22 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Min Safe: ${minSafe.toStringAsFixed(1)}$unit',
-                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
+              Flexible(
+                child: Text(
+                  'Min Safe: ${minSafe.toStringAsFixed(1)}$unit',
+                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              Text(
-                'Max Healthy: ${maxSafe.toStringAsFixed(1)}$unit',
-                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Max Healthy: ${maxSafe.toStringAsFixed(1)}$unit',
+                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -892,7 +911,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         children: [
@@ -916,7 +935,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
               _markChanged();
             },
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
 
           // Default Reminder Time
           InkWell(
@@ -957,7 +976,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
               ),
             ),
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
 
           // Medication Lead Time
           Padding(
@@ -1007,7 +1026,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
               ],
             ),
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
 
           // Vaccine Warning Lead
           Padding(
@@ -1056,7 +1075,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
               ],
             ),
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
 
           // Quiet Hours Switch
           SwitchListTile(
@@ -1078,7 +1097,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
               _markChanged();
             },
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
 
           // Sound Alert Toggle
           SwitchListTile(
@@ -1114,7 +1133,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
       decoration: BoxDecoration(
         color: _carbon,
         border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          top: BorderSide(color: AppColors.cardBorder),
         ),
       ),
       child: Row(

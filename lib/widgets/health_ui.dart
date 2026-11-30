@@ -199,7 +199,7 @@ InputDecoration healthDecoration(String hint, {String? error, String? suffix}) =
       errorText: error,
       suffixText: suffix,
       suffixStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
-      errorStyle: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5),
+      errorStyle: TextStyle(color: AppColors.destructiveText, fontSize: 12.5),
       filled: true,
       fillColor: AppColors.cardsCarbon,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -313,7 +313,7 @@ Future<bool> confirmDelete(BuildContext context, {required String title, require
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(title,
-              style: const TextStyle(color: Color(0xFFFFB4AB), fontSize: 18, fontWeight: FontWeight.w600)),
+              style: TextStyle(color: AppColors.destructiveText, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Text(message,
               textAlign: TextAlign.center,
@@ -381,8 +381,8 @@ class RecordMenu extends StatelessWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-                title: const Text('Delete Record', style: TextStyle(color: Color(0xFFFFB4AB))),
+                leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+                title: Text('Delete Record', style: TextStyle(color: AppColors.destructiveText)),
                 onTap: () {
                   Navigator.pop(ctx);
                   onDelete();

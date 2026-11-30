@@ -142,16 +142,16 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                   color: const Color(0xFFBA1A1A).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.delete_outline,
-                  color: Color(0xFFFFB4AB),
+                child: Icon(Icons.delete_outline,
+                  color: AppColors.destructiveText,
                   size: 24,
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Delete Exercise?',
                 style: TextStyle(
-                  color: Color(0xFFFFB4AB),
+                  color: AppColors.destructiveText,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                 ),
@@ -177,14 +177,14 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFFFB4AB)),
+                        Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.destructiveText),
                         SizedBox(width: 8),
                         Text(
                           'WILL BE DELETED',
                           style: TextStyle(
-                            color: Color(0xFFFFB4AB),
+                            color: AppColors.destructiveText,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
@@ -497,8 +497,8 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-                title: const Text('Delete Exercise', style: TextStyle(color: Color(0xFFFFB4AB))),
+                leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+                title: Text('Delete Exercise', style: TextStyle(color: AppColors.destructiveText)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _showDeleteDialog();
@@ -562,8 +562,8 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.network(
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuBueCszLZ4HtZ9M8HO3ajK-D7RVLePGO2p2cqumBTDbbBUi4X_X1He-g6FrOROixcqUzW7MapbW9AlSSQHDVNujmiZLFIysng7iR2whfwOa0cP64tvjziDDCtwFCI59RLZ37QWpxecCzsOz4CZrdSkyIMJrTm_UmC93oAkUWWqXdEC4fvZs2aHZtNQl8nwfLJ4r2Ank5s9fc4RBlO-Zto84JCiTghI0CUn3E-M4TSO3O_t_l1Ybw6c',
+          Image.asset(
+            'assets/images/photo_viewer_1.jpg',
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => ColoredBox(color: AppColors.cardsCarbon),
           ),
@@ -666,7 +666,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF191c1b),
+                      color: AppColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: AppColors.cardBorder),
                     ),
@@ -713,9 +713,12 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Active Goal',
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
+              Expanded(
+                child: Text(
+                  'Active Goal',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
+                ),
               ),
               GestureDetector(
                 onTap: _updateGoalProgress,
@@ -861,7 +864,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: const Color(0xFF323533),
+                color: AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: AppColors.cardBorder),
               ),

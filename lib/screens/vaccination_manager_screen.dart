@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
@@ -70,21 +71,21 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
       breed: 'Belgian Malinois',
       age: '3y 2m',
       avatarUrl:
-          'https://images.unsplash.com/photo-1588943211346-0908a1fb0b01?q=80&w=500&auto=format&fit=crop',
+          'assets/images/photo_viewer_1.jpg',
     ),
     DogProfile(
       name: 'Luna',
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1601633512349-2e1d09e51f89?q=80&w=500&auto=format&fit=crop',
+          'assets/images/photo_viewer_2.jpg',
     ),
     DogProfile(
       name: 'Thor',
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1589941013453-ec89f33b5455?q=80&w=500&auto=format&fit=crop',
+          'assets/images/calendar_dog_thumb.jpg',
     ),
   ];
 
@@ -309,7 +310,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
+                          color: AppColors.cardBorder,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(Icons.close,
@@ -459,7 +460,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Container(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.cardBorder,
           height: 1,
         ),
       ),
@@ -585,7 +586,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.cardsCarbon,
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  border: Border.all(color: AppColors.cardBorder),
                 ),
                 child: UlvenikIcon(UlvenikIcons.add, color: AppColors.secondaryTextStoneGrey, size: 24),
               ),
@@ -625,7 +626,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(26),
-              child: Image.network(
+              child: appImage(
                 avatarUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
@@ -654,7 +655,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -707,7 +708,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
           decoration: BoxDecoration(
             color: AppColors.cardsCarbon,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: const Icon(Icons.shield_outlined,
             color: Color(0xFF95D3BB),
@@ -787,14 +788,14 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(22),
-              child: Image.network(
+              child: appImage(
                 _activeDog.avatarUrl,
                 width: 44,
                 height: 44,
@@ -902,7 +903,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
-        border: Border.all(color: borderColor ?? Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: borderColor ?? AppColors.cardBorder),
         borderRadius: BorderRadius.circular(10),
       ),
       child: ClipRRect(
@@ -967,7 +968,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
         borderRadius: BorderRadius.circular(10),
       ),
       child: ClipRRect(
@@ -1067,7 +1068,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                 decoration: BoxDecoration(
                   color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardsCarbon,
                   border: Border.all(
-                    color: isSelected ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.08),
+                    color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardBorder,
                     width: 1,
                   ),
                   borderRadius: BorderRadius.circular(20),
@@ -1129,7 +1130,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
           borderRadius: BorderRadius.circular(10),
         ),
         child: ClipRRect(
@@ -1561,7 +1562,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.cardsCarbon,
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(color: AppColors.cardBorder),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
@@ -1690,7 +1691,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                             ? const Color(0xFF2F5D50).withValues(alpha: 0.15)
                             : AppColors.cardsCarbon,
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.08),
+                          color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardBorder,
                         ),
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -1698,7 +1699,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(18),
-                            child: Image.network(
+                            child: appImage(
                               dog.avatarUrl,
                               width: 36,
                               height: 36,
@@ -1817,7 +1818,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: !_isEmpty ? const Color(0xFF2F5D50).withValues(alpha: 0.2) : AppColors.cardsCarbon,
-                          border: Border.all(color: !_isEmpty ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.08)),
+                          border: Border.all(color: !_isEmpty ? const Color(0xFF2F5D50) : AppColors.cardBorder),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -1839,7 +1840,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: _isEmpty ? const Color(0xFF2F5D50).withValues(alpha: 0.2) : AppColors.cardsCarbon,
-                          border: Border.all(color: _isEmpty ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.08)),
+                          border: Border.all(color: _isEmpty ? const Color(0xFF2F5D50) : AppColors.cardBorder),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(

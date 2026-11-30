@@ -65,7 +65,11 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
   void initState() {
     super.initState();
     final e = widget.editGoal;
-    _dog = SampleData.dogNamed(e?.dogName ?? widget.initialDogName ?? SampleData.myDogs.first.name);
+    _dog = SampleData.dogNamed(
+      e?.dogName ??
+          widget.initialDogName ??
+          (SampleData.myDogs.isNotEmpty ? SampleData.myDogs.first.name : 'Murphy'),
+    );
     if (e != null) {
       _title.text = e.title;
       _description.text = e.description ?? '';

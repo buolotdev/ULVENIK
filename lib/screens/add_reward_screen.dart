@@ -175,7 +175,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.20),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -264,7 +264,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                     enabledBorder: UnderlineInputBorder(
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.12),
+                        color: AppColors.cardBorder,
                         width: 1.1,
                       ),
                     ),
@@ -439,7 +439,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                     contentPadding: const EdgeInsets.only(top: 10, bottom: 16),
                     enabledBorder: UnderlineInputBorder(
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.10),
+                        color: AppColors.cardBorder,
                         width: 1,
                       ),
                     ),
@@ -487,7 +487,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                   child: TextButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                     style: TextButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: 0.04),
+                      backgroundColor: AppColors.surfaceElevated,
                       foregroundColor: AppColors.secondaryTextStoneGrey,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -560,12 +560,12 @@ class _RewardTypePill extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primaryForestGreen.withValues(alpha: 0.16)
-              : Colors.white.withValues(alpha: 0.03),
+              : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color: isSelected
                 ? AppColors.primaryForestGreen
-                : Colors.white.withValues(alpha: 0.10),
+                : AppColors.cardBorder,
             width: 1.1,
           ),
         ),

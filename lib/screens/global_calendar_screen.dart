@@ -66,10 +66,10 @@ class GlobalCalendarScreen extends StatefulWidget {
 class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const Color _innerCard = Color(0xFF212629);
+  static Color get _innerCard => AppColors.surfaceElevated;
   static Color get _forest => AppColors.primaryForestGreen;
-  static const Color _mint = Color(0xFF95D3BB);
-  static const Color _sageMint = Color(0xFFB6CCB5);
+  static Color get _mint => AppColors.accentMint;
+  static Color get _sageMint => AppColors.secondarySage;
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
   static Color get _bronze => AppColors.bronzeAccent;
   static Color get _destructive => AppColors.errorDestructive;
@@ -752,7 +752,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                             });
                             setModalState(() {});
                           },
-                          child: const Text(
+                          child: Text(
                             'Reset All',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1640,7 +1640,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                   child: Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: _mint,
                       shape: BoxShape.circle,
                     ),
@@ -1773,7 +1773,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
                         color: _carbon,
-                        child: const UlvenikIcon(UlvenikIcons.dogs,
+                        child: UlvenikIcon(UlvenikIcons.dogs,
                           color: _mint,
                           size: 20,
                         ),
@@ -1795,7 +1795,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: Color(0xFF14181A),
+        color: AppColors.backgroundObsidian,
         border: Border(
           top: BorderSide(color: _cardBorder),
           bottom: BorderSide(color: _cardBorder),
@@ -1819,7 +1819,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                   color: _carbon,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.12),
+                    color: AppColors.cardBorder,
                   ),
                 ),
                 child: UlvenikIcon(UlvenikIcons.add,
@@ -1847,7 +1847,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           border: Border.all(
             color: active
                 ? _forest.withValues(alpha: 0.75)
-                : Colors.white.withValues(alpha: 0.10),
+                : AppColors.cardBorder,
           ),
         ),
         child: Text(
@@ -1867,7 +1867,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Color(0xFF14181A),
+        color: AppColors.backgroundObsidian,
         border: Border(
           bottom: BorderSide(color: _cardBorder),
         ),
@@ -1902,8 +1902,8 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           GestureDetector(
             onTap: _jumpToToday,
             behavior: HitTestBehavior.opaque,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 'Today',
                 style: TextStyle(
@@ -1943,7 +1943,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Color(0xFF14181A),
+        color: AppColors.backgroundObsidian,
         border: Border(
           bottom: BorderSide(color: _cardBorder),
         ),
@@ -2263,7 +2263,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
               ),
               Text(
                 '${counts.fold<int>(0, (a, b) => a + b)} scheduled items',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12,
                   color: _mint,
@@ -2362,7 +2362,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           ),
           Column(
             children: [
-              const Text(
+              Text(
                 'FOCUSED DAY SCHEDULE',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2597,28 +2597,33 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           const SizedBox(height: 16),
           Container(height: 1, color: _cardBorder),
           const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildQuickAddLink(
-                label: '+ Add Training',
-                onTap: () => _openAddEventSheet(
-                  initialCategory: _EventCategory.training,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: [
+                _buildQuickAddLink(
+                  label: '+ Add Training',
+                  onTap: () => _openAddEventSheet(
+                    initialCategory: _EventCategory.training,
+                  ),
                 ),
-              ),
-              _buildQuickAddLink(
-                label: '+ Add Health',
-                onTap: () => _openAddEventSheet(
-                  initialCategory: _EventCategory.health,
+                const SizedBox(width: 16),
+                _buildQuickAddLink(
+                  label: '+ Add Health',
+                  onTap: () => _openAddEventSheet(
+                    initialCategory: _EventCategory.health,
+                  ),
                 ),
-              ),
-              _buildQuickAddLink(
-                label: '+ Add Reminder',
-                onTap: () => _openAddEventSheet(
-                  initialCategory: _EventCategory.goal,
+                const SizedBox(width: 16),
+                _buildQuickAddLink(
+                  label: '+ Add Reminder',
+                  onTap: () => _openAddEventSheet(
+                    initialCategory: _EventCategory.goal,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -2743,7 +2748,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
         child: Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Inter',
             fontSize: 13,
             fontWeight: FontWeight.w500,
@@ -2887,7 +2892,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       decoration: BoxDecoration(
         color: isDone
             ? _forest.withValues(alpha: 0.22)
-            : Colors.white.withValues(alpha: 0.08),
+            : AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
@@ -2909,7 +2914,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.18),
+          color: AppColors.cardBorder,
           borderRadius: BorderRadius.circular(2),
         ),
       ),

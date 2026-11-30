@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'ulvenik_icon.dart';
 import '../theme/app_colors.dart';
@@ -72,6 +73,7 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
   late AnimationController _controller;
   late Animation<Offset> _slideAnim;
   late Animation<double> _fadeAnim;
+  Timer? _dismissTimer;
 
   @override
   void initState() {
@@ -95,7 +97,7 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
     );
 
     _controller.forward();
-    Future.delayed(widget.duration, _dismiss);
+    _dismissTimer = Timer(widget.duration, _dismiss);
   }
 
   bool _dismissed = false;
@@ -110,6 +112,7 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
 
   @override
   void dispose() {
+    _dismissTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }

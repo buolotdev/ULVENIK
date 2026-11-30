@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
@@ -25,7 +26,7 @@ class _NotificationSettingsScreenState
   static Color get _carbon => AppColors.cardsCarbon;
   static Color get _subHeaderBg => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _cardBorder => AppColors.cardBorder;
@@ -187,10 +188,12 @@ class _NotificationSettingsScreenState
       context: context,
       initialTime: isStart ? _quietStart : _quietEnd,
       builder: (ctx, child) {
+        final base = AppSettings.instance.isDark ? ThemeData.dark() : ThemeData.light();
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: ColorScheme.dark(
+          data: base.copyWith(
+            colorScheme: base.colorScheme.copyWith(
               primary: _forest,
+              onPrimary: AppColors.onForestGreen,
               surface: _carbon,
               onSurface: _offWhite,
             ),
@@ -823,12 +826,53 @@ class _NotificationSettingsScreenState
             color: Colors.transparent,
             child: InkWell(
               onTap: () {
-                AppSnackbar.show(
-                  context,
-                  title: 'Custom Sounds Coming Soon',
-                  message:
-                      'Custom whistle & clicker alert tones will arrive in a future update.',
-                  type: SnackbarType.info,
+                const extraTones = ['Whistle Tone', 'Clicker Crisp', 'Gentle Bell'];
+                showModalBottomSheet<void>(
+                  context: context,
+                  backgroundColor: _carbon,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                  ),
+                  builder: (ctx) => SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Training Alert Tones',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              color: _offWhite,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          for (final tone in extraTones)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(tone, style: TextStyle(color: _offWhite, fontSize: 14.5)),
+                              trailing: _selectedSound == tone
+                                  ? const Icon(Icons.check_rounded, color: _forest, size: 19)
+                                  : null,
+                              onTap: () {
+                                setState(() => _selectedSound = tone);
+                                _markSaved();
+                                Navigator.pop(ctx);
+                                AppSnackbar.show(
+                                  context,
+                                  title: 'Alert Sound Updated',
+                                  message: '$tone selected for notifications.',
+                                  type: SnackbarType.success,
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 );
               },
               child: Padding(
@@ -839,28 +883,29 @@ class _NotificationSettingsScreenState
                 child: Row(
                   children: [
                     Icon(Icons.music_note_outlined,
-                      color: _stoneGrey.withValues(alpha: 0.55),
+                      color: _stoneGrey,
                       size: 19,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Custom Sounds',
+                        'Training Alert Tones',
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 14.5,
                           fontWeight: FontWeight.w500,
-                          color: _stoneGrey.withValues(alpha: 0.65),
+                          color: _offWhite,
                         ),
                       ),
                     ),
                     Text(
-                      'Coming Soon',
+                      const ['Whistle Tone', 'Clicker Crisp', 'Gentle Bell'].contains(_selectedSound)
+                          ? _selectedSound
+                          : 'Choose',
                       style: TextStyle(
                         fontFamily: 'Inter',
-                        fontSize: 12,
-                        fontStyle: FontStyle.italic,
-                        color: _stoneGrey.withValues(alpha: 0.6),
+                        fontSize: 12.5,
+                        color: _stoneGrey,
                       ),
                     ),
                   ],
@@ -985,7 +1030,7 @@ class _NotificationSettingsScreenState
         borderRadius: BorderRadius.circular(16),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: _cardBorder, width: 1),
@@ -995,13 +1040,17 @@ class _NotificationSettingsScreenState
             children: [
               Icon(Icons.sync_rounded, color: _destructiveText, size: 18),
               SizedBox(width: 8),
-              Text(
-                'Reset Notification Settings',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w500,
-                  color: _destructiveText,
+              Flexible(
+                child: Text(
+                  'Reset Notification Settings',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w500,
+                    color: _destructiveText,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -1075,7 +1124,7 @@ class _NotificationSettingsScreenState
               ),
               child: Text(
                 packBadge,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,

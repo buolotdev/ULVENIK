@@ -32,11 +32,11 @@ class ProfilePageScreen extends StatefulWidget {
 }
 
 class _ProfilePageScreenState extends State<ProfilePageScreen> {
-  static const Color _mint = Color(0xFF95D3BB);
-  static const Color _sageIcon = Color(0xFF7A8F7A);
-  static const Color _heroBg = Color(0xFF131719);
-  static const Color _streakIconBg = Color(0xFF2A2F32);
-  static const Color _destructiveRed = Color(0xFF9E4747);
+  static Color get _mint => AppColors.accentMint;
+  static Color get _sageIcon => AppColors.secondarySage;
+  static Color get _heroBg => AppColors.cardsCarbon;
+  static Color get _streakIconBg => AppColors.surfaceElevated;
+  static Color get _destructiveRed => AppColors.destructiveText;
 
   String get _userSubscriptionLabel {
     final override = widget.subscriptionPlan?.trim();
@@ -47,11 +47,11 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
     return 'Core';
   }
 
-  static const List<Color> _avatarPalette = [
-    Color(0xFF272B29),
-    Color(0xFF224237),
-    Color(0xFF263B4A),
-    Color(0xFF473729),
+  static List<Color> get _avatarPalette => [
+    AppColors.surfaceElevated,
+    const Color(0xFF224237),
+    const Color(0xFF263B4A),
+    const Color(0xFF473729),
   ];
 
   // Live synchronized profile fields (updated via EditProfileScreen or Change Photo)
@@ -428,7 +428,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const Text(
+                            Text(
                               'ACTIVE',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -524,7 +524,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.person_outline_rounded,
+                            Icon(Icons.person_outline_rounded,
                               color: _sageIcon,
                               size: 19,
                             ),
@@ -555,7 +555,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                             ),
                             Text(
                               c.$3,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Inter',
                                 color: _mint,
                                 fontSize: 11.5,
@@ -1108,7 +1108,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                                   BorderRadius.circular(10),
                                             ),
                                           ),
-                                          child: const Text(
+                                          child: Text(
                                             'Open Notifications Inbox',
                                             style: TextStyle(
                                               fontFamily: 'Inter',
@@ -1293,7 +1293,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                           border: Border.all(color: AppColors.cardBorder),
                         ),
                         alignment: Alignment.center,
-                        child: const Text(
+                        child: Text(
                           'Sign Out',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1347,7 +1347,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                             color: _avatarPalette[_avatarColorIndex],
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.16),
+                              color: AppColors.cardBorder,
                               width: 1.2,
                             ),
                           ),
@@ -1419,7 +1419,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                           ),
                           child: Text(
                             _userSubscriptionLabel.toUpperCase(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Inter',
                               color: _mint,
                               fontSize: 10,
@@ -1540,7 +1540,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.11),
+              color: AppColors.cardBorder,
             ),
           ),
           child: Row(
@@ -1586,7 +1586,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   color: _streakIconBg,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(Icons.local_fire_department_outlined,
+                child: Icon(Icons.local_fire_department_outlined,
                   color: _sageIcon,
                   size: 22,
                 ),
@@ -1618,7 +1618,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   ],
                 ),
               ),
-              const Text(
+              Text(
                 'RECORD',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1629,7 +1629,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                 ),
               ),
               const SizedBox(width: 2),
-              const UlvenikIcon(UlvenikIcons.details,
+              UlvenikIcon(UlvenikIcons.details,
                 color: _mint,
                 size: 17,
               ),
@@ -1684,7 +1684,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                               .withValues(alpha: 0.45),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'ACTIVE',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1960,7 +1960,7 @@ class _TopographicContourPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.035)
+      ..color = AppColors.cardBorder
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
 
@@ -2008,7 +2008,7 @@ class _ProfileStreakChartSheet extends StatefulWidget {
 
 class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
     with SingleTickerProviderStateMixin {
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
 
   static const List<(String, int, int)> _fourteenDayHistory = [
     ('M', 2, 45),
@@ -2083,7 +2083,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Icon(Icons.local_fire_department_rounded,
+                  Icon(Icons.local_fire_department_rounded,
                     color: _mint,
                     size: 22,
                   ),
@@ -2141,7 +2141,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                         ),
                         Text(
                           '${selected.$2} sessions · ${selected.$3} min',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Inter',
                             color: _mint,
                             fontSize: 12.5,

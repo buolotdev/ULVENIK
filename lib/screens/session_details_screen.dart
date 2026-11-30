@@ -60,16 +60,14 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
   // Theme Color Palette
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const _forest = Color(0xFF2F5D50);
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
-  static const _errorRed = Color(0xFFFF5449);
+  static Color get _errorRed => AppColors.destructiveText;
 
-  static final _hairlineSide =
-      BorderSide(color: Colors.white.withValues(alpha: 0.08));
-  static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+  static BorderSide get _hairlineSide => BorderSide(color: AppColors.cardBorder);
+  static Border get _hairlineBorder => Border.all(color: AppColors.cardBorder);
 
   // State Variables
   late int _rating;
@@ -79,38 +77,35 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
   // Media items from Figma/Stitch
   final List<_SessionMediaItem> _mediaItems = [
     const _SessionMediaItem(
-      url:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuAA6MpFhgm_ya4naDvk30iHXXw0S4bepNDThgPkAckv3Hc-D2AuLO2x49hfQt16v2C11kr-MPg5WEDxWYAzQ65ps64CBmdg52V3AAzvO6PRetWJc4lHen01H0IHsjCVpS8zhVGDDE_0jqFyakfSuhKSaVuDNhZLSwU5r_TWezJSXfa6W0vxXHDNyOoFNYEjDDh1Q2JW3o-1lDsOMSDDel84xZtJffr0D_Z55DYrzL_6G6JB7tJgHu4',
+      url: 'assets/images/photo_viewer_1.jpg',
       caption: 'Nordic lake endurance swim with floatation vest',
       isVideo: false,
     ),
     const _SessionMediaItem(
-      url:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDtaD_VcUUqG8-da9mao4g5Tx-yY7TwHuvpIs8oTPw-couiKtMUvFiOihlnRpLeuT60Kk5YKVlj0w90w6O7nTd40bNXIW3OwJ-mrDFMCAzYadO0nStnFMO5TCElw5nKsh3xmiKlU8mZsQPeYwroA-90lrF_aFmfPQ9SQdbs7E61NgTBTPD86AJvCJp2J9SlVhfLR6rhy07LYQSkhrKSAHeJpC4guCiB3-FmRdebiz6xb4qGSZOeZdc',
+      url: 'assets/images/video_viewer_thumb.jpg',
       caption: 'Sprint interval water entry video clip',
       isVideo: true,
     ),
     const _SessionMediaItem(
-      url:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBgTCj489HAbnhTX_kWdzYawL_TLnu7f6kRayI4YE4uuuCL0T_FkF3voiho_bcLD6WYBq_1EG2eEV8OAX1Yp27PvJIHpCc1CTeUBf8T7JymDOALuzvHyllbsnhgc2drthTedkyrqWwfXQ0R8cGNSMe9tcAihlgH_V8QL2ExBQHTrck54DLL97xb7761FyRVutjPpLn4CpyVogRFiOAIK2OrMzejEcBPhvr4g3Gb4_jboqCWfW3J720',
+      url: 'assets/images/photo_viewer_2.jpg',
       caption: 'Misty shoreline retrieval baseline check',
       isVideo: false,
     ),
     const _SessionMediaItem(
       url:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuCdRqITuDl2EwAEfRCfIJUtzmDw1Z1XpvBs37yBXk1fM6LrCFRzXLWv6aJ3wWAC3SGdmo2xR0PnW8yzpo3xGO-lDNvzB77-s3RWjNmcIw1kOWtz1v4bAMH0cfWBPlwydfhDe_fXRjR4poyt_STQesI6dYm2hfy2aklTlHvMF0MVoMtcbtjwUCZ0lHbtlbXxPSflEQsFmK38lcHB_5mSwYGmMS8Tj4tZzzHUCXcvQ7KK-S7xF3c-aEM',
+          'assets/images/photo_viewer_1.jpg',
       caption: 'Heavy duty tactical swim line harness inspection',
       isVideo: false,
     ),
     const _SessionMediaItem(
       url:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuAqXHtEY_hCzzFHoEkC2xVEiWLVNUwloIl3kCQMGKj9kS6-HDVU_YI_y97kqxSoMuTsXQY0RnpXjOfdM5H1wYyFM_s5CISVK39nXM2GZrt1ePbgz5Nel-t3hyu7bH78SVOsvgJnkrzUjdJquDPrKjOfrYmy5mNj-6P4IyEo83sINeeliKnjJCyr_H9BNgiPxELNIhq67vfZLhxmtfoc5yd9sLMJ16RygZCP5H0-MJ77DMjK2xlgjm8',
+          'assets/images/photo_viewer_2.jpg',
       caption: 'Post-session recovery on wet rocks',
       isVideo: false,
     ),
     const _SessionMediaItem(
       url:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuAqOw44KirkjISZcGrCWmnlh8juTf0G33r_ruLqXQyINau1rGdiazhse2pBHwwzruC0_FRwPy1mIrMfBxjZXCJDnw48fq9QJ4BRdeNN7CsemtsoX6shAaegXIHakojOcyZkCjK22ysnq1ZOpvPVc0PgjAZVuVAlAvyI9q8nHaqb2gLe7y3-tdeff5SCiFj0QZO7l6hD9cW1rAkGG9xkQnt0-bFHp7md9E3uq1PtHOJF40-kboZOipI',
+          'assets/images/calendar_dog_thumb.jpg',
       caption: 'Overhead trajectory and straight-line swim wake',
       isVideo: false,
     ),
@@ -137,7 +132,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
           0,
           _SessionMediaItem(
             url: m['url'] ??
-                'https://lh3.googleusercontent.com/aida-public/AB6AXuAA6MpFhgm_ya4naDvk30iHXXw0S4bepNDThgPkAckv3Hc-D2AuLO2x49hfQt16v2C11kr-MPg5WEDxWYAzQ65ps64CBmdg52V3AAzvO6PRetWJc4lHen01H0IHsjCVpS8zhVGDDE_0jqFyakfSuhKSaVuDNhZLSwU5r_TWezJSXfa6W0vxXHDNyOoFNYEjDDh1Q2JW3o-1lDsOMSDDel84xZtJffr0D_Z55DYrzL_6G6JB7tJgHu4',
+                'assets/images/calendar_hero_banner.jpg',
             caption: m['caption'] ??
                 (isVid ? 'User recorded video clip' : 'User captured session photo'),
             isVideo: isVid,
@@ -286,7 +281,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                     color: _forest.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
+                  child: Text(
                     '+14% vs avg',
                     style: TextStyle(
                       color: _mint,
@@ -442,7 +437,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                     color: _forest.withValues(alpha: 0.3),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.construction, color: _mint, size: 20),
+                  child: Icon(Icons.construction, color: _mint, size: 20),
                 ),
                 const SizedBox(width: 14),
                 Column(
@@ -573,18 +568,27 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            Image.network(
-                              item.url,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => Container(
-                                color: _carbon,
-                                child: Icon(Icons.photo, color: _stoneGrey),
-                              ),
-                            ),
+                            item.url.startsWith('assets/')
+                                ? Image.asset(
+                                    item.url,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) => Container(
+                                      color: _carbon,
+                                      child: Icon(Icons.photo, color: _stoneGrey),
+                                    ),
+                                  )
+                                : Image.network(
+                                    item.url,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) => Container(
+                                      color: _carbon,
+                                      child: Icon(Icons.photo, color: _stoneGrey),
+                                    ),
+                                  ),
                             if (item.isVideo)
                               Container(
                                 color: Colors.black38,
-                                child: const Center(
+                                child: Center(
                                   child: UlvenikIcon(UlvenikIcons.play,
                                     color: _mint,
                                     size: 28,
@@ -749,42 +753,22 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                 ),
               ),
               PopupMenuItem(
-                value: 'duplicate',
-                child: Row(
-                  children: [
-                    Icon(Icons.copy, color: _offWhite, size: 18),
-                    SizedBox(width: 10),
-                    Text('Save as Template', style: TextStyle(color: _offWhite)),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
                 value: 'export',
                 child: Row(
                   children: [
                     Icon(Icons.file_download, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Export Data', style: TextStyle(color: _offWhite)),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'archive',
-                child: Row(
-                  children: [
-                    Icon(Icons.inventory_2_outlined, color: _mint, size: 18),
-                    SizedBox(width: 10),
-                    Text('View Archive', style: TextStyle(color: _mint, fontWeight: FontWeight.w600)),
+                    Text('Export as PDF', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
               const PopupMenuDivider(height: 1),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
                     Icon(Icons.delete_outline, color: _errorRed, size: 18),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Text('Delete Session', style: TextStyle(color: _errorRed)),
                   ],
                 ),
@@ -873,7 +857,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const UlvenikIcon(UlvenikIcons.trainingTime, color: _mint, size: 28),
+              UlvenikIcon(UlvenikIcons.trainingTime, color: _mint, size: 28),
               const SizedBox(width: 8),
               Text(
                 widget.durationText,
@@ -1005,7 +989,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
 
   Widget _buildDivider() {
     return Container(
-      color: Colors.white.withValues(alpha: 0.08),
+      color: AppColors.cardBorder,
       height: 1,
     );
   }
@@ -1144,8 +1128,8 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               InkWell(
                 onTap: _showEditNotesDialog,
                 borderRadius: BorderRadius.circular(4),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Text(
                     'Edit',
                     style: TextStyle(
@@ -1262,7 +1246,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                       ),
                     );
                   },
-                  child: const Row(
+                  child: Row(
                     children: [
                       Text(
                         'View All',
@@ -1362,8 +1346,8 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
             InkWell(
               onTap: _showAllMediaGallery,
               borderRadius: BorderRadius.circular(4),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: Text(
                   'View All (9)',
                   style: TextStyle(
@@ -1400,18 +1384,27 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.network(
-                      item.url,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        color: _carbon,
-                        child: Icon(Icons.photo, color: _stoneGrey),
-                      ),
-                    ),
+                    item.url.startsWith('assets/')
+                        ? Image.asset(
+                            item.url,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => Container(
+                              color: _carbon,
+                              child: Icon(Icons.photo, color: _stoneGrey),
+                            ),
+                          )
+                        : Image.network(
+                            item.url,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => Container(
+                              color: _carbon,
+                              child: Icon(Icons.photo, color: _stoneGrey),
+                            ),
+                          ),
                     if (item.isVideo)
                       Container(
                         color: Colors.black26,
-                        child: const Center(
+                        child: Center(
                           child: UlvenikIcon(UlvenikIcons.play,
                             color: _mint,
                             size: 32,
@@ -1476,7 +1469,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
           ),
           onPressed: _confirmDeleteSession,
-          child: const Text(
+          child: Text(
             'Delete Session',
             style: TextStyle(
               color: _errorRed,
@@ -1578,18 +1571,20 @@ class _MediaLightboxViewerState extends State<_MediaLightboxViewer> {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        Image.network(
-                          item.url,
-                          fit: BoxFit.contain,
-                          loadingBuilder: (ctx, child, progress) {
-                            if (progress == null) return child;
-                            return const Center(
-                              child: CircularProgressIndicator(
-                                color: Color(0xFF95D3BB),
+                        item.url.startsWith('assets/')
+                            ? Image.asset(item.url, fit: BoxFit.contain)
+                            : Image.network(
+                                item.url,
+                                fit: BoxFit.contain,
+                                loadingBuilder: (ctx, child, progress) {
+                                  if (progress == null) return child;
+                                  return Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.accentMint,
+                                    ),
+                                  );
+                                },
                               ),
-                            );
-                          },
-                        ),
                         if (item.isVideo)
                           GestureDetector(
                             onTap: () {
@@ -1606,7 +1601,7 @@ class _MediaLightboxViewerState extends State<_MediaLightboxViewer> {
                                 _isPlaying
                                     ? Icons.pause_circle_filled
                                     : Icons.play_circle_fill,
-                                color: const Color(0xFF95D3BB),
+                                color: AppColors.accentMint,
                                 size: 52,
                               ),
                             ),

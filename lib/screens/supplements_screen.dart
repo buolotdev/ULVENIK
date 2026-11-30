@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
@@ -95,7 +96,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       age: '3y 2m',
       gender: 'Male',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuA3NKwzUSgRC607ey_62dYiHjvXuaB0ycT5dLRsv8q0EDSuDId2MFO8dVFvXYJGU-tjv3W2LeIlWl90tc9jIXFYPGmAu2ZmR_9SvUXZmEP1NfZDT7Z2NGIXnB3yRStXLkps7WU4obJ-MSyx3BJhOq05fiRyIX16cQ8Ni1S-GZ6WyevYABreOsLIYO1jxlJf0CfX6gkTTLulBK6MAIyopxcnlNabbk4FDTg151EH3HyE1uYX07dlKKI',
+          'assets/images/photo_viewer_1.jpg',
     ),
     DogProfile(
       name: 'Odin',
@@ -103,7 +104,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       age: '4 yrs',
       gender: 'Male',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBr_VJmHZE56JGN_MKaqBxjql_dWzuwgd8_u7Cg5v9emxxzrLMd-q0uEzNPLRnTDRLSDSwlvg4a3B7iJHZ_psMLbCo7pBzYvh7LnaDIVWSm1xzp1ljVksHA-ede6cZVj-m6PZTvIBKrHdQgQE0ZCp5mGDk5Rgdd8sdlA3dqATiv6-qLDU87fDK7J5hc2qlShDZnoXO0eijdi2H5k4mtTE9vjlwdVZKXZATLtdF05mZoU8fFSi_XYig',
+          'assets/images/photo_viewer_2.jpg',
     ),
     DogProfile(
       name: 'Luna',
@@ -111,7 +112,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       age: '2 yrs',
       gender: 'Female',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
     ),
   ];
 
@@ -416,7 +417,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           children: [
@@ -524,7 +525,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -569,7 +570,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -577,15 +578,21 @@ class _SupplementsScreenState extends State<SupplementsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Weekly Adherence',
-                style: TextStyle(
-                  color: AppColors.primaryTextOffWhite,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  'Weekly Adherence',
+                  style: TextStyle(
+                    color: AppColors.primaryTextOffWhite,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: const [
                   Text(
                     '92% Compliance',
@@ -612,42 +619,46 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFF2F5D50).withValues(alpha: 0.5)),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF95D3BB),
-                    shape: BoxShape.circle,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF95D3BB),
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${activePoint.day}: ',
-                  style: TextStyle(
-                    color: AppColors.primaryTextOffWhite,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(width: 8),
+                  Text(
+                    '${activePoint.day}: ',
+                    style: TextStyle(
+                      color: AppColors.primaryTextOffWhite,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                Text(
-                  '${(activePoint.adherenceRate * 100).toInt()}% Adherence',
-                  style: const TextStyle(
-                    color: Color(0xFF95D3BB),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                  Text(
+                    '${(activePoint.adherenceRate * 100).toInt()}% Adherence',
+                    style: const TextStyle(
+                      color: Color(0xFF95D3BB),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Text(
-                  '${activePoint.dosesGiven}/${activePoint.dosesTotal} doses given',
-                  style: TextStyle(
-                    color: AppColors.secondaryTextStoneGrey,
-                    fontSize: 11,
+                  const SizedBox(width: 16),
+                  Text(
+                    '${activePoint.dosesGiven}/${activePoint.dosesTotal} doses given',
+                    style: TextStyle(
+                      color: AppColors.secondaryTextStoneGrey,
+                      fontSize: 11,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -680,7 +691,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                             drawVerticalLine: false,
                             horizontalInterval: 50,
                             getDrawingHorizontalLine: (value) => FlLine(
-                              color: Colors.white.withValues(alpha: 0.04),
+                              color: AppColors.cardBorder,
                               strokeWidth: 1,
                               dashArray: [4, 4],
                             ),
@@ -790,7 +801,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         children: [
@@ -798,7 +809,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+              border: Border(bottom: BorderSide(color: AppColors.cardBorder)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -832,7 +843,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
           Container(
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+              border: Border(top: BorderSide(color: AppColors.cardBorder)),
             ),
             alignment: Alignment.center,
             child: InkWell(
@@ -858,7 +869,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       decoration: BoxDecoration(
         border: isLast
             ? null
-            : Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+            : Border(bottom: BorderSide(color: AppColors.cardBorder)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -903,7 +914,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
@@ -981,7 +992,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
             decoration: BoxDecoration(
               color: AppColors.cardsCarbon,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Center(
               child: Text(
@@ -1011,7 +1022,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           children: [
@@ -1052,50 +1063,63 @@ class _SupplementsScreenState extends State<SupplementsScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'DOSAGE',
-                      style: TextStyle(
-                        color: AppColors.secondaryTextStoneGrey,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'DOSAGE',
+                        style: TextStyle(
+                          color: AppColors.secondaryTextStoneGrey,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      item.dosage,
-                      style: TextStyle(
-                        color: AppColors.primaryTextOffWhite,
-                        fontSize: 14,
+                      const SizedBox(height: 3),
+                      Text(
+                        item.dosage,
+                        style: TextStyle(
+                          color: AppColors.primaryTextOffWhite,
+                          fontSize: 14,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      'NEXT DUE',
-                      style: TextStyle(
-                        color: isDue ? const Color(0xFFFFB4AB) : AppColors.secondaryTextStoneGrey,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        'NEXT DUE',
+                        style: TextStyle(
+                          color: isDue ? const Color(0xFFFFB4AB) : AppColors.secondaryTextStoneGrey,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      item.nextDose,
-                      style: TextStyle(
-                        color: isDue ? const Color(0xFFFFB4AB) : AppColors.primaryTextOffWhite,
-                        fontSize: 14,
-                        fontWeight: isDue ? FontWeight.w600 : FontWeight.w400,
+                      const SizedBox(height: 3),
+                      Text(
+                        item.nextDose,
+                        style: TextStyle(
+                          color: isDue ? const Color(0xFFFFB4AB) : AppColors.primaryTextOffWhite,
+                          fontSize: 14,
+                          fontWeight: isDue ? FontWeight.w600 : FontWeight.w400,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1135,7 +1159,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                   decoration: BoxDecoration(
                     color: AppColors.cardsCarbon.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: AppColors.cardBorder),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1195,7 +1219,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
             decoration: BoxDecoration(
               color: AppColors.cardsCarbon,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Row(
               children: [
@@ -1240,7 +1264,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.cardsCarbon,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1.5),
+                border: Border.all(color: AppColors.cardBorder, width: 1.5),
               ),
               child: const Icon(Icons.eco_outlined,
                 color: Color(0xFF95D3BB),
@@ -1334,7 +1358,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
-        child: Image.network(
+        child: appImage(
           url,
           width: size,
           height: size,
@@ -1582,7 +1606,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                         decoration: BoxDecoration(
                           color: AppColors.backgroundObsidian,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                          border: Border.all(color: AppColors.cardBorder),
                         ),
                         child: Row(
                           children: [
@@ -1832,7 +1856,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
           decoration: BoxDecoration(
             color: AppColors.backgroundObsidian,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: TextField(
             controller: controller,
@@ -1896,7 +1920,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                         color: isSelected ? const Color(0xFF2F5D50).withValues(alpha: 0.25) : AppColors.backgroundObsidian,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF2F5D50) : Colors.white.withValues(alpha: 0.06),
+                          color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardBorder,
                         ),
                       ),
                       child: Row(

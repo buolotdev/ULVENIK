@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/health_ui.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -92,7 +93,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDL_pJGeueYECq_s2mCvPKUChO0mJm6uQTP_L8rJkiOjeDFZSp2k8Km5b3jJyKAV4kGmQ7vEJFFz6btgzhIjIzHnTA9v9i7To_RoJz17Bce2pnnQO2AOEnXfYvRxXF3LbW3kmADLTNF6xuYrLSRo64QTwn9qOzDABXCL666BIvEIRHTJBNS3AL8_Ju_WR0CeETXTmF3BM-vd9wsQtUJGqknyTEsxkNzWTEEz2zw5g3HqtspSX64YzI',
+          'assets/images/photo_viewer_1.jpg',
       isEmpty: false,
     ),
     DogProfile(
@@ -107,7 +108,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
       isEmpty: false,
     ),
   ];
@@ -266,40 +267,49 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                _buildAvatar(_dog.avatarUrl, 44),
-                SizedBox(width: 14),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _dog.name,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryTextOffWhite,
-                      ),
+            Expanded(
+              child: Row(
+                children: [
+                  _buildAvatar(_dog.avatarUrl, 44),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _dog.name,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryTextOffWhite,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${_dog.breed} • ${_dog.age}',
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 13,
+                            color: AppColors.secondaryTextStoneGrey,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
-                    SizedBox(height: 2),
-                    Text(
-                      '${_dog.breed} • ${_dog.age}',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 13,
-                        color: AppColors.secondaryTextStoneGrey,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Icon(Icons.unfold_more,
               color: AppColors.secondaryTextStoneGrey,
               size: 22,
@@ -317,11 +327,11 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Color(0xFF1D201F),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: ClipOval(
         child: url != null
-            ? Image.network(
+            ? appImage(
                 url,
                 width: size,
                 height: size,
@@ -357,7 +367,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                   color: isSelected ? _forest : Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected ? _forest : Colors.white.withValues(alpha: 0.08),
+                    color: isSelected ? _forest : AppColors.cardBorder,
                   ),
                 ),
                 child: Text(
@@ -386,7 +396,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -549,7 +559,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -575,64 +585,71 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Current',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12,
-                      color: AppColors.secondaryTextStoneGrey,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Current',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        color: AppColors.secondaryTextStoneGrey,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      RichText(
-                        text: TextSpan(
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryTextOffWhite,
-                          ),
-                          children: [
-                            TextSpan(text: fmtKg(toPrefWeight(activeSpot.weightKg))),
-                            TextSpan(
-                              text: prefWeightUnit(),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          RichText(
+                            text: TextSpan(
                               style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.secondaryTextStoneGrey,
+                                fontFamily: 'Inter',
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primaryTextOffWhite,
+                              ),
+                              children: [
+                                TextSpan(text: fmtKg(toPrefWeight(activeSpot.weightKg))),
+                                TextSpan(
+                                  text: prefWeightUnit(),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.secondaryTextStoneGrey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: _forest.withValues(alpha: 0.25),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Text(
+                              '-0.5kg',
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: _mint,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: _forest.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Text(
-                          '-0.5kg',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: _mint,
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -644,7 +661,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                       color: AppColors.secondaryTextStoneGrey,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     'Peak: 31.2kg',
                     style: TextStyle(
@@ -692,7 +709,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                       drawVerticalLine: false,
                       horizontalInterval: 1.0,
                       getDrawingHorizontalLine: (val) => FlLine(
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: AppColors.cardBorder,
                         strokeWidth: 1,
                         dashArray: [4, 4],
                       ),
@@ -877,13 +894,17 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 icon: Icons.fitness_center,
                 title: 'Rehabilitation',
                 mainValue: '18',
-                footerWidget: Row(
-                  children: [
-                    Text('Physio: ', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-                    Text('12  ', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
-                    Text('Hydro: ', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-                    Text('6', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
-                  ],
+                footerWidget: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    children: [
+                      Text('Physio: ', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      Text('12  ', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
+                      Text('Hydro: ', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      Text('6', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
                 ),
                 onTap: () => Navigator.push(
                   context,
@@ -899,12 +920,17 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 icon: Icons.eco,
                 title: 'Supplements',
                 mainValue: '4',
-                middleWidget: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Given Today', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11)),
-                    Text('3 of 4 Active', style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w600)),
-                  ],
+                middleWidget: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Given Today', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11)),
+                      const SizedBox(width: 8),
+                      Text('3 of 4 Active', style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
                 ),
                 onTap: () => Navigator.push(
                   context,
@@ -942,7 +968,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -951,20 +977,27 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    UlvenikIcon.fromMaterial(icon, size: 18, color: iconColor),
-                    const SizedBox(width: 6),
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 12,
-                        color: AppColors.secondaryTextStoneGrey,
+                Expanded(
+                  child: Row(
+                    children: [
+                      UlvenikIcon.fromMaterial(icon, size: 18, color: iconColor),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12,
+                            color: AppColors.secondaryTextStoneGrey,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 4),
                 UlvenikIcon(UlvenikIcons.details, size: 16, color: AppColors.secondaryTextStoneGrey),
               ],
             ),
@@ -1089,7 +1122,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1146,34 +1179,41 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
         decoration: BoxDecoration(
           color: const Color(0xFF1D201F),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryTextOffWhite,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryTextOffWhite,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  timeInfo,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 11,
-                    color: AppColors.secondaryTextStoneGrey,
+                  const SizedBox(height: 4),
+                  Text(
+                    timeInfo,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                      color: AppColors.secondaryTextStoneGrey,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
@@ -1207,7 +1247,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1215,16 +1255,21 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'TIMELINE SUMMARY',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: AppColors.secondaryTextStoneGrey,
+              Expanded(
+                child: Text(
+                  'TIMELINE SUMMARY',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: AppColors.secondaryTextStoneGrey,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '4 events this mo',
                 style: TextStyle(
@@ -1301,7 +1346,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                border: Border.all(color: AppColors.cardBorder),
                 borderRadius: BorderRadius.circular(8),
               ),
               alignment: Alignment.center,
@@ -1336,7 +1381,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               decoration: BoxDecoration(
                 color: AppColors.cardsCarbon,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: Column(
                 children: [
@@ -1366,7 +1411,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               decoration: BoxDecoration(
                 color: AppColors.cardsCarbon,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: Column(
                 children: [
@@ -1414,7 +1459,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
             decoration: BoxDecoration(
               color: AppColors.cardsCarbon,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1462,7 +1507,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: const Color(0xFF1D201F),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               alignment: Alignment.center,
               child: const Icon(Icons.ssid_chart,
@@ -1635,7 +1680,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                       decoration: BoxDecoration(
                         color: isSelected ? _forest.withValues(alpha: 0.25) : AppColors.backgroundObsidian,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: isSelected ? _forest : Colors.white.withValues(alpha: 0.06)),
+                        border: Border.all(color: isSelected ? _forest : AppColors.cardBorder),
                       ),
                       child: Row(
                         children: [

@@ -83,7 +83,7 @@ Future<TlPeriod?> showCustomRangeSheet(BuildContext context, TlPeriod? initial) 
             if (error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(error!, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+                child: Text(error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
               ),
             const SizedBox(height: 18),
             Row(children: [

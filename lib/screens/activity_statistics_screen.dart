@@ -35,16 +35,16 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
   // Theme Color Palette
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _surfaceHigh = Color(0xFF272B29);
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _surfaceHigh => AppColors.surfaceElevated;
+  static Color get _mint => AppColors.accentMint;
   static const _forest = Color(0xFF2F5D50);
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
 
   static final _hairlineSide =
-      BorderSide(color: Colors.white.withValues(alpha: 0.08));
+      BorderSide(color: AppColors.cardBorder);
   static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+      Border.all(color: AppColors.cardBorder);
 
   late bool _isEmpty;
   late List<CustomActivityMetric> _customMetrics;
@@ -292,7 +292,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                     color: _forest.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
+                  child: Text(
                     '+18% vs last month',
                     style: TextStyle(
                       color: _mint,
@@ -949,9 +949,9 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                         }
                       },
                       touchTooltipData: LineTouchTooltipData(
-                        getTooltipColor: (_) => const Color(0xFF323533),
+                        getTooltipColor: (_) => AppColors.surfaceElevated,
                         tooltipBorder: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: AppColors.cardBorder,
                         ),
                         getTooltipItems: (touchedSpots) {
                           return touchedSpots.map((spot) {
@@ -973,7 +973,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                       drawVerticalLine: false,
                       horizontalInterval: 20,
                       getDrawingHorizontalLine: (val) => FlLine(
-                        color: Colors.white.withValues(alpha: 0.06),
+                        color: AppColors.surfaceElevated,
                         strokeWidth: 1,
                       ),
                     ),

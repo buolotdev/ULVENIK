@@ -1441,7 +1441,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.10),
+              color: AppColors.cardBorder,
             ),
           ),
           child: Row(
@@ -1583,7 +1583,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     ),
                     enabledBorder: UnderlineInputBorder(
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.18),
+                        color: AppColors.cardBorder,
                       ),
                     ),
                     focusedBorder: UnderlineInputBorder(
@@ -1723,14 +1723,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               border: Border.all(
                 color: value
                     ? _destructive
-                    : Colors.white.withValues(alpha: 0.24),
+                    : AppColors.cardBorder,
                 width: 1.3,
               ),
             ),
             child: value
                 ? Icon(Icons.check_rounded,
                     size: 15,
-                    color: _offWhite,
+                    color: AppColors.onForestGreen,
                   )
                 : null,
           ),
@@ -1778,8 +1778,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             fontSize: 15,
             fontWeight: FontWeight.w600,
             color: enabled
-                ? _offWhite
-                : _offWhite.withValues(alpha: 0.38),
+                ? AppColors.onForestGreen
+                : AppColors.onForestGreen.withValues(alpha: 0.6),
           ),
         ),
       ),
@@ -1792,7 +1792,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.18),
+          color: AppColors.cardBorder,
           borderRadius: BorderRadius.circular(2),
         ),
       ),

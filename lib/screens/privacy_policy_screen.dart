@@ -18,8 +18,8 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
-  static const Color _forestLink = Color(0xFF3E8E72);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _forestLink => AppColors.accentMint;
+  static Color get _mint => AppColors.accentMint;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _cardBorder => AppColors.cardBorder;
@@ -125,7 +125,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'support@ulvenik.com',
                     style: TextStyle(
                       color: _mint,
@@ -666,7 +666,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                   TextSpan(
                     text: 'support@ulvenik.com',
                     recognizer: _dpoEmailTapRecognizer,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _forestLink,
                       decoration: TextDecoration.underline,
                       decorationColor: _forestLink,
@@ -871,7 +871,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                 ),
               ),
             ),
-            const Icon(Icons.arrow_downward_rounded,
+            Icon(Icons.arrow_downward_rounded,
               color: _mint,
               size: 15,
             ),

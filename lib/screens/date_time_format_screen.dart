@@ -677,10 +677,10 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: _hasPendingChanges
                 ? AppColors.primaryForestGreen
-                : const Color(0xFF1A332B),
+                : AppColors.surfaceElevated,
             foregroundColor: _hasPendingChanges
-                ? AppColors.primaryTextOffWhite
-                : AppColors.secondarySage,
+                ? AppColors.onForestGreen
+                : AppColors.secondaryTextStoneGrey,
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -720,7 +720,7 @@ class _UlvenikPillSwitch extends StatelessWidget {
         height: 26,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: value ? AppColors.primaryForestGreen : const Color(0xFF343A3D),
+          color: value ? AppColors.primaryForestGreen : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(999),
         ),
         child: AnimatedAlign(

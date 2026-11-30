@@ -89,8 +89,8 @@ class SCSessionDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-                        title: const Text('Delete Session', style: TextStyle(color: Color(0xFFFFB4AB))),
+                        leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+                        title: Text('Delete Session', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () async {
                           Navigator.pop(ctx);
                           final ok = await confirmDelete(context,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -96,9 +97,9 @@ class _QualificationsTitlesAwardsScreenState
     with SingleTickerProviderStateMixin {
   static Color get _bg => AppColors.backgroundObsidian; // #121212
   static Color get _card => AppColors.cardsCarbon; // #1C1C1C
-  static const Color _iconBox = Color(0xFF23292D);
+  static Color get _iconBox => AppColors.surfaceElevated;
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _alpineBlue => AppColors.infoAlpineBlue; // #5D8FAF
   static Color get _offWhite => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _stone => AppColors.secondaryTextStoneGrey; // #A7B0AB
@@ -592,7 +593,7 @@ class _QualificationsTitlesAwardsScreenState
                         GestureDetector(
                           onTap: () =>
                               setState(() => _showEarlierRecords = false),
-                          child: const Text(
+                          child: Text(
                             'Hide 2024 archive',
                             style: TextStyle(
                               color: _mint,
@@ -724,7 +725,7 @@ class _QualificationsTitlesAwardsScreenState
                   child: Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: _mint,
                       shape: BoxShape.circle,
                     ),
@@ -908,7 +909,7 @@ class _QualificationsTitlesAwardsScreenState
       ),
       child: Row(
         children: [
-          const Icon(Icons.tune_rounded, color: _mint, size: 16),
+          Icon(Icons.tune_rounded, color: _mint, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -925,7 +926,7 @@ class _QualificationsTitlesAwardsScreenState
           ),
           GestureDetector(
             onTap: _resetFilters,
-            child: const Text(
+            child: Text(
               'Reset',
               style: TextStyle(
                 color: _mint,
@@ -1044,7 +1045,7 @@ class _QualificationsTitlesAwardsScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: _border),
       ),
@@ -1238,7 +1239,7 @@ class _QualificationsTitlesAwardsScreenState
                               tempCat = null;
                             });
                           },
-                          child: const Text(
+                          child: Text(
                             'Reset',
                             style: TextStyle(color: _mint, fontFamily: 'Inter'),
                           ),
@@ -1529,7 +1530,7 @@ class _QualificationsTitlesAwardsScreenState
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: _mint),
+                            borderSide: BorderSide(color: _mint),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
@@ -1609,17 +1610,28 @@ class _QualificationsTitlesAwardsScreenState
                                   initialDate: pickedDate,
                                   firstDate: DateTime(2018),
                                   lastDate: DateTime(2030),
-                                  builder: (context, child) => Theme(
-                                    data: ThemeData.dark().copyWith(
-                                      colorScheme: ColorScheme.dark(
-                                        primary: _forest,
-                                        onPrimary: _offWhite,
-                                        surface: _card,
-                                        onSurface: _offWhite,
+                                  builder: (context, child) {
+                                    final isDark = AppSettings.instance.isDark;
+                                    final base = isDark
+                                        ? ThemeData.dark()
+                                        : ThemeData.light();
+                                    return Theme(
+                                      data: base.copyWith(
+                                        colorScheme:
+                                            (isDark
+                                                    ? const ColorScheme.dark()
+                                                    : const ColorScheme.light())
+                                                .copyWith(
+                                                  primary: _forest,
+                                                  onPrimary:
+                                                      AppColors.onForestGreen,
+                                                  surface: _card,
+                                                  onSurface: _offWhite,
+                                                ),
                                       ),
-                                    ),
-                                    child: child!,
-                                  ),
+                                      child: child!,
+                                    );
+                                  },
                                 );
                                 if (chosen != null) {
                                   setModalState(() => pickedDate = chosen);
@@ -1947,7 +1959,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
     with SingleTickerProviderStateMixin {
   static Color get _bg => AppColors.backgroundObsidian;
   static Color get _forest => AppColors.primaryForestGreen;
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stone => AppColors.secondaryTextStoneGrey;
@@ -2145,7 +2157,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                                       height: 8,
                                       width: fullW,
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.08),
+                                        color: AppColors.surfaceElevated,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                     ),
@@ -2226,7 +2238,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                   children: [
-                    const UlvenikIcon(UlvenikIcons.completed,
+                    UlvenikIcon(UlvenikIcons.completed,
                       color: _mint,
                       size: 16,
                     ),
@@ -2272,7 +2284,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                       ),
                       Text(
                         '${(item.nextStepProgress * 100).round()}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _mint,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
@@ -2289,7 +2301,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                       child: LinearProgressIndicator(
                         value: item.nextStepProgress * _curved.value,
                         minHeight: 6,
-                        backgroundColor: Colors.white.withValues(alpha: 0.08),
+                        backgroundColor: AppColors.surfaceElevated,
                         valueColor: AlwaysStoppedAnimation<Color>(_forest),
                       ),
                     ),

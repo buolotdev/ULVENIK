@@ -377,7 +377,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -400,7 +400,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                   title: Text(
                     opt,
                     style: TextStyle(
-                      color: selected ? const Color(0xFF95D3BB) : _offWhite,
+                      color: selected ? AppColors.accentMint : _offWhite,
                       fontSize: 14,
                       fontWeight:
                           selected ? FontWeight.w600 : FontWeight.w400,
@@ -408,8 +408,8 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                     ),
                   ),
                   trailing: selected
-                      ? const Icon(Icons.check_rounded,
-                          color: Color(0xFF95D3BB),
+                      ? Icon(Icons.check_rounded,
+                          color: AppColors.accentMint,
                           size: 20,
                         )
                       : null,
@@ -632,7 +632,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                       dog,
                       style: TextStyle(
                         color: active
-                            ? const Color(0xFF95D3BB)
+                            ? AppColors.accentMint
                             : _stoneGrey,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
@@ -673,7 +673,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                       dt,
                       style: TextStyle(
                         color: active
-                            ? const Color(0xFF95D3BB)
+                            ? AppColors.accentMint
                             : _stoneGrey,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
@@ -706,12 +706,14 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '$displayCount results',
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 13.5,
-                  fontFamily: 'Inter',
+              Expanded(
+                child: Text(
+                  '$displayCount results',
+                  style: TextStyle(
+                    color: _stoneGrey,
+                    fontSize: 13.5,
+                    fontFamily: 'Inter',
+                  ),
                 ),
               ),
               GestureDetector(

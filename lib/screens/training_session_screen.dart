@@ -1,13 +1,16 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../data/app_settings.dart';
+import '../data/media_store.dart';
 import '../data/sample_data.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/session_items_picker.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
+import 'media_links.dart';
+import 'media_viewer_screen.dart';
 import 'training_screen.dart';
-import 'photo_viewer_screen.dart';
-import 'video_viewer_screen.dart';
 
 // ─── Local mutable working models for live session editing ───────────────────
 
@@ -107,12 +110,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     return dogs.isEmpty ? null : dogs.first.photoProvider;
   }
 
-  static const List<String> _mediaUrls = [
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBIasfW7yL_aU7sEvfdTiSXGLyb1g20EsEgwDqN0nGfGaC7fTVx2awMtE-WmqwXNd-mmstruwNj9Vk_iRuftQc-CECnynNldoSGf02F4nPvtYQglgrokPude4MXwqkLcJqNbuJShM3nI_pZTOT1HfxVQaRto9uvMLijyjWQ8lWNc88MvxyAzq2jgkqtFhXpMmcG89Y2d9E0auqsoDo90lFX96iDqx5Oielv8Eaa1vt_Lkh_vXP0-D0',
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBBmRlx3JgPoXkquxAnKr69Lkc2xV6Sy_1uqv3eJJkhlBV5zA7c--MPeQlL9JnF-4VqG-7hvLtPSZhh7LEINP2KpdnKyyRJtR2IfSuD0dpEkl5hB5cxcHGIImn-KrZDSQGeL8dwD84N5ZyCOVnQ4e6ZF6dwFArNzliT4wz_nxr_EDkgR1jvvdtUTJMieokAeUE2N58Hlyu5AVQJ65ia1K5_lcgpKnGt_dgJBonmXGKobGvH0v42f7A',
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBDKbIAa40psh_xi_X9N5IQzp1jLtzwUBTYleWBHgfGrAeSsBp2UNziPCCrDy-g9lNzfF07ImcnZJqHVTVkiFXLAsaR9WztMIKbSZgIvm-ULKkpfdWrNvCHj2uwkhZfNUCXEHfX2FrjsDd6en1ZPwKP6K_HHWLHZ7OksPe3zHDKeOk6AjAc9fDkeL7hZBJAtUCfjb-UapMrnCGhve6kBTNd7YQowE49FpPfg-yCrsAAPBMYqaaekE',
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCwhqKjCEN1lrJrYPRQQZUcKRRppY-fNmAGEUAiwHqjNAOIqChoHRteWsaDUOazmdMGEMd2XUhsNMXiozs-pHP1XUCu6vTXW_-GPIj8ErUfAamkCvgD2KK9Nvo8Gb7yU7EEERgTvukyxLQeCglCCEgobKSmKN7ihR_zOu1eXCdCQRQaYUh0OdDeVrrC-C_8Wrdr6oBvR5D1eE8qRE11o9vDNE-yoyNskzIQ4D4bITHupHglwEZoNI-Y',
-  ];
+  static final List<String> _savedCustomLocations = [];
 
   static const List<String> _months = [
     'January',
@@ -270,13 +268,17 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   void _toast(String msg, SnackbarType type) =>
       AppSnackbar.show(context, message: msg, type: type);
 
-  ThemeData get _pickerTheme => ThemeData.dark().copyWith(
-        colorScheme: ColorScheme.dark(
-          primary: AppColors.primaryForestGreen,
-          surface: AppColors.cardsCarbon,
-          onSurface: AppColors.primaryTextOffWhite,
-        ),
-      );
+  ThemeData get _pickerTheme {
+    final base = AppSettings.instance.isDark ? ThemeData.dark() : ThemeData.light();
+    return base.copyWith(
+      colorScheme: base.colorScheme.copyWith(
+        primary: AppColors.primaryForestGreen,
+        onPrimary: AppColors.onForestGreen,
+        surface: AppColors.cardsCarbon,
+        onSurface: AppColors.primaryTextOffWhite,
+      ),
+    );
+  }
 
   TextStyle _ts(double size, Color color,
           [FontWeight w = FontWeight.w400, double? height]) =>
@@ -420,9 +422,10 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   }
 
   Future<String?> _pickOption(
-      String title, List<String> options, String current) {
+      String title, List<String> options, String current,
+      {bool allowCustom = false}) async {
     final merged = {...options, if (current.isNotEmpty) current}.toList();
-    return showModalBottomSheet<String>(
+    final choice = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppColors.cardsCarbon,
       shape: const RoundedRectangleBorder(
@@ -442,18 +445,28 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
-                  children: merged
-                      .map((o) => ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(o,
-                                style: _ts(15, AppColors.primaryTextOffWhite)),
-                            trailing: o == current
-                                ? Icon(Icons.check,
-                                    color: AppColors.primaryForestGreen)
-                                : null,
-                            onTap: () => Navigator.pop(c, o),
-                          ))
-                      .toList(),
+                  children: [
+                    ...merged.map((o) => ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(o,
+                              style: _ts(15, AppColors.primaryTextOffWhite)),
+                          trailing: o == current
+                              ? Icon(Icons.check,
+                                  color: AppColors.primaryForestGreen)
+                              : null,
+                          onTap: () => Navigator.pop(c, o),
+                        )),
+                    if (allowCustom)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.add_circle_outline,
+                            color: AppColors.accentMint),
+                        title: Text('Add Custom $title',
+                            style: _ts(
+                                15, AppColors.accentMint, FontWeight.w600)),
+                        onTap: () => Navigator.pop(c, '__custom__'),
+                      ),
+                  ],
                 ),
               ),
             ],
@@ -461,6 +474,18 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
         ),
       ),
     );
+    if (choice == '__custom__' && mounted) {
+      final custom = await _promptText('Custom $title', 'Enter $title name...');
+      if (custom != null && custom.trim().isNotEmpty) {
+        final trimmed = custom.trim();
+        if (allowCustom && !_savedCustomLocations.contains(trimmed)) {
+          _savedCustomLocations.add(trimmed);
+        }
+        return trimmed;
+      }
+      return null;
+    }
+    return choice;
   }
 
   Widget _sheetHandle() => Center(
@@ -1443,8 +1468,12 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   chevron: true, onTap: _editDurationMinutes),
               _detailRow(Icons.place_outlined, 'Location', _location,
                   chevron: true, onTap: () async {
-                final v =
-                    await _pickOption('Location', _locationOptions, _location);
+                final v = await _pickOption(
+                  'Location',
+                  [..._locationOptions, ..._savedCustomLocations],
+                  _location,
+                  allowCustom: true,
+                );
                 if (v != null) {
                   setState(() => _location = v);
                   if (_isDraft && !widget.isNewSession) _persistToStore();
@@ -1538,6 +1567,8 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 24),
+        _buildMedia(),
         if (_isDraft) ...[
           const SizedBox(height: 28),
           Center(
@@ -2006,93 +2037,184 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     );
   }
 
-  Widget _buildMedia() {
-    final total = _mediaUrls.length + 2;
-    final items = List<int>.generate(total, (i) => i);
-    final visible = _mediaExpanded ? items : items.take(4).toList();
-    final hidden = total - 4;
+  Future<void> _attachSessionMedia() async {
+    final files = await pickMediaFiles();
+    if (files.isEmpty || !mounted) return;
+    MediaStore.instance.attach(
+      widget.session.dogName,
+      files,
+      MediaLinks.training(_buildUpdatedSession()),
+      mediaDate: _date,
+    );
+  }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _label('MEDIA'),
-        const SizedBox(height: 10),
-        LayoutBuilder(builder: (context, c) {
-          const gap = 8.0;
-          final size = (c.maxWidth - gap * 2) / 3;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              ...visible.map((i) {
-                final url = _mediaUrls[i % _mediaUrls.length];
-                final isVideo = i == 0 || i == 3;
-                return GestureDetector(
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => isVideo
-                        ? VideoViewerScreen(title: _title, dogName: widget.session.dogName)
-                        : const PhotoViewerScreen(),
-                  )),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: SizedBox(
-                      width: size,
-                      height: size,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.network(
-                            url,
-                            fit: BoxFit.cover,
-                            errorBuilder: (c, e, s) => Container(
-                              color: AppColors.cardsCarbon,
-                              child: Icon(Icons.image_outlined,
-                                  color: AppColors.secondaryTextStoneGrey),
-                            ),
-                          ),
-                          if (isVideo)
-                            Positioned(
-                              right: 6,
-                              bottom: 6,
-                              child: Container(
-                                padding: const EdgeInsets.all(3),
-                                decoration: BoxDecoration(
-                                  color: Colors.black54,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Icon(Icons.videocam,
-                                    size: 12,
-                                    color: AppColors.primaryTextOffWhite),
-                              ),
-                            ),
-                        ],
-                      ),
+  Widget _buildMedia() {
+    final linkKey = 'training:${widget.session.id}';
+    return ListenableBuilder(
+      listenable: MediaStore.instance,
+      builder: (context, _) {
+        final items = MediaStore.instance
+            .items(widget.session.dogName)
+            .where((m) => m.links.any((l) => l.key == linkKey))
+            .toList();
+        final visible = _mediaExpanded ? items : items.take(4).toList();
+        final hidden = items.length - 4;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _label('MEDIA'),
+                if (_inEditorMode)
+                  TextButton.icon(
+                    onPressed: _attachSessionMedia,
+                    icon: Icon(Icons.add_photo_alternate_outlined,
+                        size: 16, color: AppColors.accentMint),
+                    label: Text(
+                      'Add Media',
+                      style: _ts(12.5, AppColors.accentMint, FontWeight.w600),
                     ),
                   ),
-                );
-              }),
-              if (!_mediaExpanded && hidden > 0)
-                GestureDetector(
-                  onTap: () => setState(() => _mediaExpanded = true),
-                  child: Container(
-                    width: size,
-                    height: size,
-                    decoration: BoxDecoration(
-                      color: AppColors.cardsCarbon,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.cardBorder),
-                    ),
-                    child: Center(
-                      child: Text('+$hidden more',
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (items.isEmpty)
+              _card(
+                child: InkWell(
+                  onTap: _attachSessionMedia,
+                  child: Row(
+                    children: [
+                      Icon(Icons.photo_library_outlined,
+                          size: 20, color: AppColors.secondaryTextStoneGrey),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'No media attached yet. Tap to add photos, videos or files to ${widget.session.dogName}\'s Media Library.',
                           style: _ts(13, AppColors.secondaryTextStoneGrey,
-                              FontWeight.w500)),
-                    ),
+                              FontWeight.w400, 1.4),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-            ],
-          );
-        }),
-      ],
+              )
+            else
+              LayoutBuilder(builder: (context, c) {
+                const gap = 8.0;
+                final size = (c.maxWidth - gap * 2) / 3;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (var i = 0; i < visible.length; i++)
+                      GestureDetector(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => MediaViewerScreen(
+                              dogName: widget.session.dogName,
+                              items: items,
+                              initialIndex: i,
+                            ),
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: SizedBox(
+                            width: size,
+                            height: size,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                if (visible[i].type == MediaType.photo &&
+                                    visible[i].path != null)
+                                  Image.file(
+                                    File(visible[i].path!),
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Container(
+                                      color: AppColors.surfaceElevated,
+                                      child: Icon(Icons.image_outlined,
+                                          color:
+                                              AppColors.secondaryTextStoneGrey),
+                                    ),
+                                  )
+                                else
+                                  Container(
+                                    color: AppColors.surfaceElevated,
+                                    padding: const EdgeInsets.all(8),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          visible[i].type == MediaType.video
+                                              ? Icons.videocam_outlined
+                                              : visible[i].type ==
+                                                      MediaType.document
+                                                  ? Icons.description_outlined
+                                                  : Icons.image_outlined,
+                                          color: AppColors.accentMint,
+                                          size: 26,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          visible[i].displayTitle,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                          style: _ts(
+                                              10.5,
+                                              AppColors
+                                                  .secondaryTextStoneGrey),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                if (visible[i].type == MediaType.video)
+                                  Positioned(
+                                    right: 6,
+                                    bottom: 6,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black54,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: Icon(Icons.videocam,
+                                          size: 12,
+                                          color: AppColors.onForestGreen),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (!_mediaExpanded && hidden > 0)
+                      GestureDetector(
+                        onTap: () => setState(() => _mediaExpanded = true),
+                        child: Container(
+                          width: size,
+                          height: size,
+                          decoration: BoxDecoration(
+                            color: AppColors.cardsCarbon,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: Center(
+                            child: Text('+$hidden more',
+                                style: _ts(13, AppColors.secondaryTextStoneGrey,
+                                    FontWeight.w500)),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              }),
+          ],
+        );
+      },
     );
   }
 
@@ -2213,14 +2335,14 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                UlvenikIcon.fromMaterial(icon, size: 18, color: AppColors.primaryTextOffWhite),
+                UlvenikIcon.fromMaterial(icon, size: 18, color: AppColors.onForestGreen),
                 const SizedBox(width: 8),
               ],
               Flexible(
                 child: Text(label,
                     overflow: TextOverflow.ellipsis,
                     style: _ts(
-                        14, AppColors.primaryTextOffWhite, FontWeight.w600)),
+                        14, AppColors.onForestGreen, FontWeight.w600)),
               ),
             ],
           ),

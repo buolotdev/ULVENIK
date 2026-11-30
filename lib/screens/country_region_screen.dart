@@ -447,10 +447,10 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   vertical: 5.5,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.03),
+                  color: AppColors.surfaceElevated,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: AppColors.cardBorder,
                     width: 1,
                   ),
                 ),
@@ -886,7 +886,7 @@ class _CountryCodeEmblem extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.18),
+          color: AppColors.cardBorder,
           width: 1,
         ),
       ),
@@ -916,7 +916,7 @@ class _MiniFlagBadge extends StatelessWidget {
       height: 17,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(3.5),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(3),

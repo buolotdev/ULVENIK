@@ -57,7 +57,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
   static Color get _cardBg => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
   static Color get _sage => AppColors.secondarySage; // #7A8F7A
-  static const Color _mintBright = Color(0xFFB1F0D6);
+  static Color get _mintBright => AppColors.accentMint;
   static Color get _textPrimary => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey; // #A7B0AB
   static Color get _border => AppColors.cardBorder; // rgba(255,255,255,0.08)
@@ -132,7 +132,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
@@ -277,7 +277,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
         labelText: label,
         labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
         filled: true,
-        fillColor: const Color(0xFF21272A),
+        fillColor: AppColors.surfaceElevated,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         border: OutlineInputBorder(
@@ -325,7 +325,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -417,7 +417,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -507,7 +507,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -516,7 +516,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF14181B),
+                    color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: _forest.withValues(alpha: 0.55)),
                   ),
@@ -568,7 +568,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                               borderRadius: BorderRadius.circular(99),
                               border: Border.all(color: _forest),
                             ),
-                            child: const Text(
+                            child: Text(
                               'VERIFIED',
                               style: TextStyle(
                                 color: _mintBright,
@@ -595,7 +595,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                           ),
                           Text(
                             'Ref: ${qual.certRef}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: _mintBright,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -670,7 +670,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -689,7 +689,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                   ),
                   Text(
                     service.rateLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _mintBright,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -875,7 +875,10 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
           fit: StackFit.expand,
           children: [
             CustomPaint(
-              painter: _MistyForestBannerPainter(themeIndex: _coverThemeIndex),
+              painter: _MistyForestBannerPainter(
+                themeIndex: _coverThemeIndex,
+                cardColor: _cardBg,
+              ),
             ),
             Positioned(
               top: 14,
@@ -904,7 +907,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                     color: _cardBg.withValues(alpha: 0.62),
                     borderRadius: BorderRadius.circular(9),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.14),
+                      color: _border,
                     ),
                   ),
                   child: Center(
@@ -929,7 +932,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                       width: 68,
                       height: 68,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0E1113),
+                        color: AppColors.surfaceElevated,
                         shape: BoxShape.circle,
                         border: Border.all(color: _forest, width: 1.8),
                       ),
@@ -1147,7 +1150,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               onTap: () => _openEditIdentitySheet(profile),
               child: Text(
                 hasBio ? 'Edit' : 'Add Bio',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _mintBright,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -1210,8 +1213,8 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             ),
             child: Text(
               _aboutBio,
-              style: const TextStyle(
-                color: Color(0xFFB7C0BB),
+              style: TextStyle(
+                color: _textSecondary,
                 fontSize: 13.5,
                 height: 1.62,
                 fontWeight: FontWeight.w400,
@@ -1234,7 +1237,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             _buildSectionHeader('EXPERTISE'),
             GestureDetector(
               onTap: () => _openEditIdentitySheet(profile),
-              child: const Text(
+              child: Text(
                 'Add Expertise',
                 style: TextStyle(
                   color: _mintBright,
@@ -1261,14 +1264,19 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'No expertise tags added yet',
-                    style: TextStyle(
-                      color: _textSecondary,
-                      fontSize: 13.5,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: Text(
+                      'No expertise tags added yet',
+                      style: TextStyle(
+                        color: _textSecondary,
+                        fontSize: 13.5,
+                        fontFamily: 'Inter',
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Row(
                     children: [
                       UlvenikIcon(UlvenikIcons.add, size: 16, color: _mintBright),
@@ -1317,12 +1325,12 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                     decoration: BoxDecoration(
                       color: isSelected
                           ? _forest.withValues(alpha: 0.22)
-                          : const Color(0xFF212629),
+                          : AppColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
                         color: isSelected
                             ? _forest
-                            : Colors.white.withValues(alpha: 0.08),
+                            : _border,
                       ),
                     ),
                     child: Text(
@@ -1355,7 +1363,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             _buildSectionHeader('QUALIFICATIONS'),
             GestureDetector(
               onTap: _showAddQualificationSheet,
-              child: const Text(
+              child: Text(
                 'Add Qualification',
                 style: TextStyle(
                   color: _mintBright,
@@ -1382,14 +1390,19 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'No qualifications added yet',
-                    style: TextStyle(
-                      color: _textSecondary,
-                      fontSize: 13.5,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: Text(
+                      'No qualifications added yet',
+                      style: TextStyle(
+                        color: _textSecondary,
+                        fontSize: 13.5,
+                        fontFamily: 'Inter',
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Row(
                     children: [
                       UlvenikIcon(UlvenikIcons.add, size: 16, color: _mintBright),
@@ -1523,7 +1536,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             _buildSectionHeader('SERVICES'),
             GestureDetector(
               onTap: _showAddServiceSheet,
-              child: const Text(
+              child: Text(
                 'Add Service',
                 style: TextStyle(
                   color: _mintBright,
@@ -1664,7 +1677,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               onTap: () => _openEditIdentitySheet(profile),
               child: Text(
                 hasContact ? 'Edit' : 'Add Contact',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _mintBright,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -1689,14 +1702,19 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'No contact details added yet',
-                    style: TextStyle(
-                      color: _textSecondary,
-                      fontSize: 13.5,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: Text(
+                      'No contact details added yet',
+                      style: TextStyle(
+                        color: _textSecondary,
+                        fontSize: 13.5,
+                        fontFamily: 'Inter',
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Row(
                     children: [
                       UlvenikIcon(UlvenikIcons.add, size: 16, color: _mintBright),
@@ -1798,8 +1816,12 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
 
 class _MistyForestBannerPainter extends CustomPainter {
   final int themeIndex;
+  final Color cardColor;
 
-  const _MistyForestBannerPainter({required this.themeIndex});
+  const _MistyForestBannerPainter({
+    required this.themeIndex,
+    required this.cardColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1821,7 +1843,7 @@ class _MistyForestBannerPainter extends CustomPainter {
         colors: [
           topColor,
           midColor,
-          const Color(0xFF1C1C1C),
+          cardColor,
         ],
         stops: const [0.0, 0.58, 1.0],
       ).createShader(Offset.zero & size);
@@ -1892,8 +1914,8 @@ class _MistyForestBannerPainter extends CustomPainter {
         end: Alignment.bottomCenter,
         colors: [
           Colors.transparent,
-          const Color(0xFF1C1C1C).withValues(alpha: 0.86),
-          const Color(0xFF1C1C1C),
+          cardColor.withValues(alpha: 0.86),
+          cardColor,
         ],
         stops: const [0.35, 0.75, 1.0],
       ).createShader(Offset.zero & size);
@@ -1902,7 +1924,7 @@ class _MistyForestBannerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _MistyForestBannerPainter oldDelegate) =>
-      oldDelegate.themeIndex != themeIndex;
+      oldDelegate.themeIndex != themeIndex || oldDelegate.cardColor != cardColor;
 }
 
 class _UlvenikEmblemPainter extends CustomPainter {

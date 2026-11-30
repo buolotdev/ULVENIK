@@ -72,15 +72,15 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
   static Color get _bg => AppColors.backgroundObsidian; // #121212
   static Color get _cardBg => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _mintBright = Color(0xFF95D3BB);
+  static Color get _mintBright => AppColors.accentMint;
   static Color get _sage => AppColors.secondarySage;
   static Color get _textPrimary => AppColors.primaryTextOffWhite;
   static Color get _textSecondary => AppColors.secondaryTextStoneGrey;
   static Color get _border => AppColors.cardBorder;
-  static const Color _copyTileBg = Color(0xFF21313B);
-  static const Color _copyAccent = Color(0xFF6BA6C9);
-  static const Color _deleteTileBg = Color(0xFF3A2122);
-  static const Color _deleteAccent = Color(0xFFE07A7A);
+  static Color get _copyTileBg => AppColors.infoAlpineBlue.withValues(alpha: 0.14);
+  static Color get _copyAccent => AppColors.infoAlpineBlue;
+  static Color get _deleteTileBg => AppColors.errorDestructive.withValues(alpha: 0.14);
+  static Color get _deleteAccent => AppColors.destructiveText;
 
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -314,7 +314,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
@@ -340,7 +340,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                             });
                             Navigator.of(ctx).pop();
                           },
-                          child: const Text(
+                          child: Text(
                             'Reset',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -510,7 +510,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
@@ -696,7 +696,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                           width: 36,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
+                            color: AppColors.cardBorder,
                             borderRadius: BorderRadius.circular(99),
                           ),
                         ),
@@ -968,7 +968,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                               _typeFilter = 'ALL';
                             });
                           },
-                          child: const Text(
+                          child: Text(
                             'Clear filters',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1318,7 +1318,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: Text(
@@ -1390,7 +1390,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
   Widget _buildShareStatusPill(bool isShared) {
     final bg = isShared
         ? _forest.withValues(alpha: 0.22)
-        : Colors.white.withValues(alpha: 0.06);
+        : AppColors.surfaceElevated;
     final fg = isShared ? _mintBright : _textSecondary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

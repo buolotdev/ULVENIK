@@ -189,7 +189,7 @@ class _OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final line = Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.08)));
+    final line = Expanded(child: Container(height: 1, color: AppColors.cardBorder));
     return Row(
       children: [
         line,

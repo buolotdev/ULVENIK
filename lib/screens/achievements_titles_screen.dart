@@ -58,8 +58,8 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
   static Color get _bg => AppColors.backgroundObsidian; // #121212
   static Color get _card => AppColors.cardsCarbon; // #1C1C1C
   static Color get _forest => AppColors.primaryForestGreen; // #2F5D50
-  static const Color _greenAccent = Color(0xFF3E8E72);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _greenAccent => AppColors.accentMint;
+  static Color get _mint => AppColors.accentMint;
   static Color get _alpineBlue => AppColors.infoAlpineBlue; // #5D8FAF
   static Color get _offWhite => AppColors.primaryTextOffWhite; // #F5F6F2
   static Color get _stone => AppColors.secondaryTextStoneGrey; // #A7B0AB
@@ -585,7 +585,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
       ),
       child: Row(
         children: [
-          const Icon(Icons.tune_rounded, color: _mint, size: 16),
+          Icon(Icons.tune_rounded, color: _mint, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -606,7 +606,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                 _sortMode = 'Newest First';
               });
             },
-            child: const Text(
+            child: Text(
               'Reset',
               style: TextStyle(
                 color: _mint,
@@ -794,7 +794,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       vertical: 3.5,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.07),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -853,7 +853,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
               Container(height: 1, color: _border),
               TextButton(
                 onPressed: () => setState(() => _showAllTitles = false),
-                child: const Text(
+                child: Text(
                   'Collapse earlier foundational title',
                   style: TextStyle(
                     color: _mint,
@@ -950,7 +950,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                               ),
                             );
                           },
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               UlvenikIcon(UlvenikIcons.training,
@@ -980,9 +980,9 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       child: LinearProgressIndicator(
                         value: pct * _curvedAnim.value,
                         minHeight: 5.5,
-                        backgroundColor: Colors.white.withValues(alpha: 0.08),
+                        backgroundColor: AppColors.cardBorder,
                         valueColor:
-                            const AlwaysStoppedAnimation<Color>(_mint),
+                            AlwaysStoppedAnimation<Color>(_mint),
                       ),
                     ),
                   ],
@@ -1014,7 +1014,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
             borderRadius: BorderRadius.circular(15),
             border: Border.all(color: _forest.withValues(alpha: 0.65)),
           ),
-          child: const Row(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               UlvenikIcon(UlvenikIcons.add, color: _greenAccent, size: 20),
@@ -1120,7 +1120,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                             color: _forest.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.emoji_events_outlined,
+                          child: Icon(Icons.emoji_events_outlined,
                             color: _mint,
                             size: 22,
                           ),
@@ -1249,7 +1249,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                     value: (p.$2 / p.$3).clamp(0.0, 1.0),
                                     minHeight: 6,
                                     backgroundColor:
-                                        Colors.white.withValues(alpha: 0.08),
+                                        AppColors.cardBorder,
                                     valueColor: AlwaysStoppedAnimation<Color>(
                                       active ? _mint : _alpineBlue,
                                     ),
@@ -1502,7 +1502,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       ),
                     ),
                     trailing: sel
-                        ? const Icon(Icons.check_rounded, color: _mint)
+                        ? Icon(Icons.check_rounded, color: _mint)
                         : null,
                     onTap: () {
                       Navigator.pop(ctx);

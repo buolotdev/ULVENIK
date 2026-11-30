@@ -105,8 +105,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-              title: const Text('Delete Media', style: TextStyle(color: Color(0xFFFFB4AB))),
+              leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+              title: Text('Delete Media', style: TextStyle(color: AppColors.destructiveText)),
               onTap: () async {
                 Navigator.pop(ctx);
                 final ok = await confirmDeleteMedia(context, [i]);

@@ -65,7 +65,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
   static Color get _bg => AppColors.backgroundObsidian;
   static Color get _cardBg => AppColors.cardsCarbon;
   static Color get _cellIdle => AppColors.cardsCarbon;
-  static const Color _neonMint = Color(0xFF00FFA3);
+  static Color get _neonMint => AppColors.accentMint;
   static const Color _skyBlue = Color(0xFF38BDF8);
   static const Color _violet = Color(0xFFA78BFA);
   static Color get _slateMuted => AppColors.secondaryTextStoneGrey;
@@ -460,7 +460,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -489,7 +489,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                       ),
                     ),
                     trailing: selected
-                        ? const UlvenikIcon(UlvenikIcons.completed,
+                        ? UlvenikIcon(UlvenikIcons.completed,
                             color: _neonMint, size: 20)
                         : null,
                     onTap: () {
@@ -587,7 +587,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
               color: _cardBg,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: AppColors.cardBorder,
               ),
             ),
             child: Row(
@@ -645,7 +645,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                 border: Border.all(
                   color: selected
                       ? _neonMint.withValues(alpha: 0.75)
-                      : Colors.white.withValues(alpha: 0.05),
+                      : AppColors.surfaceElevated,
                   width: 1.1,
                 ),
                 boxShadow: selected
@@ -712,7 +712,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                   children: [
                     Row(
                       children: [
-                        const UlvenikIcon(UlvenikIcons.scheduledTraining, size: 18, color: _neonMint),
+                        UlvenikIcon(UlvenikIcons.scheduledTraining, size: 18, color: _neonMint),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -760,7 +760,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                   children: [
                     Row(
                       children: [
-                        const UlvenikIcon(UlvenikIcons.goals, size: 18, color: _neonMint),
+                        UlvenikIcon(UlvenikIcons.goals, size: 18, color: _neonMint),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -927,21 +927,27 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const UlvenikIcon(UlvenikIcons.progress, size: 18, color: _neonMint),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Training Time',
-                    style: GoogleFonts.inter(
-                      color: _textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+              Expanded(
+                child: Row(
+                  children: [
+                    UlvenikIcon(UlvenikIcons.progress, size: 18, color: _neonMint),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Training Time',
+                        style: GoogleFonts.inter(
+                          color: _textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 _showTrendTooltip
                     ? '$selectedDate Â· ${_formatHours(selectedHours)}'
@@ -1026,7 +1032,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const UlvenikIcon(UlvenikIcons.skills, size: 18, color: _neonMint),
+                  UlvenikIcon(UlvenikIcons.skills, size: 18, color: _neonMint),
                   const SizedBox(width: 8),
                   Text(
                     'Top Skills',
@@ -1184,7 +1190,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const UlvenikIcon(UlvenikIcons.scheduledTraining, size: 18, color: _neonMint),
+                  UlvenikIcon(UlvenikIcons.scheduledTraining, size: 18, color: _neonMint),
                   const SizedBox(width: 8),
                   Text(
                     'Your Consistency',
@@ -1371,7 +1377,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
       color: _cardBg,
       borderRadius: BorderRadius.circular(18),
       border: Border.all(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: AppColors.cardBorder,
       ),
     );
   }
@@ -1478,7 +1484,7 @@ class _WeeklyTrendChartPainter extends CustomPainter {
     const maxHours = 3.1;
 
     final gridPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.05)
+      ..color = AppColors.cardBorder
       ..strokeWidth = 1;
 
     for (int h = 1; h <= 3; h++) {
@@ -1585,7 +1591,7 @@ class _WeeklyTrendChartPainter extends CustomPainter {
             ..strokeWidth = 2,
         );
       } else {
-        canvas.drawCircle(pt, 4.0, Paint()..color = const Color(0xFF0B0F12));
+        canvas.drawCircle(pt, 4.0, Paint()..color = AppColors.cardsCarbon);
         canvas.drawCircle(
           pt,
           3.2,
@@ -1625,7 +1631,7 @@ class _SkillsDonutPainter extends CustomPainter {
       center,
       radius,
       Paint()
-        ..color = const Color(0xFF1A2329)
+        ..color = AppColors.surfaceElevated
         ..style = PaintingStyle.stroke
         ..strokeWidth = 11,
     );

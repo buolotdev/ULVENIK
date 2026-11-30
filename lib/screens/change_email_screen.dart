@@ -432,7 +432,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                       ? _destructive
                       : (_isNewEmailValid
                           ? _forest
-                          : Colors.white.withValues(alpha: 0.16)),
+                          : AppColors.cardBorder),
                 ),
               ),
               focusedBorder: UnderlineInputBorder(
@@ -591,7 +591,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                   ),
                   enabledBorder: UnderlineInputBorder(
                     borderSide: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                     ),
                   ),
                   focusedBorder: UnderlineInputBorder(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
@@ -168,7 +169,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuD5Y-lRbyJP54jK7HDaeJMBJqo4sn4odRiu2io0FDrJ3XuvWprzrI0-V1DqniD83r100sBmPwEYmkwRMxtHneJ5WL1vgjew5IMUNIx2MCGsdQI81znlByftrSuuMpGK1Xy-ISAUV0SdsnwLX6BaUSpPbL6A_CMnvNTpibaYZ-ZonQ9J2P4iJL-Eb2zDWuxtJkSfSNYORrm51Ug678n2WqUm1Wgx_c0fv3CPLlTamxU_fn3IAaD9duw',
+          'assets/images/photo_viewer_1.jpg',
       isEmpty: false,
     ),
     DogProfile(
@@ -183,7 +184,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
       isEmpty: false,
     ),
   ];
@@ -566,7 +567,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1.0),
         child: Container(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.cardBorder,
           height: 1.0,
         ),
       ),
@@ -623,7 +624,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -677,11 +678,11 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: const Color(0xFF1D201F),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: ClipOval(
         child: url != null
-            ? Image.network(
+            ? appImage(
                 url,
                 width: size,
                 height: size,
@@ -707,7 +708,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -834,7 +835,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                   color: isSelected ? _forest : AppColors.cardsCarbon,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected ? _forest : Colors.white.withValues(alpha: 0.08),
+                    color: isSelected ? _forest : AppColors.cardBorder,
                   ),
                 ),
                 child: Text(
@@ -860,7 +861,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Row(
         children: [
@@ -906,7 +907,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -1082,7 +1083,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                             drawVerticalLine: false,
                             horizontalInterval: 50,
                             getDrawingHorizontalLine: (val) => FlLine(
-                              color: Colors.white.withValues(alpha: 0.04),
+                              color: AppColors.cardBorder,
                               strokeWidth: 1,
                               dashArray: [4, 4],
                             ),
@@ -1219,7 +1220,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
               decoration: BoxDecoration(
                 color: AppColors.cardsCarbon,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
@@ -1246,14 +1247,18 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                 children: [
                                   Row(
                                     children: [
-                                      Text(
-                                        p.category,
-                                        style: TextStyle(
-                                          fontFamily: 'Inter',
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.55,
-                                          color: AppColors.secondaryTextStoneGrey,
+                                      Flexible(
+                                        child: Text(
+                                          p.category,
+                                          style: TextStyle(
+                                            fontFamily: 'Inter',
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.55,
+                                            color: AppColors.secondaryTextStoneGrey,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
                                       const SizedBox(width: 8),
@@ -1346,7 +1351,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
           decoration: BoxDecoration(
             color: AppColors.cardsCarbon,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1361,14 +1366,18 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                       children: [
                         Row(
                           children: [
-                            Text(
-                              p.category,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.55,
-                                color: AppColors.secondaryTextStoneGrey,
+                            Flexible(
+                              child: Text(
+                                p.category,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.55,
+                                  color: AppColors.secondaryTextStoneGrey,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -1425,7 +1434,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
           decoration: BoxDecoration(
             color: AppColors.cardsCarbon.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1441,7 +1450,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                            border: Border.all(color: AppColors.cardBorder),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -1480,7 +1489,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                   decoration: BoxDecoration(
                     color: const Color(0xFF1D201F),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: AppColors.cardBorder),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1588,26 +1597,33 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF1D201F),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              const UlvenikIcon(UlvenikIcons.trainingTime, size: 14, color: _mint),
-              const SizedBox(width: 8),
-              Text(
-                timeText,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryTextOffWhite,
+          Expanded(
+            child: Row(
+              children: [
+                const UlvenikIcon(UlvenikIcons.trainingTime, size: 14, color: _mint),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    timeText,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryTextOffWhite,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
@@ -1644,20 +1660,24 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
         decoration: BoxDecoration(
           color: const Color(0xFF1D201F),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             UlvenikIcon.fromMaterial(icon, size: 14, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 12,
-                color: AppColors.secondaryTextStoneGrey,
-                fontWeight: FontWeight.w400,
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12,
+                  color: AppColors.secondaryTextStoneGrey,
+                  fontWeight: FontWeight.w400,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -1676,7 +1696,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       child: Column(
@@ -1799,7 +1819,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         children: [
@@ -1838,7 +1858,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            UlvenikIcon(UlvenikIcons.add, color: AppColors.backgroundObsidian, size: 20),
+            UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite, size: 20),
             SizedBox(width: 8),
             Text(
               'Add Procedure',
@@ -1846,7 +1866,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                 fontFamily: 'Inter',
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppColors.backgroundObsidian,
+                color: AppColors.primaryTextOffWhite,
               ),
             ),
           ],
@@ -1875,7 +1895,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
             decoration: BoxDecoration(
               color: AppColors.cardsCarbon,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2091,7 +2111,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                             : AppColors.backgroundObsidian,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isSelected ? _forest : Colors.white.withValues(alpha: 0.06),
+                          color: isSelected ? _forest : AppColors.cardBorder,
                         ),
                       ),
                       child: Row(
@@ -2184,7 +2204,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                     decoration: BoxDecoration(
                       color: AppColors.backgroundObsidian,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                      border: Border.all(color: AppColors.cardBorder),
                     ),
                     child: Column(
                       children: [
@@ -2510,7 +2530,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                   decoration: BoxDecoration(
                                     color: AppColors.backgroundObsidian,
                                     borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                                    border: Border.all(color: AppColors.cardBorder),
                                   ),
                                   child: Text(
                                     _formatDate(selectedDate),
@@ -2712,11 +2732,11 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+        borderSide: BorderSide(color: AppColors.cardBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+        borderSide: BorderSide(color: AppColors.cardBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),

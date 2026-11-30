@@ -56,8 +56,7 @@ const _skills = [
     lastTrained: 'Last trained yesterday',
     recencyRank: 0,
     needsWork: true,
-    imageUrl:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuBcZbWYwcivMxBfJpfHnCDSuoKrmlOOuGxFfsUTB9l9QlFN5bVAkCDL90pj9_1D1aDaPWRygGnUG0vnm_uYGeEwaVGgRDEnGNmdfeLYwFPJKUK8rrqkJOGgB-7unRteyjmby3BkGj3B6IGTOvJW6zJDjn9zJ9XOXmVtCY-JL9c9GGtipQqzQqjZTNplPRg6jZ4kicsAdKWZZZqDu-Tq7IGzoA-AYqjrDYBK6ecNgcQUV4LPDI1dPcs',
+    imageUrl: 'assets/images/photo_viewer_1.jpg',
   ),
   _Skill(
     name: 'Heelwork',
@@ -67,8 +66,7 @@ const _skills = [
     lastTrained: 'Last trained 3 days ago',
     recencyRank: 1,
     mastered: true,
-    imageUrl:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuB_VLX90u6eEjBTH3Cb9DyRcVKogcUOqiMXhKrtwWsBTHVIfjvP5OyU1y95LLhrZ_py6xn94xdGWigNeeaU6nDaqpNRyqS4CbmOPtrv4CvBWoIXPh-snFhsAf_0s2IiWjDcKv2Mnqt60qJ2QPCeASIsaq9m_PyBA-ufI0x1T3YcEU3XsGYcHLI_x2rbhorE3jrinW_gRUlQYUhT2GYrMUMUs7oyCwCwYKwDbzjeYMVI24NSevFZBwk',
+    imageUrl: 'assets/images/photo_viewer_2.jpg',
   ),
   _Skill(
     name: 'Retrieve',
@@ -77,8 +75,7 @@ const _skills = [
     lastTrained: 'Last trained last week',
     recencyRank: 2,
     needsWork: true,
-    imageUrl:
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuDA6YM77IUQLPx1wfCK77ajVWSizNv_FtSAeIIqHkzEGnsdioD0-6xOLlNpZLiWQ-11UsTmw50blVtidc_oaZX-DcNOY_iv4UHA5k3ZkEUtssOfq2Wx4KcFhMPDoRCM9RPEKpKhniXx1hzLhWgO9pg7MKU1aJVDQWjk2jxBLqgBeSphlT7Zv2UDU12NsrJrqShtgrVepvuo3Na6OUnNpTp1a_eV2An5BhPAV48pa6ltjSlxLqT6oto',
+    imageUrl: 'assets/images/calendar_dog_thumb.jpg',
   ),
   _Skill(
     name: 'Send-away',
@@ -496,18 +493,23 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
               // Double tap the title to flip between populated and empty (testing)
-              GestureDetector(
-                onDoubleTap: () => setState(() {
-                  _dog = _hasData
-                      ? _Dog(_dog.name, _dog.breed, false)
-                      : _Dog(_dog.name, _dog.breed, true);
-                }),
-                child: Text('Skills & Exercises',
-                    style: TextStyle(
-                        color: AppColors.primaryTextOffWhite,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3)),
+              Expanded(
+                child: GestureDetector(
+                  onDoubleTap: () => setState(() {
+                    _dog = _hasData
+                        ? _Dog(_dog.name, _dog.breed, false)
+                        : _Dog(_dog.name, _dog.breed, true);
+                  }),
+                  child: Text('Skills & Exercises',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: AppColors.primaryTextOffWhite,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3)),
+                ),
               ),
               IconButton(
                 tooltip: 'Skill options',
@@ -804,8 +806,9 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
         borderRadius: BorderRadius.circular(7),
         child: s.imageUrl == null
             ? fallback
-            : Image.network(s.imageUrl!,
-                fit: BoxFit.cover, errorBuilder: (c, e, st) => fallback),
+            : s.imageUrl!.startsWith('assets/')
+                ? Image.asset(s.imageUrl!, fit: BoxFit.cover, errorBuilder: (c, e, st) => fallback)
+                : Image.network(s.imageUrl!, fit: BoxFit.cover, errorBuilder: (c, e, st) => fallback),
       ),
     );
   }

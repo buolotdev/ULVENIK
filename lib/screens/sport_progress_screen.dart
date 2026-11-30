@@ -9,7 +9,7 @@ import 'sport_items_screens.dart';
 import 'sport_session_screens.dart';
 
 Color get _green => AppColors.primaryForestGreen;
-const _charcoal = Color(0xFF2A2D2C);
+Color get _charcoal => AppColors.surfaceElevated;
 const _dayShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _dayLong = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const _monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -277,7 +277,9 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                         : null,
                   ),
                   alignment: Alignment.center,
-                  child: Text('$d', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 11.5)),
+                  child: Text('$d',
+                      style: TextStyle(
+                          color: on(d) > 0 ? AppColors.onForestGreen : AppColors.primaryTextOffWhite, fontSize: 11.5)),
                 ),
               ),
           ],

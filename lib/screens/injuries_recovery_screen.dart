@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
@@ -71,21 +72,21 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
       breed: 'German Shepherd',
       age: '4 yrs',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuCtaU2iGJ_VBCVyQdAKDQ8maadSfzmF1rpQhwCvvQgxuHJRwpLOfOgKoACu-xQoOjb_f3C2xrjS0uND3MCa4HjorEt6AnK-UlQCY4_ESs6hlMt-Ao1I-SjMasqTTzaIhPBvTYLjsGKdYz2MaolJEVqxmbuYX5o_0GIusJblMzsmTb_ycStx1-xgin0zl2HtTwOxdzrfZiLMp1_dL1mjX2zn_uYogJczGyOewllRUbjYEYKFU1Wn2kY',
+          'assets/images/photo_viewer_1.jpg',
     ),
     DogProfile(
       name: 'Koda',
       breed: 'Belgian Malinois',
       age: '3y 2m',
       avatarUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBr_VJmHZE56JGN_MKaqBxjql_dWzuwgd8_u7Cg5v9emxxzrLMd-q0uEzNPLRnTDRLSDSwlvg4a3B7iJHZ_psMLbCo7pBzYvh7LnaDIVWSm1xzp1ljVksHA-ede6cZVj-m6PZTvIBKrHdQgQE0ZCp5mGDk5Rgdd8sdlA3dqATiv6-qLDU87fDK7J5hc2qlShDZnoXO0eijdi2H5k4mtTE9vjlwdVZKXZATLtdF05mZoU8fFSi_XYig',
+          'assets/images/photo_viewer_2.jpg',
     ),
     DogProfile(
       name: 'Luna',
       breed: 'Border Collie',
       age: '2 yrs',
       avatarUrl:
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
     ),
   ];
 
@@ -301,7 +302,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Container(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.cardBorder,
           height: 1,
         ),
       ),
@@ -430,7 +431,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           children: [
@@ -475,7 +476,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -503,7 +504,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                 child: Center(
                   child: Container(
                     width: 1,
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.cardBorder,
                   ),
                 ),
               ),
@@ -516,7 +517,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                 child: Center(
                   child: Container(
                     height: 1,
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.cardBorder,
                   ),
                 ),
               ),
@@ -611,29 +612,35 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
         children: [
           UlvenikIcon.fromMaterial(icon, color: AppColors.secondaryTextStoneGrey, size: 22),
           const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                value,
-                style: TextStyle(
-                  color: AppColors.primaryTextOffWhite,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  height: 1.1,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    color: AppColors.primaryTextOffWhite,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    height: 1.1,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: TextStyle(
-                  color: AppColors.secondaryTextStoneGrey,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w400,
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: AppColors.secondaryTextStoneGrey,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -772,7 +779,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
           color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? const Color(0xFF95D3BB) : Colors.white.withValues(alpha: 0.08),
+            color: isSelected ? const Color(0xFF95D3BB) : AppColors.cardBorder,
           ),
         ),
         child: Text(
@@ -821,7 +828,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -905,7 +912,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
             Container(
               padding: const EdgeInsets.only(top: 10),
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+                border: Border(top: BorderSide(color: AppColors.cardBorder)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -940,7 +947,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
@@ -1014,7 +1021,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
       decoration: BoxDecoration(
         color: AppColors.cardsCarbon,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Center(
         child: Text(
@@ -1081,7 +1088,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
               decoration: BoxDecoration(
                 color: AppColors.cardsCarbon,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: AppColors.cardBorder),
               ),
               child: const UlvenikIcon(UlvenikIcons.health,
                 size: 36,
@@ -1209,7 +1216,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                         color: isSelected ? const Color(0xFF2F5D50).withValues(alpha: 0.25) : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF95D3BB) : Colors.white.withValues(alpha: 0.08),
+                          color: isSelected ? const Color(0xFF95D3BB) : AppColors.cardBorder,
                         ),
                       ),
                       child: Row(
@@ -1500,7 +1507,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                            borderSide: BorderSide(color: AppColors.cardBorder),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -1605,7 +1612,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                                 decoration: BoxDecoration(
                                   color: AppColors.backgroundObsidian,
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                                  border: Border.all(color: AppColors.cardBorder),
                                 ),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1803,7 +1810,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF2F5D50) : AppColors.backgroundObsidian,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: isSelected ? const Color(0xFF95D3BB) : Colors.white.withValues(alpha: 0.1)),
+          border: Border.all(color: isSelected ? const Color(0xFF95D3BB) : AppColors.cardBorder),
         ),
         child: Text(
           label,
@@ -1832,7 +1839,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
-        child: Image.network(
+        child: appImage(
           url,
           width: size,
           height: size,

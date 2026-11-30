@@ -202,7 +202,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                       onSelected: (v) => setSheet(() => v ? f.sources.add(s) : f.sources.remove(s)),
                       showCheckmark: false,
                       labelStyle: TextStyle(
-                          color: f.sources.contains(s) ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
+                          color: f.sources.contains(s) ? AppColors.onForestGreen : AppColors.secondaryTextStoneGrey,
                           fontSize: 13),
                       backgroundColor: AppColors.backgroundObsidian,
                       selectedColor: AppColors.primaryForestGreen,
@@ -221,7 +221,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                         onSelected: (v) => setSheet(() => f.collection = v ? 'p:${c.id}' : null),
                         showCheckmark: false,
                         labelStyle: TextStyle(
-                            color: f.collection == 'p:${c.id}' ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
+                            color: f.collection == 'p:${c.id}' ? AppColors.onForestGreen : AppColors.secondaryTextStoneGrey,
                             fontSize: 13),
                         backgroundColor: AppColors.backgroundObsidian,
                         selectedColor: AppColors.primaryForestGreen,
@@ -234,7 +234,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                         onSelected: (v) => setSheet(() => f.collection = v ? 'a:$a' : null),
                         showCheckmark: false,
                         labelStyle: TextStyle(
-                            color: f.collection == 'a:$a' ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
+                            color: f.collection == 'a:$a' ? AppColors.onForestGreen : AppColors.secondaryTextStoneGrey,
                             fontSize: 13),
                         backgroundColor: AppColors.backgroundObsidian,
                         selectedColor: AppColors.primaryForestGreen,
@@ -306,20 +306,20 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                     child: Icon(Icons.broken_image_outlined, color: AppColors.secondaryTextStoneGrey)));
       case MediaType.video:
         face = Stack(fit: StackFit.expand, children: [
-          const ColoredBox(color: Color(0xFF232625)),
+          ColoredBox(color: AppColors.surfaceElevated),
           Center(
             child: Container(
               width: 34,
               height: 34,
               decoration: const BoxDecoration(color: Colors.black45, shape: BoxShape.circle),
-              child: Icon(Icons.play_arrow, color: AppColors.secondaryTextStoneGrey, size: 22),
+              child: Icon(Icons.play_arrow, color: AppColors.onForestGreen, size: 22),
             ),
           ),
         ]);
       case MediaType.document:
         final ext = i.name.contains('.') ? i.name.split('.').last.toUpperCase() : 'FILE';
         face = ColoredBox(
-          color: const Color(0xFF1F2A26),
+          color: AppColors.surfaceElevated,
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(Icons.description_outlined, color: AppColors.secondarySage, size: 28),
             const SizedBox(height: 4),
@@ -488,8 +488,8 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-                title: const Text('Delete Collection', style: TextStyle(color: Color(0xFFFFB4AB))),
+                leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+                title: Text('Delete Collection', style: TextStyle(color: AppColors.destructiveText)),
                 subtitle: Text('The files in it are kept.',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                 onTap: () {
@@ -611,7 +611,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
               ),
               IconButton(
                 tooltip: 'Delete',
-                icon: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
+                icon: Icon(Icons.delete_outline, color: AppColors.destructiveText),
                 onPressed: () async {
                   final items = _selectedItems;
                   if (!await confirmDeleteMedia(context, items) || !mounted) return;

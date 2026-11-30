@@ -40,11 +40,11 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
   static const _forest = Color(0xFF2F5D50);
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
   static Color get _muted => AppColors.secondaryTextStoneGrey;
-  static const _errorRed = Color(0xFFFFB4AB);
+  static Color get _errorRed => AppColors.destructiveText;
 
   static final _hairlineBorder =
       Border.all(color: AppColors.cardBorder);
@@ -166,7 +166,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.unarchive_outlined, color: _mint, size: 24),
+            Icon(Icons.unarchive_outlined, color: _mint, size: 24),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -227,7 +227,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: _errorRed, size: 24),
+            Icon(Icons.warning_amber_rounded, color: _errorRed, size: 24),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -328,7 +328,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
           bottom: BorderSide(color: AppColors.cardBorder, width: 1),
         ),
         leading: IconButton(
-          icon: const UlvenikIcon(UlvenikIcons.back, color: _mint),
+          icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
           tooltip: 'Back',
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -336,7 +336,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
           onDoubleTap: () {
             setState(() => _isEmptyState = !_isEmptyState);
           },
-          child: const Text(
+          child: Text(
             'Archive',
             style: TextStyle(
               color: _mint,
@@ -419,7 +419,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                     ],
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'empty_all',
                   child: Row(
                     children: [
@@ -440,7 +440,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'settings',
                 child: Row(
                   children: [
@@ -576,24 +576,30 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.inventory_2_outlined, color: _mint, size: 16),
-                  SizedBox(width: 8),
-                  Text(
-                    'ARCHIVE RETENTION IMPACT',
-                    style: TextStyle(
-                      color: _stoneGrey,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.05,
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.inventory_2_outlined, color: _mint, size: 16),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'ARCHIVE RETENTION IMPACT',
+                        style: TextStyle(
+                          color: _stoneGrey,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.05,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '$totalCount items preserved',
-                style: const TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w600),
+                style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -707,35 +713,40 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: _offWhite,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: _carbon,
-                        borderRadius: BorderRadius.circular(9999),
-                        border: _hairlineBorder,
-                      ),
-                      child: Text(
-                        countLabel,
-                        style: TextStyle(
-                          color: _stoneGrey,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.05,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: _offWhite,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: _carbon,
+                          borderRadius: BorderRadius.circular(9999),
+                          border: _hairlineBorder,
+                        ),
+                        child: Text(
+                          countLabel,
+                          style: TextStyle(
+                            color: _stoneGrey,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.05,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 AnimatedRotation(
                   turns: isExpanded ? 0 : -0.25,
@@ -792,7 +803,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E2825),
+                  color: AppColors.surfaceElevated,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: _forest.withValues(alpha: 0.35),
@@ -859,28 +870,33 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TextButton(
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                onPressed: () => _confirmDeletePermanently(item),
-                child: const Text(
-                  'Delete Permanently',
-                  style: TextStyle(
-                    color: _errorRed,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+              Flexible(
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => _confirmDeletePermanently(item),
+                  child: Text(
+                    'Delete Permanently',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _errorRed,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _mint,
                   side: const BorderSide(color: _forest, width: 1),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -920,7 +936,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
             const SizedBox(height: 16),
             TextButton(
               onPressed: () => _searchController.clear(),
-              child: const Text('Clear Search', style: TextStyle(color: _mint)),
+              child: Text('Clear Search', style: TextStyle(color: _mint)),
             ),
           ],
         ),
@@ -944,14 +960,14 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
               width: 96,
               height: 96,
               decoration: BoxDecoration(
-                color: const Color(0xFF1E2825),
+                color: AppColors.surfaceElevated,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: _forest.withValues(alpha: 0.25),
                   width: 1,
                 ),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(Icons.archive_outlined,
                   color: _mint,
                   size: 40,

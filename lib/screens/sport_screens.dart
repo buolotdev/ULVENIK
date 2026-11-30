@@ -359,7 +359,11 @@ class ArchivedSportsScreen extends StatelessWidget {
                       SportCard(
                         dogName: dogName,
                         sport: s,
-                        onTap: () {},
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SportDetailScreen(dogName: dogName, sportId: s.id),
+                          ),
+                        ),
                         trailing: TextButton(
                           onPressed: () {
                             store.setSportArchived(dogName, s.id, false);
@@ -586,8 +590,8 @@ class SportDetailScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        leading: const Icon(Icons.delete_outline, color: Color(0xFFFFB4AB)),
-                        title: const Text('Delete Sport', style: TextStyle(color: Color(0xFFFFB4AB))),
+                        leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
+                        title: Text('Delete Sport', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () {
                           Navigator.pop(ctx);
                           _delete(context, s);

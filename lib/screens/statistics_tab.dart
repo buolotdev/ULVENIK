@@ -53,8 +53,8 @@ class _StatisticsTabState extends State<StatisticsTab> {
   static const _dayLong = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   static Color get _green => AppColors.primaryForestGreen;
-  static const _mint = Color(0xFF95D3BB);
-  static const _charcoal = Color(0xFF2A2D2C); // zero: no green tint
+  static Color get _mint => AppColors.accentMint;
+  static Color get _charcoal => AppColors.surfaceElevated; // zero: no green tint
 
   String _category = 'Overview';
   String _period = 'This Year';
@@ -233,7 +233,8 @@ class _StatisticsTabState extends State<StatisticsTab> {
   Widget build(BuildContext context) {
     if (!widget.hasData) return _buildEmptyState();
     final sessions = _inPeriod;
-    return Column(
+    final hasScrollableAncestor = Scrollable.maybeOf(context) != null;
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildFilters(),
@@ -267,6 +268,13 @@ class _StatisticsTabState extends State<StatisticsTab> {
         const SizedBox(height: 40),
       ],
     );
+
+    return Material(
+      type: MaterialType.transparency,
+      child: hasScrollableAncestor
+          ? content
+          : SingleChildScrollView(child: content),
+    );
   }
 
   Widget _card(Widget child) => Container(
@@ -299,7 +307,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: Column(children: [
-        const UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 32),
+        UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 32),
         const SizedBox(height: 16),
         Text('No Statistics Yet',
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 20, fontWeight: FontWeight.w600)),
@@ -384,14 +392,14 @@ class _StatisticsTabState extends State<StatisticsTab> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF323533) : Colors.transparent,
+            color: selected ? AppColors.surfaceElevated : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(label,
               style: TextStyle(
                 color: selected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
                 fontSize: 13.5,
-                fontWeight: FontWeight.w500,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               )),
         ),
       ),
@@ -500,7 +508,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
       _title('Training Activity', sub: sub),
       Text(
         sel == null ? 'Tap a point for details' : '${buckets[sel].fullLabel} · ${values[sel]} ${_noun(values[sel])}',
-        style: const TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
+        style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
       ),
       const SizedBox(height: 12),
       SizedBox(
@@ -681,7 +689,9 @@ class _StatisticsTabState extends State<StatisticsTab> {
                         ),
                         child: Text('$dayNum',
                             style: TextStyle(
-                              color: future ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
+                              color: n >= 2
+                                  ? AppColors.onForestGreen
+                                  : (future ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite),
                               fontSize: 12.5,
                               fontWeight: FontWeight.w500,
                             )),
@@ -697,7 +707,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
         selected == null
             ? 'Tap a day for details'
             : '${selected.day} ${_monthLong[selected.month - 1]} ${selected.year} · ${countOn(selected)} ${_noun(countOn(selected))}',
-        style: const TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
+        style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
       ),
       const SizedBox(height: 12),
       Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 8, children: [
@@ -731,7 +741,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
         'Training Patterns',
         trailing: Text(
           bestIdx < 0 ? 'Most Active: —' : 'Most Active: ${_dayLong[bestIdx]}',
-          style: const TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
+          style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
         ),
       ),
       SizedBox(
@@ -760,7 +770,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
                         child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 6),
                           decoration: BoxDecoration(
-                            color: i == bestIdx || i == sel ? _green : const Color(0xFF323533),
+                            color: i == bestIdx || i == sel ? _green : AppColors.surfaceElevated,
                             borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
                             border: i == sel ? Border.all(color: _mint.withValues(alpha: 0.6)) : null,
                           ),
@@ -783,7 +793,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
       const SizedBox(height: 10),
       Text(
         sel == null ? 'Tap a bar for details' : '${_dayLong[sel]} · ${counts[sel]} ${_noun(counts[sel])}',
-        style: const TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
+        style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
       ),
     ]));
   }
@@ -822,7 +832,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
                 child: LinearProgressIndicator(
                   value: e.value / top,
                   minHeight: 8,
-                  backgroundColor: const Color(0xFF323533),
+                  backgroundColor: AppColors.surfaceElevated,
                   color: _green,
                 ),
               ),

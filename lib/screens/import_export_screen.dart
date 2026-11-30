@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 
 import 'package:fl_chart/fl_chart.dart';
@@ -123,7 +124,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
       avatarUrl:
 
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBGBP9T7_zkQu4k6vjCWLlcLpsDOKbkLf_6cXfmfc0oC7Q9Bxd9eZBYBkTM1aIpMNDTEa_-OHUFIlAe38MA9L62SSqcM6leUbS_R6FjRoUR2e7wBuUhHww7BxVAOD1f2lC9pNncGhmXnYJJIJdokEq4cnXV8WhqC7FpGdo013na4wJia4v5hkhNgExBw4WhuVE9fQZ9eTtiEkxFCRPWM2IHulYOTivHUFMIqNBA8clF2kUgsm8rSeM',
+          'assets/images/photo_viewer_1.jpg',
 
       hasBackup: true,
 
@@ -139,7 +140,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
       avatarUrl:
 
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDA43LSpqLueVgbV65C1BaUj8KmxU2uKYKkeOe869GPR6xGf7rZKXYqunE1wBNA3oSCOAA6IO77wsbLpg7BoDxBt6fbKNFh7r3Rn3RouJQxRp8-Hq_3F4IODz3kTbyfHFv6A--BsaKYHIF3RBVJYYuof7iNi_Hdc1xgK3cictN40i8cC7BjM-6V0mkqZI8G1GrUnzmduUQqWjvoRs4b0QiEbgtMpLPEF96BWQuexFVl7uRcedhssAc',
+          'assets/images/photo_viewer_2.jpg',
 
       hasBackup: true,
 
@@ -155,7 +156,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
       avatarUrl:
 
-          'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_1.jpg',
 
       hasBackup: false,
 
@@ -171,7 +172,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
       avatarUrl:
 
-          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80',
+          'assets/images/photo_viewer_2.jpg',
 
       hasBackup: true,
 
@@ -439,7 +440,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                       border: Border.all(
 
-                        color: isSelected ? _mint : Colors.white.withValues(alpha: 0.08),
+                        color: isSelected ? _mint : AppColors.cardBorder,
 
                       ),
 
@@ -457,7 +458,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                           backgroundColor: _surfaceHigh,
 
-                          backgroundImage: NetworkImage(dog.avatarUrl),
+                          backgroundImage: appImageProvider(dog.avatarUrl),
 
                         ),
 
@@ -743,7 +744,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
           borderRadius: BorderRadius.circular(12),
 
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
 
         ),
 
@@ -1077,7 +1078,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   borderRadius: BorderRadius.circular(10),
 
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(color: AppColors.cardBorder),
 
                 ),
 
@@ -1471,7 +1472,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
         borderRadius: BorderRadius.circular(12),
 
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
 
       ),
 
@@ -1843,7 +1844,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
         child: Container(
 
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.cardBorder,
 
           height: 1,
 
@@ -1873,7 +1874,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
           borderRadius: BorderRadius.circular(12),
 
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.cardBorder),
 
         ),
 
@@ -1899,11 +1900,11 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                     shape: BoxShape.circle,
 
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: AppColors.cardBorder),
 
                     image: DecorationImage(
 
-                      image: NetworkImage(_dog.avatarUrl),
+                      image: appImageProvider(_dog.avatarUrl),
 
                       fit: BoxFit.cover,
 
@@ -2279,7 +2280,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
         borderRadius: BorderRadius.circular(12),
 
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
 
       ),
 
@@ -2301,7 +2302,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               borderRadius: BorderRadius.circular(8),
 
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
 
             ),
 
@@ -2457,7 +2458,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
         borderRadius: BorderRadius.circular(12),
 
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
 
       ),
 
@@ -2679,7 +2680,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                       getDrawingHorizontalLine: (_) => FlLine(
 
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: AppColors.cardBorder,
 
                         strokeWidth: 1,
 
@@ -2865,7 +2866,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
         borderRadius: BorderRadius.circular(12),
 
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: AppColors.cardBorder),
 
       ),
 
@@ -2891,7 +2892,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
           ),
 
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
 
 
 
@@ -2913,7 +2914,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
           ),
 
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          Divider(height: 1, color: AppColors.cardBorder),
 
 
 
@@ -2962,43 +2963,31 @@ class _ImportExportScreenState extends State<ImportExportScreen>
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
 
       child: Row(
-
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
         children: [
-
-          Row(
-
-            children: [
-
-              UlvenikIcon.fromMaterial(icon, color: AppColors.secondaryTextStoneGrey, size: 18),
-
-              const SizedBox(width: 10),
-
-              Text(
-
-                label,
-
-                style: TextStyle(
-
-                  color: AppColors.secondaryTextStoneGrey,
-
-                  fontSize: 13,
-
-                  fontWeight: FontWeight.w500,
-
+          Expanded(
+            child: Row(
+              children: [
+                UlvenikIcon.fromMaterial(icon, color: AppColors.secondaryTextStoneGrey, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: AppColors.secondaryTextStoneGrey,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-
-              ),
-
-            ],
-
+              ],
+            ),
           ),
-
+          const SizedBox(width: 8),
           valueWidget,
-
         ],
-
       ),
 
     );
@@ -3059,7 +3048,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                       borderRadius: BorderRadius.circular(10),
 
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                      border: Border.all(color: AppColors.cardBorder),
 
                     ),
 
@@ -3117,7 +3106,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                     borderRadius: BorderRadius.circular(10),
 
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: AppColors.cardBorder),
 
                   ),
 
@@ -3167,7 +3156,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                           borderRadius: BorderRadius.circular(6),
 
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                          border: Border.all(color: AppColors.cardBorder),
 
                         ),
 
@@ -3219,7 +3208,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             borderRadius: BorderRadius.circular(12),
 
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
 
           ),
 
@@ -3229,11 +3218,11 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               _buildCompactRow('Last Backup', 'Never'),
 
-              Divider(height: 16, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 16, color: AppColors.cardBorder),
 
               _buildCompactRow('Size', '—'),
 
-              Divider(height: 16, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 16, color: AppColors.cardBorder),
 
               Row(
 
@@ -3289,7 +3278,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               color: _carbon,
 
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.cardBorder),
 
             ),
 
@@ -3477,7 +3466,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             borderRadius: BorderRadius.circular(12),
 
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColors.cardBorder),
 
           ),
 
@@ -3497,7 +3486,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               ),
 
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 1, color: AppColors.cardBorder),
 
               _buildExportOptionTile(
 
@@ -3511,7 +3500,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               ),
 
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 1, color: AppColors.cardBorder),
 
               _buildExportOptionTile(
 
@@ -3525,7 +3514,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               ),
 
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 1, color: AppColors.cardBorder),
 
               _buildExportOptionTile(
 
@@ -3539,7 +3528,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               ),
 
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 1, color: AppColors.cardBorder),
 
               _buildExportOptionTile(
 
@@ -3553,7 +3542,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               ),
 
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 1, color: AppColors.cardBorder),
 
               _buildExportOptionTile(
 
@@ -3567,7 +3556,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               ),
 
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 1, color: AppColors.cardBorder),
 
               _buildExportOptionTile(
 
@@ -3581,7 +3570,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               ),
 
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 1, color: AppColors.cardBorder),
 
               _buildExportOptionTile(
 
@@ -3595,7 +3584,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               ),
 
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 1, color: AppColors.cardBorder),
 
               _buildExportOptionTile(
 
@@ -3609,7 +3598,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               ),
 
-              Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+              Divider(height: 1, color: AppColors.cardBorder),
 
               _buildExportOptionTile(
 
@@ -3947,7 +3936,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
         border: Border(
 
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          top: BorderSide(color: AppColors.cardBorder),
 
         ),
 

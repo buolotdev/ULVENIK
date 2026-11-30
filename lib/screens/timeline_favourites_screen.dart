@@ -15,14 +15,14 @@ import 'my_dogs_screen.dart';
 import 'training_screen.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
-const Color _obsidian = Color(0xFF121212);
-const Color _carbon = Color(0xFF1C1C1C);
-const Color _cardBorder = Color(0x14FFFFFF);
+Color get _obsidian => AppColors.backgroundObsidian;
+Color get _carbon => AppColors.cardsCarbon;
+Color get _cardBorder => AppColors.cardBorder;
 const Color _forest = Color(0xFF2F5D50);
-const Color _mint = Color(0xFFAAE9D0);
-const Color _sage = Color(0xFF7A8F7A);
-const Color _offWhite = Color(0xFFF5F6F2);
-const Color _stoneGrey = Color(0xFFA7B0AB);
+Color get _mint => AppColors.accentMint;
+Color get _sage => AppColors.secondarySage;
+Color get _offWhite => AppColors.primaryTextOffWhite;
+Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
 const Color _favouriteGold = Color(0xFFB8920A);
 
 // Category Colors
@@ -264,7 +264,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'SORT FAVOURITES',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -334,7 +334,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'FILTER BY CATEGORY',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -369,7 +369,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text(
+                  child: Text(
                     'Apply Filters',
                     style: TextStyle(
                       color: _offWhite,
@@ -396,7 +396,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? _forest : const Color(0xFF242A2E),
+          color: isSelected ? _forest : AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected ? _mint : _cardBorder,
@@ -451,7 +451,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
       elevation: 0,
       centerTitle: true,
       leading: IconButton(
-        icon: const UlvenikIcon(UlvenikIcons.back, color: _offWhite),
+        icon: UlvenikIcon(UlvenikIcons.back, color: _offWhite),
         onPressed: () {
           if (Navigator.canPop(context)) {
             Navigator.pop(context);
@@ -463,7 +463,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           }
         },
       ),
-      title: const Text(
+      title: Text(
         'FAVOURITES',
         style: TextStyle(
           color: _offWhite,
@@ -491,11 +491,11 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           },
         ),
         PopupMenuButton<String>(
-          icon: const UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey),
+          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey),
           color: _carbon,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: Color(0xFF272B29)),
+            side: BorderSide(color: AppColors.cardBorder),
           ),
           onSelected: (val) {
             if (val == 'toggle') {
@@ -559,7 +559,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   const SizedBox(width: 10),
                   Text(
                     _isEmptyState ? 'Switch to Populated' : 'Switch to Empty State',
-                    style: const TextStyle(color: _offWhite, fontSize: 13),
+                    style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
                 ],
               ),
@@ -576,12 +576,12 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   const SizedBox(width: 10),
                   Text(
                     _hasSportPack ? 'Disable Sport Pack' : 'Enable Sport Pack',
-                    style: const TextStyle(color: _offWhite, fontSize: 13),
+                    style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'restore',
               child: Row(
                 children: [
@@ -593,7 +593,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               ),
             ),
             const PopupMenuDivider(height: 1),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'archive',
               child: Row(
                 children: [
@@ -604,7 +604,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'settings',
               child: Row(
                 children: [
@@ -615,7 +615,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'insights',
               child: Row(
                 children: [
@@ -626,7 +626,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'stats',
               child: Row(
                 children: [
@@ -637,7 +637,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'export',
               child: Row(
                 children: [
@@ -648,7 +648,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'dashboard',
               child: Row(
                 children: [
@@ -680,7 +680,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 color: _carbon,
                 border: Border.all(color: _cardBorder),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(Icons.favorite_border,
                   size: 44,
                   color: _stoneGrey,
@@ -688,7 +688,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               ),
             ),
             const SizedBox(height: 28),
-            const Text(
+            Text(
               'No Favourite Events',
               style: TextStyle(
                 color: _offWhite,
@@ -698,7 +698,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Favourite important Timeline events to find them quickly. Tap the heart icon on any event to save it here.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -730,7 +730,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                     );
                   }
                 },
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
@@ -751,7 +751,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
             const SizedBox(height: 16),
             TextButton(
               onPressed: _restoreAllFavourites,
-              child: const Text(
+              child: Text(
                 'Load Demo Favourites',
                 style: TextStyle(
                   color: _mint,
@@ -816,25 +816,25 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
       ),
       child: TextField(
         controller: _searchController,
-        style: const TextStyle(color: _offWhite, fontSize: 14),
+        style: TextStyle(color: _offWhite, fontSize: 14),
         onChanged: (val) {
           setState(() => _searchQuery = val);
         },
         decoration: InputDecoration(
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          prefixIcon: const UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 20),
+          prefixIcon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 20),
           hintText: 'Search favourites...',
-          hintStyle: const TextStyle(color: _stoneGrey, fontSize: 14),
+          hintStyle: TextStyle(color: _stoneGrey, fontSize: 14),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.close, color: _stoneGrey, size: 18),
+                  icon: Icon(Icons.close, color: _stoneGrey, size: 18),
                   onPressed: () {
                     _searchController.clear();
                     setState(() => _searchQuery = '');
                   },
                 )
-              : const Icon(Icons.mic_none, color: _stoneGrey, size: 20),
+              : Icon(Icons.mic_none, color: _stoneGrey, size: 20),
         ),
       ),
     );
@@ -863,7 +863,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   children: [
                     Text(
                       '$activeCount',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _offWhite,
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -871,7 +871,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'FAVOURITE\nEVENTS',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -885,10 +885,10 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   ],
                 ),
               ),
-              Container(width: 1, height: 38, color: const Color(0x1AFFFFFF)),
+              Container(width: 1, height: 38, color: AppColors.cardBorder),
 
               // Col 2: Latest
-              const Expanded(
+              Expanded(
                 child: Column(
                   children: [
                     Text(
@@ -913,10 +913,10 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   ],
                 ),
               ),
-              Container(width: 1, height: 38, color: const Color(0x1AFFFFFF)),
+              Container(width: 1, height: 38, color: AppColors.cardBorder),
 
               // Col 3: Oldest
-              const Expanded(
+              Expanded(
                 child: Column(
                   children: [
                     Text(
@@ -944,14 +944,14 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(color: Color(0x14FFFFFF), height: 1),
+          Divider(color: AppColors.cardBorder, height: 1),
           const SizedBox(height: 12),
 
           // Bottom Row: ACROSS label and category color indicator dots
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'ACROSS',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1016,7 +1016,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFF242A2E),
+              color: AppColors.surfaceElevated,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: _cardBorder),
             ),
@@ -1034,7 +1034,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 const SizedBox(width: 6),
                 Text(
                   _selectedCategoryFilter!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _offWhite,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -1043,7 +1043,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 const SizedBox(width: 4),
                 GestureDetector(
                   onTap: () => setState(() => _selectedCategoryFilter = null),
-                  child: const Icon(Icons.close, color: _stoneGrey, size: 14),
+                  child: Icon(Icons.close, color: _stoneGrey, size: 14),
                 ),
               ],
             ),
@@ -1053,11 +1053,11 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFF242A2E),
+              color: AppColors.surfaceElevated,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: _cardBorder),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.filter_list, color: _mint, size: 13),
@@ -1081,7 +1081,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 _searchQuery = '';
               });
             },
-            child: const Text(
+            child: Text(
               'Clear All',
               style: TextStyle(
                 color: _sage,
@@ -1115,23 +1115,28 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
-          'FAVOURITE EVENTS',
-          style: TextStyle(
-            color: _stoneGrey,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            fontFamily: 'Inter',
+        Expanded(
+          child: Text(
+            'FAVOURITE EVENTS',
+            style: TextStyle(
+              color: _stoneGrey,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              fontFamily: 'Inter',
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: _showSortModal,
           child: Row(
             children: [
               Text(
                 '$count Events · $_sortOrder',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _mint,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -1139,7 +1144,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ),
               ),
               const SizedBox(width: 4),
-              const UlvenikIcon(UlvenikIcons.sort, color: _mint, size: 16),
+              UlvenikIcon(UlvenikIcons.sort, color: _mint, size: 16),
             ],
           ),
         ),
@@ -1153,16 +1158,16 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
       child: Center(
         child: Column(
           children: [
-            const Icon(Icons.search_off, size: 48, color: _stoneGrey),
+            Icon(Icons.search_off, size: 48, color: _stoneGrey),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'No matches found',
               style: TextStyle(color: _offWhite, fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
             Text(
               'No favourites match "$_searchQuery"',
-              style: const TextStyle(color: _stoneGrey, fontSize: 13),
+              style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
             const SizedBox(height: 16),
             TextButton(
@@ -1173,7 +1178,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   _selectedCategoryFilter = null;
                 });
               },
-              child: const Text('Reset Search & Filters', style: TextStyle(color: _mint)),
+              child: Text('Reset Search & Filters', style: TextStyle(color: _mint)),
             ),
           ],
         ),
@@ -1230,7 +1235,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                         const SizedBox(width: 8),
                         Text(
                           item.category,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _stoneGrey,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -1254,7 +1259,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 // Event Title
                 Text(
                   item.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _offWhite,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -1267,7 +1272,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 // Event Date
                 Text(
                   item.date,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _stoneGrey,
                     fontSize: 13,
                     fontFamily: 'Inter',
@@ -1276,53 +1281,53 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 const SizedBox(height: 12),
 
                 // Bottom Metadata Row with hairline divider
-                const Divider(color: Color(0x14FFFFFF), height: 1),
+                Divider(color: AppColors.cardBorder, height: 1),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     // Media badges
                     if (item.photoCount > 0) ...[
-                      const Icon(Icons.camera_alt_outlined, color: _stoneGrey, size: 15),
+                      Icon(Icons.camera_alt_outlined, color: _stoneGrey, size: 15),
                       const SizedBox(width: 4),
                       Text(
                         '${item.photoCount}',
-                        style: const TextStyle(color: _stoneGrey, fontSize: 12),
+                        style: TextStyle(color: _stoneGrey, fontSize: 12),
                       ),
                       const SizedBox(width: 14),
                     ],
                     if (item.videoCount > 0) ...[
-                      const Icon(Icons.videocam_outlined, color: _stoneGrey, size: 16),
+                      Icon(Icons.videocam_outlined, color: _stoneGrey, size: 16),
                       const SizedBox(width: 4),
                       Text(
                         '${item.videoCount}',
-                        style: const TextStyle(color: _stoneGrey, fontSize: 12),
+                        style: TextStyle(color: _stoneGrey, fontSize: 12),
                       ),
                       const SizedBox(width: 14),
                     ],
                     if (item.trophyCount != null) ...[
-                      const Icon(Icons.emoji_events_outlined, color: _stoneGrey, size: 15),
+                      Icon(Icons.emoji_events_outlined, color: _stoneGrey, size: 15),
                       const SizedBox(width: 4),
                       Text(
                         '${item.trophyCount}',
-                        style: const TextStyle(color: _stoneGrey, fontSize: 12),
+                        style: TextStyle(color: _stoneGrey, fontSize: 12),
                       ),
                       const SizedBox(width: 14),
                     ],
                     if (item.hasLink) ...[
-                      const Icon(Icons.link, color: _stoneGrey, size: 16),
+                      Icon(Icons.link, color: _stoneGrey, size: 16),
                       const SizedBox(width: 14),
                     ],
                     if (item.hasDocument) ...[
-                      const UlvenikIcon(UlvenikIcons.training, color: _stoneGrey, size: 15),
+                      UlvenikIcon(UlvenikIcons.training, color: _stoneGrey, size: 15),
                       const SizedBox(width: 14),
                     ],
                     if (item.hasLocation) ...[
-                      const Icon(Icons.location_on_outlined, color: _stoneGrey, size: 15),
+                      Icon(Icons.location_on_outlined, color: _stoneGrey, size: 15),
                       const SizedBox(width: 14),
                     ],
 
                     const Spacer(),
-                    const UlvenikIcon(UlvenikIcons.details, color: _stoneGrey, size: 18),
+                    UlvenikIcon(UlvenikIcons.details, color: _stoneGrey, size: 18),
                   ],
                 ),
               ],
@@ -1335,9 +1340,9 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
 
   Widget _buildStickySortFilterBar() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: _obsidian,
-        border: Border(top: BorderSide(color: Color(0x1AFFFFFF), width: 1)),
+        border: Border(top: BorderSide(color: AppColors.cardBorder, width: 1)),
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -1345,7 +1350,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           Expanded(
             child: InkWell(
               onTap: _showSortModal,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1366,11 +1371,11 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               ),
             ),
           ),
-          Container(width: 1, height: 20, color: const Color(0x26FFFFFF)),
+          Container(width: 1, height: 20, color: AppColors.cardBorder),
           Expanded(
             child: InkWell(
               onTap: _showFilterSheet,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1398,10 +1403,10 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
 
   Widget _buildBottomNav() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: _obsidian,
         border: Border(
-          top: BorderSide(color: Color(0x14FFFFFF), width: 1),
+          top: BorderSide(color: AppColors.cardBorder, width: 1),
         ),
       ),
       child: SafeArea(

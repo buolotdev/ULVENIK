@@ -159,8 +159,8 @@ class _HealthScreenState extends State<HealthScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0xFF95d3bb)),
                 image: const DecorationImage(
-                  image: NetworkImage(
-                    'https://images.unsplash.com/photo-1601633512349-2e1d09e51f89?q=80&w=2070&auto=format&fit=crop',
+                  image: AssetImage(
+                    'assets/images/photo_viewer_1.jpg',
                   ),
                   fit: BoxFit.cover,
                 ),
@@ -252,13 +252,17 @@ class _HealthScreenState extends State<HealthScreen> {
             children: [
               UlvenikIcon.fromMaterial(icon, size: 18, color: const Color(0xFF95d3bb)),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: Color(0xFF95d3bb),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: Color(0xFF95d3bb),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -413,7 +417,7 @@ class _HealthScreenState extends State<HealthScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: AppColors.cardsCarbon,
           border: Border.all(color: AppColors.cardBorder),
@@ -424,10 +428,12 @@ class _HealthScreenState extends State<HealthScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             UlvenikIcon.fromMaterial(icon, color: const Color(0xFF95d3bb), size: 20),
-            const Spacer(),
+            const SizedBox(height: 8),
             Text(
               label,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

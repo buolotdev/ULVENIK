@@ -45,12 +45,12 @@ class NotificationsPageScreen extends StatefulWidget {
 }
 
 class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
-  static const Color _mint = Color(0xFF95D3BB);
-  static const Color _mintBright = Color(0xFFB1F0D6);
-  static const Color _sageText = Color(0xFFB6CCB5);
+  static Color get _mint => AppColors.accentMint;
+  static Color get _mintBright => AppColors.accentMint;
+  static Color get _sageText => AppColors.secondarySage;
   static const Color _unreadDotGreen = Color(0xFF479878);
-  static const Color _overdueCrimson = Color(0xFF9E4747);
-  static const Color _iconCircleBg = Color(0xFF23282B);
+  static Color get _overdueCrimson => AppColors.destructiveText;
+  static Color get _iconCircleBg => AppColors.surfaceElevated;
 
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -341,7 +341,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                             const SizedBox(height: 8),
                             Text(
                               item.dogContext,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Inter',
                                 color: _mint,
                                 fontSize: 12.5,
@@ -434,7 +434,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                               ),
                               label: Text(
                                 item.isArchived ? 'Restore' : 'Dismiss',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Inter',
                                   color: _overdueCrimson,
                                   fontSize: 13,
@@ -647,7 +647,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                             todayItems.length == 1
                                 ? '1 Event'
                                 : '${todayItems.length} Events',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Inter',
                               color: _sageText,
                               fontSize: 12,
@@ -845,14 +845,14 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.done_all_rounded,
+                Icon(Icons.done_all_rounded,
                   color: _mintBright,
                   size: 16,
                 ),
                 const SizedBox(width: 7),
                 Text(
                   _unreadCount == 0 ? 'All Read' : 'Mark All Read',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Inter',
                     color: _mintBright,
                     fontSize: 13,
@@ -990,7 +990,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
             const SizedBox(width: 8),
             Text(
               item.isUnread ? 'Mark Read' : 'Mark Unread',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Inter',
                 color: _mint,
                 fontSize: 13,
@@ -1068,7 +1068,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                     color: _iconCircleBg,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: AppColors.cardBorder,
                     ),
                   ),
                   child: UlvenikIcon.fromMaterial(
@@ -1174,7 +1174,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                 _searchQuery = '';
               });
             },
-            child: const Text(
+            child: Text(
               'Reset filters',
               style: TextStyle(
                 fontFamily: 'Inter',

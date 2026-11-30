@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../widgets/app_image.dart';
 import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -95,25 +96,25 @@ class _TimelineSmartCollectionsScreenState
 
   // Curated Nordic / Canine Sport Photography matching the Figma cards
   static const String _imgMistyAgility =
-      'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=600&auto=format&fit=crop';
+      'assets/images/photo_viewer_1.jpg';
   static const String _imgMeadowTrail =
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=600&auto=format&fit=crop';
+      'assets/images/photo_viewer_2.jpg';
   static const String _imgHighlandRiver =
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=600&auto=format&fit=crop';
+      'assets/images/calendar_dog_thumb.jpg';
   static const String _imgPineForest =
-      'https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=600&auto=format&fit=crop';
+      'assets/images/calendar_hero_banner.jpg';
   static const String _imgTrainingHandler =
-      'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?q=80&w=600&auto=format&fit=crop';
+      'assets/images/handler_profile_photo.jpg';
   static const String _imgRockyRidgeDog =
-      'https://images.unsplash.com/photo-1534361960057-19889db9621e?q=80&w=600&auto=format&fit=crop';
+      'assets/images/video_viewer_thumb.jpg';
   static const String _imgAlpineSummit =
-      'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=600&auto=format&fit=crop';
+      'assets/images/photo_viewer_1.jpg';
   static const String _imgForestStream =
-      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=600&auto=format&fit=crop';
+      'assets/images/photo_viewer_2.jpg';
   static const String _imgVetSuite =
-      'https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?q=80&w=600&auto=format&fit=crop';
+      'assets/images/calendar_dog_thumb.jpg';
   static const String _imgVetExam =
-      'https://images.unsplash.com/photo-1576201836106-db1758fd1c97?q=80&w=600&auto=format&fit=crop';
+      'assets/images/calendar_hero_banner.jpg';
 
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -1206,7 +1207,7 @@ class _TimelineSmartCollectionsScreenState
                           color: _obsidian.withValues(alpha: 0.82),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.08)),
+                              color: AppColors.cardBorder),
                         ),
                         child: Text(
                           item.badgeLabel,
@@ -1286,7 +1287,7 @@ class _TimelineSmartCollectionsScreenState
   }
 
   Widget _buildImgThumb(String url) {
-    return Image.network(
+    return appImage(
       url,
       fit: BoxFit.cover,
       errorBuilder: (_, _, _) => Container(
@@ -1396,28 +1397,32 @@ class _TimelineSmartCollectionsScreenState
                         crossAxisAlignment: CrossAxisAlignment.baseline,
                         textBaseline: TextBaseline.alphabetic,
                         children: [
-                          RichText(
-                            text: TextSpan(
-                              style: const TextStyle(fontFamily: 'Inter'),
-                              children: [
-                                TextSpan(
-                                  text: '${item.eventCount}',
-                                  style: TextStyle(
-                                    color: _offWhite,
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
+                          Expanded(
+                            child: RichText(
+                              overflow: TextOverflow.ellipsis,
+                              text: TextSpan(
+                                style: const TextStyle(fontFamily: 'Inter'),
+                                children: [
+                                  TextSpan(
+                                    text: '${item.eventCount}',
+                                    style: TextStyle(
+                                      color: _offWhite,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
-                                ),
-                                TextSpan(
-                                  text: ' events logged',
-                                  style: TextStyle(
-                                    color: _stoneGrey,
-                                    fontSize: 11,
+                                  TextSpan(
+                                    text: ' events logged',
+                                    style: TextStyle(
+                                      color: _stoneGrey,
+                                      fontSize: 11,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
                             item.updatedLabel,
                             style: TextStyle(
@@ -1638,16 +1643,20 @@ class _TimelineSmartCollectionsScreenState
               ],
             ),
           ),
-          GestureDetector(
-            onTap: _showCreateRuleCollectionSheet,
-            child: Text(
-              '|   INDEX: SPORT v4.2   |',
-              style: TextStyle(
-                color: _stoneGrey.withValues(alpha: 0.6),
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.7,
-                fontFamily: 'Inter',
+          Flexible(
+            child: GestureDetector(
+              onTap: _showCreateRuleCollectionSheet,
+              child: Text(
+                '|   INDEX: SPORT v4.2   |',
+                style: TextStyle(
+                  color: _stoneGrey.withValues(alpha: 0.6),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.7,
+                  fontFamily: 'Inter',
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),

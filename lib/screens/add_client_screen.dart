@@ -40,6 +40,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
   final TextEditingController _inviteMsgCtrl = TextEditingController();
   final TextEditingController _initialDogNameCtrl = TextEditingController();
   final TextEditingController _initialDogBreedCtrl = TextEditingController();
+  final TextEditingController _initialDogAgeCtrl = TextEditingController();
 
   bool _addressExpanded = true;
   String _selectedCountry = 'Norway';
@@ -106,6 +107,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
     _inviteMsgCtrl.dispose();
     _initialDogNameCtrl.dispose();
     _initialDogBreedCtrl.dispose();
+    _initialDogAgeCtrl.dispose();
     super.dispose();
   }
 
@@ -129,7 +131,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -209,13 +211,20 @@ class _AddClientScreenState extends State<AddClientScreen> {
         ? 'Working Retriever'
         : _initialDogBreedCtrl.text.trim();
 
+    final enteredDogAge = _initialDogAgeCtrl.text.trim();
+    final dogAge = enteredDogAge.isEmpty
+        ? '2 Yrs'
+        : (RegExp(r'^\d+$').hasMatch(enteredDogAge)
+            ? '$enteredDogAge Yrs'
+            : enteredDogAge);
+
     final dogs = _addDogNow
         ? [
             TrainerClientDog(
               id: 'dog_${DateTime.now().millisecondsSinceEpoch}',
               name: dogName,
               breed: dogBreed,
-              ageLabel: '1 Yr',
+              ageLabel: dogAge,
             ),
           ]
         : <TrainerClientDog>[];
@@ -687,7 +696,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
               ),
               enabledBorder: UnderlineInputBorder(
                 borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.14),
+                  color: _border,
                 ),
               ),
               focusedBorder: UnderlineInputBorder(
@@ -709,7 +718,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF151C20),
+              color: _alpineBlue.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: _alpineBlue.withValues(alpha: 0.25)),
             ),
@@ -765,7 +774,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                   decoration: BoxDecoration(
                     color: selected
                         ? _forest.withValues(alpha: 0.18)
-                        : const Color(0xFF23282B),
+                        : AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
                       color: selected ? _forest : _border,
@@ -1017,7 +1026,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
               ),
               enabledBorder: UnderlineInputBorder(
                 borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.14),
+                  color: _border,
                 ),
               ),
               focusedBorder: UnderlineInputBorder(
@@ -1097,16 +1106,26 @@ class _AddClientScreenState extends State<AddClientScreen> {
             Row(
               children: [
                 Expanded(
+                  flex: 3,
                   child: _buildPlainUnderlineField(
                     hint: 'Dog Name (e.g. Koda)',
                     controller: _initialDogNameCtrl,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
+                  flex: 3,
                   child: _buildPlainUnderlineField(
                     hint: 'Breed (e.g. Malinois)',
                     controller: _initialDogBreedCtrl,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: _buildPlainUnderlineField(
+                    hint: 'Age (e.g. 2 Yrs)',
+                    controller: _initialDogAgeCtrl,
                   ),
                 ),
               ],
@@ -1213,7 +1232,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
         ),
         enabledBorder: UnderlineInputBorder(
           borderSide: BorderSide(
-            color: Colors.white.withValues(alpha: 0.14),
+            color: _border,
           ),
         ),
         focusedBorder: UnderlineInputBorder(

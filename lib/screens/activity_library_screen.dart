@@ -109,16 +109,16 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
   // Theme Palette
   static Color get _obsidian => AppColors.backgroundObsidian;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _surfaceHigh = Color(0xFF272B29);
+  static Color get _surfaceHigh => AppColors.surfaceElevated;
   static Color get _surfaceContainer => AppColors.cardsCarbon;
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static const _forest = Color(0xFF2F5D50);
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _muted => AppColors.secondaryTextStoneGrey;
   static const _textVariant = Color(0xFFBFC9C3);
 
   static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+      Border.all(color: AppColors.cardBorder);
 
   late bool _isEmpty;
   bool _showChart = false;
@@ -440,7 +440,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                   ),
                 ),
                 trailing: isSelected
-                    ? const Icon(Icons.check, color: _mint)
+                    ? Icon(Icons.check, color: _mint)
                     : null,
                 contentPadding: EdgeInsets.zero,
                 onTap: () {
@@ -468,7 +468,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
         backgroundColor: _obsidian,
         elevation: 0,
         leading: IconButton(
-          icon: const UlvenikIcon(UlvenikIcons.back, color: _mint),
+          icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
@@ -542,7 +542,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
           children: [
             Transform.rotate(
               angle: -math.pi / 4,
-              child: const UlvenikIcon(UlvenikIcons.exercises,
+              child: UlvenikIcon(UlvenikIcons.exercises,
                 size: 48,
                 color: _mint,
               ),
@@ -666,7 +666,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
         decoration: InputDecoration(
           hintText: 'Search activities...',
           hintStyle: TextStyle(color: _muted, fontSize: 14),
-          prefixIcon: const UlvenikIcon(UlvenikIcons.search, color: _mint, size: 20),
+          prefixIcon: UlvenikIcon(UlvenikIcons.search, color: _mint, size: 20),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
                   icon: Icon(Icons.clear, color: _muted, size: 18),
@@ -743,14 +743,14 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                 children: [
                   Text(
                     _selectedCategory ?? 'Filter',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _mint,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.arrow_drop_down, color: _mint, size: 18),
+                  Icon(Icons.arrow_drop_down, color: _mint, size: 18),
                 ],
               ),
             ),
@@ -808,7 +808,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                   color: _forest.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(Icons.touch_app, color: _mint, size: 14),
                     SizedBox(width: 4),
@@ -845,7 +845,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                           final act = topActivities[groupIndex];
                           return BarTooltipItem(
                             '${act.name}\n',
-                            const TextStyle(
+                            TextStyle(
                               color: _mint,
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
@@ -932,7 +932,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                       drawVerticalLine: false,
                       horizontalInterval: 20,
                       getDrawingHorizontalLine: (_) => FlLine(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: AppColors.surfaceElevated,
                         strokeWidth: 1,
                       ),
                     ),
@@ -955,7 +955,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                               begin: Alignment.bottomCenter,
                               end: Alignment.topCenter,
                               colors: isTouched
-                                  ? [_mint, const Color(0xFFB1F0D6)]
+                                  ? [_mint, AppColors.accentMint]
                                   : [_forest, _mint],
                             ),
                           ),
@@ -999,7 +999,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
         physics: const NeverScrollableScrollPhysics(),
         itemCount: favourites.length,
         separatorBuilder: (context, index) =>
-            Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+            Divider(height: 1, color: AppColors.cardBorder),
         itemBuilder: (ctx, idx) {
           final act = favourites[idx];
           return InkWell(
@@ -1049,7 +1049,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                             InkWell(
                               onTap: () => _toggleFavourite(act),
                               borderRadius: BorderRadius.circular(12),
-                              child: const Padding(
+                              child: Padding(
                                 padding: EdgeInsets.all(4),
                                 child: Icon(Icons.star, color: _mint, size: 20),
                               ),
@@ -1148,7 +1148,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
         physics: const NeverScrollableScrollPhysics(),
         itemCount: items.length,
         separatorBuilder: (context, index) =>
-            Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+            Divider(height: 1, color: AppColors.cardBorder),
         itemBuilder: (ctx, idx) {
           final act = items[idx];
           return InkWell(

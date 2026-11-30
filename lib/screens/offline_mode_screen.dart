@@ -17,7 +17,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
   static Color get _carbon => AppColors.cardsCarbon;
   static Color get _selectedRowBg => AppColors.cardsCarbon;
   static const Color _forest = Color(0xFF2F5D50);
-  static const Color _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _alpineBlue => AppColors.infoAlpineBlue;
   static Color get _sage => AppColors.secondarySage;
   static const Color _bronze = Color(0xFF9B6B3D);
@@ -826,7 +826,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                 value: _downloadProgress,
                 minHeight: 4,
                 backgroundColor: _obsidian,
-                valueColor: const AlwaysStoppedAnimation<Color>(_mint),
+                valueColor: AlwaysStoppedAnimation<Color>(_mint),
               ),
             ),
           ],
@@ -976,16 +976,21 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      _selectedStorageCategory != null
-                          ? '$_selectedStorageCategory Selected'
-                          : 'Total Offline Storage Used',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 13,
-                        color: _stoneGrey,
+                    Expanded(
+                      child: Text(
+                        _selectedStorageCategory != null
+                            ? '$_selectedStorageCategory Selected'
+                            : 'Total Offline Storage Used',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13,
+                          color: _stoneGrey,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       _selectedStorageCategory != null
                           ? _formatStorageSize(
@@ -1029,13 +1034,17 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                 size: 20,
               ),
               SizedBox(width: 12),
-              Text(
-                'Remove Downloaded Content',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: _destructiveText,
+              Expanded(
+                child: Text(
+                  'Remove Downloaded Content',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: _destructiveText,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -58,17 +59,17 @@ class _ExportScreenState extends State<ExportScreen>
     with SingleTickerProviderStateMixin {
   // ─── Theme Colors (Faithful to Figma & Ulvenik Design Tokens) ───────────────
   static Color get _obsidian => AppColors.backgroundObsidian;
-  static const _surface = Color(0xFF111412);
+  static Color get _surface => AppColors.surfaceElevated;
   static Color get _carbon => AppColors.cardsCarbon;
-  static const _surfaceHigh = Color(0xFF272B29);
+  static Color get _surfaceHigh => AppColors.surfaceElevated;
   static const _forest = Color(0xFF2F5D50);
-  static const _mint = Color(0xFF95D3BB);
+  static Color get _mint => AppColors.accentMint;
   static Color get _offWhite => AppColors.primaryTextOffWhite;
   static Color get _stoneGrey => AppColors.secondaryTextStoneGrey;
-  static const _errorRed = Color(0xFFFFB4AB);
+  static Color get _errorRed => AppColors.destructiveText;
 
   static final _hairlineBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.08));
+      Border.all(color: AppColors.cardBorder);
 
   // ─── Dual Screen State: Empty State vs Configured State ────────────────────
   late bool _isEmptyState;
@@ -289,11 +290,12 @@ class _ExportScreenState extends State<ExportScreen>
             end: now,
           ),
       builder: (context, child) {
+        final base = AppSettings.instance.isDark ? ThemeData.dark() : ThemeData.light();
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: ColorScheme.dark(
+          data: base.copyWith(
+            colorScheme: base.colorScheme.copyWith(
               primary: _forest,
-              onPrimary: _offWhite,
+              onPrimary: AppColors.onForestGreen,
               surface: _carbon,
               onSurface: _offWhite,
               secondary: _mint,
@@ -413,7 +415,7 @@ class _ExportScreenState extends State<ExportScreen>
             ),
             const SizedBox(height: 20),
             ListTile(
-              leading: const Icon(Icons.share_outlined, color: _mint),
+              leading: Icon(Icons.share_outlined, color: _mint),
               title: Text('Share File', style: TextStyle(color: _offWhite)),
               contentPadding: EdgeInsets.zero,
               onTap: () {
@@ -430,8 +432,8 @@ class _ExportScreenState extends State<ExportScreen>
               },
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: _errorRed),
-              title: const Text('Delete from History', style: TextStyle(color: _errorRed)),
+              leading: Icon(Icons.delete_outline, color: _errorRed),
+              title: Text('Delete from History', style: TextStyle(color: _errorRed)),
               contentPadding: EdgeInsets.zero,
               onTap: () {
                 Navigator.pop(ctx);
@@ -457,11 +459,11 @@ class _ExportScreenState extends State<ExportScreen>
         backgroundColor: _surface,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        shape: const Border(
-          bottom: BorderSide(color: Color(0x14FFFFFF), width: 1),
+        shape: Border(
+          bottom: BorderSide(color: AppColors.cardBorder, width: 1),
         ),
         leading: IconButton(
-          icon: const UlvenikIcon(UlvenikIcons.back, color: _mint),
+          icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
           tooltip: 'Back',
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -561,7 +563,7 @@ class _ExportScreenState extends State<ExportScreen>
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'clear',
                 child: Row(
                   children: [
@@ -571,7 +573,7 @@ class _ExportScreenState extends State<ExportScreen>
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'settings',
                 child: Row(
                   children: [
@@ -631,7 +633,7 @@ class _ExportScreenState extends State<ExportScreen>
               onPressed: () => _toggleAllIncludeDataConfigured(!areAllSelected),
               child: Text(
                 areAllSelected ? 'Deselect All' : 'Select All',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _mint,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -706,8 +708,8 @@ class _ExportScreenState extends State<ExportScreen>
                 color: _scopeType == 'all'
                     ? _forest.withValues(alpha: 0.12)
                     : Colors.transparent,
-                border: const Border(
-                  bottom: BorderSide(color: Color(0x14FFFFFF), width: 1),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.cardBorder, width: 1),
                 ),
               ),
               child: Row(
@@ -723,7 +725,7 @@ class _ExportScreenState extends State<ExportScreen>
                     ),
                   ),
                   _scopeType == 'all'
-                      ? const UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
+                      ? UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
                       : Container(
                           width: 20,
                           height: 20,
@@ -768,7 +770,7 @@ class _ExportScreenState extends State<ExportScreen>
                     ),
                   ),
                   _scopeType == 'range'
-                      ? const UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
+                      ? UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
                       : Container(
                           width: 20,
                           height: 20,
@@ -931,21 +933,27 @@ class _ExportScreenState extends State<ExportScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    'EXPORT DATA PREVIEW',
-                    style: TextStyle(
-                      color: _stoneGrey,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.05,
+              Expanded(
+                child: Row(
+                  children: [
+                    UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'EXPORT DATA PREVIEW',
+                        style: TextStyle(
+                          color: _stoneGrey,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.05,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -955,7 +963,7 @@ class _ExportScreenState extends State<ExportScreen>
                 ),
                 child: Text(
                   '$_totalSessionsToExport Sessions',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _mint,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -991,7 +999,7 @@ class _ExportScreenState extends State<ExportScreen>
                           final point = points[group.x.toInt()];
                           return BarTooltipItem(
                             '${point.label}: ${point.sessionCount.toInt()} Sessions\n${point.detail}',
-                            const TextStyle(
+                            TextStyle(
                               color: _mint,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -1054,7 +1062,7 @@ class _ExportScreenState extends State<ExportScreen>
                             backDrawRodData: BackgroundBarChartRodData(
                               show: true,
                               toY: (maxPoints * 1.25).clamp(5, 50),
-                              color: Colors.white.withValues(alpha: 0.03),
+                              color: AppColors.surfaceElevated,
                             ),
                           ),
                         ],
@@ -1069,16 +1077,22 @@ class _ExportScreenState extends State<ExportScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Estimated payload size: ~${_exportFormatConfigured == "PDF" ? "2.4 MB" : (_exportFormatConfigured == "CSV" ? "540 KB" : "1.2 MB")}',
-                style: TextStyle(color: _stoneGrey, fontSize: 11),
+              Expanded(
+                child: Text(
+                  'Estimated payload size: ~${_exportFormatConfigured == "PDF" ? "2.4 MB" : (_exportFormatConfigured == "CSV" ? "540 KB" : "1.2 MB")}',
+                  style: TextStyle(color: _stoneGrey, fontSize: 11),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              const Row(
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.lock_outline, size: 12, color: _mint),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   Text(
-                    'AES-256 Encrypted Export',
+                    'AES-256 Encrypted',
                     style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -1155,7 +1169,7 @@ class _ExportScreenState extends State<ExportScreen>
                               child: Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: _mint,
                                   shape: BoxShape.circle,
                                 ),
@@ -1380,7 +1394,7 @@ class _ExportScreenState extends State<ExportScreen>
               },
               child: Text(
                 areAllSelected ? 'Deselect All' : 'Select All',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _mint,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -1418,8 +1432,8 @@ class _ExportScreenState extends State<ExportScreen>
                         : Colors.transparent,
                     border: isLast
                         ? null
-                        : const Border(
-                            bottom: BorderSide(color: Color(0x14FFFFFF), width: 1),
+                        : Border(
+                            bottom: BorderSide(color: AppColors.cardBorder, width: 1),
                           ),
                   ),
                   child: Row(
@@ -1505,7 +1519,7 @@ class _ExportScreenState extends State<ExportScreen>
                                 child: Container(
                                   width: 8,
                                   height: 8,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: _mint,
                                     shape: BoxShape.circle,
                                   ),
@@ -1536,7 +1550,7 @@ class _ExportScreenState extends State<ExportScreen>
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF191C1F),
+            color: AppColors.surfaceElevated,
             borderRadius: BorderRadius.circular(10),
             border: _hairlineBorder,
           ),
@@ -1569,8 +1583,8 @@ class _ExportScreenState extends State<ExportScreen>
             style: ElevatedButton.styleFrom(
               backgroundColor: _includeDataEmpty.values.any((v) => v)
                   ? _forest
-                  : const Color(0xFF1B2A24),
-              foregroundColor: _offWhite,
+                  : AppColors.surfaceElevated,
+              foregroundColor: _includeDataEmpty.values.any((v) => v) ? AppColors.onForestGreen : _stoneGrey,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1628,14 +1642,14 @@ class _ExportScreenState extends State<ExportScreen>
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E2825),
+              color: AppColors.surfaceElevated,
               shape: BoxShape.circle,
               border: Border.all(
                 color: _forest.withValues(alpha: 0.25),
                 width: 1,
               ),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(Icons.inventory_2_outlined,
                 color: _mint,
                 size: 28,
@@ -1754,19 +1768,19 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
             ),
           ),
           const SizedBox(height: 24),
-          const SizedBox(
+          SizedBox(
             width: 44,
             height: 44,
             child: CircularProgressIndicator(
-              color: Color(0xFF95D3BB),
+              color: AppColors.accentMint,
               strokeWidth: 3,
             ),
           ),
           const SizedBox(height: 20),
           Text(
             'Exporting ${widget.format} Bundle',
-            style: const TextStyle(
-              color: Color(0xFFF5F6F2),
+            style: TextStyle(
+              color: AppColors.primaryTextOffWhite,
               fontSize: 17,
               fontWeight: FontWeight.w700,
             ),
@@ -1774,7 +1788,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
           const SizedBox(height: 6),
           Text(
             widget.fileName,
-            style: const TextStyle(color: Color(0xFFA7B0AB), fontSize: 13),
+            style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1783,16 +1797,16 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
             borderRadius: BorderRadius.circular(9999),
             child: LinearProgressIndicator(
               value: _progress,
-              backgroundColor: const Color(0xFF272B29),
-              color: const Color(0xFF2F5D50),
+              backgroundColor: AppColors.surfaceElevated,
+              color: AppColors.primaryForestGreen,
               minHeight: 6,
             ),
           ),
           const SizedBox(height: 12),
           Text(
             _currentStep,
-            style: const TextStyle(
-              color: Color(0xFF95D3BB),
+            style: TextStyle(
+              color: AppColors.accentMint,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),

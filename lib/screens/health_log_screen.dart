@@ -6,6 +6,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'media_links.dart';
+import 'media_viewer_screen.dart';
 
 enum LogFieldType { text, multiline, date, time, choice, number, files, link }
 
@@ -486,8 +487,6 @@ final List<LogConfig> allHealthConfigs = [
 Widget healthLogDetails(String dogName, LogConfig config, String logId) =>
     _LogDetail(dogName: dogName, config: config, logId: logId);
 
-String _fileNames(String? v) => (v ?? '').split('|').where((e) => e.isNotEmpty).join(', ');
-
 /// A list screen for one or more related record configs (e.g. Injuries and
 /// Rehabilitation share one category; Vaccinations include Titre Tests).
 class HealthLogScreen extends StatefulWidget {
@@ -706,14 +705,39 @@ class _LogDetailState extends State<_LogDetail> {
               row(cfg.dateLabel, fmtDate(l.date)),
               for (final f in cfg.fields)
                 if ((l.fields[f.label] ?? '').isNotEmpty)
-                  row(
-                    f.label,
-                    switch (f.type) {
-                      LogFieldType.date => fmtDate(_parse(l.fields[f.label])!),
-                      LogFieldType.files => _fileNames(l.fields[f.label]),
-                      _ => l.fields[f.label]!,
-                    },
-                  ),
+                  if (f.type == LogFieldType.files)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(f.label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            for (final fileName in l.fields[f.label]!.split('|').where((e) => e.isNotEmpty))
+                              ActionChip(
+                                avatar: Icon(Icons.attach_file, size: 15, color: AppColors.accentMint),
+                                label: Text(
+                                  fileName.trim(),
+                                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
+                                ),
+                                backgroundColor: AppColors.surfaceElevated,
+                                side: BorderSide(color: AppColors.cardBorder),
+                                onPressed: () => _openAttachment(context, widget.dogName, l.id, fileName.trim()),
+                              ),
+                          ],
+                        ),
+                      ]),
+                    )
+                  else
+                    row(
+                      f.label,
+                      switch (f.type) {
+                        LogFieldType.date => fmtDate(_parse(l.fields[f.label])!),
+                        _ => l.fields[f.label]!,
+                      },
+                    ),
               if (l.notes.isNotEmpty) row('Notes', l.notes),
             ]),
           ),
@@ -764,6 +788,66 @@ class _LogDetailState extends State<_LogDetail> {
               ),
           ],
         ],
+      ),
+    );
+  }
+
+  void _openAttachment(BuildContext context, String dogName, String logId, String fileName) {
+    final all = MediaStore.instance.items(dogName);
+    final linked = all.where((i) => i.links.any((lk) => lk.key == 'health:$logId')).toList();
+    final pool = linked.isNotEmpty ? linked : all;
+    final idx = pool.indexWhere((i) => i.name == fileName || i.displayTitle == fileName);
+    if (idx >= 0) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MediaViewerScreen(dogName: dogName, items: pool, initialIndex: idx),
+        ),
+      );
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Attachment Preview',
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              HealthCard(
+                child: Row(
+                  children: [
+                    Icon(Icons.insert_drive_file_outlined, color: AppColors.accentMint, size: 28),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(fileName,
+                              style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 2),
+                          Text('Attached to $dogName Health record',
+                              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              PrimaryButton(
+                label: 'Close',
+                onPressed: () => Navigator.pop(ctx),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -951,7 +1035,7 @@ class _LogFormState extends State<_LogForm> {
           if (err != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(err, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+              child: Text(err, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
         ]);
       case LogFieldType.link:
@@ -996,7 +1080,7 @@ class _LogFormState extends State<_LogForm> {
           if (err != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(err, style: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5)),
+              child: Text(err, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
         ]);
       default:

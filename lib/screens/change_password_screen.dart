@@ -228,7 +228,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -696,7 +696,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 activeThumbColor: _offWhite,
                 activeTrackColor: _forest,
                 inactiveThumbColor: _offWhite,
-                inactiveTrackColor: Colors.white.withValues(alpha: 0.16),
+                inactiveTrackColor: AppColors.surfaceElevated,
                 onChanged: (val) {
                   setState(() => _signOutOtherDevices = val);
                 },
@@ -736,7 +736,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           borderSide: BorderSide(
             color: hasError
                 ? _destructive
-                : Colors.white.withValues(alpha: 0.16),
+                : AppColors.surfaceElevated,
           ),
         ),
         focusedBorder: UnderlineInputBorder(
@@ -765,7 +765,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   Widget _buildRequirementItem(String text, bool met) {
-    final activeGreen = const Color(0xFF3E8E72);
+    final activeGreen = AppColors.accentMint;
     final itemColor = met ? activeGreen : _stoneGrey;
 
     return Row(

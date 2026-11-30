@@ -165,7 +165,7 @@ class HomeWidgetPanel extends StatelessWidget {
                   height: 64,
                   child: type == MediaType.photo && i.path != null
                       ? Image.file(File(i.path!), fit: BoxFit.cover, cacheWidth: 200, errorBuilder: (_, _, _) => ColoredBox(color: AppColors.backgroundObsidian))
-                      : ColoredBox(color: Color(0xFF232625), child: Icon(Icons.play_arrow, color: AppColors.secondaryTextStoneGrey)),
+                      : ColoredBox(color: AppColors.surfaceElevated, child: Icon(Icons.play_arrow, color: AppColors.secondaryTextStoneGrey)),
                 ),
               ),
           ]));
@@ -301,7 +301,7 @@ class _ConfigureSheetState extends State<_ConfigureSheet> {
             onChanged: (v) => setState(() => _dog = v == kAllDogsLabel ? kAllDogs : v),
           ),
           if (missing)
-            const Padding(padding: EdgeInsets.only(top: 6), child: Text('Choose a Dog', style: TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5))),
+            Padding(padding: EdgeInsets.only(top: 6), child: Text('Choose a Dog', style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5))),
           const SizedBox(height: 18),
           Row(children: [
             Expanded(
@@ -413,7 +413,7 @@ class _EditHomeLayoutScreenState extends State<EditHomeLayoutScreen> {
                   IconButton(
                     tooltip: 'Remove from Home',
                     icon: const Icon(Icons.close, size: 20),
-                    color: const Color(0xFFFFB4AB),
+                    color: AppColors.destructiveText,
                     onPressed: () => setState(() => _draft = [..._draft]..removeAt(i)),
                   ),
                 ]),

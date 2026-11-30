@@ -148,7 +148,7 @@ class _RecordCompetitionResultScreenState
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -173,7 +173,7 @@ class _RecordCompetitionResultScreenState
                       c.title,
                       style: TextStyle(
                         color: active
-                            ? const Color(0xFF95D3BB)
+                            ? AppColors.accentMint
                             : AppColors.primaryTextOffWhite,
                         fontSize: 14.5,
                         fontWeight: FontWeight.w600,
@@ -189,8 +189,8 @@ class _RecordCompetitionResultScreenState
                       ),
                     ),
                     trailing: active
-                        ? const UlvenikIcon(UlvenikIcons.completed,
-                            color: Color(0xFF95D3BB),
+                        ? UlvenikIcon(UlvenikIcons.completed,
+                            color: AppColors.accentMint,
                             size: 20,
                           )
                         : null,
@@ -239,7 +239,7 @@ class _RecordCompetitionResultScreenState
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -264,7 +264,7 @@ class _RecordCompetitionResultScreenState
                       st,
                       style: TextStyle(
                         color: active
-                            ? const Color(0xFF95D3BB)
+                            ? AppColors.accentMint
                             : AppColors.primaryTextOffWhite,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -272,8 +272,8 @@ class _RecordCompetitionResultScreenState
                       ),
                     ),
                     trailing: active
-                        ? const Icon(Icons.check_rounded,
-                            color: Color(0xFF95D3BB),
+                        ? Icon(Icons.check_rounded,
+                            color: AppColors.accentMint,
                           )
                         : null,
                     onTap: () {
@@ -360,8 +360,8 @@ class _RecordCompetitionResultScreenState
                       ),
                       child: Text(
                         '+ $p',
-                        style: const TextStyle(
-                          color: Color(0xFF95D3BB),
+                        style: TextStyle(
+                          color: AppColors.accentMint,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'Inter',
@@ -613,13 +613,18 @@ class _RecordCompetitionResultScreenState
               ),
             ),
           ),
-          Text(
-            'Record Result',
-            style: TextStyle(
-              color: AppColors.primaryTextOffWhite,
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
-              fontFamily: 'Inter',
+          Expanded(
+            child: Text(
+              'Record Result',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.primaryTextOffWhite,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'Inter',
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           GestureDetector(
@@ -746,8 +751,8 @@ class _RecordCompetitionResultScreenState
               ),
               child: Text(
                 _resultStatus,
-                style: const TextStyle(
-                  color: Color(0xFF3BA383),
+                style: TextStyle(
+                  color: AppColors.accentMint,
                   fontSize: 11.8,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Inter',
@@ -764,7 +769,7 @@ class _RecordCompetitionResultScreenState
     final phases = [
       ('Phase A', 'Tracking', _phaseA, AppColors.primaryForestGreen),
       ('Phase B', 'Obedience', _phaseB, AppColors.infoAlpineBlue),
-      ('Phase C', 'Protection', _phaseC, const Color(0xFF95D3BB)),
+      ('Phase C', 'Protection', _phaseC, AppColors.accentMint),
     ];
     final activePhaseValue = _selectedPhaseIndex == 0
         ? _phaseA
@@ -788,7 +793,7 @@ class _RecordCompetitionResultScreenState
             child: Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: const Color(0xFF172420),
+                color: AppColors.primaryForestGreen.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: AppColors.primaryForestGreen.withValues(alpha: 0.35),
@@ -799,7 +804,7 @@ class _RecordCompetitionResultScreenState
                   children: [
                     Container(
                       width: 3.5,
-                      color: const Color(0xFF3BA383),
+                      color: AppColors.accentMint,
                     ),
                     Expanded(
                       child: Padding(
@@ -861,19 +866,24 @@ class _RecordCompetitionResultScreenState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Phase Score Rings · Tap phase to fine-tune',
-                          style: TextStyle(
-                            color: AppColors.secondaryTextStoneGrey,
-                            fontSize: 11.2,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'Inter',
+                        Expanded(
+                          child: Text(
+                            'Phase Score Rings · Tap phase to fine-tune',
+                            style: TextStyle(
+                              color: AppColors.secondaryTextStoneGrey,
+                              fontSize: 11.2,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Inter',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           '${_formatScoreNumber(_computedTotal)}/300',
-                          style: const TextStyle(
-                            color: Color(0xFF95D3BB),
+                          style: TextStyle(
+                            color: AppColors.accentMint,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             fontFamily: 'Inter',
@@ -922,7 +932,7 @@ class _RecordCompetitionResultScreenState
                                 ph.$1,
                                 style: TextStyle(
                                   color: selected
-                                      ? const Color(0xFF95D3BB)
+                                      ? AppColors.accentMint
                                       : AppColors.primaryTextOffWhite,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
@@ -946,7 +956,7 @@ class _RecordCompetitionResultScreenState
                       data: SliderTheme.of(context).copyWith(
                         activeTrackColor: AppColors.primaryForestGreen,
                         inactiveTrackColor: AppColors.cardsCarbon,
-                        thumbColor: const Color(0xFF95D3BB),
+                        thumbColor: AppColors.accentMint,
                         overlayShape:
                             const RoundSliderOverlayShape(overlayRadius: 14),
                       ),
@@ -1025,15 +1035,15 @@ class _RecordCompetitionResultScreenState
         children: [
           GestureDetector(
             onTap: () => _openAddChipSheet(isAward: false),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                UlvenikIcon(UlvenikIcons.add, color: Color(0xFF95D3BB), size: 18),
+                UlvenikIcon(UlvenikIcons.add, color: AppColors.accentMint, size: 18),
                 SizedBox(width: 6),
                 Text(
                   'Add Qualification',
                   style: TextStyle(
-                    color: Color(0xFF95D3BB),
+                    color: AppColors.accentMint,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     fontFamily: 'Inter',
@@ -1060,15 +1070,15 @@ class _RecordCompetitionResultScreenState
           const SizedBox(height: 16),
           GestureDetector(
             onTap: () => _openAddChipSheet(isAward: true),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                UlvenikIcon(UlvenikIcons.add, color: Color(0xFF95D3BB), size: 18),
+                UlvenikIcon(UlvenikIcons.add, color: AppColors.accentMint, size: 18),
                 SizedBox(width: 6),
                 Text(
                   'Add Award',
                   style: TextStyle(
-                    color: Color(0xFF95D3BB),
+                    color: AppColors.accentMint,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     fontFamily: 'Inter',
@@ -1102,7 +1112,7 @@ class _RecordCompetitionResultScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.cardBorder),
       ),
@@ -1191,18 +1201,18 @@ class _RecordCompetitionResultScreenState
         children: [
           GestureDetector(
             onTap: _handleAddAttachment,
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.attach_file_rounded,
-                  color: Color(0xFF95D3BB),
+                  color: AppColors.accentMint,
                   size: 18,
                 ),
                 SizedBox(width: 6),
                 Text(
                   'Add Attachment',
                   style: TextStyle(
-                    color: Color(0xFF95D3BB),
+                    color: AppColors.accentMint,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     fontFamily: 'Inter',
@@ -1369,7 +1379,7 @@ class _RecordPhaseRingPainter extends CustomPainter {
     final radius = (size.width / 2) - stroke;
 
     final trackPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.08)
+      ..color = AppColors.cardBorder
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
 

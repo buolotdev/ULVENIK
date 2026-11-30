@@ -111,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
       hintText: hint,
       hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey.withValues(alpha: 0.55)),
       errorText: error,
-      errorStyle: const TextStyle(color: Color(0xFFE08A8A), fontSize: 12.5),
+      errorStyle: TextStyle(color: AppColors.destructiveText, fontSize: 12.5),
       filled: true,
       fillColor: AppColors.cardsCarbon,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
@@ -255,12 +255,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       Row(
                         children: [
-                          Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.08))),
+                          Expanded(child: Container(height: 1, color: AppColors.cardBorder)),
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 14),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
                             child: Text('or', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                           ),
-                          Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.08))),
+                          Expanded(child: Container(height: 1, color: AppColors.cardBorder)),
                         ],
                       ),
                       const SizedBox(height: 24),

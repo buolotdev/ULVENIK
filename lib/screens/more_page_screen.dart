@@ -99,7 +99,6 @@ class _MorePageScreenState extends State<MorePageScreen> {
         if (mounted) Navigator.of(context).pop();
       });
     }
-    UlvenikBottomNav.globalMoreScreenBuilder = (_) => const MorePageScreen();
   }
 
   String get _initials {
