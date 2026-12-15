@@ -28,6 +28,11 @@ class UlvenikLogo extends StatelessWidget {
         _darkAsset = 'assets/images/logo_full_dark.png',
         _aspectRatio = 1600 / 706;
 
+  const UlvenikLogo.mountain({super.key, this.width, this.height, this.forceLight = false})
+      : _lightAsset = 'assets/images/logo_mountain_white.png',
+        _darkAsset = 'assets/images/brand_mountain_cropped.png',
+        _aspectRatio = 777 / 293;
+
   const UlvenikLogo.wordmark({super.key, this.width, this.height, this.forceLight = false})
       : _lightAsset = 'assets/images/logo_wordmark.png',
         _darkAsset = 'assets/images/logo_wordmark_dark.png',

@@ -93,6 +93,9 @@ flutter:
     - assets/bg-images/
     - assets/icons/
     - assets/icons/ulvenik/
+    - assets/videos/onboarding_1.mp4
+    - assets/videos/onboarding_2.mp4
+    - assets/videos/onboarding_3.mp4
 
   # To add assets to your application, add an assets section, like this:
   # assets:

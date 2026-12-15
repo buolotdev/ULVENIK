@@ -32,9 +32,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   static const _startupImages = [
     'assets/images/logo_full.png',
-    'assets/bg-images/onboarding_1.png',
-    'assets/bg-images/onboarding_2.png',
-    'assets/bg-images/onboarding_3.png',
+    'assets/images/logo_mountain_white.png',
   ];
 
   @override
