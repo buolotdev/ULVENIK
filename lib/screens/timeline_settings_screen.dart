@@ -6,6 +6,7 @@ import 'timeline_dashboard_screen.dart';
 import 'homepage_screen.dart';
 import 'my_dogs_screen.dart';
 import 'training_screen.dart';
+import '../l10n/app_strings.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
 Color get _obsidian => AppColors.backgroundObsidian;
@@ -125,7 +126,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 title.toUpperCase(),
                 style: TextStyle(
                   color: _stoneGrey,
@@ -145,7 +146,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                     color: isSelected ? _mint : _stoneGrey,
                     size: 20,
                   ),
-                  title: Text(
+                  title: UText(
                     opt,
                     style: TextStyle(
                       color: isSelected ? _offWhite : _stoneGrey,
@@ -202,7 +203,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             Icon(Icons.refresh, color: _destructive, size: 22),
             SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: UText(
                 'Reset Timeline Settings?',
                 style: TextStyle(
                   color: _offWhite,
@@ -214,7 +215,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             ),
           ],
         ),
-        content: Text(
+        content: UText(
           'Are you sure you want to reset all Timeline settings to their default values?',
           style: TextStyle(
             color: _stoneGrey,
@@ -237,7 +238,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: Text(
+                  child: UText(
                     'Cancel',
                     style: TextStyle(color: _stoneGrey, fontWeight: FontWeight.w600),
                   ),
@@ -282,13 +283,13 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                     _triggerSaved();
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Timeline settings have been reset to defaults.'),
+                        content: UText('Timeline settings have been reset to defaults.'),
                         backgroundColor: _carbon,
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
-                  child: Text(
+                  child: UText(
                     'Reset Settings',
                     style: TextStyle(color: _offWhite, fontWeight: FontWeight.w700),
                   ),
@@ -322,7 +323,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             }
           },
         ),
-        title: Text(
+        title: UText(
           'Timeline Settings',
           style: TextStyle(
             color: _offWhite,
@@ -340,7 +341,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             alignment: Alignment.centerRight,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
+              child: UText(
                 _statusLabel,
                 style: TextStyle(
                   color: _stoneGrey,
@@ -762,7 +763,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                     children: [
                       Icon(Icons.refresh, color: _destructive, size: 18),
                       SizedBox(width: 8),
-                      Text(
+                      UText(
                         'Reset Timeline Settings',
                         style: TextStyle(
                           color: _destructive,
@@ -816,7 +817,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                   UlvenikIcon.fromMaterial(icon, color: isExpanded ? _mint : _offWhite, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -829,7 +830,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     '$settingCount ${settingCount == 1 ? 'setting' : 'settings'}',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -897,7 +898,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: _offWhite,
@@ -907,7 +908,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: _stoneGrey,
@@ -916,7 +917,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     value,
                     style: TextStyle(
                       color: _mint,
@@ -955,7 +956,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   title,
                   style: TextStyle(
                     color: _offWhite,
@@ -965,7 +966,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                UText(
                   subtitle,
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1058,7 +1059,7 @@ class _TimelineSettingsScreenState extends State<TimelineSettingsScreen> {
             size: 22,
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: isSelected ? _mint : _stoneGrey,

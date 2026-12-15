@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 String _noun(LibraryKind k) => k == LibraryKind.rewards ? 'reward' : 'equipment';
 String _title(LibraryKind k) => k == LibraryKind.rewards ? 'Rewards' : 'Equipment';
@@ -56,7 +57,7 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               ListTile(
-                title: Text(_archived ? 'Show active items' : 'Archived items',
+                title: UText(_archived ? 'Show active items' : 'Archived items',
                     style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -64,7 +65,7 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
                 },
               ),
               ListTile(
-                title: Text('Manage types', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Manage types', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _manageTypes();
@@ -88,53 +89,39 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.7),
                 child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-                  Text('Manage types',
+                  UText('Manage types',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   if (types.isEmpty)
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text('You haven’t added any types. Types are optional.',
+                      child: UText('You haven’t added any types. Types are optional.',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                     ),
                   for (final t in types)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(t, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                      title: UText(t, style: TextStyle(color: AppColors.primaryTextOffWhite)),
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton(
-                          tooltip: 'Rename',
+                          tooltip: AppStrings.tr('Rename'),
                           icon: UlvenikIcon(UlvenikIcons.edit, size: 18, color: AppColors.secondaryTextStoneGrey),
                           onPressed: () async {
-                            final ctrl = TextEditingController(text: t);
                             final n = await showDialog<String>(
                               context: ctx,
-                              builder: (d) => AlertDialog(
-                                backgroundColor: AppColors.cardsCarbon,
-                                title: Text('Rename type', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                                content: TextField(
-                                    controller: ctrl,
-                                    autofocus: true,
-                                    style: TextStyle(color: AppColors.primaryTextOffWhite),
-                                    decoration: healthDecoration('Type name')),
-                                actions: [
-                                  TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
-                                  TextButton(onPressed: () => Navigator.pop(d, ctrl.text), child: const Text('Save')),
-                                ],
-                              ),
+                              builder: (_) => _RenameItemTypeDialog(initialValue: t),
                             );
-                            ctrl.dispose();
                             if (n != null) _store.renameType(k, t, n);
                           },
                         ),
                         IconButton(
-                          tooltip: 'Remove',
+                          tooltip: AppStrings.tr('Remove'),
                           icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
                           onPressed: () => _store.removeType(k, t),
                         ),
                       ]),
                     ),
-                  Text('Removing a type keeps the items that used it.',
+                  UText('Removing a type keeps the items that used it.',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                 ]),
               ),
@@ -163,7 +150,7 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
             onPressed: _add,
           ),
         IconButton(
-          tooltip: 'More',
+          tooltip: AppStrings.tr('More'),
           icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
           onPressed: _menu,
         ),
@@ -198,7 +185,7 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 28),
                     child: Center(
-                      child: Text('Nothing matches your search.',
+                      child: UText('Nothing matches your search.',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                     ),
                   ),
@@ -213,13 +200,13 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(i.name,
+                            UText(i.name,
                                 style: TextStyle(
                                     color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                             if (i.type.isNotEmpty)
-                              Text(i.type, style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
+                              UText(i.type, style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
                             if (i.notes.isNotEmpty)
-                              Text(i.notes,
+                              UText(i.notes,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
@@ -231,7 +218,7 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
                             AppSnackbar.show(context,
                                 message: _archived ? 'Item restored' : 'Item archived', type: SnackbarType.success);
                           },
-                          child: Text(_archived ? 'Restore' : 'Archive',
+                          child: UText(_archived ? 'Restore' : 'Archive',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                         ),
                       ]),
@@ -316,13 +303,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       title: widget.item == null ? 'Add $noun' : 'Edit $noun',
       bottom: Column(mainAxisSize: MainAxisSize.min, children: [
         PrimaryButton(label: 'Save $noun', icon: UlvenikIcons.save, onPressed: _save),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const UText('Cancel')),
       ]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          Text('Save ${k == LibraryKind.rewards ? 'rewards' : 'equipment'} to reuse in Training and S&C sessions.',
+          UText('Save ${k == LibraryKind.rewards ? 'rewards' : 'equipment'} to reuse in Training and S&C sessions.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
           FieldLabel('${noun[0].toUpperCase()}${noun.substring(1)} name', required: true),
           TextField(
@@ -332,13 +319,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             decoration: healthDecoration('Enter a $noun name', error: _nameError),
           ),
           const FieldLabel('Type'),
-          Text('Choose a type or add your own.',
+          UText('Choose a type or add your own.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final t in types)
               ChoiceChip(
-                label: Text(t),
+                label: UText(t),
                 selected: _type == t,
                 onSelected: (v) => setState(() => _type = v ? t : ''),
                 showCheckmark: false,
@@ -349,7 +336,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 side: BorderSide(color: AppColors.cardBorder),
               ),
             ActionChip(
-              label: const Text('Add type'),
+              label: const UText('Add type'),
               onPressed: () => setState(() => _addingType = true),
               backgroundColor: AppColors.backgroundObsidian,
               side: BorderSide(color: AppColors.cardBorder),
@@ -375,7 +362,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                   onPressed: _commitType,
                   style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primaryTextOffWhite, side: BorderSide(color: AppColors.cardBorder)),
-                  child: const Text('Add type'),
+                  child: const UText('Add type'),
                 ),
               ),
             ]),
@@ -390,6 +377,43 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RenameItemTypeDialog extends StatefulWidget {
+  final String initialValue;
+
+  const _RenameItemTypeDialog({required this.initialValue});
+
+  @override
+  State<_RenameItemTypeDialog> createState() => _RenameItemTypeDialogState();
+}
+
+class _RenameItemTypeDialogState extends State<_RenameItemTypeDialog> {
+  late final TextEditingController _ctrl = TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.cardsCarbon,
+      title: UText('Rename type', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        style: TextStyle(color: AppColors.primaryTextOffWhite),
+        decoration: healthDecoration('Type name'),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const UText('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, _ctrl.text), child: const UText('Save')),
+      ],
     );
   }
 }

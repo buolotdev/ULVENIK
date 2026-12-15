@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 
 enum PasswordStrength { empty, weak, good, strong }
 
@@ -137,7 +138,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
                           letterSpacing: 0.6,
                           fontFamily: 'Inter',
                         ),
-                        child: Text(label),
+                        child: UText(label),
                       ),
                     ),
                   ],
@@ -215,7 +216,7 @@ class _CheckItem extends StatelessWidget {
             fontWeight: met ? FontWeight.w500 : FontWeight.w400,
             fontFamily: 'Inter',
           ),
-          child: Text(label),
+          child: UText(label),
         ),
       ],
     );

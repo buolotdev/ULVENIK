@@ -6,6 +6,7 @@ import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'timeline_common.dart';
 import 'timeline_export_util.dart';
+import '../l10n/app_strings.dart';
 
 Widget _sortButton(bool newest, VoidCallback onTap) => Align(
       alignment: Alignment.centerRight,
@@ -16,7 +17,7 @@ Widget _sortButton(bool newest, VoidCallback onTap) => Align(
           duration: const Duration(milliseconds: 250),
           child: UlvenikIcon(UlvenikIcons.sort, size: 16, color: AppColors.secondaryTextStoneGrey),
         ),
-        label: Text(newest ? 'Newest First' : 'Oldest First',
+        label: UText(newest ? 'Newest First' : 'Oldest First',
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
       ),
     );
@@ -31,7 +32,7 @@ Widget _categoryButton(String value, VoidCallback onTap) => OutlinedButton(
         minimumSize: const Size(double.infinity, 46),
       ),
       child: Row(children: [
-        Expanded(child: Text(value)),
+        Expanded(child: UText(value)),
         Icon(Icons.keyboard_arrow_down, color: AppColors.secondaryTextStoneGrey),
       ]),
     );
@@ -115,7 +116,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen> {
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 28),
                 child: Center(
-                  child: Text('No favourites match your search or category.',
+                  child: UText('No favourites match your search or category.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                 ),
@@ -185,10 +186,10 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(n == 1 ? 'Restore 1 Event?' : 'Restore $n Events?',
+            UText(n == 1 ? 'Restore 1 Event?' : 'Restore $n Events?',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            Text(
+            UText(
               n == 1
                   ? 'This event will return to $dogLabel Timeline at its original date.'
                   : 'These events will return to $dogLabel Timeline at their original dates.',
@@ -204,7 +205,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
                 onPressed: () => Navigator.pop(ctx, false),
                 style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14), side: BorderSide(color: AppColors.cardBorder)),
-                child: Text('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                child: UText('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               ),
             ),
           ]),
@@ -243,7 +244,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
                   _selecting = !_selecting;
                   _selected.clear();
                 }),
-                child: Text(_selecting ? 'Done' : 'Select',
+                child: UText(_selecting ? 'Done' : 'Select',
                     style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
               ),
             ],
@@ -262,7 +263,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
                       side: BorderSide(color: AppColors.cardBorder),
                       minimumSize: const Size(0, 52),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                  child: const Text('Export'),
+                  child: const UText('Export'),
                 ),
               ),
               const SizedBox(width: 10),
@@ -304,7 +305,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
             if (_selecting)
               Row(children: [
                 Expanded(
-                  child: Text('${selectedRefs.length} selected',
+                  child: UText('${selectedRefs.length} selected',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
                 ),
                 TextButton(
@@ -317,7 +318,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
                         ..addAll(eligible.map((r) => r.eventId));
                     }
                   }),
-                  child: Text(selectedRefs.length == eligible.length && eligible.isNotEmpty ? 'Deselect All' : 'Select All',
+                  child: UText(selectedRefs.length == eligible.length && eligible.isNotEmpty ? 'Deselect All' : 'Select All',
                       style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                 ),
                 _sortButton(_newest, () => setState(() => _newest = !_newest)),
@@ -328,7 +329,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 28),
                 child: Center(
-                  child: Text('No archived events match your search or category.',
+                  child: UText('No archived events match your search or category.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                 ),
@@ -357,12 +358,12 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: HealthCard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Original Record Deleted',
+                      UText('Original Record Deleted',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text('${r.title} · ${r.category} · ${fmtDate(r.date)}',
+                      UText('${r.title} · ${r.category} · ${fmtDate(r.date)}',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                      Text('Archived ${fmtDate(r.archivedAt)}',
+                      UText('Archived ${fmtDate(r.archivedAt)}',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                       Align(
                         alignment: Alignment.centerRight,
@@ -374,7 +375,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
                                     'Only this leftover entry will be removed. Any files stored separately stay in your Media Library.');
                             if (ok) _store.restore([r.eventId]);
                           },
-                          child: Text('Remove Reference', style: TextStyle(color: AppColors.destructiveText)),
+                          child: UText('Remove Reference', style: TextStyle(color: AppColors.destructiveText)),
                         ),
                       ),
                     ]),
@@ -444,7 +445,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(20, 20, 20, 12 + MediaQuery.viewInsetsOf(ctx).bottom),
                 child: Column(children: [
-                  Text('Select Events (${draft.length})',
+                  UText('Select Events (${draft.length})',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 10),
                   TextField(
@@ -467,8 +468,8 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
                           controlAffinity: ListTileControlAffinity.leading,
                           activeColor: AppColors.primaryForestGreen,
                           checkColor: AppColors.primaryTextOffWhite,
-                          title: Text(e.title, style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                          subtitle: Text('${e.category} · ${fmtDate(e.at)}',
+                          title: UText(e.title, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                          subtitle: UText('${e.category} · ${fmtDate(e.at)}',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                           value: draft.contains(e.id),
                           onChanged: (v) => setSheet(() => v == true ? draft.add(e.id) : draft.remove(e.id)),
@@ -523,8 +524,8 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                  Text(sub, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                  UText(label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                  UText(sub, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                 ]),
               ),
             ]),
@@ -537,7 +538,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
         if (reason != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(reason, textAlign: TextAlign.center, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+            child: UText(reason, textAlign: TextAlign.center, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
           ),
         SizedBox(
           width: double.infinity,
@@ -551,10 +552,10 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: const Text('Generate Export', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            child: const UText('Generate Export', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
         ),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const UText('Cancel')),
       ]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -586,12 +587,12 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
           if (_specific) ...[
             Row(children: [
               Expanded(
-                child: Text('Selected Events (${_ids.length})',
+                child: UText('Selected Events (${_ids.length})',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
               ),
               TextButton(
                 onPressed: _editSelection,
-                child: Text('Edit Selection',
+                child: UText('Edit Selection',
                     style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
               ),
             ]),
@@ -601,8 +602,8 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
                 child: Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(e.title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
-                      Text('${e.category} · ${fmtDate(e.at)}',
+                      UText(e.title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+                      UText('${e.category} · ${fmtDate(e.at)}',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                     ]),
                   ),
@@ -620,7 +621,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
                   backgroundColor: AppColors.cardsCarbon,
                   alignment: Alignment.centerLeft,
                   minimumSize: const Size(double.infinity, 46)),
-              child: Text(_period.label),
+              child: UText(_period.label),
             ),
             const SizedBox(height: 10),
             _categoryButton(_category, () async {
@@ -628,7 +629,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen> {
               if (c != null) setState(() => _category = c);
             }),
             const SizedBox(height: 10),
-            Text('${events.length} ${events.length == 1 ? 'event' : 'events'} in this scope',
+            UText('${events.length} ${events.length == 1 ? 'event' : 'events'} in this scope',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
           ],
         ],

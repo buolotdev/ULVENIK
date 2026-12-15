@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import 'goals_list_screen.dart' show DogSquarePhoto, DogPickerSheet;
 import 'goal_details_screen.dart';
 import 'add_skill_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Create / Edit Goal (Dogs & Goals handover, sections 07-09).
 ///
@@ -172,17 +173,17 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Link records for ${_dog.name}',
+                      UText('Link records for ${_dog.name}',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
-                      Text('Linking alone does not add progress. Only qualifying recorded sessions count.',
+                      UText('Linking alone does not add progress. Only qualifying recorded sessions count.',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                       const SizedBox(height: 12),
                       TextField(
                         onChanged: (v) => setSheet(() => query = v),
                         style: TextStyle(color: AppColors.primaryTextOffWhite),
                         decoration: InputDecoration(
-                          hintText: 'Search your records',
+                          hintText: AppStrings.tr('Search your records'),
                           prefixIcon: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 12),
                             child: UlvenikIcon(UlvenikIcons.search, size: 20, color: AppColors.secondaryTextStoneGrey),
@@ -204,7 +205,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
                           if (entry.value.any((r) => q.isEmpty || r.toLowerCase().contains(q))) ...[
                             Padding(
                               padding: const EdgeInsets.only(top: 12, bottom: 2),
-                              child: Text(entry.key,
+                              child: UText(entry.key,
                                   style: TextStyle(
                                       color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w600)),
                             ),
@@ -213,7 +214,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
                                 contentPadding: EdgeInsets.zero,
                                 activeColor: AppColors.primaryForestGreen,
                                 value: draft.contains('$r (${_singular(entry.key)})'),
-                                title: Text(r, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                                title: UText(r, style: TextStyle(color: AppColors.primaryTextOffWhite)),
                                 onChanged: (v) => setSheet(() {
                                   final key = '$r (${_singular(entry.key)})';
                                   v == true ? draft.add(key) : draft.remove(key);
@@ -223,7 +224,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
                         TextButton.icon(
                           onPressed: () => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const AddSkillScreen())),
                           icon: UlvenikIcon(UlvenikIcons.add, size: 18, color: AppColors.primaryTextOffWhite),
-                          label: Text('Create a new skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                          label: UText('Create a new skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         ),
                         const SizedBox(height: 12),
                       ],
@@ -248,7 +249,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: Text(draft.isEmpty ? 'Done' : 'Done (${draft.length})'),
+                        child: UText(draft.isEmpty ? 'Done' : 'Done (${draft.length})'),
                       ),
                     ),
                   ),
@@ -325,11 +326,11 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
           icon: UlvenikIcon(UlvenikIcons.back, size: 22, color: AppColors.primaryTextOffWhite),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: Text(_isEdit ? 'Edit Goal' : 'Create Goal',
+        title: UText(_isEdit ? 'Edit Goal' : 'Create Goal',
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
       ),
       body: ListView(
@@ -354,9 +355,9 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(_dog.name,
+                      UText(_dog.name,
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                      Text(_dog.isClient ? 'Client Dog' : 'My Dog',
+                      UText(_dog.isClient ? 'Client Dog' : 'My Dog',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     ]),
                   ),
@@ -406,7 +407,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
             ]),
             const SizedBox(height: 12),
             if (_openEnded)
-              Text('No numerical target. Add progress notes and mark the goal complete when you decide.',
+              UText('No numerical target. Add progress notes and mark the goal complete when you decide.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4))
             else ...[
               Wrap(spacing: 8, runSpacing: 8, children: [
@@ -432,7 +433,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final r in _linked)
                   InputChip(
-                    label: Text(r, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                    label: UText(r, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.backgroundObsidian,
                     side: BorderSide(color: AppColors.cardBorder),
                     deleteIconColor: AppColors.secondaryTextStoneGrey,
@@ -450,7 +451,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
                   side: BorderSide(color: AppColors.cardBorder),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text(_linked.isEmpty ? 'Link a Record' : 'Edit linked records'),
+                child: UText(_linked.isEmpty ? 'Link a Record' : 'Edit linked records'),
               ),
             ),
           ])),
@@ -471,7 +472,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
               trailing: _dueDate == null
                   ? null
                   : IconButton(
-                      tooltip: 'Clear due date',
+                      tooltip: AppStrings.tr('Clear due date'),
                       icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
                       onPressed: () => setState(() {
                         _dueDate = null;
@@ -488,9 +489,9 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Reminder', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
+                  UText('Reminder', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
                   if (_dueDate == null)
-                    Text('Set a due date to add a reminder.',
+                    UText('Set a due date to add a reminder.',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                 ]),
               ),
@@ -533,7 +534,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const UlvenikIcon(UlvenikIcons.save, size: 20),
                 const SizedBox(width: 8),
-                Text(_isEdit ? 'Save Changes' : 'Save Goal',
+                UText(_isEdit ? 'Save Changes' : 'Save Goal',
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ]),
             ),
@@ -553,7 +554,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w600)),
+            UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 10),
             child,
           ]),
@@ -606,7 +607,7 @@ class _Choice extends StatelessWidget {
               UlvenikIcon(icon!, size: 16, color: selected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey),
               const SizedBox(width: 6),
             ],
-            Text(label,
+            UText(label,
                 style: TextStyle(
                   color: selected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
                   fontSize: 13.5,
@@ -644,9 +645,9 @@ class _RadioRow extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, fontWeight: FontWeight.w600)),
+                UText(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.35)),
+                UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.35)),
               ]),
             ),
             const SizedBox(width: 8),
@@ -676,8 +677,8 @@ class _SettingRow extends StatelessWidget {
         child: Row(children: [
           UlvenikIcon(icon, size: 20, color: AppColors.secondaryTextStoneGrey),
           const SizedBox(width: 12),
-          Expanded(child: Text(label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14))),
-          Text(value, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
+          Expanded(child: UText(label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14))),
+          UText(value, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
           trailing ?? SizedBox(width: 48, height: 48, child: Icon(Icons.chevron_right, color: AppColors.secondaryTextStoneGrey)),
         ]),
       ),

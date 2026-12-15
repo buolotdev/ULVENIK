@@ -5,6 +5,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/health_chart.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 const _bcsGuide = <int, String>{
   1: 'Emaciated — ribs, spine and hip bones clearly visible; no body fat.',
@@ -75,10 +76,10 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
             controller: sc,
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
             children: [
-              Text('Body Condition Score guide',
+              UText('Body Condition Score guide',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
-              Text('A score of 4–5 out of 9 is generally considered ideal. Your own assessment is what gets recorded.',
+              UText('A score of 4–5 out of 9 is generally considered ideal. Your own assessment is what gets recorded.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
               const SizedBox(height: 16),
               for (final e in _bcsGuide.entries)
@@ -96,12 +97,12 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
                             : AppColors.backgroundObsidian,
                         border: Border.all(color: AppColors.cardBorder),
                       ),
-                      child: Text('${e.key}',
+                      child: UText('${e.key}',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w700)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(e.value,
+                      child: UText(e.value,
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, height: 1.4)),
                     ),
                   ]),
@@ -121,7 +122,7 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
       title: 'Body Condition',
       actions: [
         IconButton(
-          tooltip: 'Score guide',
+          tooltip: AppStrings.tr('Score guide'),
           icon: Icon(Icons.info_outline, color: AppColors.secondaryTextStoneGrey),
           onPressed: _showGuide,
         ),
@@ -149,12 +150,12 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Latest score',
+                        UText('Latest score',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                        Text('${latest!.score} / 9',
+                        UText('${latest!.score} / 9',
                             style: TextStyle(
                                 color: AppColors.primaryTextOffWhite, fontSize: 26, fontWeight: FontWeight.w700)),
-                        Text('Recorded ${fmtDate(latest.date)} · 4–5 is generally ideal',
+                        UText('Recorded ${fmtDate(latest.date)} · 4–5 is generally ideal',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                       ]),
                     ),
@@ -169,7 +170,7 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
                     height: 200,
                     child: pts.isEmpty
                         ? Center(
-                            child: Text('No scores recorded in this period.',
+                            child: UText('No scores recorded in this period.',
                                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)))
                         : TrendChart(
                             points: pts,
@@ -188,16 +189,16 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('${b.score} / 9',
+                          UText('${b.score} / 9',
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 2),
-                          Text(fmtDate(b.date),
+                          UText(fmtDate(b.date),
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                           if (b.notes.trim().isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
-                              child: Text(b.notes,
+                              child: UText(b.notes,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
@@ -278,21 +279,21 @@ class _BcsFormState extends State<_BcsForm> {
                     color: _score == i ? AppColors.primaryForestGreen : AppColors.cardsCarbon,
                     border: Border.all(color: AppColors.cardBorder),
                   ),
-                  child: Text('$i',
+                  child: UText('$i',
                       style: TextStyle(
                           color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
               ),
           ]),
           const SizedBox(height: 10),
-          Text(
+          UText(
             _score == null ? 'Tap a number. 4–5 out of 9 is generally considered ideal.' : _bcsGuide[_score!]!,
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4),
           ),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+              child: UText(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
           const FieldLabel('Date', required: true),
           DateField(value: _date, onChanged: (d) => setState(() => _date = d), allowFuture: false),

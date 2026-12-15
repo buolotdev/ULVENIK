@@ -19,6 +19,7 @@ import 'import_export_screen.dart';
 import 'health_archive_screen.dart';
 import 'health_dashboard_screen.dart';
 
+import '../l10n/app_strings.dart';
 class HealthScreen extends StatefulWidget {
   const HealthScreen({super.key});
 
@@ -40,7 +41,7 @@ class _HealthScreenState extends State<HealthScreen> {
           icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
+        title: UText(
           'Health',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -52,7 +53,7 @@ class _HealthScreenState extends State<HealthScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Health Dashboard',
+            tooltip: AppStrings.tr('Health Dashboard'),
             icon: const Icon(Icons.space_dashboard_outlined, color: Color(0xFF95D3BB)),
             onPressed: () => Navigator.push(
               context,
@@ -60,7 +61,7 @@ class _HealthScreenState extends State<HealthScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Health Reminders',
+            tooltip: AppStrings.tr('Health Reminders'),
             icon: const UlvenikIcon(UlvenikIcons.notifications, color: Color(0xFF95D3BB)),
             onPressed: () => Navigator.push(
               context,
@@ -68,7 +69,7 @@ class _HealthScreenState extends State<HealthScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Health Statistics',
+            tooltip: AppStrings.tr('Health Statistics'),
             icon: const UlvenikIcon(UlvenikIcons.progress, color: Color(0xFF95D3BB)),
             onPressed: () => Navigator.push(
               context,
@@ -76,7 +77,7 @@ class _HealthScreenState extends State<HealthScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Import & Export',
+            tooltip: AppStrings.tr('Import & Export'),
             icon: const UlvenikIcon(UlvenikIcons.sort, color: Color(0xFF95D3BB)),
             onPressed: () => Navigator.push(
               context,
@@ -84,7 +85,7 @@ class _HealthScreenState extends State<HealthScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Health Archive',
+            tooltip: AppStrings.tr('Health Archive'),
             icon: const Icon(Icons.inventory_2_outlined, color: Color(0xFF95D3BB)),
             onPressed: () => Navigator.push(
               context,
@@ -92,7 +93,7 @@ class _HealthScreenState extends State<HealthScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Health Settings',
+            tooltip: AppStrings.tr('Health Settings'),
             icon: const Icon(Icons.settings_outlined, color: Color(0xFF95D3BB)),
             onPressed: () => Navigator.push(
               context,
@@ -173,7 +174,7 @@ class _HealthScreenState extends State<HealthScreen> {
                 children: [
                   Row(
                     children: [
-                      Text(
+                      UText(
                         'Luna',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -184,7 +185,7 @@ class _HealthScreenState extends State<HealthScreen> {
                       const SizedBox(width: 8),
                       Container(width: 4, height: 4, decoration: BoxDecoration(color: AppColors.secondaryTextStoneGrey, shape: BoxShape.circle)),
                       const SizedBox(width: 8),
-                      Text(
+                      UText(
                         _isEmpty ? 'Female' : 'Belgian Malinois',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -194,7 +195,7 @@ class _HealthScreenState extends State<HealthScreen> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     _isEmpty ? '3 yrs • Border Collie' : '3 Years',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -253,7 +254,7 @@ class _HealthScreenState extends State<HealthScreen> {
               UlvenikIcon.fromMaterial(icon, size: 18, color: const Color(0xFF95d3bb)),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: UText(
                   title,
                   style: const TextStyle(
                     color: Color(0xFF95d3bb),
@@ -268,7 +269,7 @@ class _HealthScreenState extends State<HealthScreen> {
             ],
           ),
           const Spacer(),
-          Text(
+          UText(
             value,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -288,7 +289,7 @@ class _HealthScreenState extends State<HealthScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'UPCOMING',
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -302,7 +303,7 @@ class _HealthScreenState extends State<HealthScreen> {
                 context,
                 MaterialPageRoute(builder: (_) => const HealthRemindersScreen()),
               ),
-              child: const Text(
+              child: const UText(
                 'View All Reminders',
                 style: TextStyle(color: Color(0xFF95D3BB), fontSize: 12, fontWeight: FontWeight.w600),
               ),
@@ -346,12 +347,12 @@ class _HealthScreenState extends State<HealthScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   title,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                UText(
                   subtitle,
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                 ),
@@ -379,7 +380,7 @@ class _HealthScreenState extends State<HealthScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'CATEGORIES',
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -429,7 +430,7 @@ class _HealthScreenState extends State<HealthScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: const Color(0xFF95d3bb), size: 20),
             const SizedBox(height: 8),
-            Text(
+            UText(
               label,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
               maxLines: 1,
@@ -471,7 +472,7 @@ class _HealthScreenState extends State<HealthScreen> {
               children: [
                 UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite, size: 18),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Add Health Record',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -523,7 +524,7 @@ class _HealthScreenState extends State<HealthScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -558,7 +559,7 @@ class _HealthScreenState extends State<HealthScreen> {
             child: const UlvenikIcon(UlvenikIcons.health, color: Color(0xFF95d3bb), size: 32),
           ),
           const SizedBox(height: 24),
-          Text(
+          UText(
             'No Health Records Yet',
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -567,7 +568,7 @@ class _HealthScreenState extends State<HealthScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             "Start building Luna's complete health history. Track weight, body condition, vaccinations, medications and vet visits all in one place.",
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -586,7 +587,7 @@ class _HealthScreenState extends State<HealthScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               elevation: 0,
             ),
-            child: const Text(
+            child: const UText(
               'Add Health Record',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
             ),
@@ -634,7 +635,7 @@ class _HealthScreenState extends State<HealthScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: const Color(0xFF95D3BB), size: 24),
             const SizedBox(height: 8),
-            Text(
+            UText(
               label,
               textAlign: TextAlign.center,
               maxLines: 2,

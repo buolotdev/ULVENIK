@@ -7,6 +7,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'timeline_event_details_screen.dart';
 
+import '../l10n/app_strings.dart';
 class _MemoryItem {
   final String id;
   final String section; // 'today', 'month', 'milestones', 'achievements', 'year'
@@ -374,7 +375,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
         icon: UlvenikIcon(UlvenikIcons.back, color: _stoneGrey, size: 26),
         onPressed: () => Navigator.maybePop(context),
       ),
-      title: Text(
+      title: UText(
         'Timeline Memories',
         style: TextStyle(
           color: _offWhite,
@@ -385,7 +386,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
       ),
       actions: [
         IconButton(
-          tooltip: 'Filter & Display Options',
+          tooltip: AppStrings.tr('Filter & Display Options'),
           icon: Icon(Icons.tune, color: _stoneGrey, size: 20),
           onPressed: _showFilterCategoriesSheet,
         ),
@@ -427,7 +428,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
           itemBuilder: (_) => [
             PopupMenuItem(
               value: 'toggle_state',
-              child: Text(
+              child: UText(
                 _isEmptyState
                     ? 'Switch to Populated State'
                     : 'Switch to Empty State',
@@ -436,21 +437,21 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             ),
             PopupMenuItem(
               value: 'sport_pack',
-              child: Text(
+              child: UText(
                 _hasSportPack ? 'Disable Sport Pack' : 'Enable Sport Pack',
                 style: TextStyle(color: _offWhite, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'rotate_hero',
-              child: Text(
+              child: UText(
                 'Cycle Anniversary Cover Photo',
                 style: TextStyle(color: _offWhite, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'reset_filters',
-              child: Text(
+              child: UText(
                 'Reset Category & Year Filters',
                 style: TextStyle(color: _offWhite, fontSize: 13),
               ),
@@ -477,7 +478,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
           const Icon(Icons.filter_alt_outlined, color: _mint, size: 16),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: UText(
               [
                 if (_selectedCategory != 'All') 'Category: $_selectedCategory',
                 if (_selectedYear != null) 'Year: $_selectedYear',
@@ -494,7 +495,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
               _selectedCategory = 'All';
               _selectedYear = null;
             }),
-            child: const Text(
+            child: const UText(
               'Clear',
               style: TextStyle(
                 color: _mint,
@@ -537,7 +538,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             ),
           ),
           const SizedBox(height: 28),
-          Text(
+          UText(
             'No Memories Yet',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -550,7 +551,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
           const SizedBox(height: 12),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 18),
-            child: Text(
+            child: UText(
               "As your dog's journey grows,\nmemorable moments and anniversaries\nwill appear here automatically.",
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -578,7 +579,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  UText(
                     'Go to Timeline',
                     style: TextStyle(
                       fontSize: 15,
@@ -610,7 +611,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                         color: _sage, size: 15),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'MILESTONE ENGINE',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -627,7 +628,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                         color: _forest.withValues(alpha: 0.22),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text(
+                      child: const UText(
                         'STANDBY',
                         style: TextStyle(
                           color: _mint,
@@ -640,7 +641,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(
+                UText(
                   'Memories and milestones are generated automatically from your recorded Timeline data — including dates, anniversaries, session counts, completed goals, and recorded events.',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -735,7 +736,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          UText(
                             _expandThisMonth
                                 ? 'Show fewer this month'
                                 : '+ $hiddenMonthCount more this month',
@@ -782,7 +783,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             const SizedBox(height: 18),
           ],
           if (y2024.isNotEmpty || all2023.isNotEmpty || all2022.isNotEmpty) ...[
-            Text(
+            UText(
               'PREVIOUS YEARS',
               style: TextStyle(
                 color: _stoneGrey,
@@ -793,7 +794,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             ),
             const SizedBox(height: 12),
             if (y2024.isNotEmpty) ...[
-              Text(
+              UText(
                 '2024',
                 style: TextStyle(
                   color: _offWhite,
@@ -806,7 +807,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
               const SizedBox(height: 10),
             ],
             if (all2023.isNotEmpty) ...[
-              Text(
+              UText(
                 '2023',
                 style: TextStyle(
                   color: _offWhite,
@@ -825,7 +826,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
               const SizedBox(height: 10),
             ],
             if (all2022.isNotEmpty) ...[
-              Text(
+              UText(
                 '2022',
                 style: TextStyle(
                   color: _offWhite,
@@ -902,7 +903,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Text(
+                          const UText(
                             'ONE YEAR AGO TODAY',
                             style: TextStyle(
                               color: _gold,
@@ -914,7 +915,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text(
+                      UText(
                         "Murphy's First Off-Lead Recall Session",
                         style: TextStyle(
                           color: _offWhite,
@@ -924,7 +925,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      UText(
                         '14 Sep 2025 · Riverside Trail',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -942,7 +943,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Session notes: Murphy completed three off-lead recalls at Riverside Trail (45 mins). Maintained recall response around bird distractions.',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -974,7 +975,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        UText(
                           'Open Original Event',
                           style: TextStyle(
                             fontSize: 14,
@@ -996,7 +997,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                       children: [
                         Icon(Icons.share_outlined, color: _mint, size: 15),
                         SizedBox(width: 6),
-                        Text(
+                        UText(
                           'Share This Memory',
                           style: TextStyle(
                             color: _mint,
@@ -1020,7 +1021,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        UText(
           leftLabel,
           style: TextStyle(
             color: _stoneGrey,
@@ -1029,7 +1030,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             letterSpacing: 0.7,
           ),
         ),
-        Text(
+        UText(
           rightCount,
           style: TextStyle(
             color: _stoneGrey,
@@ -1110,7 +1111,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                               ),
                             ),
                             const SizedBox(width: 6),
-                            Text(
+                            UText(
                               item.category,
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -1125,7 +1126,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                         ],
                       ),
                       const SizedBox(height: 5),
-                      Text(
+                      UText(
                         item.title,
                         maxLines: item.dateLabel == null ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
@@ -1137,7 +1138,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                       ),
                       if (item.dateLabel != null) ...[
                         const SizedBox(height: 3),
-                        Text(
+                        UText(
                           item.dateLabel!,
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1146,7 +1147,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                         ),
                       ],
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         item.subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1194,7 +1195,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: border),
       ),
-      child: Text(
+      child: UText(
         item.badgeText!,
         style: TextStyle(
           color: fg,
@@ -1215,7 +1216,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: GestureDetector(
           onTap: onTap,
-          child: Text(
+          child: UText(
             expanded ? 'Show fewer from $year' : '+ More from $year',
             style: TextStyle(
               color: _stoneGrey,
@@ -1255,7 +1256,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                   Icon(Icons.filter_list, color: textColor, size: 17),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: Text(
+                    child: UText(
                       _isEmptyState ? 'Filter' : 'Filter Categories',
                       style: TextStyle(
                         color: textColor,
@@ -1285,7 +1286,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                   UlvenikIcon(UlvenikIcons.calendar,
                       color: textColor, size: 15),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     _selectedYear != null
                         ? 'Year: $_selectedYear'
                         : 'Browse Years',
@@ -1340,7 +1341,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Filter Memory Categories',
                 style: TextStyle(
                   color: _offWhite,
@@ -1355,7 +1356,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                 children: categories.map((cat) {
                   final active = _selectedCategory == cat;
                   return ChoiceChip(
-                    label: Text(cat == 'All' ? 'All Categories' : cat),
+                    label: UText(cat == 'All' ? 'All Categories' : cat),
                     selected: active,
                     selectedColor: _forest,
                     backgroundColor: _obsidian,
@@ -1408,7 +1409,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Browse Memories by Year',
                 style: TextStyle(
                   color: _offWhite,
@@ -1425,7 +1426,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                     color: selected ? _mint : _stoneGrey,
                     size: 20,
                   ),
-                  title: Text(
+                  title: UText(
                     yr == null ? 'All Recorded Years (2022–2025)' : '$yr',
                     style: TextStyle(
                       color: selected ? _mint : _offWhite,
@@ -1486,7 +1487,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             const SizedBox(height: 16),
             Row(
               children: [
-                Text(
+                UText(
                   item.category,
                   style: TextStyle(
                     color: item.categoryColor,
@@ -1515,7 +1516,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                 ),
               ],
             ),
-            Text(
+            UText(
               item.title,
               style: TextStyle(
                 color: _offWhite,
@@ -1525,18 +1526,18 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             ),
             if (item.dateLabel != null) ...[
               const SizedBox(height: 4),
-              Text(item.dateLabel!,
+              UText(item.dateLabel!,
                   style: TextStyle(color: _stoneGrey, fontSize: 13)),
             ],
             const SizedBox(height: 8),
-            Text(item.subtitle,
+            UText(item.subtitle,
                 style: TextStyle(color: _stoneGrey, fontSize: 14)),
             const SizedBox(height: 16),
             TextField(
               controller: noteCtrl,
               style: TextStyle(color: _offWhite, fontSize: 14),
               decoration: InputDecoration(
-                labelText: 'Personal reflection note',
+                labelText: AppStrings.tr('Personal reflection note'),
                 labelStyle: TextStyle(color: _stoneGrey, fontSize: 12),
                 enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: _stoneGrey),
@@ -1567,7 +1568,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text('Save Note'),
+                    child: const UText('Save Note'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1590,7 +1591,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text('Open Original Event'),
+                    child: const UText('Open Original Event'),
                   ),
                 ),
               ],
@@ -1616,7 +1617,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 'Share Anniversary Memory',
                 style: TextStyle(
                   color: _offWhite,
@@ -1628,7 +1629,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.link, color: _mint),
-                title: Text('Copy Memory Card Link',
+                title: UText('Copy Memory Card Link',
                     style: TextStyle(color: _offWhite, fontSize: 14)),
                 onTap: () async {
                   Navigator.pop(ctx);
@@ -1646,7 +1647,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.download_outlined, color: _mint),
-                title: Text('Save Story Card to Device',
+                title: UText('Save Story Card to Device',
                     style: TextStyle(color: _offWhite, fontSize: 14)),
                 onTap: () {
                   Navigator.pop(ctx);

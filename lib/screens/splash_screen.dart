@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import '../services/auth_session_store.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../theme/app_colors.dart';
+import 'main_layout.dart';
 import 'onboarding_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Launch screen (client review 13 Nov 2026).
 ///
@@ -62,9 +65,12 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
     if (!mounted) return;
+    final Widget destination = AuthSessionStore.instance.isAuthenticated
+        ? const MainLayout()
+        : const OnboardingScreen();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, _, _) => const OnboardingScreen(),
+        pageBuilder: (_, _, _) => destination,
         transitionsBuilder: (_, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
         transitionDuration: const Duration(milliseconds: 300),
@@ -85,7 +91,7 @@ class _SplashScreenState extends State<SplashScreen> {
               children: [
                 const UlvenikLogo.full(width: 240),
                 const SizedBox(height: 20),
-                Text(
+                UText(
                   'Train. Record. Progress.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -124,7 +130,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ),
           SizedBox(height: 14),
-          Text(
+          UText(
             'Loading Ulvenik...',
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
           ),
@@ -138,7 +144,7 @@ class _SplashScreenState extends State<SplashScreen> {
       key: const ValueKey('error'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        UText(
           "Couldn't load Ulvenik",
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -147,7 +153,7 @@ class _SplashScreenState extends State<SplashScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
+        UText(
           'Check your connection and try again.',
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
@@ -162,7 +168,7 @@ class _SplashScreenState extends State<SplashScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             elevation: 0,
           ),
-          child: const Text('Try Again'),
+          child: const UText('Try Again'),
         ),
       ],
     );

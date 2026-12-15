@@ -7,6 +7,7 @@ import '../widgets/health_ui.dart';
 import '../widgets/photo_picker.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'dog_profile_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Create Dog Profile: name, breed, age, sex, My Dog / Client Dog and an
 /// optional photo, saved to the real DogsStore. Opens the new dog's profile
@@ -143,7 +144,7 @@ class _AddDogScreenState extends State<AddDogScreen> {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: _sex == s ? AppColors.primaryForestGreen : AppColors.cardBorder),
                     ),
-                    child: Text(s,
+                    child: UText(s,
                         style: TextStyle(
                             color: _sex == s ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
                             fontWeight: FontWeight.w600)),
@@ -168,7 +169,7 @@ class _AddDogScreenState extends State<AddDogScreen> {
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: _isClient == c ? AppColors.primaryForestGreen : AppColors.cardBorder),
                       ),
-                      child: Text(c ? 'Client Dog' : 'My Dog',
+                      child: UText(c ? 'Client Dog' : 'My Dog',
                           style: TextStyle(
                               color: _isClient == c ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
                               fontWeight: FontWeight.w600)),

@@ -6,6 +6,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'timeline_event_details_screen.dart';
 
+import '../l10n/app_strings.dart';
 class _CompareMilestone {
   final String periodTag; // 'A' or 'B'
   final String title;
@@ -376,7 +377,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
         icon: UlvenikIcon(UlvenikIcons.back, color: _stoneGrey, size: 26),
         onPressed: () => Navigator.maybePop(context),
       ),
-      title: Text(
+      title: UText(
         'Timeline Compare',
         style: TextStyle(
           color: _offWhite,
@@ -387,7 +388,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
       ),
       actions: [
         IconButton(
-          tooltip: 'Select Comparison Windows',
+          tooltip: AppStrings.tr('Select Comparison Windows'),
           icon: UlvenikIcon.fromMaterial(
             _isEmptyState ? Icons.tune : Icons.filter_list,
             color: _stoneGrey,
@@ -434,7 +435,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
           itemBuilder: (_) => [
             PopupMenuItem(
               value: 'toggle_empty',
-              child: Text(
+              child: UText(
                 _isEmptyState
                     ? 'Switch to Populated State'
                     : 'Switch to Empty State',
@@ -443,14 +444,14 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
             ),
             PopupMenuItem(
               value: 'swap',
-              child: Text(
+              child: UText(
                 'Swap Period A ↔ Period B',
                 style: TextStyle(color: _offWhite, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'reset',
-              child: Text(
+              child: UText(
                 'Reset Default (Sep 2026 vs Aug 2026)',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
@@ -521,7 +522,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                       color: Colors.white.withValues(alpha: 0.14), width: 1.2),
                 ),
                 alignment: Alignment.center,
-                child: Text(
+                child: UText(
                   'VS',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -562,7 +563,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                             : _cardBorder,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       preset,
                       style: TextStyle(
                         color: (!_isEmptyState && _activePreset == preset)
@@ -617,7 +618,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
+                            UText(
                               tag,
                               style: TextStyle(
                                 color: accentColor,
@@ -634,7 +635,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                           ],
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        UText(
                           title,
                           style: TextStyle(
                             color: _offWhite,
@@ -644,7 +645,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        UText(
                           subtitle,
                           style: TextStyle(
                             color: _stoneGrey,
@@ -760,7 +761,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              UText(
                                 'PERIOD A (${a.shortHeader})',
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -769,7 +770,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                                   letterSpacing: 0.4,
                                 ),
                               ),
-                              Text(
+                              UText(
                                 '100% (${a.totalEvents})',
                                 style: const TextStyle(
                                   color: _periodAGreen,
@@ -785,7 +786,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              UText(
                                 'PERIOD B (${b.shortHeader})',
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -794,7 +795,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                                   letterSpacing: 0.4,
                                 ),
                               ),
-                              Text(
+                              UText(
                                 '100% (${b.totalEvents})',
                                 style: TextStyle(
                                   color: _alpineBlue,
@@ -807,7 +808,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                           const SizedBox(height: 6),
                           _buildProportionalBar(b, _chartAnim.value),
                           const SizedBox(height: 10),
-                          Text(
+                          UText(
                             'Proportional to total events in each period',
                             style: TextStyle(
                               color: _stoneGrey,
@@ -906,12 +907,12 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Most Visited (A):',
                       style: TextStyle(color: _stoneGrey, fontSize: 12),
                     ),
                     Flexible(
-                      child: Text(
+                      child: UText(
                         a.mostVisitedLabel,
                         textAlign: TextAlign.right,
                         style: TextStyle(
@@ -927,12 +928,12 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Most Visited (B):',
                       style: TextStyle(color: _stoneGrey, fontSize: 12),
                     ),
                     Flexible(
-                      child: Text(
+                      child: UText(
                         b.mostVisitedLabel,
                         textAlign: TextAlign.right,
                         style: TextStyle(
@@ -1028,7 +1029,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               UlvenikIcon.fromMaterial(icon, color: _sage, size: 17),
               const SizedBox(width: 9),
               Expanded(
-                child: Text(
+                child: UText(
                   title,
                   style: TextStyle(
                     color: _offWhite,
@@ -1042,7 +1043,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               if (colAHeader != null)
                 SizedBox(
                   width: 52,
-                  child: Text(
+                  child: UText(
                     colAHeader,
                     textAlign: TextAlign.right,
                     style: TextStyle(
@@ -1056,7 +1057,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               if (colBHeader != null)
                 SizedBox(
                   width: 54,
-                  child: Text(
+                  child: UText(
                     colBHeader,
                     textAlign: TextAlign.right,
                     style: TextStyle(
@@ -1070,7 +1071,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               if (showDiffHeader)
                 SizedBox(
                   width: 44,
-                  child: Text(
+                  child: UText(
                     'DIFF',
                     textAlign: TextAlign.right,
                     style: TextStyle(
@@ -1107,7 +1108,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
     return Row(
       children: [
         Expanded(
-          child: Text(
+          child: UText(
             label,
             style: TextStyle(
               color: _offWhite,
@@ -1119,7 +1120,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
         ),
         SizedBox(
           width: 52,
-          child: Text(
+          child: UText(
             valA,
             textAlign: TextAlign.right,
             style: const TextStyle(
@@ -1132,7 +1133,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
         ),
         SizedBox(
           width: 54,
-          child: Text(
+          child: UText(
             valB,
             textAlign: TextAlign.right,
             style: TextStyle(
@@ -1145,7 +1146,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
         ),
         SizedBox(
           width: 44,
-          child: Text(
+          child: UText(
             diff,
             textAlign: TextAlign.right,
             style: TextStyle(
@@ -1190,7 +1191,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
             ),
             const SizedBox(width: 9),
             Expanded(
-              child: Text(
+              child: UText(
                 name,
                 style: TextStyle(
                   color: _offWhite,
@@ -1201,7 +1202,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
             ),
             SizedBox(
               width: 52,
-              child: Text(
+              child: UText(
                 '$a',
                 textAlign: TextAlign.right,
                 style: const TextStyle(
@@ -1213,7 +1214,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
             ),
             SizedBox(
               width: 54,
-              child: Text(
+              child: UText(
                 '$b',
                 textAlign: TextAlign.right,
                 style: TextStyle(
@@ -1225,7 +1226,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
             ),
             SizedBox(
               width: 44,
-              child: Text(
+              child: UText(
                 _formatDiff(a, b),
                 textAlign: TextAlign.right,
                 style: TextStyle(
@@ -1314,7 +1315,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               UlvenikIcon(UlvenikIcons.progress, color: _sage, size: 17),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: UText(
                   'Activity',
                   style: TextStyle(
                     color: _offWhite,
@@ -1340,7 +1341,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: _cardBorder),
                   ),
-                  child: Text(
+                  child: UText(
                     _cumulativeChart ? 'CUMULATIVE' : 'EVENTS / DAY',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1365,14 +1366,14 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Checkpoint ${idx + 1}/${seriesA.length}',
                     style: TextStyle(
                         color: _stoneGrey,
                         fontSize: 11,
                         fontWeight: FontWeight.w600),
                   ),
-                  Text(
+                  UText(
                     'A: ${seriesA[idx].toStringAsFixed(1)}  ·  B: ${seriesB[idx].toStringAsFixed(1)}',
                     style: TextStyle(
                         color: _offWhite,
@@ -1435,7 +1436,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     for (final tick in xTicks)
-                      Text(
+                      UText(
                         tick,
                         style: TextStyle(
                           color: _stoneGrey,
@@ -1461,7 +1462,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
+              UText(
                 '${a.title} (A)',
                 style: TextStyle(
                   color: _offWhite,
@@ -1479,7 +1480,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
+              UText(
                 '${b.title} (B)',
                 style: TextStyle(
                   color: _offWhite,
@@ -1505,7 +1506,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: _stoneGrey,
@@ -1520,7 +1521,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               style: const TextStyle(fontFamily: 'Inter'),
               children: [
                 TextSpan(
-                  text: '$valA',
+                  text: AppStrings.tr('$valA'),
                   style: const TextStyle(
                     color: _periodAGreen,
                     fontSize: 20,
@@ -1536,7 +1537,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                   ),
                 ),
                 TextSpan(
-                  text: '$valB',
+                  text: AppStrings.tr('$valB'),
                   style: TextStyle(
                     color: _alpineBlue,
                     fontSize: 20,
@@ -1570,7 +1571,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               border: Border.all(color: accent.withValues(alpha: 0.7)),
             ),
             alignment: Alignment.center,
-            child: Text(
+            child: UText(
               item.periodTag,
               style: TextStyle(
                 color: accent,
@@ -1584,7 +1585,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     color: _offWhite,
@@ -1594,7 +1595,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                UText(
                   item.date,
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1625,7 +1626,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  UText(
                     'View Event',
                     style: TextStyle(
                       color: accent,
@@ -1663,7 +1664,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
             ),
           ),
           const SizedBox(height: 24),
-          Text(
+          UText(
             'Not Enough Timeline Data',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1676,7 +1677,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
           const SizedBox(height: 12),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 18),
-            child: Text(
+            child: UText(
               'Add more records to your Timeline\nbefore meaningful comparisons can be\ndisplayed.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1704,7 +1705,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  UText(
                     'Go to Timeline',
                     style: TextStyle(
                       fontSize: 15,
@@ -1748,7 +1749,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'What gets compared?',
                           style: TextStyle(
                             color: _offWhite,
@@ -1758,7 +1759,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                           ),
                         ),
                         SizedBox(height: 3),
-                        Text(
+                        UText(
                           'Sessions, duration, goals & recorded activity',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1803,7 +1804,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 UlvenikIcon(UlvenikIcons.calendar,
                     color: _stoneGrey, size: 15),
                 SizedBox(width: 7),
-                Text(
+                UText(
                   'Change Dates',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1836,7 +1837,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                   size: 16,
                 ),
                 const SizedBox(width: 6),
-                Text(
+                UText(
                   'Export',
                   style: TextStyle(
                     color: _isEmptyState
@@ -1884,7 +1885,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 isPeriodA ? 'Select Period A' : 'Select Period B',
                 style: TextStyle(
                   color: _offWhite,
@@ -1900,7 +1901,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                     color: isPeriodA ? _periodAGreen : _alpineBlue,
                     size: 20,
                   ),
-                  title: Text(
+                  title: UText(
                     p.title,
                     style: TextStyle(
                       color: _offWhite,
@@ -1908,7 +1909,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  subtitle: Text(
+                  subtitle: UText(
                     '${p.totalEvents} events · ${p.recordingDays} recording days',
                     style: TextStyle(color: _stoneGrey, fontSize: 12),
                   ),
@@ -1964,7 +1965,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Change Comparison Dates',
                 style: TextStyle(
                   color: _offWhite,
@@ -1982,7 +1983,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.compare_arrows,
                       color: _mint, size: 20),
-                  title: Text(
+                  title: UText(
                     preset,
                     style: TextStyle(
                       color: _offWhite,
@@ -2031,7 +2032,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Export ${_periodA.title} vs ${_periodB.title}',
                 style: TextStyle(
                   color: _offWhite,
@@ -2044,14 +2045,14 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.picture_as_pdf_outlined,
                     color: _mint, size: 21),
-                title: Text(
+                title: UText(
                   'Coach & Physio PDF Comparison Report',
                   style: TextStyle(
                       color: _offWhite,
                       fontSize: 14,
                       fontWeight: FontWeight.w600),
                 ),
-                subtitle: Text(
+                subtitle: UText(
                   'Includes Summary, Category ratios, Activity curve & Milestones',
                   style: TextStyle(color: _stoneGrey, fontSize: 12),
                 ),
@@ -2069,14 +2070,14 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.table_rows_outlined,
                     color: _alpineBlue, size: 21),
-                title: Text(
+                title: UText(
                   'Export Raw CSV Metrics',
                   style: TextStyle(
                       color: _offWhite,
                       fontSize: 14,
                       fontWeight: FontWeight.w600),
                 ),
-                subtitle: Text(
+                subtitle: UText(
                   'Side-by-side daily recorded activity & attachment counts',
                   style: TextStyle(color: _stoneGrey, fontSize: 12),
                 ),
@@ -2122,7 +2123,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'What Gets Compared?',
                 style: TextStyle(
                   color: _offWhite,
@@ -2131,7 +2132,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
+              UText(
                 'Timeline Compare compares any two date windows using only the objective records you have entered into Ulvenik — including sessions, duration, goals, recorded activity across categories (Training, S&C, Health, Goals, Media), recording patterns, saved locations, attachments, and milestones.',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -2156,7 +2157,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
+                  child: const UText(
                     'Preview Sample Comparison (Sep vs Aug)',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),

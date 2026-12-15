@@ -11,6 +11,7 @@ import 'equipment_screen.dart';
 import 'session_templates_screen.dart';
 import 'export_screen.dart';
 import 'sc_archive_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Screen representing "Session Details - Populated State" (Line 147 in Handover Doc).
 /// Follows Figma design strictly: clean header, hero summary card, session information,
@@ -186,7 +187,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
           borderRadius: BorderRadius.circular(16),
           side: _hairlineSide,
         ),
-        title: Text(
+        title: UText(
           'Delete Session?',
           style: TextStyle(
             color: _offWhite,
@@ -194,14 +195,14 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
             fontWeight: FontWeight.w700,
           ),
         ),
-        content: Text(
+        content: UText(
           'Are you sure you want to delete this recorded training session? This will remove all associated metrics and personal records.',
           style: TextStyle(color: _stoneGrey, fontSize: 13, height: 1.45),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -218,7 +219,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                 type: SnackbarType.info,
               );
             },
-            child: const Text('Delete'),
+            child: const UText('Delete'),
           ),
         ],
       ),
@@ -265,7 +266,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   title.toUpperCase(),
                   style: TextStyle(
                     color: _stoneGrey,
@@ -281,7 +282,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                     color: _forest.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(
+                  child: UText(
                     '+14% vs avg',
                     style: TextStyle(
                       color: _mint,
@@ -293,7 +294,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               val,
               style: TextStyle(
                 color: _offWhite,
@@ -302,7 +303,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               subtitle,
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
@@ -319,7 +320,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                       Navigator.pop(ctx);
                       _editSingleMetric(title, val);
                     },
-                    child: const Text('Adjust Value'),
+                    child: const UText('Adjust Value'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -330,7 +331,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                       foregroundColor: _offWhite,
                     ),
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Close'),
+                    child: const UText('Close'),
                   ),
                 ),
               ],
@@ -351,7 +352,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
           borderRadius: BorderRadius.circular(16),
           side: _hairlineSide,
         ),
-        title: Text(
+        title: UText(
           'Edit $metricName',
           style: TextStyle(color: _offWhite, fontSize: 17),
         ),
@@ -371,7 +372,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -397,7 +398,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                 type: SnackbarType.success,
               );
             },
-            child: const Text('Save'),
+            child: const UText('Save'),
           ),
         ],
       ),
@@ -443,7 +444,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       name,
                       style: TextStyle(
                         color: _offWhite,
@@ -451,7 +452,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(
+                    UText(
                       'High-Performance Conditioning Gear',
                       style: TextStyle(color: _stoneGrey, fontSize: 12),
                     ),
@@ -460,7 +461,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               desc,
               style: TextStyle(
                 color: _stoneGrey,
@@ -477,7 +478,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   foregroundColor: _offWhite,
                 ),
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Done'),
+                child: const UText('Done'),
               ),
             ),
           ],
@@ -531,7 +532,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'SESSION MEDIA (9 ITEMS)',
                     style: TextStyle(
                       color: _offWhite,
@@ -626,9 +627,9 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
         leading: IconButton(
           icon: UlvenikIcon(UlvenikIcons.back, color: _offWhite, size: 24),
           onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
         ),
-        title: Text(
+        title: UText(
           'TRAINING SESSION',
           style: TextStyle(
             color: _offWhite,
@@ -698,7 +699,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.training, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('Session Templates', style: TextStyle(color: _offWhite, fontWeight: FontWeight.w600)),
+                    UText('Session Templates', style: TextStyle(color: _offWhite, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -708,7 +709,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.exercises, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('Equipment Gear', style: TextStyle(color: _offWhite)),
+                    UText('Equipment Gear', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -718,7 +719,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('Activity Insights', style: TextStyle(color: _offWhite)),
+                    UText('Activity Insights', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -728,7 +729,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('Activity Statistics', style: TextStyle(color: _offWhite)),
+                    UText('Activity Statistics', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -738,7 +739,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.edit, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('Edit Session', style: TextStyle(color: _offWhite)),
+                    UText('Edit Session', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -748,7 +749,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   children: [
                     Icon(Icons.share, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Share Session', style: TextStyle(color: _offWhite)),
+                    UText('Share Session', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -758,7 +759,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   children: [
                     Icon(Icons.file_download, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Export as PDF', style: TextStyle(color: _offWhite)),
+                    UText('Export as PDF', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -769,7 +770,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   children: [
                     Icon(Icons.delete_outline, color: _errorRed, size: 18),
                     const SizedBox(width: 10),
-                    Text('Delete Session', style: TextStyle(color: _errorRed)),
+                    UText('Delete Session', style: TextStyle(color: _errorRed)),
                   ],
                 ),
               ),
@@ -829,7 +830,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
       child: Column(
         children: [
           // Session Title
-          Text(
+          UText(
             widget.sessionTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -842,7 +843,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
           const SizedBox(height: 4),
 
           // Date Subtitle
-          Text(
+          UText(
             widget.dateSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -859,7 +860,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
             children: [
               UlvenikIcon(UlvenikIcons.trainingTime, color: _mint, size: 28),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 widget.durationText,
                 style: TextStyle(
                   color: _offWhite,
@@ -923,7 +924,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'ACTIVITY',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -935,7 +936,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      UText(
                         widget.sessionTitle,
                         style: TextStyle(
                           color: _offWhite,
@@ -965,7 +966,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: _stoneGrey,
@@ -974,7 +975,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               letterSpacing: 0.05,
             ),
           ),
-          Text(
+          UText(
             value,
             style: TextStyle(
               color: _offWhite,
@@ -1073,7 +1074,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: _stoneGrey,
@@ -1083,7 +1084,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _offWhite,
@@ -1116,7 +1117,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'NOTES',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1130,7 +1131,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                 borderRadius: BorderRadius.circular(4),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  child: Text(
+                  child: UText(
                     'Edit',
                     style: TextStyle(
                       color: _mint,
@@ -1143,7 +1144,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
+          UText(
             _currentNotes,
             style: TextStyle(
               color: _stoneGrey,
@@ -1167,7 +1168,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
           borderRadius: BorderRadius.circular(16),
           side: _hairlineSide,
         ),
-        title: Text(
+        title: UText(
           'Edit Session Notes',
           style: TextStyle(color: _offWhite, fontSize: 17),
         ),
@@ -1187,7 +1188,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -1203,7 +1204,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                 type: SnackbarType.success,
               );
             },
-            child: const Text('Save'),
+            child: const UText('Save'),
           ),
         ],
       ),
@@ -1229,7 +1230,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'EQUIPMENT',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1248,7 +1249,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   },
                   child: Row(
                     children: [
-                      Text(
+                      UText(
                         'View All',
                         style: TextStyle(
                           color: _mint,
@@ -1303,7 +1304,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
                   size: 20,
                 ),
                 const SizedBox(width: 12),
-                Text(
+                UText(
                   name,
                   style: TextStyle(
                     color: _offWhite,
@@ -1334,7 +1335,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'MEDIA',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1348,7 +1349,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               borderRadius: BorderRadius.circular(4),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                child: Text(
+                child: UText(
                   'View All (9)',
                   style: TextStyle(
                     color: _mint,
@@ -1449,7 +1450,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
               children: [
                 UlvenikIcon(UlvenikIcons.edit, size: 18),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Edit Session',
                   style: TextStyle(
                     fontSize: 14,
@@ -1469,7 +1470,7 @@ class _SessionDetailsScreenState extends State<SessionDetailsScreen> {
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
           ),
           onPressed: _confirmDeleteSession,
-          child: Text(
+          child: UText(
             'Delete Session',
             style: TextStyle(
               color: _errorRed,
@@ -1544,7 +1545,7 @@ class _MediaLightboxViewerState extends State<_MediaLightboxViewer> {
           icon: const Icon(Icons.close, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: UText(
           '${_currentIndex + 1} of ${widget.items.length}',
           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14),
         ),
@@ -1615,7 +1616,7 @@ class _MediaLightboxViewerState extends State<_MediaLightboxViewer> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-            child: Text(
+            child: UText(
               currentItem.caption,
               textAlign: TextAlign.center,
               style: TextStyle(

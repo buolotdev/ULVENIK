@@ -3,6 +3,7 @@ import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
+import '../l10n/app_strings.dart';
 enum DentalKind { professional, homeCare, activeIssue }
 
 class DentalRecord {
@@ -215,7 +216,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
         icon: const UlvenikIcon(UlvenikIcons.back, color: _mint, size: 22),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      title: Text('Dental Care',
+      title: UText('Dental Care',
           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
       centerTitle: false,
       actions: [
@@ -231,7 +232,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
           onPressed: _showFilterSheet,
         ),
         IconButton(
-          tooltip: 'Toggle empty / populated',
+          tooltip: AppStrings.tr('Toggle empty / populated'),
           icon: UlvenikIcon.fromMaterial(_isEmpty ? Icons.toggle_off_outlined : Icons.toggle_on,
               color: _isEmpty ? AppColors.secondaryTextStoneGrey : _mint, size: 26),
           onPressed: () => _setEmpty(!_isEmpty),
@@ -269,7 +270,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
           const SizedBox(height: 14),
           _searchBar(),
           const SizedBox(height: 24),
-          Text('Recent Records',
+          UText('Recent Records',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 14),
           if (list.isEmpty)
@@ -277,7 +278,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
               child: Center(
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text('No dental records match.',
+                  child: UText('No dental records match.',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                 ),
               ),
@@ -318,9 +319,9 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_dog.name,
+                UText(_dog.name,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-                Text('${_dog.breed} · ${_dog.age}',
+                UText('${_dog.breed} · ${_dog.age}',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
               ],
             ),
@@ -358,11 +359,11 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
+          UText(label,
               style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
           const SizedBox(height: 4),
-          Text(value,
+          UText(value,
               style: TextStyle(
                   color: color ?? AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w500)),
         ],
@@ -386,14 +387,14 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ACTIVE ISSUES',
+                    UText('ACTIVE ISSUES',
                         style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.6)),
                     const SizedBox(height: 4),
-                    Text('$_activeIssues',
+                    UText('$_activeIssues',
                         style: TextStyle(
                             color: _activeIssues > 0 ? _red : AppColors.primaryTextOffWhite,
                             fontSize: 14,
@@ -423,13 +424,13 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('CURRENT ORAL HEALTH',
+            UText('CURRENT ORAL HEALTH',
                 style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6)),
-            Text(status,
+            UText(status,
                 style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600)),
           ],
         ),
@@ -458,7 +459,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: sel ? _forest : AppColors.cardBorder),
                 ),
-                child: Text(f,
+                child: UText(f,
                     style: TextStyle(
                         color: sel ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
                         fontSize: 13,
@@ -489,7 +490,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
               focusNode: _searchFocusNode,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
               decoration: InputDecoration(
-                hintText: 'Search procedures, vet, dental notes...',
+                hintText: AppStrings.tr('Search procedures, vet, dental notes...'),
                 hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -526,7 +527,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
         borderRadius: BorderRadius.circular(4),
         border: isIssue ? null : Border.all(color: AppColors.cardBorder),
       ),
-      child: Text(label,
+      child: UText(label,
           style: TextStyle(
               color: isIssue ? _red : AppColors.secondaryTextStoneGrey,
               fontSize: 10,
@@ -549,11 +550,11 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(r.title,
+                    UText(r.title,
                         style: TextStyle(
                             color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 2),
-                    Text(r.subtitle,
+                    UText(r.subtitle,
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                   ],
                 ),
@@ -604,20 +605,20 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
       return Row(children: [
         UlvenikIcon(UlvenikIcons.training, size: 14, color: AppColors.secondaryTextStoneGrey),
         SizedBox(width: 4),
-        Text('Notes added', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+        UText('Notes added', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
       ]);
     }
     if (isIssue) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Oral Health: ${r.oralHealth}', style: const TextStyle(color: _red, fontSize: 12)),
+          UText('Oral Health: ${r.oralHealth}', style: const TextStyle(color: _red, fontSize: 12)),
           if (r.followUpRequired) ...[
             const SizedBox(height: 4),
             Row(children: const [
               Icon(Icons.warning_amber_rounded, size: 14, color: _red),
               SizedBox(width: 4),
-              Text('Follow-up required', style: TextStyle(color: _red, fontSize: 12)),
+              UText('Follow-up required', style: TextStyle(color: _red, fontSize: 12)),
             ]),
           ],
         ],
@@ -630,7 +631,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
         Text.rich(TextSpan(
           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
           children: [
-            const TextSpan(text: 'Oral Health: '),
+            TextSpan(text: AppStrings.tr('Oral Health: ')),
             TextSpan(text: r.oralHealth, style: const TextStyle(color: _mint)),
           ],
         )),
@@ -638,7 +639,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
           Row(mainAxisSize: MainAxisSize.min, children: [
             const UlvenikIcon(UlvenikIcons.calendar, size: 14, color: _mint),
             const SizedBox(width: 4),
-            Text('Next check: ${_fmt(r.nextCheck!)}', style: const TextStyle(color: _mint, fontSize: 12)),
+            UText('Next check: ${_fmt(r.nextCheck!)}', style: const TextStyle(color: _mint, fontSize: 12)),
           ]),
       ],
     );
@@ -652,13 +653,13 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('HOME CARE TODAY',
+              UText('HOME CARE TODAY',
                   style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.8)),
-              Text('${_doneToday.length}/${_homeCareTasks.length}',
+              UText('${_doneToday.length}/${_homeCareTasks.length}',
                   style: const TextStyle(color: _mint, fontSize: 12, fontWeight: FontWeight.w600)),
             ],
           ),
@@ -689,7 +690,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                           padding: EdgeInsets.only(right: 6),
                           child: Icon(Icons.check, size: 14, color: _mint),
                         ),
-                        Text(t,
+                        UText(t,
                             style: TextStyle(
                                 color: done ? _mint : AppColors.primaryTextOffWhite, fontSize: 12)),
                       ]),
@@ -716,7 +717,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: AppColors.primaryTextOffWhite, size: 20),
             const SizedBox(width: 8),
-            Text(label,
+            UText(label,
                 style: TextStyle(
                     color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
           ],
@@ -744,10 +745,10 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_dog.name,
+                      UText(_dog.name,
                           style: TextStyle(
                               color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-                      Text('${_dog.breed} · ${_dog.age}',
+                      UText('${_dog.breed} · ${_dog.age}',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                     ],
                   ),
@@ -770,13 +771,13 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          Text('No Dental Records',
+          UText('No Dental Records',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 20, fontWeight: FontWeight.w500)),
           const SizedBox(height: 12),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
+            child: UText(
               'Keep track of your dog’s dental health, including professional procedures, home care and oral health records.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.5),
@@ -790,7 +791,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
               padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(color: _forest, borderRadius: BorderRadius.circular(10)),
               alignment: Alignment.center,
-              child: Text('Add Dental Record',
+              child: UText('Add Dental Record',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -815,7 +816,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          child: Text(title,
+          child: UText(title,
               style: TextStyle(
                   color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
         ),
@@ -831,7 +832,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
+        UText(label,
             style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
         const SizedBox(height: 6),
@@ -871,7 +872,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: sel ? (color ?? _forest) : AppColors.cardBorder),
         ),
-        child: Text(label,
+        child: UText(label,
             style: TextStyle(
                 color: sel ? Colors.white : AppColors.secondaryTextStoneGrey,
                 fontSize: 12,
@@ -899,7 +900,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                   children: [
                     _sheetHeader(ctx, 'Add Dental Record'),
                     const SizedBox(height: 12),
-                    Text('RECORD TYPE',
+                    UText('RECORD TYPE',
                         style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
                             fontSize: 10,
@@ -919,7 +920,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                     const SizedBox(height: 12),
                     _field('VET / CLINIC / ROUTINE', sub, 'e.g. City Vets, Dr. Sarah Connell'),
                     const SizedBox(height: 12),
-                    Text('ORAL HEALTH ASSESSMENT',
+                    UText('ORAL HEALTH ASSESSMENT',
                         style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
                             fontSize: 10,
@@ -942,7 +943,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Follow-up required',
+                        UText('Follow-up required',
                             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
                         Switch(
                           value: followUp,
@@ -993,7 +994,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _sheetHeader(ctx, r.title),
-                  Text(r.subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                  UText(r.subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                   const SizedBox(height: 12),
                   _kindBadge(r.kind),
                   const SizedBox(height: 16),
@@ -1002,14 +1003,14 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                   if (r.nextCheck != null) _row('Next Check', _fmt(r.nextCheck!)),
                   if (r.followUpRequired) _row('Follow-up', 'Required'),
                   const SizedBox(height: 12),
-                  Text('NOTES',
+                  UText('NOTES',
                       style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.5)),
                   const SizedBox(height: 4),
-                  Text(r.notes.isEmpty ? 'No notes added.' : r.notes,
+                  UText(r.notes.isEmpty ? 'No notes added.' : r.notes,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, height: 1.4)),
                   const SizedBox(height: 24),
                   Row(children: [
@@ -1027,7 +1028,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                             if (_records.isEmpty) _isEmpty = true;
                           });
                         },
-                        child: const Text('Delete', style: TextStyle(color: Color(0xFFFFB4AB))),
+                        child: const UText('Delete', style: TextStyle(color: Color(0xFFFFB4AB))),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1048,7 +1049,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                             });
                           }
                         },
-                        child: Text(
+                        child: UText(
                           r.kind == DentalKind.activeIssue ? 'Mark Resolved' : 'Close',
                           style: TextStyle(color: AppColors.primaryTextOffWhite),
                         ),
@@ -1067,8 +1068,8 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(l, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
-            Text(v, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
+            UText(l, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+            UText(v, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
           ],
         ),
       );
@@ -1085,7 +1086,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                 children: [
                   _sheetHeader(ctx, 'Current Oral Health Assessment'),
                   const SizedBox(height: 8),
-                  Text(
+                  UText(
                     'Select the current oral health assessment based on your observations or veterinary guidance.',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.5),
                   ),
@@ -1129,7 +1130,7 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                 _sheetHeader(ctx, 'Filter Records'),
                 ...['All', 'Professional', 'Home Care', 'Active Issues'].map((f) => ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(f,
+                      title: UText(f,
                           style: TextStyle(color: f == _filter ? _mint : AppColors.primaryTextOffWhite, fontSize: 14)),
                       trailing: f == _filter ? const Icon(Icons.check, color: _mint) : null,
                       onTap: () {
@@ -1179,10 +1180,10 @@ class _DentalCareScreenState extends State<DentalCareScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(d.name,
+                              UText(d.name,
                                   style: TextStyle(
                                       color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
-                              Text('${d.breed} · ${d.age}',
+                              UText('${d.breed} · ${d.age}',
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                             ],
                           ),

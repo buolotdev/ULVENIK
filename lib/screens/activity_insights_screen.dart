@@ -6,6 +6,7 @@ import '../widgets/custom_snackbar.dart';
 import 'record_session_screen.dart';
 import 'activity_statistics_screen.dart';
 import 'activity_goals_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Screen representing "Activity Insights" covering both:
 /// 1. Populated State (Line 153 in Handover Doc)
@@ -185,12 +186,22 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
   }
 
   double _getMaxY() {
+    if (_selectedInterval == 'Monthly') {
+      if (_selectedTrendTab == 'Duration') return 45;
+      if (_selectedTrendTab == 'Avg Duration') return 60;
+      return 20;
+    }
     if (_selectedTrendTab == 'Duration') return 15;
     if (_selectedTrendTab == 'Avg Duration') return 60;
     return 15; // Sessions: 0, 5, 10, 15
   }
 
   double _getYInterval() {
+    if (_selectedInterval == 'Monthly') {
+      if (_selectedTrendTab == 'Duration') return 15;
+      if (_selectedTrendTab == 'Avg Duration') return 15;
+      return 5;
+    }
     if (_selectedTrendTab == 'Duration') return 5;
     if (_selectedTrendTab == 'Avg Duration') return 15;
     return 5;
@@ -338,7 +349,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         '$milestone $title',
                         style: TextStyle(
                           color: _offWhite,
@@ -347,7 +358,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         achieved ? 'Milestone Achieved' : 'In Progress',
                         style: TextStyle(
                           color: achieved ? _mint : _stoneGrey,
@@ -361,7 +372,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               ],
             ),
             const SizedBox(height: 20),
-            Text(
+            UText(
               description,
               style: TextStyle(
                 color: _stoneGrey,
@@ -382,7 +393,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                   ),
                 ),
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Close', style: TextStyle(fontWeight: FontWeight.w600)),
+                child: const UText('Close', style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
           ],
@@ -419,7 +430,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               ),
             ),
             const SizedBox(height: 20),
-            Text(
+            UText(
               title.toUpperCase(),
               style: TextStyle(
                 color: _stoneGrey,
@@ -429,7 +440,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _mint,
@@ -438,7 +449,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               explanation,
               style: TextStyle(
                 color: _stoneGrey,
@@ -459,7 +470,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                   ),
                 ),
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Dismiss', style: TextStyle(fontWeight: FontWeight.w600)),
+                child: const UText('Dismiss', style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
           ],
@@ -488,7 +499,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
           onDoubleTap: _toggleState,
           child: Column(
             children: [
-              Text(
+              UText(
                 'Activity Insights',
                 style: TextStyle(
                   color: _offWhite,
@@ -498,7 +509,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
+              UText(
                 widget.activityName,
                 style: TextStyle(
                   color: _stoneGrey,
@@ -575,7 +586,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                       size: 18,
                     ),
                     const SizedBox(width: 10),
-                    Text(
+                    UText(
                       _isEmpty ? 'Switch to Populated State' : 'Switch to Empty State',
                       style: TextStyle(color: _offWhite, fontSize: 13),
                     ),
@@ -588,7 +599,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.add, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Record Session', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Record Session', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -598,7 +609,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.progress, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Activity Statistics', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Activity Statistics', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -608,7 +619,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                   children: [
                     Icon(Icons.flag, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Activity Goals', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Activity Goals', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -618,7 +629,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                   children: [
                     Icon(Icons.share, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Share Insights', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Share Insights', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -628,7 +639,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                   children: [
                     Icon(Icons.file_download, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Export Analytics', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Export Analytics', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -705,7 +716,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                       ? Border.all(color: _forest)
                       : _hairlineBorder,
                 ),
-                child: Text(
+                child: UText(
                   range,
                   style: TextStyle(
                     color: isSelected ? _offWhite : _stoneGrey,
@@ -815,7 +826,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               title,
               style: TextStyle(
                 color: _stoneGrey,
@@ -825,7 +836,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: valueColor,
@@ -858,7 +869,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Section Title
-          Text(
+          UText(
             'Activity Trends',
             style: TextStyle(
               color: _offWhite,
@@ -900,7 +911,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                             )
                           : null,
                     ),
-                    child: Text(
+                    child: UText(
                       tab,
                       style: TextStyle(
                         color: isSelected ? _mint : _stoneGrey,
@@ -929,6 +940,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
 
                 return LineChart(
                   LineChartData(
+                    clipData: const FlClipData.all(),
                     minX: 0,
                     maxX: (points.length - 1).toDouble(),
                     minY: 0,
@@ -1001,7 +1013,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                           reservedSize: 26,
                           interval: yInterval,
                           getTitlesWidget: (val, meta) {
-                            return Text(
+                            return UText(
                               _formatYAxisTitle(val),
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -1076,7 +1088,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                       },
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(
+                        child: UText(
                           xLabels[i].toUpperCase(),
                           style: TextStyle(
                             color: isSelected ? _mint : _stoneGrey,
@@ -1124,7 +1136,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                         color: isSel ? _carbon : Colors.transparent,
                         borderRadius: BorderRadius.circular(9999),
                       ),
-                      child: Text(
+                      child: UText(
                         interval.toUpperCase(),
                         style: TextStyle(
                           color: isSel ? _offWhite : _stoneGrey,
@@ -1150,7 +1162,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'Milestones',
           style: TextStyle(
             color: _offWhite,
@@ -1247,7 +1259,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 milestone,
                 style: TextStyle(
                   color: _offWhite,
@@ -1256,7 +1268,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
+              UText(
                 'SESSIONS',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1284,7 +1296,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'Activity Summary',
             style: TextStyle(
               color: _offWhite,
@@ -1301,14 +1313,14 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               text: TextSpan(
                 style: TextStyle(color: _offWhite, fontSize: 14, height: 1.4),
                 children: [
-                  TextSpan(text: 'Session frequency changed by '),
+                  TextSpan(text: AppStrings.tr('Session frequency changed by ')),
                   TextSpan(
                     text: '+15%',
                     style: TextStyle(
                         color: _mint, fontWeight: FontWeight.w600),
                   ),
                   TextSpan(
-                      text: ' compared to the previous period.'),
+                      text: AppStrings.tr(' compared to the previous period.')),
                 ],
               ),
             ),
@@ -1320,13 +1332,13 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               text: TextSpan(
                 style: TextStyle(color: _offWhite, fontSize: 14, height: 1.4),
                 children: [
-                  TextSpan(text: 'Recorded an average of '),
+                  TextSpan(text: AppStrings.tr('Recorded an average of ')),
                   TextSpan(
-                    text: '2.8 sessions',
+                    text: AppStrings.tr('2.8 sessions'),
                     style: TextStyle(
                         color: _mint, fontWeight: FontWeight.w600),
                   ),
-                  TextSpan(text: ' per week with 48 total sessions logged.'),
+                  TextSpan(text: AppStrings.tr(' per week with 48 total sessions logged.')),
                 ],
               ),
             ),
@@ -1338,13 +1350,13 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               text: TextSpan(
                 style: TextStyle(color: _offWhite, fontSize: 14, height: 1.4),
                 children: [
-                  TextSpan(text: 'Average session duration was '),
+                  TextSpan(text: AppStrings.tr('Average session duration was ')),
                   TextSpan(
                     text: '45m',
                     style: TextStyle(
                         color: _mint, fontWeight: FontWeight.w600),
                   ),
-                  TextSpan(text: ' per session.'),
+                  TextSpan(text: AppStrings.tr(' per session.')),
                 ],
               ),
             ),
@@ -1356,14 +1368,14 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               text: TextSpan(
                 style: TextStyle(color: _offWhite, fontSize: 14, height: 1.4),
                 children: [
-                  TextSpan(text: 'Total conditioning volume reached '),
+                  TextSpan(text: AppStrings.tr('Total conditioning volume reached ')),
                   TextSpan(
                     text: '62h 15m',
                     style: TextStyle(
                         color: _mint, fontWeight: FontWeight.w600),
                   ),
                   TextSpan(
-                      text: ' across all recorded workouts.'),
+                      text: AppStrings.tr(' across all recorded workouts.')),
                 ],
               ),
             ),
@@ -1411,7 +1423,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
                 UlvenikIcon(UlvenikIcons.calendar,
                     color: _stoneGrey, size: 14),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Last 90 Days',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1447,7 +1459,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
         const SizedBox(height: 28),
 
         // Title
-        Text(
+        UText(
           'No Insights Available',
           style: TextStyle(
             color: _offWhite,
@@ -1462,7 +1474,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
         // Description
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+          child: UText(
             'Record more sessions to start seeing patterns and trends in this activity over time.',
             style: TextStyle(
               color: _stoneGrey,
@@ -1502,7 +1514,7 @@ class _ActivityInsightsScreenState extends State<ActivityInsightsScreen>
               children: [
                 UlvenikIcon(UlvenikIcons.play, size: 16, color: _offWhite),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Record Session',
                   style: TextStyle(
                     fontSize: 14,

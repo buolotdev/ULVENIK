@@ -3,6 +3,7 @@ import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
+import '../l10n/app_strings.dart';
 enum VaccineStatus { current, dueSoon, overdue, expired }
 
 class VaccineItem {
@@ -278,7 +279,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                       fontWeight: FontWeight.w400,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Search vaccines, clinic, lot number...',
+                      hintText: AppStrings.tr('Search vaccines, clinic, lot number...'),
                       hintStyle: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
                         fontSize: 13,
@@ -330,7 +331,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    child: const Text(
+                    child: const UText(
                       'Done',
                       style: TextStyle(
                         color: Color(0xFF95D3BB),
@@ -358,7 +359,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Found ${_filteredVaccines.length} ${_filteredVaccines.length == 1 ? 'record' : 'records'} for "$_searchQuery"',
                     style: const TextStyle(
                       color: Color(0xFFAAE9D0),
@@ -373,7 +374,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                         _searchQuery = '';
                       });
                     },
-                    child: const Text(
+                    child: const UText(
                       'Reset',
                       style: TextStyle(
                         color: Color(0xFF95D3BB),
@@ -403,7 +404,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
         icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey, size: 24),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      title: Text(
+      title: UText(
         'Vaccination Manager',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -433,7 +434,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
         ),
         // Filter modal
         IconButton(
-          tooltip: 'Filters & Preferences',
+          tooltip: AppStrings.tr('Filters & Preferences'),
           icon: Icon(Icons.filter_list, color: AppColors.secondaryTextStoneGrey, size: 24),
           onPressed: _showFilterPreferencesModal,
         ),
@@ -451,7 +452,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
         ),
         // Add Button
         IconButton(
-          tooltip: 'Add Vaccination',
+          tooltip: AppStrings.tr('Add Vaccination'),
           icon: const UlvenikIcon(UlvenikIcons.add, color: Color(0xFF95D3BB), size: 26),
           onPressed: _showAddVaccineModal,
         ),
@@ -591,7 +592,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                 child: UlvenikIcon(UlvenikIcons.add, color: AppColors.secondaryTextStoneGrey, size: 24),
               ),
               const SizedBox(height: 6),
-              Text(
+              UText(
                 'Add',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
               ),
@@ -637,7 +638,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             name,
             style: TextStyle(
               color: isSelected ? const Color(0xFF95D3BB) : AppColors.secondaryTextStoneGrey,
@@ -677,7 +678,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
       children: [
         UlvenikIcon.fromMaterial(icon, color: AppColors.secondaryTextStoneGrey, size: 16),
         const SizedBox(height: 4),
-        Text(
+        UText(
           count,
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -686,7 +687,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -716,7 +717,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        Text(
+        UText(
           'No Vaccinations Recorded',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -727,7 +728,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+          child: UText(
             'Keep ${_activeDog.name}’s vaccination history organised in one place. Record vaccinations and keep track of upcoming and overdue boosters.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -759,7 +760,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
               children: const [
                 UlvenikIcon(UlvenikIcons.health, color: Colors.white, size: 18),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Add Vaccination',
                   style: TextStyle(
                     color: Colors.white,
@@ -813,7 +814,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _activeDog.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -822,7 +823,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     '${_activeDog.breed} • ${_activeDog.age}',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -928,7 +929,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                   children: [
                     UlvenikIcon.fromMaterial(icon, color: iconColor ?? AppColors.secondaryTextStoneGrey, size: 20),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       count,
                       style: TextStyle(
                         color: countColor ?? AppColors.primaryTextOffWhite,
@@ -939,7 +940,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                     const SizedBox(height: 2),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: Text(
+                      child: UText(
                         label.toUpperCase(),
                         textAlign: TextAlign.center,
                         maxLines: 2,
@@ -993,7 +994,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      const UText(
                         'OVERDUE ACTION REQUIRED',
                         style: TextStyle(
                           color: Color(0xFFFFB4AB),
@@ -1003,7 +1004,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         vax.name,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1012,7 +1013,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         vax.statusSubtitle,
                         style: const TextStyle(
                           color: Color(0xFFFFB4AB),
@@ -1031,7 +1032,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                   onPressed: () => _showRenewModal(vax),
-                  child: const Text(
+                  child: const UText(
                     'Record Vaccination',
                     style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
                   ),
@@ -1073,7 +1074,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                   ),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
+                child: UText(
                   filter,
                   style: TextStyle(
                     color: isSelected ? Colors.white : AppColors.primaryTextOffWhite,
@@ -1093,7 +1094,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
   // VACCINE CARD
   // ==========================================
   Widget _buildSectionHeader(String title, {bool isOverdue = false}) {
-    return Text(
+    return UText(
       title.toUpperCase(),
       style: TextStyle(
         color: isOverdue ? const Color(0xFFFFB4AB) : AppColors.secondaryTextStoneGrey,
@@ -1166,7 +1167,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           vax.name,
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1175,7 +1176,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           vax.statusSubtitle,
                           style: TextStyle(
                             color: vax.status == VaccineStatus.overdue
@@ -1206,7 +1207,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
           children: [
             UlvenikIcon(UlvenikIcons.health, size: 36, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(height: 12),
-            Text(
+            UText(
               _searchQuery.isNotEmpty
                   ? 'No vaccines matching "$_searchQuery"'
                   : 'No $_selectedFilter records',
@@ -1217,7 +1218,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               _searchQuery.isNotEmpty
                   ? 'Try searching by a different name, clinic, or lot number.'
                   : 'Try selecting another filter above.',
@@ -1242,7 +1243,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                   });
                 },
                 icon: const Icon(Icons.clear, size: 16),
-                label: const Text('Reset Search', style: TextStyle(fontWeight: FontWeight.w600)),
+                label: const UText('Reset Search', style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ],
           ],
@@ -1292,7 +1293,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Record ${vax.name}',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1311,7 +1312,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                 controller: batchCtrl,
                 style: TextStyle(color: AppColors.primaryTextOffWhite),
                 decoration: InputDecoration(
-                  labelText: 'Lot / Batch Number',
+                  labelText: AppStrings.tr('Lot / Batch Number'),
                   labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                   filled: true,
                   fillColor: AppColors.cardsCarbon,
@@ -1323,7 +1324,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                 controller: clinicCtrl,
                 style: TextStyle(color: AppColors.primaryTextOffWhite),
                 decoration: InputDecoration(
-                  labelText: 'Clinic / Hospital',
+                  labelText: AppStrings.tr('Clinic / Hospital'),
                   labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                   filled: true,
                   fillColor: AppColors.cardsCarbon,
@@ -1343,7 +1344,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                     UlvenikIcon(UlvenikIcons.completed, color: Color(0xFF95D3BB), size: 18),
                     SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Will update status to Current and set validity to +1 year.',
                         style: TextStyle(color: Color(0xFF95D3BB), fontSize: 12),
                       ),
@@ -1372,7 +1373,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                     });
                     Navigator.pop(ctx);
                   },
-                  child: const Text('Record Vaccination', style: TextStyle(color: Colors.white, fontSize: 15)),
+                  child: const UText('Record Vaccination', style: TextStyle(color: Colors.white, fontSize: 15)),
                 ),
               ),
             ],
@@ -1414,7 +1415,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Add Vaccine for ${_activeDog.name}',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1433,7 +1434,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                       controller: nameCtrl,
                       style: TextStyle(color: AppColors.primaryTextOffWhite),
                       decoration: InputDecoration(
-                        labelText: 'Vaccine Name (e.g. Rabies, DHPPi, Lyme)',
+                        labelText: AppStrings.tr('Vaccine Name (e.g. Rabies, DHPPi, Lyme)'),
                         labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
                         fillColor: AppColors.cardsCarbon,
@@ -1445,7 +1446,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                       controller: clinicCtrl,
                       style: TextStyle(color: AppColors.primaryTextOffWhite),
                       decoration: InputDecoration(
-                        labelText: 'Veterinary Clinic',
+                        labelText: AppStrings.tr('Veterinary Clinic'),
                         labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
                         fillColor: AppColors.cardsCarbon,
@@ -1457,7 +1458,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                       controller: batchCtrl,
                       style: TextStyle(color: AppColors.primaryTextOffWhite),
                       decoration: InputDecoration(
-                        labelText: 'Batch / Lot Number (optional)',
+                        labelText: AppStrings.tr('Batch / Lot Number (optional)'),
                         labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
                         fillColor: AppColors.cardsCarbon,
@@ -1469,7 +1470,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Core Vaccine (Required)',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w500),
                         ),
@@ -1512,7 +1513,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                           });
                           Navigator.pop(ctx);
                         },
-                        child: const Text('Save Vaccination', style: TextStyle(color: Colors.white, fontSize: 15)),
+                        child: const UText('Save Vaccination', style: TextStyle(color: Colors.white, fontSize: 15)),
                       ),
                     ),
                   ],
@@ -1543,7 +1544,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     vax.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1599,7 +1600,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text('Delete'),
+                      label: const UText('Delete'),
                       onPressed: () {
                         setState(() {
                           _vaccines.removeWhere((v) => v.id == vax.id);
@@ -1618,7 +1619,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       icon: const Icon(Icons.refresh, size: 18, color: Colors.white),
-                      label: const Text('Renew Dose', style: TextStyle(color: Colors.white)),
+                      label: const UText('Renew Dose', style: TextStyle(color: Colors.white)),
                       onPressed: () {
                         Navigator.pop(ctx);
                         _showRenewModal(vax);
@@ -1638,8 +1639,8 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
-        Text(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w600)),
+        UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+        UText(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -1662,7 +1663,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Select Dog',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w700),
                   ),
@@ -1717,7 +1718,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   dog.name,
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -1725,7 +1726,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   '${dog.breed} • ${dog.age}',
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                                 ),
@@ -1758,14 +1759,14 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Add Dog', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w700)),
+              UText('Add Dog', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
-              Text('To register another canine, navigate to the Dogs tab and select Add Dog.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+              UText('To register another canine, navigate to the Dogs tab and select Add Dog.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
               const SizedBox(height: 20),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2F5D50)),
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Understood', style: TextStyle(color: Colors.white)),
+                child: const UText('Understood', style: TextStyle(color: Colors.white)),
               ),
             ],
           ),
@@ -1792,7 +1793,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Vaccination Preferences',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w700),
                   ),
@@ -1803,7 +1804,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              Text('STATE VIEW', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
+              UText('STATE VIEW', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -1821,7 +1822,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                           border: Border.all(color: !_isEmpty ? const Color(0xFF2F5D50) : AppColors.cardBorder),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
+                        child: UText(
                           'Populated State',
                           style: TextStyle(color: !_isEmpty ? const Color(0xFF95D3BB) : AppColors.secondaryTextStoneGrey),
                         ),
@@ -1843,7 +1844,7 @@ class _VaccinationManagerScreenState extends State<VaccinationManagerScreen> {
                           border: Border.all(color: _isEmpty ? const Color(0xFF2F5D50) : AppColors.cardBorder),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
+                        child: UText(
                           'Empty State',
                           style: TextStyle(color: _isEmpty ? const Color(0xFF95D3BB) : AppColors.secondaryTextStoneGrey),
                         ),

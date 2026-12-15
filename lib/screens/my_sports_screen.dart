@@ -8,6 +8,7 @@ import 'create_sport_screen.dart';
 import 'sport_details_igp_screen.dart';
 import 'sport_pack_overview_screen.dart';
 import 'subscription_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 class MySportsScreen extends StatefulWidget {
   final int initialFilterIndex;
@@ -170,7 +171,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'FILTER & SORT SPORTS',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -189,7 +190,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                             });
                             setModalState(() {});
                           },
-                          child: Text(
+                          child: UText(
                             'Reset',
                             style: TextStyle(
                               color: AppColors.infoAlpineBlue,
@@ -202,7 +203,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       'Status',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -245,7 +246,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                       ],
                     ),
                     const SizedBox(height: 18),
-                    Text(
+                    UText(
                       'Sort Order',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -307,7 +308,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                           ),
                         ),
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text(
+                        child: const UText(
                           'Apply View',
                           style: TextStyle(
                             fontSize: 14,
@@ -346,7 +347,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                 selected ? AppColors.primaryForestGreen : AppColors.cardBorder,
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             color: selected
@@ -387,7 +388,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   '${sport.name.toUpperCase()} OPTIONS',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -403,7 +404,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                   leading: Icon(Icons.open_in_new_rounded,
                     color: AppColors.accentMint,
                   ),
-                  title: Text(
+                  title: UText(
                     'Open Sport Details',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -430,7 +431,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                         : Icons.archive_outlined,
                     color: AppColors.infoAlpineBlue,
                   ),
-                  title: Text(
+                  title: UText(
                     sport.isArchived ? 'Restore to Active Sports' : 'Archive Sport',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -493,7 +494,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                           ),
                         ),
                         const SizedBox(height: 20),
-                        Text(
+                        UText(
                           'Sport Pack Required',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -503,7 +504,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Text(
+                        UText(
                           'This area is available exclusively to Sport Pack subscribers. Manage competition entries, trials, sport skills, qualifications, and performance metrics.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -530,7 +531,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text(
+                          child: const UText(
                             'Upgrade to Sport Pack',
                             style: TextStyle(
                               fontSize: 14,
@@ -619,7 +620,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                                 _selectedBarSportId = null;
                               });
                             },
-                            child: Text(
+                            child: UText(
                               _selectedBarSportId != null
                                   ? 'Clear selection'
                                   : (_statusFilter == 1
@@ -678,12 +679,12 @@ class _MySportsScreenState extends State<MySportsScreen>
               color: AppColors.secondaryTextStoneGrey,
               size: 26,
             ),
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           const SizedBox(width: 76),
           Expanded(
             child: Center(
-              child: Text(
+              child: UText(
                 'Sport',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -712,7 +713,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                   : AppColors.secondaryTextStoneGrey,
               size: 21,
             ),
-            tooltip: 'Search Sports',
+            tooltip: AppStrings.tr('Search Sports'),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
@@ -723,7 +724,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                   : AppColors.secondaryTextStoneGrey,
               size: 21,
             ),
-            tooltip: 'Filter & Sort',
+            tooltip: AppStrings.tr('Filter & Sort'),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
@@ -739,7 +740,7 @@ class _MySportsScreenState extends State<MySportsScreen>
               color: AppColors.secondaryTextStoneGrey,
               size: 23,
             ),
-            tooltip: 'Add Sport',
+            tooltip: AppStrings.tr('Add Sport'),
           ),
         ],
       ),
@@ -765,7 +766,7 @@ class _MySportsScreenState extends State<MySportsScreen>
           fontFamily: 'Inter',
         ),
         decoration: InputDecoration(
-          hintText: 'Search by sport, organisation, or level...',
+          hintText: AppStrings.tr('Search by sport, organisation, or level...'),
           hintStyle: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
             fontSize: 13.5,
@@ -796,7 +797,7 @@ class _MySportsScreenState extends State<MySportsScreen>
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: AppColors.secondaryTextStoneGrey,
@@ -938,7 +939,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         selectedSport != null
                             ? '${selectedSport.name}: ${selectedSport.sessionsCount} sessions (${((selectedSport.sessionsCount / totalSessions) * 100).round()}%)'
                             : 'Session Share · Tap bar segment to focus',
@@ -956,7 +957,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                       GestureDetector(
                         onTap: () =>
                             setState(() => _selectedBarSportId = null),
-                        child: Text(
+                        child: UText(
                           'All',
                           style: TextStyle(
                             color: AppColors.infoAlpineBlue,
@@ -1030,7 +1031,7 @@ class _MySportsScreenState extends State<MySportsScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: highlighted
@@ -1042,7 +1043,7 @@ class _MySportsScreenState extends State<MySportsScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -1101,7 +1102,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: Text(
+                    child: UText(
                       initial,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1116,7 +1117,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                     child: Row(
                       children: [
                         Flexible(
-                          child: Text(
+                          child: UText(
                             sport.name,
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -1137,7 +1138,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                               color: AppColors.cardBorder,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Text(
+                            child: UText(
                               'ARCHIVED',
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -1162,7 +1163,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                         color: AppColors.infoAlpineBlue.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(
+                      child: UText(
                         sport.tag.toUpperCase(),
                         style: TextStyle(
                           color: AppColors.infoAlpineBlue,
@@ -1177,7 +1178,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                 ],
               ),
               const SizedBox(height: 14),
-              Text(
+              UText(
                 sport.organisation,
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1186,7 +1187,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
+              UText(
                 levelText,
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1247,7 +1248,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                   ),
                   const SizedBox(width: 7),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'Last active: ${sport.lastTrained}',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -1276,7 +1277,7 @@ class _MySportsScreenState extends State<MySportsScreen>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -1286,7 +1287,7 @@ class _MySportsScreenState extends State<MySportsScreen>
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -1319,7 +1320,7 @@ class _MySportsScreenState extends State<MySportsScreen>
             size: 28,
           ),
           const SizedBox(height: 10),
-          Text(
+          UText(
             isArchivedView
                 ? 'No Archived Sports Yet'
                 : 'No Matching Sports Found',
@@ -1331,7 +1332,7 @@ class _MySportsScreenState extends State<MySportsScreen>
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             isArchivedView
                 ? 'Tap any sport badge pill (e.g. PSA) or long-press a sport card to archive or restore it.'
                 : 'Adjust your search query or reset filters to view all sports.',
@@ -1353,7 +1354,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                 _searchQuery = '';
               });
             },
-            child: Text(
+            child: UText(
               'Show All Sports',
               style: TextStyle(
                 color: AppColors.accentMint,

@@ -14,6 +14,7 @@ import 'supplements_screen.dart';
 import 'health_reports_timeline_screen.dart';
 import 'surgery_procedures_screen.dart';
 
+import '../l10n/app_strings.dart';
 class WeightDataPoint {
   final double dayIndex;
   final double weightKg;
@@ -190,7 +191,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
         icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey, size: 28),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      title: Text(
+      title: UText(
         'Health Statistics',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -209,7 +210,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
           onPressed: _showShareAccessSheet,
         ),
         IconButton(
-          tooltip: 'Toggle empty / populated state',
+          tooltip: AppStrings.tr('Toggle empty / populated state'),
           icon: UlvenikIcon.fromMaterial(
             _isEmpty ? Icons.toggle_off_outlined : Icons.toggle_on,
             color: _isEmpty ? AppColors.secondaryTextStoneGrey : _mint,
@@ -281,7 +282,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _dog.name,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -293,7 +294,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           '${_dog.breed} • ${_dog.age}',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -370,7 +371,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                     color: isSelected ? _forest : AppColors.cardBorder,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   _timeframeLabels[i],
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -401,7 +402,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'HEALTH OVERVIEW',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -465,7 +466,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Last Health Record',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -474,7 +475,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                       ),
                     ),
                     SizedBox(height: 4),
-                    Text(
+                    UText(
                       '12 Jul 2026',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -504,7 +505,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -527,7 +528,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 color: valueColor,
               ),
               children: [
-                TextSpan(text: '$val'),
+                TextSpan(text: AppStrings.tr('$val')),
                 if (decimal != null) TextSpan(text: decimal),
                 TextSpan(
                   text: suffix,
@@ -567,7 +568,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'WEIGHT TREND',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -589,7 +590,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Current',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -633,7 +634,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                               color: _forest.withValues(alpha: 0.25),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Text(
+                            child: const UText(
                               '-0.5kg',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -653,7 +654,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
+                  UText(
                     'Avg: 28.9kg',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -662,7 +663,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     'Peak: 31.2kg',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -675,7 +676,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
             ],
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             '${activeSpot.dateLabel} • ${activeSpot.note}',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -899,10 +900,10 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                   alignment: Alignment.centerLeft,
                   child: Row(
                     children: [
-                      Text('Physio: ', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-                      Text('12  ', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
-                      Text('Hydro: ', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-                      Text('6', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
+                      UText('Physio: ', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      UText('12  ', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
+                      UText('Hydro: ', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      UText('6', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -926,9 +927,9 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Given Today', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11)),
+                      UText('Given Today', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11)),
                       const SizedBox(width: 8),
-                      Text('3 of 4 Active', style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w600)),
+                      UText('3 of 4 Active', style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -983,7 +984,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                       UlvenikIcon.fromMaterial(icon, size: 18, color: iconColor),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           title,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1010,7 +1011,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(
+                    UText(
                       mainValue,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1021,7 +1022,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                     ),
                     if (mainValueSuffix != null) ...[
                       const SizedBox(width: 6),
-                      Text(
+                      UText(
                         mainValueSuffix,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1058,7 +1059,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
             ],
             if (footerText != null) ...[
               const SizedBox(height: 8),
-              Text(
+              UText(
                 footerText,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1100,7 +1101,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
           decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor),
         ),
         const SizedBox(width: 4),
-        Text(
+        UText(
           name,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1127,7 +1128,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'INJURIES & RECOVERY STATUS',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1188,7 +1189,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1200,7 +1201,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     timeInfo,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1221,7 +1222,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: statusColor.withValues(alpha: 0.3)),
               ),
-              child: Text(
+              child: UText(
                 status.toUpperCase(),
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1256,7 +1257,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'TIMELINE SUMMARY',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1270,7 +1271,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 '4 events this mo',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1309,7 +1310,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           e.title,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1318,7 +1319,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           e.timeAgo,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1350,7 +1351,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 borderRadius: BorderRadius.circular(8),
               ),
               alignment: Alignment.center,
-              child: Text(
+              child: UText(
                 'View All 47 Events',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1387,7 +1388,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 children: [
                   Icon(Icons.picture_as_pdf, size: 24, color: AppColors.primaryTextOffWhite),
                   SizedBox(height: 8),
-                  Text(
+                  UText(
                     'PDF Report',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1417,7 +1418,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 children: [
                   Icon(Icons.share, size: 24, color: AppColors.primaryTextOffWhite),
                   SizedBox(height: 8),
-                  Text(
+                  UText(
                     'Share Access',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1467,7 +1468,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Health Overview',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1519,7 +1520,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
           const SizedBox(height: 24),
 
           // Headline & Subtitle
-          Text(
+          UText(
             'Not Enough Health Data',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1532,7 +1533,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
           const SizedBox(height: 8),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 24),
-            child: Text(
+            child: UText(
               'Add more health records to unlock detailed statistics and long-term trends.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1560,7 +1561,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite, size: 18),
                   SizedBox(width: 8),
-                  Text(
+                  UText(
                     'Add Health Record',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1583,7 +1584,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1595,7 +1596,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
         ),
         const SizedBox(height: 6),
         if (sub != null)
-          Text(
+          UText(
             sub,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1634,7 +1635,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          child: Text(
+          child: UText(
             title,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -1690,7 +1691,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   d.name,
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -1698,7 +1699,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   '${d.breed} • ${d.age}',
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -1730,7 +1731,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               children: [
                 _buildSheetHeader(ctx, 'Filter Health Statistics'),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   'SELECT TIMEFRAME',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -1759,7 +1760,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: isSel ? _forest : AppColors.cardBorder),
                         ),
-                        child: Text(
+                        child: UText(
                           _timeframeLabels[i],
                           style: TextStyle(
                             color: isSel ? Colors.white : AppColors.secondaryTextStoneGrey,
@@ -1781,7 +1782,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                       foregroundColor: AppColors.primaryTextOffWhite,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text('Apply'),
+                    child: const UText('Apply'),
                   ),
                 ),
               ],
@@ -1800,7 +1801,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               children: [
                 _buildSheetHeader(ctx, 'Generate Health PDF Report'),
                 const SizedBox(height: 12),
-                Text(
+                UText(
                   'Compile a comprehensive clinical dossier for veterinary review or insurance validation.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.45),
                 ),
@@ -1815,7 +1816,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                   child: ElevatedButton.icon(
                     onPressed: () => Navigator.pop(ctx),
                     icon: const Icon(Icons.download, size: 18),
-                    label: const Text('Export PDF Report'),
+                    label: const UText('Export PDF Report'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _forest,
                       foregroundColor: AppColors.primaryTextOffWhite,
@@ -1836,7 +1837,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
         children: [
           const UlvenikIcon(UlvenikIcons.completed, size: 18, color: _mint),
           const SizedBox(width: 10),
-          Text(label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+          UText(label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
         ],
       ),
     );
@@ -1852,7 +1853,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               children: [
                 _buildSheetHeader(ctx, 'Share Health Access'),
                 const SizedBox(height: 12),
-                Text(
+                UText(
                   'Grant temporary or permanent read-only telemetry access to your vet, physio specialist or trainer.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.45),
                 ),
@@ -1869,12 +1870,12 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                       Icon(Icons.link, size: 20, color: _mint),
                       SizedBox(width: 10),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'https://app.ulvenik.com/records/rex-7b19a',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                         ),
                       ),
-                      Text('Copy', style: TextStyle(color: _mint, fontWeight: FontWeight.w600, fontSize: 13)),
+                      UText('Copy', style: TextStyle(color: _mint, fontWeight: FontWeight.w600, fontSize: 13)),
                     ],
                   ),
                 ),
@@ -1888,7 +1889,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
                       foregroundColor: AppColors.primaryTextOffWhite,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text('Done'),
+                    child: const UText('Done'),
                   ),
                 ),
               ],
@@ -1907,7 +1908,7 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               children: [
                 _buildSheetHeader(ctx, 'Add Health Record'),
                 const SizedBox(height: 12),
-                Text(
+                UText(
                   'Choose a health metric to record for this dog profile:',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                 ),
@@ -1970,8 +1971,8 @@ class _HealthStatisticsScreenState extends State<HealthStatisticsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600, fontSize: 13)),
-                  Text(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11)),
+                  UText(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600, fontSize: 13)),
+                  UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11)),
                 ],
               ),
             ),

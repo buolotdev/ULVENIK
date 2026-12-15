@@ -10,6 +10,7 @@ import 'my_sports_screen.dart';
 import 'record_competition_result_screen.dart';
 import 'sport_details_igp_screen.dart';
 import 'subscription_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 class SportDogWorkspace {
   final String id;
@@ -656,7 +657,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'SELECT ACTIVE DOG',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -709,7 +710,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  UText(
                                     dog.name,
                                     style: TextStyle(
                                       color: AppColors.primaryTextOffWhite,
@@ -719,7 +720,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                                     ),
                                   ),
                                   const SizedBox(height: 2),
-                                  Text(
+                                  UText(
                                     '${dog.breed} · ${dog.totalSports} sports',
                                     style: TextStyle(
                                       color: AppColors.secondaryTextStoneGrey,
@@ -775,7 +776,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'SPORT PACK ACTIONS',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -889,7 +890,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       title,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -899,7 +900,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       subtitle,
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -970,7 +971,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             item.title,
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -982,7 +983,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              Text(
+                              UText(
                                 '${item.kind}  ·  ',
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -991,7 +992,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                                 ),
                               ),
                               _buildSportPill(item.sportTag),
-                              Text(
+                              UText(
                                 '  ·  ${item.date}',
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -1019,7 +1020,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (item.organisation != null) ...[
-                        Text(
+                        UText(
                           'Awarding Body: ${item.organisation}',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1030,7 +1031,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                         ),
                         const SizedBox(height: 6),
                       ],
-                      Text(
+                      UText(
                         item.scoreSummary,
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1064,7 +1065,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                         ),
                       );
                     },
-                    child: const Text(
+                    child: const UText(
                       'Open Sport Details',
                       style: TextStyle(
                         fontSize: 14,
@@ -1114,7 +1115,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                           ),
                         ),
                         const SizedBox(height: 20),
-                        Text(
+                        UText(
                           'Sport Pack Required',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1124,7 +1125,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Text(
+                        UText(
                           'This area is available exclusively to Sport Pack subscribers. Manage competition entries, trials, sport skills, qualifications, and performance metrics.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -1151,7 +1152,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text(
+                          child: const UText(
                             'Upgrade to Sport Pack',
                             style: TextStyle(
                               fontSize: 14,
@@ -1331,12 +1332,12 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
               color: AppColors.secondaryTextStoneGrey,
               size: 22,
             ),
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           const SizedBox(width: 36),
           Expanded(
             child: Center(
-              child: Text(
+              child: UText(
                 'Sport',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -1364,7 +1365,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                   : AppColors.secondaryTextStoneGrey,
               size: 22,
             ),
-            tooltip: 'Search Sports',
+            tooltip: AppStrings.tr('Search Sports'),
           ),
           IconButton(
             onPressed: () {
@@ -1379,7 +1380,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
               color: AppColors.secondaryTextStoneGrey,
               size: 24,
             ),
-            tooltip: 'Create Sport',
+            tooltip: AppStrings.tr('Create Sport'),
           ),
         ],
       ),
@@ -1405,7 +1406,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
           fontFamily: 'Inter',
         ),
         decoration: InputDecoration(
-          hintText: 'Filter sports, trials, qualifications...',
+          hintText: AppStrings.tr('Filter sports, trials, qualifications...'),
           hintStyle: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
             fontSize: 13.5,
@@ -1436,7 +1437,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: AppColors.secondaryTextStoneGrey,
@@ -1464,7 +1465,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
             padding: const EdgeInsets.symmetric(vertical: 2),
             child: Row(
               children: [
-                Text(
+                UText(
                   actionText,
                   style: TextStyle(
                     color: AppColors.infoAlpineBlue,
@@ -1499,7 +1500,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
         ),
       ),
       alignment: Alignment.center,
-      child: Text(
+      child: UText(
         name.substring(0, 1).toUpperCase(),
         style: TextStyle(
           color: AppColors.secondaryTextStoneGrey,
@@ -1532,7 +1533,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       dog.name,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1542,7 +1543,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       dog.breed,
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -1702,7 +1703,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -1712,7 +1713,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -1734,7 +1735,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
         color: AppColors.infoAlpineBlue.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           color: AppColors.infoAlpineBlue,
@@ -1772,7 +1773,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       sport.name,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1791,7 +1792,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                 ],
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 sport.organisation,
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1800,7 +1801,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
+              UText(
                 '${sport.skillsCount} Skills  ·  ${sport.sessionsCount} Sessions  ·  ${sport.competitionsCount} Competitions  ·\nLast: ${sport.lastTrained}',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1820,7 +1821,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                       color: AppColors.secondaryTextStoneGrey,
                     ),
                     const SizedBox(width: 7),
-                    Text(
+                    UText(
                       'Next: ${sport.nextCompetitionDate}',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -1875,7 +1876,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 comp.title,
                                 style: TextStyle(
                                   color: AppColors.primaryTextOffWhite,
@@ -1891,7 +1892,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                                 runSpacing: 4,
                                 children: [
                                   _buildSportPill(comp.sportTag),
-                                  Text(
+                                  UText(
                                     '${comp.date}  ·  ${comp.location}',
                                     style: TextStyle(
                                       color: AppColors.secondaryTextStoneGrey,
@@ -1915,7 +1916,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: AppColors.cardBorder),
                           ),
-                          child: Text(
+                          child: UText(
                             comp.status,
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1978,7 +1979,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                       ),
                       const SizedBox(width: 11),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           item.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1993,7 +1994,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                       const SizedBox(width: 8),
                       _buildSportPill(item.sportTag),
                       const SizedBox(width: 8),
-                      Text(
+                      UText(
                         item.timeAgo,
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -2050,7 +2051,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       qual.title,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -2065,7 +2066,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                       spacing: 5,
                       runSpacing: 4,
                       children: [
-                        Text(
+                        UText(
                           '${qual.kind}  ·',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -2074,7 +2075,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
                           ),
                         ),
                         _buildSportPill(qual.sportTag),
-                        Text(
+                        UText(
                           qual.organisation != null
                               ? '·  ${qual.date}  ·  ${qual.organisation}'
                               : '·  ${qual.date}',
@@ -2110,7 +2111,7 @@ class _SportPackOverviewScreenState extends State<SportPackOverviewScreen>
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.cardBorder),
       ),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           color: AppColors.secondaryTextStoneGrey,

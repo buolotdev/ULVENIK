@@ -10,6 +10,7 @@ import 'sc_record_session_screen.dart';
 import 'timeline_export_util.dart';
 import 'training_screen.dart';
 import 'training_session_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// A reusable S&C session plan. It holds structure only — never a date,
 /// result, rating or private note from an earlier session.
@@ -171,17 +172,17 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Filter templates', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+              UText('Filter templates', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               const SectionLabel('Activity'),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                ChoiceChip(label: const Text('All Activities'), selected: act == null, onSelected: (_) => setSheet(() => act = null), showCheckmark: false, backgroundColor: AppColors.backgroundObsidian, selectedColor: AppColors.primaryForestGreen),
+                ChoiceChip(label: const UText('All Activities'), selected: act == null, onSelected: (_) => setSheet(() => act = null), showCheckmark: false, backgroundColor: AppColors.backgroundObsidian, selectedColor: AppColors.primaryForestGreen),
                 for (final a in acts)
-                  ChoiceChip(label: Text(a.name), selected: act == a.id, onSelected: (_) => setSheet(() => act = a.id), showCheckmark: false, backgroundColor: AppColors.backgroundObsidian, selectedColor: AppColors.primaryForestGreen),
+                  ChoiceChip(label: UText(a.name), selected: act == a.id, onSelected: (_) => setSheet(() => act = a.id), showCheckmark: false, backgroundColor: AppColors.backgroundObsidian, selectedColor: AppColors.primaryForestGreen),
               ]),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeThumbColor: AppColors.primaryForestGreen,
-                title: Text('Favourites only', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Favourites only', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 value: fav,
                 onChanged: (v) => setSheet(() => fav = v),
               ),
@@ -193,7 +194,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       fav = false;
                     }),
                     style: OutlinedButton.styleFrom(foregroundColor: AppColors.primaryTextOffWhite, side: BorderSide(color: AppColors.cardBorder), minimumSize: const Size(0, 50)),
-                    child: const Text('Reset Filters'),
+                    child: const UText('Reset Filters'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -219,7 +220,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (final o in const ['Recently Used', 'Most Used', 'Alphabetical (A-Z)', 'Favourites First'])
             ListTile(
-              title: Text(o, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText(o, style: TextStyle(color: AppColors.primaryTextOffWhite)),
               trailing: o == _sort ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
               onTap: () => Navigator.pop(ctx, o),
             ),
@@ -238,9 +239,9 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 20, fontWeight: FontWeight.w700)),
+              UText(t.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text('${t.type} session', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+              UText('${t.type} session', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
               const SizedBox(height: 12),
               for (final r in [
                 ('Activities', _activityNames(dog, t)),
@@ -253,8 +254,8 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(r.$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-                    Text(r.$2, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+                    UText(r.$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                    UText(r.$2, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
                   ]),
                 ),
               const SizedBox(height: 10),
@@ -266,7 +267,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       Navigator.push(context, MaterialPageRoute(builder: (_) => TemplateFormScreen(dogName: dog, template: t)));
                     },
                     style: OutlinedButton.styleFrom(foregroundColor: AppColors.primaryTextOffWhite, side: BorderSide(color: AppColors.cardBorder), minimumSize: const Size(0, 50)),
-                    child: const Text('Edit Template'),
+                    child: const UText('Edit Template'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -360,12 +361,12 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
       title: 'Session Templates',
       actions: [
         IconButton(
-          tooltip: 'Add Template',
+          tooltip: AppStrings.tr('Add Template'),
           icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryForestGreen),
           onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TemplateFormScreen(dogName: dog))),
         ),
         IconButton(
-          tooltip: 'More',
+          tooltip: AppStrings.tr('More'),
           icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
           onPressed: () => showModalBottomSheet<void>(
             context: context,
@@ -374,14 +375,14 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
             builder: (ctx) => SafeArea(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 ListTile(
-                  title: Text('Export Templates', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  title: UText('Export Templates', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _export(list.isEmpty ? all : list);
                   },
                 ),
                 ListTile(
-                  title: Text('Archived Templates', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  title: UText('Archived Templates', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                   onTap: () {
                     Navigator.pop(ctx);
                     Navigator.push(context, MaterialPageRoute(builder: (_) => LibraryArchiveScreen(dogName: dog, initialView: 'Session Templates')));
@@ -416,7 +417,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     child: OutlinedButton(
                       onPressed: _sortSheet,
                       style: OutlinedButton.styleFrom(foregroundColor: AppColors.primaryTextOffWhite, side: BorderSide(color: AppColors.cardBorder), backgroundColor: AppColors.cardsCarbon, minimumSize: const Size(0, 44)),
-                      child: Text(_sort, overflow: TextOverflow.ellipsis),
+                      child: UText(_sort, overflow: TextOverflow.ellipsis),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -428,7 +429,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                           side: BorderSide(color: (_activity != null || _favOnly) ? AppColors.primaryForestGreen : AppColors.cardBorder),
                           backgroundColor: AppColors.cardsCarbon,
                           minimumSize: const Size(0, 44)),
-                      child: const Text('Filters'),
+                      child: const UText('Filters'),
                     ),
                   ),
                 ]),
@@ -437,11 +438,11 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Column(children: [
-                      Text('No Matching Templates', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
-                      Text('Try another search term or clear your search.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+                      UText('No Matching Templates', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
+                      UText('Try another search term or clear your search.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                       TextButton(
                         onPressed: _search.clear,
-                        child: Text('Clear Search', style: TextStyle(color: AppColors.primaryForestGreen)),
+                        child: UText('Clear Search', style: TextStyle(color: AppColors.primaryForestGreen)),
                       ),
                     ]),
                   ),
@@ -454,9 +455,9 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(t.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15.5, fontWeight: FontWeight.w600)),
-                            Text('${t.type} · ${_activityNames(dog, t)}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                            if (t.targetMinutes != null) Text('Target ${t.targetMinutes} min', style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
+                            UText(t.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15.5, fontWeight: FontWeight.w600)),
+                            UText('${t.type} · ${_activityNames(dog, t)}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                            if (t.targetMinutes != null) UText('Target ${t.targetMinutes} min', style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
                           ]),
                         ),
                         IconButton(
@@ -486,8 +487,8 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(title: Text('PDF Document', style: TextStyle(color: AppColors.primaryTextOffWhite)), onTap: () => Navigator.pop(ctx, true)),
-          ListTile(title: Text('CSV Spreadsheet', style: TextStyle(color: AppColors.primaryTextOffWhite)), onTap: () => Navigator.pop(ctx, false)),
+          ListTile(title: UText('PDF Document', style: TextStyle(color: AppColors.primaryTextOffWhite)), onTap: () => Navigator.pop(ctx, true)),
+          ListTile(title: UText('CSV Spreadsheet', style: TextStyle(color: AppColors.primaryTextOffWhite)), onTap: () => Navigator.pop(ctx, false)),
         ]),
       ),
     );
@@ -582,7 +583,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
           ? null
           : [
               IconButton(
-                tooltip: 'Archive Template',
+                tooltip: AppStrings.tr('Archive Template'),
                 icon: Icon(Icons.inventory_2_outlined, color: AppColors.secondaryTextStoneGrey),
                 onPressed: () {
                   widget.template!.archived = true;
@@ -593,14 +594,21 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
             ],
       bottom: Row(children: [
         Expanded(
+          flex: 2,
           child: OutlinedButton(
             onPressed: () => Navigator.pop(context),
             style: OutlinedButton.styleFrom(foregroundColor: AppColors.primaryTextOffWhite, side: BorderSide(color: AppColors.cardBorder), minimumSize: const Size(0, 52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            child: const Text('Cancel'),
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: UText('Cancel', maxLines: 1, softWrap: false),
+            ),
           ),
         ),
         const SizedBox(width: 10),
-        Expanded(child: PrimaryButton(label: widget.template == null ? 'Save Template' : 'Save Changes', icon: UlvenikIcons.save, onPressed: _save)),
+        Expanded(
+          flex: 3,
+          child: PrimaryButton(label: widget.template == null ? 'Save Template' : 'Save Changes', icon: UlvenikIcons.save, onPressed: _save),
+        ),
       ]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -629,7 +637,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final n in skills)
                 FilterChip(
-                  label: Text(n),
+                  label: UText(n),
                   selected: _acts.contains(n),
                   onSelected: (v) => setState(() => v ? _acts.add(n) : _acts.remove(n)),
                   showCheckmark: false,
@@ -640,13 +648,13 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                 ),
             ])
           else if (acts.isEmpty)
-            Text('No Activities Added Yet. Add an activity to your library to use it in a template.',
+            UText('No Activities Added Yet. Add an activity to your library to use it in a template.',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4))
           else
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final a in acts)
                 FilterChip(
-                  label: Text(a.name),
+                  label: UText(a.name),
                   selected: _acts.contains(a.id),
                   onSelected: (v) => setState(() => v ? _acts.add(a.id) : _acts.remove(a.id)),
                   showCheckmark: false,
@@ -679,7 +687,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: AppColors.primaryForestGreen,
-            title: Text('Favourite template', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            title: UText('Favourite template', style: TextStyle(color: AppColors.primaryTextOffWhite)),
             value: _fav,
             onChanged: (v) => setState(() => _fav = v),
           ),
@@ -738,7 +746,7 @@ class _LibraryArchiveScreenState extends State<LibraryArchiveScreen> {
             children: [
               ChoiceRow(options: const ['Activities', 'Session Templates'], value: _view, onChanged: (v) => setState(() => _view = v)),
               const SizedBox(height: 8),
-              Text('Archived activities and templates are hidden from new selections. Existing session records remain unchanged.',
+              UText('Archived activities and templates are hidden from new selections. Existing session records remain unchanged.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4)),
               const SizedBox(height: 12),
               TextField(controller: _search, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5), decoration: healthDecoration('Search archived items...')),
@@ -750,7 +758,7 @@ class _LibraryArchiveScreenState extends State<LibraryArchiveScreen> {
                   message: _view == 'Activities' ? 'Activities you archive will appear here.' : 'Templates you archive will appear here.',
                 )
               else if (shown.isEmpty)
-                Text('Nothing matches your search.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
+                UText('Nothing matches your search.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
               for (final e in shown)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -758,13 +766,13 @@ class _LibraryArchiveScreenState extends State<LibraryArchiveScreen> {
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(e.$1, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                          Text(e.$2, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                          UText(e.$1, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                          UText(e.$2, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                         ]),
                       ),
                       TextButton(
                         onPressed: e.$3,
-                        child: Text('Restore', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
+                        child: UText('Restore', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                       ),
                     ]),
                   ),

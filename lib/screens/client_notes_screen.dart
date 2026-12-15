@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 enum _NoteCategory { training, behaviour, homework, health }
 
@@ -71,68 +72,15 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
     'HOMEWORK',
   ];
 
-  late final List<_ClientNoteItem> _notes = [
-    _ClientNoteItem(
-      id: 'n1',
-      title: 'IGP Tracking Routine & High Toy Drive',
-      body:
-          'Murphy shows exceptional scent drive on damp turf. Prefers early morning sessions before field traffic builds. Keep track corners crisp at 90 degrees and reward with leather tug at the final article.',
-      category: _NoteCategory.training,
-      dateLabel: '14 Nov · 09:32',
-      footerLabel: 'Last edited 16 Nov',
-      footerItalic: true,
-      isPinned: true,
-      isClientVisible: true,
-      pdfCount: 1,
-      photoCount: 2,
-    ),
-    _ClientNoteItem(
-      id: 'n2',
-      title: 'Reactivity Assessment with Decoy Handler',
-      body:
-          'Tested threshold at 25 metres with neutral decoy. Solid engagement and quick recovery to handler heel position within 4 seconds. Continue structured parallel passes at 20m next session.',
-      category: _NoteCategory.behaviour,
-      dateLabel: '12 Nov · 16:40',
-      footerLabel: 'Session 4',
-      footerItalic: true,
-      isPinned: false,
-      isClientVisible: false,
-      videoCount: 1,
-    ),
-    _ClientNoteItem(
-      id: 'n3',
-      title: 'Week 4 Focus & Engagement Homework',
-      body:
-          'Emma to conduct 2× 5-minute eye contact reps daily prior to mealtime. No tug play in the living room until release cue is generalised cleanly on first verbal prompt.',
-      category: _NoteCategory.homework,
-      dateLabel: '08 Nov · 11:15',
-      footerLabel: 'Last edited 09 Nov',
-      footerItalic: true,
-      isPinned: false,
-      isClientVisible: true,
-    ),
-    _ClientNoteItem(
-      id: 'n4',
-      title: 'Right Hind Leg Stiffness Post-Agility',
-      body:
-          'Slight hesitation on A-frame descent. Recommended vet palpation before advancing contact obstacle height or tight weave entries next week.',
-      category: _NoteCategory.health,
-      dateLabel: '02 Nov · 14:20',
-      footerLabel: 'Routine log',
-      footerItalic: false,
-      isPinned: false,
-      isClientVisible: true,
-    ),
-  ];
+  final List<_ClientNoteItem> _notes = [];
 
   late final _ClientNoteItem _previewNote = _ClientNoteItem(
-    id: 'preview_oct26',
-    title: 'Marker Timing & Calm Crate Entry Baseline',
-    body:
-        'Baseline evaluation with Emma & Murphy. Verbal marker timing is clean; crate threshold duration reached 90 seconds with door open.',
+    id: 'preview_note',
+    title: 'Sample Client Note',
+    body: 'Swipe left on a note card to View, Edit, or Archive.',
     category: _NoteCategory.training,
-    dateLabel: '26 Oct · 10:15',
-    footerLabel: 'Initial consult',
+    dateLabel: 'Today',
+    footerLabel: 'Trainer note',
     footerItalic: false,
     isPinned: false,
     isClientVisible: false,
@@ -220,7 +168,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
       SnackBar(
         backgroundColor: _cardBg,
         behavior: SnackBarBehavior.floating,
-        content: Text(
+        content: UText(
           note.isPinned ? 'Pinned "${note.title}"' : 'Unpinned "${note.title}"',
           style: GoogleFonts.inter(color: _textPrimary, fontSize: 13),
         ),
@@ -251,7 +199,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
       SnackBar(
         backgroundColor: _cardBg,
         behavior: SnackBarBehavior.floating,
-        content: Text(
+        content: UText(
           note.isArchived || note.id == _previewNote.id
               ? 'Note archived · Toggle Archived filter to view'
               : 'Note restored to active notes',
@@ -293,7 +241,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter Client Notes',
                           style: GoogleFonts.inter(
                             color: _textPrimary,
@@ -310,7 +258,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                             });
                             Navigator.of(ctx).pop();
                           },
-                          child: Text(
+                          child: UText(
                             'Reset',
                             style: GoogleFonts.inter(
                               color: _forest,
@@ -321,7 +269,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Text(
+                    UText(
                       'NOTE VISIBILITY',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -366,7 +314,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Has Attachments (PDF / Media)',
                         style: GoogleFonts.inter(
                           color: _textPrimary,
@@ -383,7 +331,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Show Archived Notes',
                         style: GoogleFonts.inter(
                           color: _textPrimary,
@@ -410,7 +358,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(
+                        child: UText(
                           'Apply Filters',
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
@@ -447,7 +395,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
             color: selected ? _forest : AppColors.cardBorder,
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: GoogleFonts.inter(
             color: selected ? AppColors.accentMint : _textSecondary,
@@ -497,7 +445,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                           size: 16,
                         ),
                         const SizedBox(width: 6),
-                        Text(
+                        UText(
                           _categoryLabel(note.category),
                           style: GoogleFonts.inter(
                             color: _textSecondary,
@@ -543,7 +491,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                                       : _textSecondary,
                                 ),
                                 const SizedBox(width: 5),
-                                Text(
+                                UText(
                                   note.isClientVisible
                                       ? 'Client-Visible'
                                       : 'Trainer Private',
@@ -562,7 +510,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       note.title,
                       style: GoogleFonts.inter(
                         color: _textPrimary,
@@ -572,7 +520,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       '${note.dateLabel}  ·  ${note.footerLabel}',
                       style: GoogleFonts.inter(
                         color: _sage,
@@ -580,7 +528,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       note.body,
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -640,7 +588,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                               size: 16,
                               color: _forest,
                             ),
-                            label: Text(
+                            label: UText(
                               note.isPinned ? 'Unpin' : 'Pin Note',
                               style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w600,
@@ -665,7 +613,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                               _showAddOrEditNoteSheet(existing: note);
                             },
                             icon: const UlvenikIcon(UlvenikIcons.edit, size: 16),
-                            label: Text(
+                            label: UText(
                               'Edit Note',
                               style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w600,
@@ -729,7 +677,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           existing == null
                               ? 'New Client Note'
                               : 'Edit Client Note',
@@ -746,7 +694,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    UText(
                       'CATEGORY',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -777,7 +725,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                       decoration: InputDecoration(
-                        labelText: 'Note Title',
+                        labelText: AppStrings.tr('Note Title'),
                         labelStyle: GoogleFonts.inter(color: _textSecondary),
                         filled: true,
                         fillColor: _bg,
@@ -808,7 +756,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                         fontSize: 14,
                       ),
                       decoration: InputDecoration(
-                        labelText: 'Observation & Handler Notes',
+                        labelText: AppStrings.tr('Observation & Handler Notes'),
                         alignLabelWithHint: true,
                         labelStyle: GoogleFonts.inter(color: _textSecondary),
                         filled: true,
@@ -867,7 +815,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Pin to Top of Client Notes',
                         style: GoogleFonts.inter(
                           color: _textPrimary,
@@ -881,7 +829,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Share Visibility with Client (Emma)',
                         style: GoogleFonts.inter(
                           color: _textPrimary,
@@ -889,7 +837,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      subtitle: Text(
+                      subtitle: UText(
                         clientVisible
                             ? 'Visible inside client shared portal'
                             : 'Private trainer clinical/field log only',
@@ -964,7 +912,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                           });
                           Navigator.of(ctx).pop();
                         },
-                        child: Text(
+                        child: UText(
                           existing == null ? 'Save Client Note' : 'Update Note',
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
@@ -1009,7 +957,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
             _buildTopBar(),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
                 children: [
                   _buildSearchBar(),
                   const SizedBox(height: 16),
@@ -1020,7 +968,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                   ],
                   if (pinnedNotes.isNotEmpty) ...[
                     const SizedBox(height: 20),
-                    Text(
+                    UText(
                       'PINNED',
                       style: GoogleFonts.inter(
                         color: AppColors.accentMint,
@@ -1038,7 +986,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     ),
                   ],
                   const SizedBox(height: 10),
-                  Text(
+                  UText(
                     _showArchived ? 'ARCHIVED NOTES' : 'NOTES',
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -1057,8 +1005,10 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                         child: _buildSwipeableNoteCard(note, isPinnedStyle: false),
                       ),
                     ),
-                  const SizedBox(height: 12),
-                  _buildSwipeGesturePreviewSection(),
+                  if (visible.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    _buildSwipeGesturePreviewSection(),
+                  ],
                 ],
               ),
             ),
@@ -1081,23 +1031,27 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
       child: Row(
         children: [
           IconButton(
+            visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: UlvenikIcon(UlvenikIcons.back,
               color: _sage,
-              size: 26,
+              size: 24,
             ),
           ),
-          const Expanded(child: SizedBox()),
-          Text(
-            'Client Notes',
-            style: GoogleFonts.inter(
-              color: _textPrimary,
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+          Expanded(
+            child: UText(
+              'Client Notes',
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.inter(
+                color: _textPrimary,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
-          const Expanded(child: SizedBox()),
           IconButton(
             visualDensity: VisualDensity.compact,
             onPressed: () => _searchFocusNode.requestFocus(),
@@ -1162,7 +1116,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 4),
                 border: InputBorder.none,
-                hintText: 'Search notes...',
+                hintText: AppStrings.tr('Search notes...'),
                 hintStyle: GoogleFonts.inter(
                   color: _textSecondary,
                   fontSize: 15,
@@ -1177,7 +1131,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
               _searchFocusNode.unfocus();
               setState(() {});
             },
-            child: Text(
+            child: UText(
               'Cancel',
               style: GoogleFonts.inter(
                 color: _textSecondary,
@@ -1219,7 +1173,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                   width: 1.1,
                 ),
               ),
-              child: Text(
+              child: UText(
                 chip,
                 style: GoogleFonts.inter(
                   color: isSelected ? AppColors.accentMint : _textSecondary,
@@ -1253,7 +1207,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
           Icon(Icons.tune, size: 15, color: AppColors.accentMint),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: UText(
               'Active: ${parts.join(' · ')}',
               style: GoogleFonts.inter(
                 color: _textPrimary,
@@ -1270,7 +1224,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                 _showArchived = false;
               });
             },
-            child: Text(
+            child: UText(
               'Clear',
               style: GoogleFonts.inter(
                 color: AppColors.accentMint,
@@ -1416,7 +1370,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                           color: _sage,
                         ),
                         const SizedBox(width: 7),
-                        Text(
+                        UText(
                           _categoryLabel(note.category),
                           style: GoogleFonts.inter(
                             color: _textSecondary,
@@ -1439,7 +1393,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                           ),
                           const SizedBox(width: 7),
                         ],
-                        Text(
+                        UText(
                           note.dateLabel,
                           style: GoogleFonts.inter(
                             color: _textSecondary,
@@ -1449,7 +1403,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    UText(
                       note.title,
                       style: GoogleFonts.inter(
                         color: _textPrimary,
@@ -1459,7 +1413,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    UText(
                       note.body,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -1478,7 +1432,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: UText(
                             note.footerLabel,
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -1541,7 +1495,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
         children: [
           UlvenikIcon.fromMaterial(icon, size: 12, color: _sage),
           const SizedBox(width: 5),
-          Text(
+          UText(
             text,
             style: GoogleFonts.inter(
               color: _textSecondary,
@@ -1561,16 +1515,21 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'SWIPE GESTURE PREVIEW',
-              style: GoogleFonts.inter(
-                color: _textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
+            Expanded(
+              child: UText(
+                'SWIPE GESTURE PREVIEW',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                  color: _textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                ),
               ),
             ),
-            Text(
+            const SizedBox(width: 8),
+            UText(
               'Swipe left on cards',
               style: GoogleFonts.inter(
                 color: _sage,
@@ -1598,11 +1557,13 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                   child: InkWell(
                     onTap: () => _showNoteDetailSheet(_previewNote),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                       child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          '26 Oct',
+                        alignment: Alignment.centerLeft,
+                        child: UText(
+                          'Swipe left to manage',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.inter(
                             color: _textSecondary,
                             fontSize: 12,
@@ -1669,7 +1630,7 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, size: 17, color: iconColor),
             const SizedBox(height: 5),
-            Text(
+            UText(
               label,
               style: GoogleFonts.inter(
                 color: fg,
@@ -1696,8 +1657,8 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
         children: [
           Icon(Icons.note_alt_outlined, color: _sage, size: 32),
           const SizedBox(height: 10),
-          Text(
-            'No matching client notes',
+          UText(
+            _notes.isEmpty ? 'No client notes yet' : 'No matching client notes',
             style: GoogleFonts.inter(
               color: _textPrimary,
               fontSize: 15,
@@ -1705,8 +1666,10 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            'Adjust your category chip, search query, or visibility filter.',
+          UText(
+            _notes.isEmpty
+                ? 'Tap + to record training observations, homework notes, or health updates.'
+                : 'Adjust your category chip, search query, or visibility filter.',
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
               color: _textSecondary,

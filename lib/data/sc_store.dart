@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+import '../services/sync_engine.dart';
+import '../services/sync_helpers.dart';
+import 'dogs_store.dart';
 import 'persist.dart';
 import '../widgets/session_rating.dart';
 
@@ -32,6 +35,7 @@ class SCActivity {
   Map<SCMeasure, String> units; // user-selected unit per measure
   bool archived;
   bool deleted; // removed from the library; history keeps the name
+  int recordVersion;
   SCActivity({
     required this.id,
     required this.name,
@@ -40,6 +44,7 @@ class SCActivity {
     Map<SCMeasure, String>? units,
     this.archived = false,
     this.deleted = false,
+    this.recordVersion = 1,
   })  : measures = measures ?? {},
         units = units ?? {};
 }
@@ -71,6 +76,7 @@ class SCSession {
   String notes;
   List<String> media;
   SessionRating? rating;
+  int recordVersion;
   SCSession({
     required this.id,
     required this.name,
@@ -82,6 +88,7 @@ class SCSession {
     this.notes = '',
     List<String>? media,
     this.rating,
+    this.recordVersion = 1,
   })  : entries = entries ?? [],
         rewards = rewards ?? [],
         equipment = equipment ?? [],
@@ -94,8 +101,7 @@ class SCStore extends ChangeNotifier {
 
   final Map<String, List<SCActivity>> _activities = {};
   final Map<String, List<SCSession>> _sessions = {};
-  int _seq = 0;
-  String newId() => 'sc${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
+  String newId() => newSyncUuid();
 
   // ── Activities ──────────────────────────────────────────────────────────
   List<SCActivity> activities(String dog, {bool archived = false}) =>
@@ -110,19 +116,59 @@ class SCStore extends ChangeNotifier {
 
   void saveActivity(String dog, SCActivity a) {
     final l = _activities.putIfAbsent(dog, () => []);
-    if (!l.any((x) => x.id == a.id)) l.add(a);
+    final existed = l.any((x) => x.id == a.id);
+    if (!existed) l.add(a);
     notifyListeners();
+    if (isValidUuid(a.id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'sc_activity',
+        recordId: a.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? a.recordVersion : 0,
+        payload: {
+          'dogId': DogsStore.instance.dogIdForName(dog),
+          'name': a.name,
+          'description': a.description,
+          'measures': [for (final m in a.measures) m.name],
+          'measureUnits': {for (final u in a.units.entries) u.key.name: u.value},
+          'isArchived': a.archived,
+        },
+      );
+    }
   }
 
   void setArchived(String dog, String id, bool v) {
-    activity(dog, id)?.archived = v;
+    final a = activity(dog, id);
+    if (a == null) return;
+    final prev = a.archived;
+    a.archived = v;
     notifyListeners();
+    if (isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'sc_activity',
+        recordId: id,
+        actionType: 'ARCHIVE',
+        baseVersion: a.recordVersion,
+        payload: {'isArchived': v},
+        baseSnapshot: {'isArchived': prev},
+      );
+    }
   }
 
   /// Removes the activity from the library only; sessions keep their records.
   void deleteActivity(String dog, String id) {
-    activity(dog, id)?.deleted = true;
+    final a = activity(dog, id);
+    if (a == null) return;
+    a.deleted = true;
     notifyListeners();
+    if (isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'sc_activity',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: a.recordVersion,
+      );
+    }
   }
 
   // ── Sessions ────────────────────────────────────────────────────────────
@@ -141,12 +187,157 @@ class SCStore extends ChangeNotifier {
 
   void saveSession(String dog, SCSession s) {
     final l = _sessions.putIfAbsent(dog, () => []);
-    if (!l.any((x) => x.id == s.id)) l.add(s);
+    final existed = l.any((x) => x.id == s.id);
+    if (!existed) l.add(s);
     notifyListeners();
+    final dogId = DogsStore.instance.dogIdForName(dog);
+    if (isValidUuid(s.id) && dogId != null) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'session',
+        recordId: s.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? s.recordVersion : 0,
+        payload: {
+          'dogId': dogId,
+          'sessionType': 'SC',
+          'name': s.name,
+          'sessionDate': s.at.toUtc().toIso8601String(),
+          'durationMinutes': s.durationMinutes,
+          'rating': s.rating != null ? {'value': s.rating!.name} : null,
+          'notes': s.notes,
+          'structuredEntries': [
+            for (final en in s.entries)
+              {
+                'id': en.activityId,
+                'name': en.activityName,
+                'values': {
+                  for (final v in en.values.entries)
+                    v.key.name: {'v': v.value.value, 'u': v.value.unit},
+                },
+              },
+          ],
+        },
+      );
+    }
   }
 
   void deleteSession(String dog, String id) {
+    final existing = session(dog, id);
     _sessions[dog]?.removeWhere((s) => s.id == id);
+    notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'session',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
+  }
+
+  void applyActivityDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      for (final l in _activities.values) {
+        for (final a in l) {
+          if (a.id == recordId) a.deleted = true;
+        }
+      }
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final dog = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    SCMeasure? tryMeas(String n) =>
+        SCMeasure.values.where((m) => m.name == n).firstOrNull;
+    final rawMeasures = rec['measures'];
+    final measures = <SCMeasure>{
+      for (final x in (rawMeasures is List ? rawMeasures : const []))
+        if (tryMeas('$x') != null) tryMeas('$x')!,
+    };
+    final units = <SCMeasure, String>{
+      for (final u in ((rec['measureUnits'] as Map?) ?? {}).entries)
+        if (tryMeas('${u.key}') != null) tryMeas('${u.key}')!: '${u.value}',
+    };
+    final list = _activities.putIfAbsent(dog, () => []);
+    final idx = list.indexWhere((a) => a.id == recordId);
+    final item = SCActivity(
+      id: recordId,
+      name: (rec['name'] as String?) ?? 'Activity',
+      description: (rec['description'] as String?) ?? '',
+      measures: measures,
+      units: units,
+      archived: (rec['isArchived'] as bool?) ?? false,
+      recordVersion: version,
+    );
+    if (idx >= 0) {
+      list[idx] = item;
+    } else {
+      list.add(item);
+    }
+    notifyListeners();
+  }
+
+  void applySessionDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      for (final l in _sessions.values) {
+        l.removeWhere((s) => s.id == recordId);
+      }
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null || '${rec['sessionType'] ?? ''}'.toUpperCase() != 'SC') return;
+    final dog = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    SCMeasure? tryMeas(String n) =>
+        SCMeasure.values.where((m) => m.name == n).firstOrNull;
+    final rawEntries = rec['structuredEntries'];
+    final entryList = rawEntries is List
+        ? rawEntries.whereType<Map>()
+        : const Iterable<Map>.empty();
+    final entries = <SCEntry>[
+      for (final en in entryList)
+        SCEntry(
+          '${en['id'] ?? ''}',
+          '${en['name'] ?? ''}',
+          {
+            for (final v in ((en['values'] is Map ? en['values'] as Map : const {})).entries)
+              if (tryMeas('${v.key}') != null && v.value is Map)
+                tryMeas('${v.key}')!: SCValue(
+                  parseSyncDouble((v.value as Map)['v']) ?? 0,
+                  '${(v.value as Map)['u'] ?? ''}',
+                ),
+          },
+        ),
+    ];
+    final ratingMap = rec['rating'] is Map ? rec['rating'] as Map : null;
+    final ratingName = ratingMap?['value'] as String?;
+    final rating = ratingName == null
+        ? null
+        : SessionRating.values.where((r) => r.name == ratingName).firstOrNull;
+    final list = _sessions.putIfAbsent(dog, () => []);
+    final idx = list.indexWhere((s) => s.id == recordId);
+    final item = SCSession(
+      id: recordId,
+      name: (rec['name'] as String?) ?? 'S&C Session',
+      at: parseSyncDate(rec['sessionDate']) ?? DateTime.now(),
+      durationMinutes: (rec['durationMinutes'] as num?)?.toInt(),
+      entries: entries,
+      notes: (rec['notes'] as String?) ?? '',
+      rating: rating,
+      recordVersion: version,
+    );
+    if (idx >= 0) {
+      list[idx] = item;
+    } else {
+      list.add(item);
+    }
     notifyListeners();
   }
 
@@ -173,7 +364,7 @@ class SCStore extends ChangeNotifier {
   void _save() => Persist.write('store.sc', {
         'activities': {
           for (final e in _activities.entries)
-            e.key: [for (final a in e.value) {'id': a.id, 'name': a.name, 'description': a.description, 'measures': [for (final m in a.measures) m.name], 'units': {for (final u in a.units.entries) u.key.name: u.value}, 'archived': a.archived, 'deleted': a.deleted}]
+            e.key: [for (final a in e.value) {'id': a.id, 'name': a.name, 'description': a.description, 'measures': [for (final m in a.measures) m.name], 'units': {for (final u in a.units.entries) u.key.name: u.value}, 'archived': a.archived, 'deleted': a.deleted, 'recordVersion': a.recordVersion}]
         },
         'sessions': {
           for (final e in _sessions.entries)
@@ -182,7 +373,7 @@ class SCStore extends ChangeNotifier {
                 {
                   'id': s.id, 'name': s.name, 'at': s.at.toIso8601String(), 'duration': s.durationMinutes,
                   'entries': [for (final en in s.entries) {'id': en.activityId, 'name': en.activityName, 'values': {for (final v in en.values.entries) v.key.name: {'v': v.value.value, 'u': v.value.unit}}}],
-                  'rewards': s.rewards, 'equipment': s.equipment, 'notes': s.notes, 'media': s.media, 'rating': s.rating?.name,
+                  'rewards': s.rewards, 'equipment': s.equipment, 'notes': s.notes, 'media': s.media, 'rating': s.rating?.name, 'recordVersion': s.recordVersion,
                 }
             ]
         },
@@ -205,6 +396,7 @@ class SCStore extends ChangeNotifier {
                   measures: {for (final x in (m['measures'] as List? ?? [])) meas('$x')},
                   units: {for (final u in ((m['units'] as Map?) ?? {}).entries) meas('${u.key}'): '${u.value}'},
                   archived: m['archived'] ?? false, deleted: m['deleted'] ?? false,
+                  recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
                 )
             ]
         });
@@ -225,6 +417,7 @@ class SCStore extends ChangeNotifier {
                   notes: m['notes'] ?? '',
                   media: [for (final x in (m['media'] as List? ?? [])) '$x'],
                   rating: m['rating'] == null ? null : SessionRating.values.firstWhere((r) => r.name == m['rating'], orElse: () => SessionRating.good),
+                  recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
                 )
             ]
         });

@@ -6,6 +6,7 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import 'add_reward_screen.dart';
 import 'edit_reward_screen.dart';
 import 'manage_reward_types_screen.dart';
+import '../l10n/app_strings.dart';
 
 // ─── Shared Models & Live Store for Screens 79–82 ─────────────────────────────
 
@@ -627,7 +628,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'SELECT WORKING DOG',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -670,7 +671,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                             _buildDogAvatar(dog.initials),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 '${dog.name} · ${dog.breed}',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -680,7 +681,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                                 ),
                               ),
                             ),
-                            Text(
+                            UText(
                               dog.sportBadge,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -714,7 +715,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: AppColors.cardBorder),
           ),
-          title: Text(
+          title: UText(
             'Delete Reward?',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -723,7 +724,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
               color: AppColors.primaryTextOffWhite,
             ),
           ),
-          content: Text(
+          content: UText(
             'Are you sure you want to permanently delete "${reward.name}" from ${_store.selectedDog.name}\'s rewards? This action cannot be undone.',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -735,7 +736,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -754,7 +755,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                 ),
               ),
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text(
+              child: const UText(
                 'Delete Reward',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -913,7 +914,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                         color: AppColors.secondaryTextStoneGrey,
                       ),
                       SizedBox(width: 6),
-                      Text(
+                      UText(
                         'Back',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -927,7 +928,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                 ),
               ),
             ),
-            Text(
+            UText(
               'Rewards Management',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -989,7 +990,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                   color: AppColors.primaryTextOffWhite,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Search rewards or notes...',
+                  hintText: AppStrings.tr('Search rewards or notes...'),
                   hintStyle: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 14,
@@ -1030,7 +1031,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
         ),
       ),
       child: Center(
-        child: Text(
+        child: UText(
           initials,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1103,7 +1104,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                   color: AppColors.secondaryTextStoneGrey,
                 ),
                 const SizedBox(width: 5),
-                Text(
+                UText(
                   dog.sportBadge,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1125,7 +1126,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        UText(
           'REWARD TYPES',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1148,7 +1149,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                   color: AppColors.primaryForestGreen,
                 ),
                 SizedBox(width: 5),
-                Text(
+                UText(
                   'Manage Types',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1210,7 +1211,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                       color: AppColors.primaryForestGreen,
                     ),
                     SizedBox(width: 4),
-                    Text(
+                    UText(
                       'New Type',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1255,7 +1256,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
             width: 1,
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1274,7 +1275,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        UText(
           'MY REWARDS',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1287,7 +1288,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
         GestureDetector(
           onTap: _toggleBreakdown,
           behavior: HitTestBehavior.opaque,
-          child: Text(
+          child: UText(
             countLabel,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1333,7 +1334,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'REINFORCER MIX',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1343,7 +1344,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                       color: AppColors.secondaryTextStoneGrey,
                     ),
                   ),
-                  Text(
+                  UText(
                     'Tap segment to filter',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1424,7 +1425,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                           ),
                         ),
                         const SizedBox(width: 5),
-                        Text(
+                        UText(
                           '${t.name} ($count)',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1483,7 +1484,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                     spacing: 8,
                     runSpacing: 4,
                     children: [
-                      Text(
+                      UText(
                         reward.name,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1502,7 +1503,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                           color: AppColors.surfaceElevated,
                           borderRadius: BorderRadius.circular(5),
                         ),
-                        child: Text(
+                        child: UText(
                           badgeText,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1517,7 +1518,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                   ),
                   if (hasNotes) ...[
                     const SizedBox(height: 5),
-                    Text(
+                    UText(
                       reward.notes,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1581,7 +1582,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
             color: AppColors.secondarySage,
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             'No matching rewards',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1591,7 +1592,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             'Try selecting another reward type chip or tap + to add a new reinforcer.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1609,7 +1610,7 @@ class _RewardsManagementScreenState extends State<RewardsManagementScreen>
                 _searchController.clear();
               });
             },
-            child: Text(
+            child: UText(
               'Show All Rewards',
               style: TextStyle(
                 fontFamily: 'Inter',

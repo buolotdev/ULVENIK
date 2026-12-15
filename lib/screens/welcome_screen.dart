@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../l10n/app_strings.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/custom_snackbar.dart';
 import '../theme/app_colors.dart';
@@ -73,7 +74,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       const Spacer(flex: 2),
                       const SizedBox(height: 24),
                       Text(
-                        'Every Session Counts.',
+                        context.tr('Every Session Counts.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -85,7 +86,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Your training journey, all in one place.',
+                        context.tr('Your training journey, all in one place.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 15, height: 1.4),
                       ),
@@ -131,7 +132,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       ),
                       const Spacer(flex: 2),
                       const SizedBox(height: 20),
-                      const Text(
+                      const UText(
                         'TRAIN  •  RECORD  •  PROGRESS',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -177,7 +178,7 @@ class _MainButton extends StatelessWidget {
             side: primary ? BorderSide.none : BorderSide(color: AppColors.cardBorder),
           ),
         ),
-        child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        child: Text(context.tr(label), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       ),
     );
   }
@@ -195,7 +196,7 @@ class _OrDivider extends StatelessWidget {
         line,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+          child: Text(context.tr(label), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
         ),
         line,
       ],
@@ -240,7 +241,7 @@ class _ProviderButton extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Flexible(
-              child: Text(
+              child: UText(
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
@@ -268,7 +269,7 @@ class _LegalLinks extends StatelessWidget {
             borderRadius: BorderRadius.circular(6),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              child: Text(
+              child: UText(
                 text,
                 style: style.copyWith(
                   color: AppColors.primaryTextOffWhite.withValues(alpha: 0.8),
@@ -283,9 +284,9 @@ class _LegalLinks extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('By continuing you agree to our', style: style),
+        UText('By continuing you agree to our', style: style),
         link('Terms of Service', onTerms),
-        Text('and', style: style),
+        UText('and', style: style),
         link('Privacy Policy', onPrivacy),
       ],
     );

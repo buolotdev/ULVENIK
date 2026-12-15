@@ -2,6 +2,7 @@ import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
+import '../l10n/app_strings.dart';
 
 /// Strength & Conditioning Settings Screen
 /// Implements Line 162 in Ulvenik_Frontend_Handover.md (Batch 5 final screen).
@@ -199,7 +200,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                 const SizedBox(height: 16),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
+                  child: UText(
                     'SELECT DEFAULT ACTIVITY',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -223,7 +224,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                         dense: true,
                         contentPadding:
                             const EdgeInsets.symmetric(horizontal: 20),
-                        title: Text(
+                        title: UText(
                           item,
                           style: TextStyle(
                             color: isSelected ? _mint : _offWhite,
@@ -288,7 +289,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                 const SizedBox(height: 16),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
+                  child: UText(
                     'DEFAULT ACTIVITY SORT ORDER',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -312,7 +313,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                         dense: true,
                         contentPadding:
                             const EdgeInsets.symmetric(horizontal: 20),
-                        title: Text(
+                        title: UText(
                           item,
                           style: TextStyle(
                             color: isSelected ? _mint : _offWhite,
@@ -377,7 +378,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                 const SizedBox(height: 16),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
+                  child: UText(
                     'DEFAULT FILTER',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -401,7 +402,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                         dense: true,
                         contentPadding:
                             const EdgeInsets.symmetric(horizontal: 20),
-                        title: Text(
+                        title: UText(
                           item,
                           style: TextStyle(
                             color: isSelected ? _mint : _offWhite,
@@ -467,7 +468,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                 const SizedBox(height: 16),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
+                  child: UText(
                     'DEFAULT STATISTICS DATE RANGE',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -491,7 +492,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                         dense: true,
                         contentPadding:
                             const EdgeInsets.symmetric(horizontal: 20),
-                        title: Text(
+                        title: UText(
                           item,
                           style: TextStyle(
                             color: isSelected ? _mint : _offWhite,
@@ -537,7 +538,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
             const Icon(Icons.warning_amber_rounded, color: _errorRed, size: 24),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: UText(
                 'Reset S & C Settings?',
                 style: TextStyle(
                   color: _offWhite,
@@ -548,14 +549,14 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
             ),
           ],
         ),
-        content: Text(
+        content: UText(
           'This will restore all Strength & Conditioning preferences to their default settings.\n\nYour sessions, activities, and templates are never affected.',
           style: TextStyle(color: _stoneGrey, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -568,7 +569,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
               Navigator.pop(ctx);
               _resetToDefaults();
             },
-            child: const Text('Reset Settings',
+            child: const UText('Reset Settings',
                 style: TextStyle(fontWeight: FontWeight.w600)),
           ),
         ],
@@ -614,10 +615,10 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
         ),
         leading: IconButton(
           icon: UlvenikIcon(UlvenikIcons.back, color: _offWhite, size: 20),
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text(
+        title: UText(
           'S & C Settings',
           style: TextStyle(
             color: _offWhite,
@@ -645,7 +646,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                         children: [
                           Icon(Icons.check, size: 14, color: _mint),
                           SizedBox(width: 4),
-                          Text(
+                          UText(
                             'Saved',
                             style: TextStyle(
                               color: _mint,
@@ -655,7 +656,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                           ),
                         ],
                       )
-                    : Text(
+                    : UText(
                         'Save',
                         key: const ValueKey('save'),
                         style: TextStyle(
@@ -871,7 +872,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                       Icon(Icons.delete_outline, color: _errorRed, size: 20),
                       SizedBox(width: 8),
                       Flexible(
-                        child: Text(
+                        child: UText(
                           'Reset Strength & Conditioning Settings',
                           style: TextStyle(
                             color: _errorRed,
@@ -890,7 +891,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
             const SizedBox(height: 12),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
+              child: UText(
                 'Resets module preferences only. Your sessions, activities and templates are never affected.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -912,7 +913,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           color: _stoneGrey,
@@ -941,7 +942,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
             UlvenikIcon.fromMaterial(icon, color: _stoneGrey, size: 20),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: UText(
                 title,
                 style: TextStyle(
                   color: _offWhite,
@@ -950,7 +951,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                 ),
               ),
             ),
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _stoneGrey,
@@ -993,7 +994,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: _offWhite,
@@ -1003,7 +1004,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       subtitle,
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1048,7 +1049,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                     UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'LIVE CHART PREVIEW (${_defaultDateRange.toUpperCase()})',
                         style: TextStyle(
                           color: _mint,
@@ -1065,7 +1066,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
               const SizedBox(width: 8),
               IconButton(
                 icon: Icon(Icons.replay, color: _stoneGrey, size: 18),
-                tooltip: 'Replay Animation',
+                tooltip: AppStrings.tr('Replay Animation'),
                 onPressed: () {
                   _chartAnimController.reset();
                   _chartAnimController.forward();
@@ -1074,7 +1075,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
             ],
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             'Preview how training volume curves render on your dashboard with current preferences.',
             style: TextStyle(color: _stoneGrey, fontSize: 12, height: 1.3),
           ),
@@ -1118,7 +1119,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                           showTitles: true,
                           reservedSize: 28,
                           interval: 15,
-                          getTitlesWidget: (val, meta) => Text(
+                          getTitlesWidget: (val, meta) => UText(
                             '${val.toInt()}k',
                             style: TextStyle(
                               color: _stoneGrey,
@@ -1145,7 +1146,7 @@ class _SCSettingsScreenState extends State<SCSettingsScreen>
                             if (idx >= 0 && idx < days.length) {
                               return Padding(
                                 padding: const EdgeInsets.only(top: 6),
-                                child: Text(
+                                child: UText(
                                   days[idx],
                                   style: TextStyle(
                                     color: _stoneGrey,

@@ -8,6 +8,7 @@ import '../widgets/period_sheet.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'sc_record_session_screen.dart';
 import 'sc_session_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 Color get _green => AppColors.primaryForestGreen;
 Color get _charcoal => AppColors.surfaceElevated;
@@ -99,7 +100,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               UlvenikIcon(UlvenikIcons.calendar, size: 15, color: AppColors.secondaryTextStoneGrey),
               const SizedBox(width: 6),
-              Text(_period,
+              UText(_period,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
               Icon(Icons.keyboard_arrow_down, size: 18, color: AppColors.secondaryTextStoneGrey),
             ]),
@@ -109,14 +110,18 @@ class _SCAnalyticsState extends State<SCAnalytics> {
 
   Widget _stat(String label, String value) => Expanded(
         child: HealthCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-            const SizedBox(height: 8),
-            Text(value,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+              const SizedBox(height: 8),
+              UText(value,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
+            ],
+          ),
         ),
       );
 
@@ -126,7 +131,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(
-                child: Text(title,
+                child: UText(title,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
               ),
               ?trailing,
@@ -134,7 +139,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
             if (subtitle != null)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                child: UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               ),
             const SizedBox(height: 14),
             child,
@@ -145,7 +150,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
   Widget _empty(String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: Center(
-          child: Text(text, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+          child: UText(text, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
         ),
       );
 
@@ -199,7 +204,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                         reservedSize: 28,
                         interval: maxV > 6 ? (maxV / 4).ceilToDouble() : 1,
                         getTitlesWidget: (v, m) => v == v.roundToDouble()
-                            ? Text('${v.round()}',
+                            ? UText('${v.round()}',
                                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10))
                             : const SizedBox.shrink(),
                       ),
@@ -214,7 +219,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                           if (i < 0 || i >= b.length || v != v.roundToDouble()) return const SizedBox.shrink();
                           return Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: Text(b[i].$1,
+                            child: UText(b[i].$1,
                                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
                           );
                         },
@@ -255,7 +260,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
               if (sel != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: Text('${sel.$2}: ${sel.$3} $noun',
+                  child: UText('${sel.$2}: ${sel.$3} $noun',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
                 ),
             ])
@@ -283,7 +288,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
         .toList());
     final cells = <Widget>[
       for (final d in _dayShort)
-        Center(child: Text(d.substring(0, 1), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11))),
+        Center(child: UText(d.substring(0, 1), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11))),
       for (var i = 0; i < lead; i++) const SizedBox.shrink(),
       for (var d = 1; d <= days; d++)
         GestureDetector(
@@ -298,7 +303,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                   : null,
             ),
             alignment: Alignment.center,
-            child: Text('$d',
+            child: UText('$d',
                 style: TextStyle(
                     color: on(d) > 0 ? AppColors.onForestGreen : AppColors.primaryTextOffWhite, fontSize: 11.5)),
           ),
@@ -310,7 +315,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           IconButton(
-            tooltip: 'Previous month',
+            tooltip: AppStrings.tr('Previous month'),
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.chevron_left, color: AppColors.secondaryTextStoneGrey),
             onPressed: () => setState(() {
@@ -319,12 +324,12 @@ class _SCAnalyticsState extends State<SCAnalytics> {
             }),
           ),
           Expanded(
-            child: Text('${_monthLong[first.month - 1]} ${first.year}',
+            child: UText('${_monthLong[first.month - 1]} ${first.year}',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
           ),
           IconButton(
-            tooltip: 'Next month',
+            tooltip: AppStrings.tr('Next month'),
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.chevron_right, color: AppColors.secondaryTextStoneGrey),
             onPressed: () => setState(() {
@@ -344,7 +349,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
         if (sd != null && sd.year == first.year && sd.month == first.month)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text('${fmtDate(sd)}: ${on(sd.day)} $noun',
+            child: UText('${fmtDate(sd)}: ${on(sd.day)} $noun',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
           ),
         Wrap(spacing: 12, runSpacing: 6, children: [
@@ -355,7 +360,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                   height: 12,
                   decoration: BoxDecoration(color: _level(e.$2), borderRadius: BorderRadius.circular(3))),
               const SizedBox(width: 5),
-              Text(e.$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+              UText(e.$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
             ]),
         ]),
       ]),
@@ -389,7 +394,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                         reservedSize: 22,
                         getTitlesWidget: (v, m) => Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: Text(_dayShort[v.round()],
+                          child: UText(_dayShort[v.round()],
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10.5)),
                         ),
                       ),
@@ -423,13 +428,13 @@ class _SCAnalyticsState extends State<SCAnalytics> {
               if (_selectedWeekday != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: Text('${_dayLong[_selectedWeekday!]}: ${counts[_selectedWeekday!]} $noun',
+                  child: UText('${_dayLong[_selectedWeekday!]}: ${counts[_selectedWeekday!]} $noun',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
                 ),
             ]),
       trailing: most == null
           ? null
-          : Text('Most Active: ${_dayLong[most]}',
+          : UText('Most Active: ${_dayLong[most]}',
               style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5, fontWeight: FontWeight.w600)),
     );
   }
@@ -440,11 +445,13 @@ class _SCAnalyticsState extends State<SCAnalytics> {
     final timed = s.where((e) => e.durationMinutes != null);
     final total = timed.fold<int>(0, (a, e) => a + e.durationMinutes!);
     return Column(children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _stat('Total S&C Sessions', '${s.length}'),
-        const SizedBox(width: 10),
-        _stat('Total Duration', timed.isEmpty ? 'Not recorded' : scDuration(total)),
-      ]),
+      IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _stat('Total S&C Sessions', '${s.length}'),
+          const SizedBox(width: 10),
+          _stat('Total Duration', timed.isEmpty ? 'Not recorded' : scDuration(total)),
+        ]),
+      ),
       _line('S&C Activity', 'Track how frequently you’ve trained over time.', _sessionCount, 'sessions'),
       _heatmap('Training Calendar', _sessionCount, 'sessions'),
       _patterns('S&C Training Patterns', _sessionCount, 'sessions'),
@@ -463,11 +470,13 @@ class _SCAnalyticsState extends State<SCAnalytics> {
     final ranked = per.values.toList()..sort((a, b) => b.sessions.compareTo(a.sessions));
     final maxS = ranked.isEmpty ? 1 : ranked.first.sessions;
     return Column(children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _stat('Activities Trained', '${per.length}'),
-        const SizedBox(width: 10),
-        _stat('Most Trained Activity', ranked.isEmpty ? 'Not recorded' : ranked.first.name),
-      ]),
+      IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _stat('Activities Trained', '${per.length}'),
+          const SizedBox(width: 10),
+          _stat('Most Trained Activity', ranked.isEmpty ? 'Not recorded' : ranked.first.name),
+        ]),
+      ),
       _line('S&C Activity', 'Distinct activities trained each month.', _distinctActivities, 'activities'),
       _heatmap('Training Calendar', _distinctActivities, 'activities'),
       _patterns('S&C Training Patterns', _distinctActivities, 'activities'),
@@ -482,7 +491,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                     child: Row(children: [
                       SizedBox(
                         width: 96,
-                        child: Text(r.name,
+                        child: UText(r.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
@@ -499,7 +508,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('${r.sessions}',
+                      UText('${r.sessions}',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     ]),
                   ),
@@ -513,7 +522,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+        child: UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
       ),
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -529,7 +538,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
             dropdownColor: AppColors.cardsCarbon,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
             icon: Icon(Icons.keyboard_arrow_down, color: AppColors.secondaryTextStoneGrey),
-            items: [for (final i in items) DropdownMenuItem<T>(value: i.$1, child: Text(i.$2))],
+            items: [for (final i in items) DropdownMenuItem<T>(value: i.$1, child: UText(i.$2))],
             onChanged: onChanged,
           ),
         ),
@@ -549,10 +558,10 @@ class _SCAnalyticsState extends State<SCAnalytics> {
     Widget emptyState(String? preselect) => HealthCard(
           child: Column(children: [
             const SizedBox(height: 8),
-            Text('No Progress Data Yet',
+            UText('No Progress Data Yet',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            Text('Record your first S&C session to start tracking progress.',
+            UText('Record your first S&C session to start tracking progress.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
             const SizedBox(height: 16),
@@ -643,13 +652,13 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                     child: Padding(
                       padding: const EdgeInsets.all(20),
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(scFormatValue(r.value),
+                        UText(scFormatValue(r.value),
                             style: TextStyle(
                                 color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 6),
-                        Text('${a.name} · ${r.measure.label}',
+                        UText('${a.name} · ${r.measure.label}',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
-                        Text(fmtDate(r.session.at),
+                        UText(fmtDate(r.session.at),
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                         const SizedBox(height: 18),
                         PrimaryButton(

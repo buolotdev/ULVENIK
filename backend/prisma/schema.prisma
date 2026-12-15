@@ -1,0 +1,1308 @@
+// ULVENIK Authoritative PostgreSQL Schema
+// Consolidates Backend Parts 1-8 & Flutter lib/data/ domain models.
+// Standard synced columns on every domain table:
+//   id (UUID), owner_user_id, created_at, updated_at,
+//   created_by_device_id, last_modified_by_device_id,
+//   sync_status, record_version, is_archived, is_deleted, deleted_at
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum AuthTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum SyncStatus {
+  SYNCED
+  WAITING_TO_SYNC
+  SYNCING
+  CONFLICT_DETECTED
+  FAILED
+  RETRY_PENDING
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+  WEB
+  WINDOWS
+  MACOS
+  LINUX
+}
+
+enum AccountRole {
+  USER
+  TRAINER
+  BETA_TESTER
+  MODERATOR
+  ORGANISATION
+  CLUB
+  KENNEL
+  TEAM
+  ADMIN
+}
+
+enum EntitlementTier {
+  CORE
+  TRAINER_PACK
+  SPORT_PACK
+  TRIAL_ACCESS
+  BETA_FEATURES
+  ADMIN_ACCESS
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIAL
+  CANCELLED
+  EXPIRED
+  BILLING_RETRY
+  PAYMENT_FAILED
+  GRACE_PERIOD
+  PENDING
+  REFUNDED
+}
+
+enum BillingPlatform {
+  APPLE
+  GOOGLE
+  WEB
+  PROMO
+}
+
+enum SessionType {
+  TRAINING
+  SC
+  SPORT
+}
+
+enum SkillExerciseKind {
+  SKILL
+  EXERCISE
+}
+
+enum LibraryItemKind {
+  REWARD
+  EQUIPMENT
+}
+
+enum HealthRecordCategory {
+  WEIGHT
+  BCS
+  MEDICATION
+  VACCINATION
+  PARASITE
+  INJURY
+  VET_VISIT
+  TREATMENT
+  SUPPLEMENT
+  ALLERGY
+  REPRODUCTIVE
+  OTHER
+}
+
+enum ReminderCategory {
+  MEDICATION
+  SUPPLEMENT
+  VACCINATION
+  PARASITE
+  VET_APPOINTMENT
+  TRAINING
+  SC
+  GOAL
+  COMPETITION
+  OTHER
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  OVERDUE
+}
+
+enum GoalTrackingMode {
+  AUTOMATIC
+  MANUAL
+}
+
+enum CompetitionStatus {
+  UPCOMING
+  COMPLETED
+  WITHDRAWN
+  CANCELLED
+}
+
+enum MediaFileType {
+  PHOTO
+  VIDEO
+  DOCUMENT
+}
+
+enum MediaUploadStatus {
+  INITIATED
+  UPLOADING
+  SCANNING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum ConflictStatus {
+  OPEN
+  RESOLVED_LOCAL
+  RESOLVED_CLOUD
+  RESOLVED_MERGED
+}
+
+enum ExportFormat {
+  PDF
+  CSV
+  JSON
+  ZIP
+}
+
+enum ExportMediaQuality {
+  ORIGINAL
+  OPTIMISED
+  EXCLUDE
+}
+
+enum ExportJobStatus {
+  QUEUED
+  PROCESSING
+  READY
+  EXPIRED
+  FAILED
+}
+
+// ============================================================================
+// 1. ACCOUNTS & TRUSTED DEVICES
+// ============================================================================
+
+model Account {
+  id                  String      @id @default(uuid()) @db.Uuid
+  email               String      @unique @db.VarChar(255)
+  passwordHash        String?     @map("password_hash") @db.Text
+  emailVerified       Boolean     @default(false) @map("email_verified")
+  emailVerifiedAt     DateTime?   @map("email_verified_at") @db.Timestamptz(6)
+  appleSubjectId      String?     @unique @map("apple_subject_id") @db.VarChar(255)
+  authProviders       Json        @default("[]") @map("auth_providers")
+  firstName           String      @default("") @map("first_name") @db.VarChar(120)
+  lastName            String      @default("") @map("last_name") @db.VarChar(120)
+  displayName         String      @default("") @map("display_name") @db.VarChar(160)
+  avatarMediaId       String?     @map("avatar_media_id") @db.Uuid
+  role                AccountRole @default(USER)
+  preferences         Json        @default("{}")
+  notificationPrefs   Json        @default("{}") @map("notification_prefs")
+  consentHistory      Json        @default("[]") @map("consent_history")
+  // 2FA TOTP (encrypted at rest; hidden/feature-flagged until enabled)
+  totpEnabled         Boolean     @default(false) @map("totp_enabled")
+  totpSecretEnc       String?     @map("totp_secret_enc") @db.Text
+  recoveryCodesEnc    Json?       @map("recovery_codes_enc")
+  passwordChangedAt   DateTime?   @map("password_changed_at") @db.Timestamptz(6)
+  failedLoginAttempts Int         @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime?   @map("locked_until") @db.Timestamptz(6)
+  lastLoginAt         DateTime?   @map("last_login_at") @db.Timestamptz(6)
+  deletionRequestedAt DateTime?   @map("deletion_requested_at") @db.Timestamptz(6)
+  purgeScheduledAt    DateTime?   @map("purge_scheduled_at") @db.Timestamptz(6)
+  recordVersion       Int         @default(1) @map("record_version")
+  isArchived          Boolean     @default(false) @map("is_archived")
+  isDeleted           Boolean     @default(false) @map("is_deleted")
+  deletedAt           DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  createdAt           DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trustedDevices      TrustedDevice[]
+  authTokens          AuthToken[]
+  dogs                Dog[]
+  trainerProfile      TrainerProfile?
+  trainerClients      TrainerClient[]     @relation("TrainerOwner")
+  clientDogGrants     ClientDogAccess[]   @relation("GrantTrainer")
+  homeworks           Homework[]
+  trainerNotes        TrainerNote[]
+  sports              Sport[]
+  skillsExercises     SkillExercise[]
+  scActivities        ScActivity[]
+  libraryItems        LibraryItem[]
+  sessions            Session[]
+  healthRecords       HealthRecord[]
+  healthReminders     HealthReminder[]
+  goals               Goal[]
+  milestones          Milestone[]
+  smartCollections    SmartCollection[]
+  timelineEvents      TimelineEvent[]
+  competitions        Competition[]
+  competitionAwards   CompetitionAward[]
+  media               Media[]
+  mediaCollections    MediaCollection[]
+  notifications       Notification[]
+  statisticsCaches    StatisticCache[]
+  subscriptions       Subscription[]
+  entitlements        Entitlement[]
+  billingHistories    BillingHistory[]
+  syncOperations      SyncOperation[]
+  syncConflicts       SyncConflict[]
+  syncAuditRuns       SyncAuditRun[]
+  dataExportJobs      DataExportJob[]
+
+  @@index([isDeleted, purgeScheduledAt])
+  @@map("accounts")
+}
+
+model TrustedDevice {
+  id               String         @id @default(uuid()) @db.Uuid
+  userId           String         @map("user_id") @db.Uuid
+  deviceName       String         @map("device_name") @db.VarChar(160)
+  platform         DevicePlatform
+  appVersion       String         @default("") @map("app_version") @db.VarChar(40)
+  pushToken        String?        @map("push_token") @db.Text
+  refreshTokenHash String?        @map("refresh_token_hash") @db.Text
+  isTrustedFor2fa  Boolean        @default(false) @map("is_trusted_for_2fa")
+  isRevoked        Boolean        @default(false) @map("is_revoked")
+  revokedAt        DateTime?      @map("revoked_at") @db.Timestamptz(6)
+  lastActiveAt     DateTime       @default(now()) @map("last_active_at") @db.Timestamptz(6)
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user Account @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRevoked])
+  @@map("trusted_devices")
+}
+
+/// Expiring single-use hashed tokens for email verification and password resets.
+model AuthToken {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique @map("token_hash") @db.VarChar(128)
+  expiresAt DateTime         @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?        @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user Account @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, usedAt])
+  @@map("auth_tokens")
+}
+
+// ============================================================================
+// 2. DOGS & TRAINER PACK
+// ============================================================================
+
+model Dog {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  name                   String     @db.VarChar(160)
+  breed                  String     @default("") @db.VarChar(160)
+  dateOfBirth            DateTime?  @map("date_of_birth") @db.Date
+  ageLabel               String     @default("") @map("age_label") @db.VarChar(60)
+  sex                    String     @default("") @db.VarChar(40)
+  heroMediaId            String?    @map("hero_media_id") @db.Uuid
+  coverCrop              Json?      @map("cover_crop")
+  healthSummary          Json?      @map("health_summary")
+  isClientDog            Boolean    @default(false) @map("is_client_dog")
+  externalOwnerName      String?    @map("external_owner_name") @db.VarChar(160)
+  lastActiveAt           DateTime?  @map("last_active_at") @db.Timestamptz(6)
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner             Account            @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  clientAccesses    ClientDogAccess[]
+  dogSports         DogSport[]
+  skillsExercises   SkillExercise[]
+  scActivities      ScActivity[]
+  sessions          Session[]
+  healthRecords     HealthRecord[]
+  healthReminders   HealthReminder[]
+  goals             Goal[]
+  milestones        Milestone[]
+  timelineEvents    TimelineEvent[]
+  competitions      Competition[]
+  competitionAwards CompetitionAward[]
+  media             Media[]
+  mediaCollections  MediaCollection[]
+
+  @@index([ownerUserId])
+  @@index([ownerUserId, updatedAt])
+  @@index([ownerUserId, isArchived, isDeleted])
+  @@map("dogs")
+}
+
+model TrainerProfile {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @unique @map("owner_user_id") @db.Uuid
+  businessName           String     @default("") @map("business_name") @db.VarChar(200)
+  trainerName            String     @default("") @map("trainer_name") @db.VarChar(160)
+  bio                    String     @default("") @db.Text
+  contactEmail           String     @default("") @map("contact_email") @db.VarChar(255)
+  instagram              String     @default("") @db.VarChar(255)
+  website                String     @default("") @db.VarChar(255)
+  avatarMediaId          String?    @map("avatar_media_id") @db.Uuid
+  coverMediaId           String?    @map("cover_media_id") @db.Uuid
+  expertise              Json       @default("[]")
+  qualifications         Json       @default("[]")
+  services               Json       @default("[]")
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, updatedAt])
+  @@map("trainer_profiles")
+}
+
+model TrainerClient {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  linkedClientAccountId  String?    @map("linked_client_account_id") @db.Uuid
+  name                   String     @db.VarChar(160)
+  email                  String     @default("") @db.VarChar(255)
+  phone                  String     @default("") @db.VarChar(60)
+  clientSince            DateTime   @default(now()) @map("client_since") @db.Timestamptz(6)
+  isActive               Boolean    @default(true) @map("is_active")
+  isPinned               Boolean    @default(false) @map("is_pinned")
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trainer         Account           @relation("TrainerOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dogAccesses     ClientDogAccess[]
+  homeworks       Homework[]
+  privateNotes    TrainerNote[]
+
+  @@index([ownerUserId])
+  @@index([ownerUserId, updatedAt])
+  @@map("trainer_clients")
+}
+
+/// References an existing Dog + Trainer permissions — NEVER duplicates Dog records.
+model ClientDogAccess {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  trainerClientId        String     @map("trainer_client_id") @db.Uuid
+  dogId                  String     @map("dog_id") @db.Uuid
+  preset                 String     @default("Read Only") @db.VarChar(80)
+  grants                 Json       @default("[]")
+  changeHistory          Json       @default("[]") @map("change_history")
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trainer       Account       @relation("GrantTrainer", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  trainerClient TrainerClient @relation(fields: [trainerClientId], references: [id], onDelete: Cascade)
+  dog           Dog           @relation(fields: [dogId], references: [id], onDelete: Cascade)
+
+  @@unique([trainerClientId, dogId])
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId])
+  @@map("client_dog_access")
+}
+
+model Homework {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  trainerClientId        String     @map("trainer_client_id") @db.Uuid
+  dogId                  String?    @map("dog_id") @db.Uuid
+  title                  String     @db.VarChar(200)
+  instructions           String     @default("") @db.Text
+  dueDate                DateTime?  @map("due_date") @db.Timestamptz(6)
+  progress               String     @default("Not started") @db.VarChar(40)
+  isAssigned             Boolean    @default(true) @map("is_assigned")
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner         Account       @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  trainerClient TrainerClient @relation(fields: [trainerClientId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, updatedAt])
+  @@index([trainerClientId])
+  @@index([dogId])
+  @@map("homeworks")
+}
+
+/// Strictly private to the trainer; never shared with clients.
+model TrainerNote {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  trainerClientId        String     @map("trainer_client_id") @db.Uuid
+  body                   String     @db.Text
+  recordedAt             DateTime   @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner         Account       @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  trainerClient TrainerClient @relation(fields: [trainerClientId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, updatedAt])
+  @@index([trainerClientId])
+  @@map("trainer_notes")
+}
+
+// ============================================================================
+// 3. SPORTS, SKILLS, EXERCISES, S&C ACTIVITIES & LIBRARIES
+// ============================================================================
+
+model Sport {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  name                   String     @db.VarChar(160)
+  description            String     @default("") @db.Text
+  notes                  String     @default("") @db.Text
+  settings               Json       @default("{}")
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner        Account       @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dogSports    DogSport[]
+  sportSkills  SportSkill[]
+  sessions     Session[]
+  competitions Competition[]
+
+  @@index([ownerUserId])
+  @@index([ownerUserId, updatedAt])
+  @@map("sports")
+}
+
+model SkillExercise {
+  id                     String            @id @default(uuid()) @db.Uuid
+  ownerUserId            String            @map("owner_user_id") @db.Uuid
+  dogId                  String?           @map("dog_id") @db.Uuid
+  skillId                String?           @map("skill_id") @db.Uuid
+  kind                   SkillExerciseKind @default(SKILL)
+  name                   String            @db.VarChar(160)
+  description            String            @default("") @db.Text
+  notes                  String            @default("") @db.Text
+  createdByDeviceId      String?           @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?           @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus        @default(SYNCED) @map("sync_status")
+  recordVersion          Int               @default(1) @map("record_version")
+  isArchived             Boolean           @default(false) @map("is_archived")
+  isDeleted              Boolean           @default(false) @map("is_deleted")
+  deletedAt              DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner         Account        @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog           Dog?           @relation(fields: [dogId], references: [id], onDelete: SetNull)
+  sportSkills   SportSkill[]
+  sessionSkills SessionSkill[]
+  goals         Goal[]
+
+  @@index([ownerUserId])
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId])
+  @@map("skills_exercises")
+}
+
+model ScActivity {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  dogId                  String?    @map("dog_id") @db.Uuid
+  name                   String     @db.VarChar(160)
+  description            String     @default("") @db.Text
+  measures               Json       @default("[]")
+  measureUnits           Json       @default("{}") @map("measure_units")
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner             Account           @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog               Dog?              @relation(fields: [dogId], references: [id], onDelete: SetNull)
+  sessionActivities SessionActivity[]
+  goals             Goal[]
+
+  @@index([ownerUserId])
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId])
+  @@map("sc_activities")
+}
+
+model LibraryItem {
+  id                     String          @id @default(uuid()) @db.Uuid
+  ownerUserId            String          @map("owner_user_id") @db.Uuid
+  kind                   LibraryItemKind
+  name                   String          @db.VarChar(160)
+  category               String          @default("") @db.VarChar(100)
+  icon                   String          @default("") @db.VarChar(80)
+  colour                 String          @default("") @db.VarChar(32)
+  notes                  String          @default("") @db.Text
+  createdByDeviceId      String?         @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?         @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus      @default(SYNCED) @map("sync_status")
+  recordVersion          Int             @default(1) @map("record_version")
+  isArchived             Boolean         @default(false) @map("is_archived")
+  isDeleted              Boolean         @default(false) @map("is_deleted")
+  deletedAt              DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner            Account            @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  sessionEquipment SessionEquipment[]
+  sessionRewards   SessionReward[]
+
+  @@index([ownerUserId, kind])
+  @@index([ownerUserId, updatedAt])
+  @@map("library_items")
+}
+
+// ============================================================================
+// 4. UNIFIED SESSIONS & MANY-TO-MANY JOIN TABLES
+// ============================================================================
+
+model Session {
+  id                     String      @id @default(uuid()) @db.Uuid
+  ownerUserId            String      @map("owner_user_id") @db.Uuid
+  dogId                  String      @map("dog_id") @db.Uuid
+  sportId                String?     @map("sport_id") @db.Uuid
+  sessionType            SessionType @map("session_type")
+  name                   String      @db.VarChar(200)
+  sessionDate            DateTime    @map("session_date") @db.Timestamptz(6)
+  durationMinutes        Int?        @map("duration_minutes")
+  rating                 Json?
+  weather                String?     @db.VarChar(120)
+  location               String?     @db.VarChar(200)
+  notes                  String      @default("") @db.Text
+  structuredEntries      Json        @default("[]") @map("structured_entries")
+  isDraft                Boolean     @default(false) @map("is_draft")
+  createdByDeviceId      String?     @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?     @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus  @default(SYNCED) @map("sync_status")
+  recordVersion          Int         @default(1) @map("record_version")
+  isArchived             Boolean     @default(false) @map("is_archived")
+  isDeleted              Boolean     @default(false) @map("is_deleted")
+  deletedAt              DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner      Account            @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog        Dog                @relation(fields: [dogId], references: [id], onDelete: Restrict)
+  sport      Sport?             @relation(fields: [sportId], references: [id], onDelete: SetNull)
+  equipment  SessionEquipment[]
+  rewards    SessionReward[]
+  skills     SessionSkill[]
+  activities SessionActivity[]
+  tags       SessionTag[]
+
+  @@index([ownerUserId])
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId, sessionDate])
+  @@index([sessionDate])
+  @@index([sportId])
+  @@map("sessions")
+}
+
+model DogSport {
+  dogId     String   @map("dog_id") @db.Uuid
+  sportId   String   @map("sport_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  dog   Dog   @relation(fields: [dogId], references: [id], onDelete: Cascade)
+  sport Sport @relation(fields: [sportId], references: [id], onDelete: Cascade)
+
+  @@id([dogId, sportId])
+  @@map("dog_sports")
+}
+
+model SportSkill {
+  sportId         String   @map("sport_id") @db.Uuid
+  skillExerciseId String   @map("skill_exercise_id") @db.Uuid
+  isLinkedCore    Boolean  @default(false) @map("is_linked_core")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  sport         Sport         @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  skillExercise SkillExercise @relation(fields: [skillExerciseId], references: [id], onDelete: Cascade)
+
+  @@id([sportId, skillExerciseId])
+  @@map("sport_skills")
+}
+
+model SessionEquipment {
+  sessionId   String @map("session_id") @db.Uuid
+  equipmentId String @map("equipment_id") @db.Uuid
+
+  session   Session     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  equipment LibraryItem @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+
+  @@id([sessionId, equipmentId])
+  @@index([equipmentId])
+  @@map("session_equipment")
+}
+
+model SessionReward {
+  sessionId String @map("session_id") @db.Uuid
+  rewardId  String @map("reward_id") @db.Uuid
+
+  session Session     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  reward  LibraryItem @relation(fields: [rewardId], references: [id], onDelete: Restrict)
+
+  @@id([sessionId, rewardId])
+  @@index([rewardId])
+  @@map("session_rewards")
+}
+
+model SessionSkill {
+  sessionId       String @map("session_id") @db.Uuid
+  skillExerciseId String @map("skill_exercise_id") @db.Uuid
+
+  session       Session       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  skillExercise SkillExercise @relation(fields: [skillExerciseId], references: [id], onDelete: Restrict)
+
+  @@id([sessionId, skillExerciseId])
+  @@index([skillExerciseId])
+  @@map("session_skills")
+}
+
+model SessionActivity {
+  sessionId  String @map("session_id") @db.Uuid
+  activityId String @map("activity_id") @db.Uuid
+  values     Json   @default("{}")
+
+  session  Session    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  activity ScActivity @relation(fields: [activityId], references: [id], onDelete: Restrict)
+
+  @@id([sessionId, activityId])
+  @@index([activityId])
+  @@map("session_activities")
+}
+
+model SessionTag {
+  sessionId String @map("session_id") @db.Uuid
+  tag       String @db.VarChar(80)
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, tag])
+  @@index([tag])
+  @@map("session_tags")
+}
+
+// ============================================================================
+// 5. HEALTH RECORDS & REMINDERS
+// ============================================================================
+
+model HealthRecord {
+  id                     String               @id @default(uuid()) @db.Uuid
+  ownerUserId            String               @map("owner_user_id") @db.Uuid
+  dogId                  String               @map("dog_id") @db.Uuid
+  category               HealthRecordCategory
+  area                   String               @default("") @db.VarChar(100)
+  title                  String               @default("") @db.VarChar(200)
+  recordedAt             DateTime             @map("recorded_at") @db.Timestamptz(6)
+  recordedTimeLabel      String?              @map("recorded_time_label") @db.VarChar(20)
+  numericValue           Decimal?             @map("numeric_value") @db.Decimal(10, 3)
+  unit                   String?              @db.VarChar(20)
+  fields                 Json                 @default("{}")
+  notes                  String               @default("") @db.Text
+  createdByDeviceId      String?              @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?              @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus           @default(SYNCED) @map("sync_status")
+  recordVersion          Int                  @default(1) @map("record_version")
+  isArchived             Boolean              @default(false) @map("is_archived")
+  isDeleted              Boolean              @default(false) @map("is_deleted")
+  deletedAt              DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog   Dog     @relation(fields: [dogId], references: [id], onDelete: Restrict)
+
+  @@index([ownerUserId])
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId, category, recordedAt])
+  @@map("health_records")
+}
+
+model HealthReminder {
+  id                     String           @id @default(uuid()) @db.Uuid
+  ownerUserId            String           @map("owner_user_id") @db.Uuid
+  dogId                  String           @map("dog_id") @db.Uuid
+  title                  String           @db.VarChar(200)
+  category               ReminderCategory @default(OTHER)
+  dueAt                  DateTime         @map("due_at") @db.Timestamptz(6)
+  hasTime                Boolean          @default(false) @map("has_time")
+  repeatRule             String           @default("None") @map("repeat_rule") @db.VarChar(60)
+  linkedRecordId         String?          @map("linked_record_id") @db.Uuid
+  notifyOffset           String?          @map("notify_offset") @db.VarChar(60)
+  notes                  String           @default("") @db.Text
+  isCompleted            Boolean          @default(false) @map("is_completed")
+  completedAt            DateTime?        @map("completed_at") @db.Timestamptz(6)
+  createdByDeviceId      String?          @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?          @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus       @default(SYNCED) @map("sync_status")
+  recordVersion          Int              @default(1) @map("record_version")
+  isArchived             Boolean          @default(false) @map("is_archived")
+  isDeleted              Boolean          @default(false) @map("is_deleted")
+  deletedAt              DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog   Dog     @relation(fields: [dogId], references: [id], onDelete: Restrict)
+
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId, dueAt, isCompleted])
+  @@map("health_reminders")
+}
+
+// ============================================================================
+// 6. GOALS, TIMELINE, MILESTONES & COMPETITIONS
+// ============================================================================
+
+model Goal {
+  id                     String           @id @default(uuid()) @db.Uuid
+  ownerUserId            String           @map("owner_user_id") @db.Uuid
+  dogId                  String           @map("dog_id") @db.Uuid
+  skillExerciseId        String?          @map("skill_exercise_id") @db.Uuid
+  scActivityId           String?          @map("sc_activity_id") @db.Uuid
+  title                  String           @db.VarChar(200)
+  category               String           @db.VarChar(60)
+  trackingMode           GoalTrackingMode @default(MANUAL) @map("tracking_mode")
+  targetUnit             String?          @map("target_unit") @db.VarChar(60)
+  targetValue            Decimal?         @map("target_value") @db.Decimal(12, 3)
+  currentValue           Decimal          @default(0) @map("current_value") @db.Decimal(12, 3)
+  status                 GoalStatus       @default(ACTIVE)
+  priority               String?          @db.VarChar(20)
+  dueDate                DateTime?        @map("due_date") @db.Timestamptz(6)
+  description            String?          @db.Text
+  notes                  String?          @db.Text
+  linkedRecordIds        Json             @default("[]") @map("linked_record_ids")
+  completedAt            DateTime?        @map("completed_at") @db.Timestamptz(6)
+  createdByDeviceId      String?          @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?          @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus       @default(SYNCED) @map("sync_status")
+  recordVersion          Int              @default(1) @map("record_version")
+  isArchived             Boolean          @default(false) @map("is_archived")
+  isDeleted              Boolean          @default(false) @map("is_deleted")
+  deletedAt              DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner         Account        @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog           Dog            @relation(fields: [dogId], references: [id], onDelete: Restrict)
+  skillExercise SkillExercise? @relation(fields: [skillExerciseId], references: [id], onDelete: SetNull)
+  scActivity    ScActivity?    @relation(fields: [scActivityId], references: [id], onDelete: SetNull)
+
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId])
+  @@index([status])
+  @@index([skillExerciseId])
+  @@index([scActivityId])
+  @@map("goals")
+}
+
+model Milestone {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  dogId                  String     @map("dog_id") @db.Uuid
+  title                  String     @db.VarChar(200)
+  milestoneDate          DateTime   @map("milestone_date") @db.Timestamptz(6)
+  timeLabel              String?    @map("time_label") @db.VarChar(20)
+  notes                  String     @default("") @db.Text
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog   Dog     @relation(fields: [dogId], references: [id], onDelete: Restrict)
+
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId, milestoneDate])
+  @@map("milestones")
+}
+
+model SmartCollection {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  name                   String     @db.VarChar(160)
+  categoryFilter         String     @default("All Record Types") @map("category_filter") @db.VarChar(60)
+  mediaOnly              Boolean    @default(false) @map("media_only")
+  minMinutes             Int?       @map("min_minutes")
+  isPinned               Boolean    @default(false) @map("is_pinned")
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, updatedAt])
+  @@map("smart_collections")
+}
+
+model TimelineEvent {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  dogId                  String     @map("dog_id") @db.Uuid
+  sourceType             String     @map("source_type") @db.VarChar(40)
+  sourceId               String     @map("source_id") @db.Uuid
+  category               String     @db.VarChar(40)
+  title                  String     @db.VarChar(200)
+  timelineDate           DateTime   @map("timeline_date") @db.Timestamptz(6)
+  hasTime                Boolean    @default(false) @map("has_time")
+  isFavourite            Boolean    @default(false) @map("is_favourite")
+  durationMinutes        Int?       @map("duration_minutes")
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog   Dog     @relation(fields: [dogId], references: [id], onDelete: Restrict)
+
+  @@unique([sourceType, sourceId])
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId, timelineDate])
+  @@index([timelineDate])
+  @@map("timeline_events")
+}
+
+model Competition {
+  id                     String            @id @default(uuid()) @db.Uuid
+  ownerUserId            String            @map("owner_user_id") @db.Uuid
+  dogId                  String            @map("dog_id") @db.Uuid
+  sportId                String?           @map("sport_id") @db.Uuid
+  name                   String            @db.VarChar(200)
+  competitionDate        DateTime          @map("competition_date") @db.Timestamptz(6)
+  location               String            @default("") @db.VarChar(200)
+  organisation           String            @default("") @db.VarChar(160)
+  level                  String            @default("") @db.VarChar(100)
+  result                 String            @default("") @db.VarChar(160)
+  placement              String            @default("") @db.VarChar(80)
+  judge                  String            @default("") @db.VarChar(160)
+  notes                  String            @default("") @db.Text
+  customResults          Json              @default("[]") @map("custom_results")
+  reminderOffset         String?           @map("reminder_offset") @db.VarChar(60)
+  status                 CompetitionStatus @default(UPCOMING)
+  createdByDeviceId      String?           @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?           @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus        @default(SYNCED) @map("sync_status")
+  recordVersion          Int               @default(1) @map("record_version")
+  isArchived             Boolean           @default(false) @map("is_archived")
+  isDeleted              Boolean           @default(false) @map("is_deleted")
+  deletedAt              DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner  Account            @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog    Dog                @relation(fields: [dogId], references: [id], onDelete: Restrict)
+  sport  Sport?             @relation(fields: [sportId], references: [id], onDelete: SetNull)
+  awards CompetitionAward[]
+
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId, competitionDate])
+  @@index([sportId])
+  @@map("competitions")
+}
+
+model CompetitionAward {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  dogId                  String     @map("dog_id") @db.Uuid
+  competitionId          String?    @map("competition_id") @db.Uuid
+  awardKind              String     @map("award_kind") @db.VarChar(40) // QUALIFICATION | TITLE | AWARD
+  title                  String     @db.VarChar(200)
+  organisation           String     @default("") @db.VarChar(160)
+  awardedAt              DateTime   @map("awarded_at") @db.Timestamptz(6)
+  notes                  String     @default("") @db.Text
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner       Account      @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog         Dog          @relation(fields: [dogId], references: [id], onDelete: Restrict)
+  competition Competition? @relation(fields: [competitionId], references: [id], onDelete: SetNull)
+
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId])
+  @@map("competition_awards")
+}
+
+// ============================================================================
+// 7. PRIVATE MEDIA METADATA (ZERO BINARY BLOBS IN SQL)
+// ============================================================================
+
+model Media {
+  id                     String            @id @default(uuid()) @db.Uuid
+  ownerUserId            String            @map("owner_user_id") @db.Uuid
+  dogId                  String?           @map("dog_id") @db.Uuid
+  fileType               MediaFileType     @map("file_type")
+  uploadStatus           MediaUploadStatus @default(INITIATED) @map("upload_status")
+  originalFileName       String            @map("original_file_name") @db.VarChar(255)
+  mimeType               String            @map("mime_type") @db.VarChar(120)
+  fileSizeBytes          BigInt            @map("file_size_bytes")
+  durationSeconds        Int?              @map("duration_seconds")
+  widthPx                Int?              @map("width_px")
+  heightPx               Int?              @map("height_px")
+  cloudStorageKey        String            @unique @map("cloud_storage_key") @db.VarChar(512)
+  thumbnailStorageKey    String?           @map("thumbnail_storage_key") @db.VarChar(512)
+  checksumSha256         String?           @map("checksum_sha256") @db.VarChar(64)
+  title                  String            @default("") @db.VarChar(200)
+  description            String            @default("") @db.Text
+  mediaDate              DateTime          @default(now()) @map("media_date") @db.Timestamptz(6)
+  isFavourite            Boolean           @default(false) @map("is_favourite")
+  isPrivateTrainerOnly   Boolean           @default(false) @map("is_private_trainer_only")
+  purgeScheduledAt       DateTime?         @map("purge_scheduled_at") @db.Timestamptz(6)
+  createdByDeviceId      String?           @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?           @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus        @default(SYNCED) @map("sync_status")
+  recordVersion          Int               @default(1) @map("record_version")
+  isArchived             Boolean           @default(false) @map("is_archived")
+  isDeleted              Boolean           @default(false) @map("is_deleted")
+  deletedAt              DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog   Dog?        @relation(fields: [dogId], references: [id], onDelete: SetNull)
+  links MediaLink[]
+
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId])
+  @@index([isDeleted, purgeScheduledAt])
+  @@map("media")
+}
+
+model MediaCollection {
+  id                     String     @id @default(uuid()) @db.Uuid
+  ownerUserId            String     @map("owner_user_id") @db.Uuid
+  dogId                  String     @map("dog_id") @db.Uuid
+  name                   String     @db.VarChar(160)
+  createdByDeviceId      String?    @map("created_by_device_id") @db.Uuid
+  lastModifiedByDeviceId String?    @map("last_modified_by_device_id") @db.Uuid
+  syncStatus             SyncStatus @default(SYNCED) @map("sync_status")
+  recordVersion          Int        @default(1) @map("record_version")
+  isArchived             Boolean    @default(false) @map("is_archived")
+  isDeleted              Boolean    @default(false) @map("is_deleted")
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  dog   Dog     @relation(fields: [dogId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, updatedAt])
+  @@index([dogId])
+  @@map("media_collections")
+}
+
+model MediaLink {
+  id         String   @id @default(uuid()) @db.Uuid
+  mediaId    String   @map("media_id") @db.Uuid
+  targetType String   @map("target_type") @db.VarChar(40) // session | health | competition | milestone | collection | trainer_note
+  targetId   String   @map("target_id") @db.Uuid
+  section    String   @default("") @db.VarChar(40)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([mediaId, targetType, targetId])
+  @@index([targetType, targetId])
+  @@map("media_links")
+}
+
+// ============================================================================
+// 8. NOTIFICATIONS, DERIVED STATISTICS & SUBSCRIPTIONS
+// ============================================================================
+
+model Notification {
+  id            String    @id @default(uuid()) @db.Uuid
+  ownerUserId   String    @map("owner_user_id") @db.Uuid
+  category      String    @db.VarChar(60)
+  title         String    @db.VarChar(200)
+  body          String    @db.Text
+  payload       Json      @default("{}")
+  scheduledFor  DateTime? @map("scheduled_for") @db.Timestamptz(6)
+  deliveredAt   DateTime? @map("delivered_at") @db.Timestamptz(6)
+  readAt        DateTime? @map("read_at") @db.Timestamptz(6)
+  deliveryState String    @default("PENDING") @map("delivery_state") @db.VarChar(30)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, readAt])
+  @@index([deliveryState, scheduledFor])
+  @@map("notifications")
+}
+
+/// Derived cache only — always rebuildable from primary sessions & records.
+model StatisticCache {
+  id           String   @id @default(uuid()) @db.Uuid
+  ownerUserId  String   @map("owner_user_id") @db.Uuid
+  scopeType    String   @map("scope_type") @db.VarChar(40) // dashboard | dog | skill | activity | sport | trainer
+  scopeId      String?  @map("scope_id") @db.Uuid
+  metrics      Json     @default("{}")
+  calculatedAt DateTime @default(now()) @map("calculated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerUserId, scopeType, scopeId])
+  @@index([ownerUserId])
+  @@map("statistics_cache")
+}
+
+model Subscription {
+  id                      String             @id @default(uuid()) @db.Uuid
+  ownerUserId             String             @map("owner_user_id") @db.Uuid
+  platform                BillingPlatform
+  productId               String             @map("product_id") @db.VarChar(120)
+  tier                    EntitlementTier
+  status                  SubscriptionStatus @default(PENDING)
+  originalTransactionId   String?            @unique @map("original_transaction_id") @db.VarChar(255)
+  latestReceiptMetadata   Json?              @map("latest_receipt_metadata")
+  currentPeriodStart      DateTime?          @map("current_period_start") @db.Timestamptz(6)
+  currentPeriodEnd        DateTime?          @map("current_period_end") @db.Timestamptz(6)
+  trialEndsAt             DateTime?          @map("trial_ends_at") @db.Timestamptz(6)
+  cancelledAt             DateTime?          @map("cancelled_at") @db.Timestamptz(6)
+  createdAt               DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, status])
+  @@map("subscriptions")
+}
+
+model Entitlement {
+  id          String          @id @default(uuid()) @db.Uuid
+  ownerUserId String          @map("owner_user_id") @db.Uuid
+  tier        EntitlementTier
+  isActive    Boolean         @default(false) @map("is_active")
+  expiresAt   DateTime?       @map("expires_at") @db.Timestamptz(6)
+  source      String          @default("subscription") @db.VarChar(40)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerUserId, tier])
+  @@index([ownerUserId, isActive])
+  @@map("entitlements")
+}
+
+model BillingHistory {
+  id              String          @id @default(uuid()) @db.Uuid
+  ownerUserId     String          @map("owner_user_id") @db.Uuid
+  platform        BillingPlatform
+  eventType       String          @map("event_type") @db.VarChar(80)
+  amountMinor     Int?            @map("amount_minor")
+  currency        String?         @db.VarChar(10)
+  externalEventId String?         @unique @map("external_event_id") @db.VarChar(255)
+  occurredAt      DateTime        @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, occurredAt])
+  @@map("billing_history")
+}
+
+model RedeemCode {
+  id           String          @id @default(uuid()) @db.Uuid
+  codeHash     String          @unique @map("code_hash") @db.VarChar(128)
+  tier         EntitlementTier
+  durationDays Int             @map("duration_days")
+  maxUses      Int             @default(1) @map("max_uses")
+  usedCount    Int             @default(0) @map("used_count")
+  expiresAt    DateTime?       @map("expires_at") @db.Timestamptz(6)
+  isActive     Boolean         @default(true) @map("is_active")
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("redeem_codes")
+}
+
+// ============================================================================
+// 9. SYNC ENGINE, AUDIT LOGS, FEATURE FLAGS & ASYNC EXPORTS
+// ============================================================================
+
+/// Idempotency ledger ensuring retried sync operations never create duplicate rows.
+model SyncOperation {
+  operationId String   @id @map("operation_id") @db.Uuid
+  ownerUserId String   @map("owner_user_id") @db.Uuid
+  deviceId    String?  @map("device_id") @db.Uuid
+  entityType  String   @map("entity_type") @db.VarChar(60)
+  recordId    String   @map("record_id") @db.Uuid
+  actionType  String   @map("action_type") @db.VarChar(20) // CREATE | UPDATE | DELETE | ARCHIVE
+  status      String   @db.VarChar(30) // APPLIED | CONFLICT | REJECTED
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, processedAt])
+  @@map("sync_operations")
+}
+
+/// Preserves both local and cloud snapshots whenever destructive edits collide.
+model SyncConflict {
+  id            String         @id @default(uuid()) @db.Uuid
+  ownerUserId   String         @map("owner_user_id") @db.Uuid
+  entityType    String         @map("entity_type") @db.VarChar(60)
+  recordId      String         @map("record_id") @db.Uuid
+  deviceId      String?        @map("device_id") @db.Uuid
+  baseVersion   Int            @map("base_version")
+  serverVersion Int            @map("server_version")
+  localSnapshot Json           @map("local_snapshot")
+  cloudSnapshot Json           @map("cloud_snapshot")
+  status        ConflictStatus @default(OPEN)
+  resolvedAt    DateTime?      @map("resolved_at") @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, status])
+  @@map("sync_conflicts")
+}
+
+model SyncAuditRun {
+  id               String    @id @default(uuid()) @db.Uuid
+  ownerUserId      String    @map("owner_user_id") @db.Uuid
+  deviceId         String?   @map("device_id") @db.Uuid
+  startedAt        DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt      DateTime? @map("completed_at") @db.Timestamptz(6)
+  recordsProcessed Int       @default(0) @map("records_processed")
+  recordsFailed    Int       @default(0) @map("records_failed")
+  retryCount       Int       @default(0) @map("retry_count")
+  conflictCount    Int       @default(0) @map("conflict_count")
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, startedAt])
+  @@map("sync_audit_runs")
+}
+
+/// Immutable append-only audit log (application must never update or delete rows).
+model AuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  actorUserId  String?  @map("actor_user_id") @db.Uuid
+  actorRole    String?  @map("actor_role") @db.VarChar(40)
+  action       String   @db.VarChar(120)
+  resourceType String   @map("resource_type") @db.VarChar(80)
+  resourceId   String?  @map("resource_id") @db.Uuid
+  ipAddress    String?  @map("ip_address") @db.VarChar(64)
+  deviceId     String?  @map("device_id") @db.Uuid
+  metadata     Json     @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([actorUserId, createdAt])
+  @@index([resourceType, resourceId])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+model FeatureFlag {
+  key         String   @id @db.VarChar(120)
+  description String   @default("") @db.Text
+  enabled     Boolean  @default(false)
+  rules       Json     @default("{}")
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("feature_flags")
+}
+
+model DataExportJob {
+  id                  String             @id @default(uuid()) @db.Uuid
+  ownerUserId         String             @map("owner_user_id") @db.Uuid
+  format              ExportFormat
+  categories          Json               @default("[]")
+  dateFrom            DateTime?          @map("date_from") @db.Timestamptz(6)
+  dateTo              DateTime?          @map("date_to") @db.Timestamptz(6)
+  mediaQuality        ExportMediaQuality @default(OPTIMISED) @map("media_quality")
+  isPasswordEncrypted Boolean            @default(false) @map("is_password_encrypted")
+  status              ExportJobStatus    @default(QUEUED)
+  outputStorageKey    String?            @map("output_storage_key") @db.VarChar(512)
+  fileSizeBytes       BigInt?            @map("file_size_bytes")
+  expiresAt           DateTime?          @map("expires_at") @db.Timestamptz(6)
+  completedAt         DateTime?          @map("completed_at") @db.Timestamptz(6)
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  owner Account @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([ownerUserId, createdAt])
+  @@index([status, expiresAt])
+  @@map("data_export_jobs")
+}

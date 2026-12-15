@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 class _SkillSlice {
   final String name;
@@ -466,7 +467,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Select Progress Timeframe',
                   style: GoogleFonts.inter(
                     color: _textPrimary,
@@ -479,7 +480,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                   final selected = _selectedPeriod == period;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
+                    title: UText(
                       period,
                       style: GoogleFonts.inter(
                         color: selected ? _neonMint : _textPrimary,
@@ -569,7 +570,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
           ),
         ],
         Expanded(
-          child: Text(
+          child: UText(
             'Analytics',
             style: GoogleFonts.inter(
               color: _textPrimary,
@@ -593,7 +594,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   _selectedPeriod,
                   style: GoogleFonts.inter(
                     color: _textSecondary,
@@ -657,7 +658,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                       ]
                     : null,
               ),
-              child: Text(
+              child: UText(
                 tab,
                 style: GoogleFonts.inter(
                   color: selected ? _neonMint : _textSecondary,
@@ -715,7 +716,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                         UlvenikIcon(UlvenikIcons.scheduledTraining, size: 18, color: _neonMint),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Training Frequency',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -729,7 +730,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    UText(
                       data.frequency,
                       style: GoogleFonts.inter(
                         color: _textPrimary,
@@ -738,7 +739,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'Sessions per week',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -763,7 +764,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                         UlvenikIcon(UlvenikIcons.goals, size: 18, color: _neonMint),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Goals Completed',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -782,7 +783,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                       builder: (context, _) {
                         final shown =
                             (data.goalsCompleted * _curvedAnim.value).round();
-                        return Text(
+                        return UText(
                           '$shown',
                           style: GoogleFonts.inter(
                             color: _textPrimary,
@@ -793,7 +794,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                       },
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       data.goalsSubtitle,
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -857,7 +858,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
               UlvenikIcon(iconKey, size: 18, color: _neonMint),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: UText(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -871,7 +872,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
             ],
           ),
           const SizedBox(height: 8),
-          Text(
+          UText(
             value,
             style: GoogleFonts.inter(
               color: _textPrimary,
@@ -881,7 +882,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             delta,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -933,7 +934,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                     UlvenikIcon(UlvenikIcons.progress, size: 18, color: _neonMint),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Training Time',
                         style: GoogleFonts.inter(
                           color: _textPrimary,
@@ -948,7 +949,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 _showTrendTooltip
                     ? '$selectedDate Â· ${_formatHours(selectedHours)}'
                     : 'Weekly trend',
@@ -1001,7 +1002,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: data.xAxisLabels.map((lbl) {
-                return Text(
+                return UText(
                   lbl,
                   style: GoogleFonts.inter(
                     color: _textSecondary,
@@ -1034,7 +1035,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.skills, size: 18, color: _neonMint),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     'Top Skills',
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -1044,7 +1045,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                   ),
                 ],
               ),
-              Text(
+              UText(
                 'By time spent',
                 style: GoogleFonts.inter(
                   color: _textSecondary,
@@ -1085,7 +1086,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          UText(
                             '${highlighted.percent}%',
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -1093,7 +1094,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          Text(
+                          UText(
                             highlighted.shortTag,
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -1139,7 +1140,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 s.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -1154,7 +1155,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                                 ),
                               ),
                             ),
-                            Text(
+                            UText(
                               '${s.percent}%',
                               style: GoogleFonts.inter(
                                 color: _textPrimary,
@@ -1192,7 +1193,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.scheduledTraining, size: 18, color: _neonMint),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     'Your Consistency',
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -1202,7 +1203,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                   ),
                 ],
               ),
-              Text(
+              UText(
                 '$activeDays / ${data.heatmapLevels.length} days',
                 style: GoogleFonts.inter(
                   color: _textSecondary,
@@ -1213,7 +1214,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
             ],
           ),
           const SizedBox(height: 8),
-          Text(
+          UText(
             'Recorded activity over the last 28 days.',
             style: GoogleFonts.inter(
               color: _textSecondary,
@@ -1293,7 +1294,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Day ${_selectedHeatmapDay! + 1} Â· ${_heatmapSummary(data.heatmapLevels[_selectedHeatmapDay!])}',
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -1310,7 +1311,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'Less active',
                 style: GoogleFonts.inter(
                   color: _axisMuted,
@@ -1330,7 +1331,7 @@ class _ClientProgressScreenState extends State<ClientProgressScreen>
                   );
                 }).toList(),
               ),
-              Text(
+              UText(
                 'More active',
                 style: GoogleFonts.inter(
                   color: _axisMuted,

@@ -8,6 +8,7 @@ import 'sc_analytics.dart';
 import 'sc_record_session_screen.dart';
 import 'sc_sessions_history_screen.dart';
 import 'session_templates_new.dart';
+import '../l10n/app_strings.dart';
 
 /// Dog Profile > S&C tab: Activity Library card, S&C Sessions card with the
 /// Record S&C Session button, then S&C Analytics. Uses the selected dog only.
@@ -43,10 +44,10 @@ class SCTab extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Activity Library',
+                    UText('Activity Library',
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
-                    Text('$activities ${activities == 1 ? 'activity' : 'activities'}',
+                    UText('$activities ${activities == 1 ? 'activity' : 'activities'}',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                   ]),
                 ),
@@ -62,10 +63,10 @@ class SCTab extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('S&C Sessions',
+                      UText('S&C Sessions',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text('$sessions ${sessions == 1 ? 'session' : 'sessions'} recorded',
+                      UText('$sessions ${sessions == 1 ? 'session' : 'sessions'} recorded',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     ]),
                   ),
@@ -86,7 +87,7 @@ class SCTab extends StatelessWidget {
                 _iconBox(UlvenikIcons.strengthConditioning),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Text('Session Templates',
+                  child: UText('Session Templates',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
                 UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),

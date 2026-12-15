@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 /// Archived Dogs: restore a dog hidden via the profile's ⋮ > Archive Dog.
 /// Same pattern as Archived Activities / Archived Sports elsewhere in the app.
@@ -50,11 +51,11 @@ class ArchivedDogsScreen extends StatelessWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(d.name,
+                              UText(d.name,
                                   style: TextStyle(
                                       color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                               const SizedBox(height: 2),
-                              Text(d.details,
+                              UText(d.details,
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                             ]),
                           ),
@@ -63,7 +64,7 @@ class ArchivedDogsScreen extends StatelessWidget {
                               store.setArchived(d, false);
                               AppSnackbar.show(context, message: '${d.name} restored', type: SnackbarType.success);
                             },
-                            child: Text('Restore',
+                            child: UText('Restore',
                                 style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                           ),
                         ]),

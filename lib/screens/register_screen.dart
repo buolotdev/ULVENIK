@@ -6,7 +6,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/password_strength_indicator.dart';
+import '../services/api_client.dart';
+import '../services/sync_engine.dart';
 import 'email_verification_screen.dart';
+import '../l10n/app_strings.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -20,6 +23,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _termsAccepted = false;
+  bool _isSubmitting = false;
   String _passwordValue = '';
   bool _isPasswordFocused = false;
 
@@ -74,7 +78,8 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
 
-  void _handleRegister() {
+  Future<void> _handleRegister() async {
+    if (_isSubmitting) return;
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -146,19 +151,53 @@ class _RegisterScreenState extends State<RegisterScreen>
       return;
     }
 
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            EmailVerificationScreen(email: email),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(
-            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-            child: child,
-          );
-        },
-        transitionDuration: const Duration(milliseconds: 500),
-      ),
-    );
+    final parts = name.split(RegExp(r'\s+'));
+    final firstName = parts.isNotEmpty ? parts.first : name;
+    final lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+
+    setState(() => _isSubmitting = true);
+    try {
+      await UlvenikApiClient.instance.register(
+        email: email,
+        password: password,
+        firstName: firstName,
+        lastName: lastName,
+        displayName: name,
+      );
+      SyncEngine.instance.syncNow();
+      if (!mounted) return;
+      Navigator.of(context).push(
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              EmailVerificationScreen(email: email),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return FadeTransition(
+              opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+              child: child,
+            );
+          },
+          transitionDuration: const Duration(milliseconds: 500),
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        title: e.isNetworkError ? 'Server Unreachable' : 'Registration Failed',
+        message: e.message,
+        type: e.isNetworkError ? SnackbarType.warning : SnackbarType.error,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        title: 'Registration Failed',
+        message: 'Unable to create your account right now. Please try again.',
+        type: SnackbarType.error,
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -281,7 +320,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text(
+                              UText(
                                 'Create Your Account',
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
@@ -292,7 +331,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              Text(
+                              UText(
                                 'Start building your training journey.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -432,17 +471,17 @@ class _RegisterScreenState extends State<RegisterScreen>
                                         height: 1.5,
                                       ),
                                       children: [
-                                        TextSpan(text: 'I agree to the '),
+                                        TextSpan(text: AppStrings.tr('I agree to the ')),
                                         TextSpan(
-                                          text: 'Terms & Conditions',
+                                          text: AppStrings.tr('Terms & Conditions'),
                                           style: TextStyle(
                                             color: AppColors.primaryForestGreen,
                                             fontWeight: FontWeight.w500,
                                           ),
                                         ),
-                                        TextSpan(text: ' and '),
+                                        TextSpan(text: AppStrings.tr(' and ')),
                                         TextSpan(
-                                          text: 'Privacy Policy',
+                                          text: AppStrings.tr('Privacy Policy'),
                                           style: TextStyle(
                                             color: AppColors.primaryForestGreen,
                                             fontWeight: FontWeight.w500,
@@ -473,7 +512,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                               ),
                               elevation: 0,
                             ),
-                            child: const Text(
+                            child: const UText(
                               'Create Account',
                               style: TextStyle(
                                 fontSize: 16,
@@ -493,7 +532,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                               Expanded(child: Divider(color: AppColors.cardBorder)),
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                                child: Text(
+                                child: UText(
                                   'or',
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -528,7 +567,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                   colorFilter: ColorFilter.mode(
                                       AppColors.primaryTextOffWhite, BlendMode.srcIn),
                                 ),
-                                label: const Text('Continue with Apple'),
+                                label: const UText('Continue with Apple'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.cardsCarbon,
                                   foregroundColor: AppColors.primaryTextOffWhite,
@@ -555,7 +594,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                   width: 20,
                                   height: 20,
                                 ),
-                                label: const Text('Continue with Google'),
+                                label: const UText('Continue with Google'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.cardsCarbon,
                                   foregroundColor: AppColors.primaryTextOffWhite,
@@ -575,7 +614,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text(
+                                    UText(
                                       'Already have an account? ',
                                       style: TextStyle(
                                         color: AppColors.secondaryTextStoneGrey,
@@ -584,7 +623,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                     ),
                                     GestureDetector(
                                       onTap: () => Navigator.of(context).pop(),
-                                      child: Text(
+                                      child: UText(
                                         'Log In',
                                         style: TextStyle(
                                           color: AppColors.primaryForestGreen,

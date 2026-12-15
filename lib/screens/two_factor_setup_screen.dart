@@ -2,7 +2,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../widgets/custom_snackbar.dart';
+import '../l10n/app_strings.dart';
 
 class TwoFactorSetupScreen extends StatefulWidget {
   final bool initialEnabled;
@@ -55,6 +58,41 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
   void initState() {
     super.initState();
     _is2FAEnabled = widget.initialEnabled;
+    _loadLiveSecurityState();
+  }
+
+  Future<void> _loadLiveSecurityState() async {
+    if (!AuthSessionStore.instance.isAuthenticated) return;
+    try {
+      final me = await UlvenikApiClient.instance.get('/users/me') as Map<String, dynamic>;
+      final rawDevices = await UlvenikApiClient.instance.get('/auth/devices');
+      if (!mounted) return;
+      setState(() {
+        final totpVal = me['totp_enabled'] ?? me['totpEnabled'];
+        if (totpVal is bool) {
+          _is2FAEnabled = totpVal;
+        }
+        if (rawDevices is List && rawDevices.isNotEmpty) {
+          _trustedDevices
+            ..clear()
+            ..addAll([
+              for (final d in rawDevices.whereType<Map>())
+                {
+                  'id': '${d['id'] ?? ''}',
+                  'name': (d['deviceName'] as String?)?.isNotEmpty == true
+                      ? d['deviceName'] as String
+                      : 'ULVENIK Device',
+                  'location': '${d['platform'] ?? 'UNKNOWN'}',
+                  'active': d['id'] == AuthSessionStore.instance.deviceId
+                      ? 'Active now (This device)'
+                      : 'Signed in',
+                },
+            ]);
+        }
+      });
+    } catch (_) {
+      // Fall back gracefully when offline
+    }
   }
 
   @override
@@ -63,7 +101,22 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
     super.dispose();
   }
 
-  void _startSetupFlow() {
+  Future<void> _startSetupFlow() async {
+    if (AuthSessionStore.instance.isAuthenticated) {
+      try {
+        await UlvenikApiClient.instance.post('/auth/2fa/setup');
+      } on ApiException catch (e) {
+        if (!mounted) return;
+        AppSnackbar.show(
+          context,
+          title: e.isNetworkError ? 'Server Unreachable' : '2FA Setup Error',
+          message: e.message,
+          type: SnackbarType.error,
+        );
+        return;
+      }
+    }
+    if (!mounted) return;
     setState(() {
       _inSetupFlow = true;
       _currentStep = 0;
@@ -102,6 +155,8 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
   }
 
   void _confirmDisable2FA() {
+    final passwordCtrl = TextEditingController();
+    final codeCtrl = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) {
@@ -111,7 +166,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: AppColors.cardBorder),
           ),
-          title: Text(
+          title: UText(
             'Disable Two-Factor Authentication?',
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -120,19 +175,45 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
               fontFamily: 'Inter',
             ),
           ),
-          content: Text(
-            'Disabling two-factor authentication reduces your account security. A verification code will no longer be required when signing in from unrecognised devices.',
-            style: TextStyle(
-              color: AppColors.secondaryTextStoneGrey,
-              fontSize: 14,
-              height: 1.45,
-              fontFamily: 'Inter',
-            ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UText(
+                'Disabling two-factor authentication reduces your account security. Confirm your password and 6-digit authenticator code to turn it off.',
+                style: TextStyle(
+                  color: AppColors.secondaryTextStoneGrey,
+                  fontSize: 13.5,
+                  height: 1.45,
+                  fontFamily: 'Inter',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: passwordCtrl,
+                obscureText: true,
+                style: TextStyle(color: AppColors.primaryTextOffWhite),
+                decoration: InputDecoration(
+                  hintText: AppStrings.tr('Current password'),
+                  hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: codeCtrl,
+                keyboardType: TextInputType.number,
+                style: TextStyle(color: AppColors.primaryTextOffWhite),
+                decoration: InputDecoration(
+                  hintText: AppStrings.tr('6-digit code or recovery code'),
+                  hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                ),
+              ),
+            ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(
+              child: UText(
                 'Keep Enabled',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -149,20 +230,42 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              onPressed: () {
-                Navigator.pop(ctx);
-                setState(() {
-                  _is2FAEnabled = false;
-                  _recoveryCodesRevealed = false;
-                });
-                AppSnackbar.show(
-                  context,
-                  title: 'Two-Factor Disabled',
-                  message: 'Two-factor authentication has been turned off.',
-                  type: SnackbarType.warning,
-                );
+              onPressed: () async {
+                final pwd = passwordCtrl.text;
+                final code = codeCtrl.text.trim();
+                try {
+                  if (AuthSessionStore.instance.isAuthenticated) {
+                    await UlvenikApiClient.instance.post(
+                      '/auth/2fa/disable',
+                      body: {
+                        'password': pwd,
+                        if (code.length == 6) 'totpCode': code else 'recoveryCode': code,
+                      },
+                    );
+                  }
+                  if (!mounted) return;
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  setState(() {
+                    _is2FAEnabled = false;
+                    _recoveryCodesRevealed = false;
+                  });
+                  AppSnackbar.show(
+                    context,
+                    title: 'Two-Factor Disabled',
+                    message: 'Two-factor authentication has been turned off.',
+                    type: SnackbarType.warning,
+                  );
+                } on ApiException catch (e) {
+                  if (!mounted) return;
+                  AppSnackbar.show(
+                    context,
+                    title: 'Disable Failed',
+                    message: e.message,
+                    type: SnackbarType.error,
+                  );
+                }
               },
-              child: const Text(
+              child: const UText(
                 'Disable 2FA',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
@@ -204,7 +307,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'Security Verification',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -222,7 +325,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  UText(
                     'Enter your account password to view your backup recovery codes.',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -239,7 +342,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                       fontFamily: 'Inter',
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Enter account password',
+                      hintText: AppStrings.tr('Enter account password'),
                       hintStyle: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
                       ),
@@ -289,7 +392,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                         if (passwordCtrl.text.trim().isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Please enter your password.'),
+                              content: UText('Please enter your password.'),
                             ),
                           );
                           return;
@@ -305,7 +408,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Confirm & View Codes',
                         style: TextStyle(
                           fontSize: 15,
@@ -352,7 +455,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
             }
           },
         ),
-        title: Text(
+        title: UText(
           'Two-Factor Authentication',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -390,7 +493,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'SECURITY STATUS',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -423,7 +526,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                                     ),
                                     const SizedBox(width: 10),
                                     Flexible(
-                                      child: Text(
+                                      child: UText(
                                         'Two-Factor Authentication',
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -455,7 +558,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                                   .withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text(
+                            child: const UText(
                               'NOT ENABLED',
                               style: TextStyle(
                                 color: Color(0xFFE57373),
@@ -467,7 +570,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          Text(
+                          UText(
                             'Add an extra layer of security to help protect your account if your password is ever compromised.',
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -480,7 +583,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 28),
-                    Text(
+                    UText(
                       'VERIFICATION METHOD',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -505,7 +608,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                             leading: Icon(Icons.phone_android_rounded,
                               color: AppColors.secondarySage,
                             ),
-                            title: Text(
+                            title: UText(
                               'Authentication App',
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -529,7 +632,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                                           .withValues(alpha: 0.4),
                                     ),
                                   ),
-                                  child: Text(
+                                  child: UText(
                                     'RECOMMENDED',
                                     style: TextStyle(
                                       color: AppColors.secondarySage,
@@ -556,7 +659,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                             leading: Icon(Icons.key_rounded,
                               color: AppColors.secondaryTextStoneGrey,
                             ),
-                            title: Text(
+                            title: UText(
                               'Passkey / Security Key',
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -565,7 +668,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                                 fontFamily: 'Inter',
                               ),
                             ),
-                            subtitle: Text(
+                            subtitle: UText(
                               'Coming soon',
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -580,7 +683,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                                 color: AppColors.surfaceElevated,
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: Text(
+                              child: UText(
                                 'SOON',
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -612,7 +715,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                 ),
                 onPressed: _startSetupFlow,
                 icon: const Icon(Icons.shield_outlined, size: 20),
-                label: const Text(
+                label: const UText(
                   'Set Up Two-Factor Authentication',
                   style: TextStyle(
                     fontSize: 15,
@@ -663,7 +766,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                               .withValues(alpha: 0.4),
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         'ENABLED',
                         style: TextStyle(
                           color: AppColors.secondarySage,
@@ -684,7 +787,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(
+                UText(
                   'Your account is protected with an additional layer of security. A verification code is required when signing in from an unrecognised device.',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -699,7 +802,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
           const SizedBox(height: 28),
 
           // Recovery Codes Section
-          Text(
+          UText(
             'RECOVERY CODES',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -720,7 +823,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Store these codes securely. They can be used to access your account if you lose your authentication device.',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -749,7 +852,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                           color: AppColors.secondarySage,
                           size: 18,
                         ),
-                        label: Text(
+                        label: UText(
                           'View Recovery Codes',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -777,7 +880,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                       return Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: UText(
                               _recoveryCodes[index],
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -820,7 +923,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                             size: 16,
                             color: AppColors.secondaryTextStoneGrey,
                           ),
-                          label: Text(
+                          label: UText(
                             'Copy',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -852,7 +955,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                             size: 16,
                             color: AppColors.secondaryTextStoneGrey,
                           ),
-                          label: Text(
+                          label: UText(
                             'Download',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -884,7 +987,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                             size: 16,
                             color: AppColors.secondaryTextStoneGrey,
                           ),
-                          label: Text(
+                          label: UText(
                             'Print',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -903,7 +1006,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
           const SizedBox(height: 28),
 
           // Trusted Devices Section
-          Text(
+          UText(
             'TRUSTED DEVICES',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -943,7 +1046,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   dev['name']!,
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -953,7 +1056,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   '${dev['location']} · ${dev['active']}',
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -975,7 +1078,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                                 type: SnackbarType.info,
                               );
                             },
-                            child: const Text(
+                            child: const UText(
                               'Remove',
                               style: TextStyle(
                                 color: Color(0xFFE57373),
@@ -998,7 +1101,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
           const SizedBox(height: 28),
 
           // Danger Zone
-          const Text(
+          const UText(
             'DANGER ZONE',
             style: TextStyle(
               color: Color(0xFFE57373),
@@ -1020,7 +1123,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                 ),
               ),
               onPressed: _confirmDisable2FA,
-              child: const Text(
+              child: const UText(
                 'Disable Two-Factor Authentication',
                 style: TextStyle(
                   color: Color(0xFFE57373),
@@ -1123,7 +1226,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                   : null),
         ),
         const SizedBox(height: 6),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: isActive
@@ -1157,7 +1260,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          UText(
             'SCAN WITH YOUR APP',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1213,7 +1316,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text(
+                UText(
                   'Scan this QR code using your authenticator app.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -1232,7 +1335,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             'Manual setup key',
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1243,7 +1346,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                             ),
                           ),
                           SizedBox(height: 6),
-                          Text(
+                          UText(
                             'ABCD EFGH IJKL MNOP',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -1276,7 +1379,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          Text(
+          UText(
             'ENTER VERIFICATION CODE',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1307,7 +1410,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                     ),
                   ),
                   child: Center(
-                    child: Text(
+                    child: UText(
                       '4  8  3  9  1  2',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1328,7 +1431,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                       color: AppColors.secondaryTextStoneGrey,
                     ),
                     SizedBox(width: 6),
-                    Text(
+                    UText(
                       'Code refreshes every 30 seconds.',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -1352,7 +1455,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
               ),
             ),
             onPressed: _nextStep,
-            child: const Text(
+            child: const UText(
               'Verify & Continue',
               style: TextStyle(
                 fontSize: 15,
@@ -1365,7 +1468,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
           Center(
             child: TextButton(
               onPressed: _cancelSetupFlow,
-              child: Text(
+              child: UText(
                 'Cancel Setup',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1387,7 +1490,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          UText(
             'CONFIRM VERIFICATION',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1412,7 +1515,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                   color: AppColors.primaryForestGreen,
                 ),
                 SizedBox(height: 16),
-                Text(
+                UText(
                   'Connection Verified',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -1422,7 +1525,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                   ),
                 ),
                 SizedBox(height: 8),
-                Text(
+                UText(
                   'Your authenticator app is paired successfully. Next, we will generate your emergency backup recovery codes.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -1446,7 +1549,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
               ),
             ),
             onPressed: _nextStep,
-            child: const Text(
+            child: const UText(
               'Continue to Recovery Codes',
               style: TextStyle(
                 fontSize: 15,
@@ -1466,7 +1569,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          UText(
             'BACKUP RECOVERY CODES',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1486,7 +1589,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
             ),
             child: Column(
               children: [
-                Text(
+                UText(
                   'Store these recovery codes securely. If you lose access to your authenticator app, each code can be used once to sign in.',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -1508,7 +1611,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                     mainAxisSpacing: 8,
                   ),
                   itemBuilder: (context, index) {
-                    return Text(
+                    return UText(
                       _recoveryCodes[index],
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1539,7 +1642,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                     );
                   },
                   icon: const Icon(Icons.copy_rounded, size: 16),
-                  label: Text(
+                  label: UText(
                     'Copy All Codes',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1561,7 +1664,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
               ),
             ),
             onPressed: _nextStep,
-            child: const Text(
+            child: const UText(
               'Finish Setup & Enable 2FA',
               style: TextStyle(
                 fontSize: 15,

@@ -3,6 +3,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../theme/app_colors.dart';
 import '../widgets/health_ui.dart';
+import '../l10n/app_strings.dart';
 
 const kCountries = <String>[
   'Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan',
@@ -59,7 +60,7 @@ class _CountryPickerScreenState extends State<CountryPickerScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
-          Text('Changing your country won’t change your language, units or time zone.',
+          UText('Changing your country won’t change your language, units or time zone.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
           const SizedBox(height: 12),
           TextField(controller: _q, style: TextStyle(color: AppColors.primaryTextOffWhite), decoration: healthDecoration('Search countries and regions...')),
@@ -67,12 +68,12 @@ class _CountryPickerScreenState extends State<CountryPickerScreen> {
           if (list.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: Text('No matching countries or regions.', style: TextStyle(color: AppColors.secondaryTextStoneGrey))),
+              child: Center(child: UText('No matching countries or regions.', style: TextStyle(color: AppColors.secondaryTextStoneGrey))),
             ),
           for (final c in list)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(c, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText(c, style: TextStyle(color: AppColors.primaryTextOffWhite)),
               trailing: c == widget.current ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
               onTap: () => Navigator.pop(context, c),
             ),
@@ -155,15 +156,15 @@ class _TimeZonePickerScreenState extends State<TimeZonePickerScreen> {
           if (list.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: Text('No matching time zones.', style: TextStyle(color: AppColors.secondaryTextStoneGrey))),
+              child: Center(child: UText('No matching time zones.', style: TextStyle(color: AppColors.secondaryTextStoneGrey))),
             ),
           for (final z in list)
             Builder(builder: (_) {
               final i = zoneInfo(z);
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(z.replaceAll('_', ' '), style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                subtitle: i == null ? null : Text('${i.offset} · ${i.clock}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                title: UText(z.replaceAll('_', ' '), style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                subtitle: i == null ? null : UText('${i.offset} · ${i.clock}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                 trailing: z == widget.current ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                 onTap: () => Navigator.pop(context, z),
               );

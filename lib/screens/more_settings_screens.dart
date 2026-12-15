@@ -2,6 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../data/app_settings.dart';
+import '../l10n/app_strings.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
@@ -18,10 +21,10 @@ Future<bool> _confirmDiscard(BuildContext context) async {
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Discard changes?',
+          Text(ctx.tr('Discard changes?'),
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          Text('You have unsaved changes.',
+          Text(ctx.tr('You have unsaved changes.'),
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
           const SizedBox(height: 18),
           PrimaryButton(label: 'Keep Editing', onPressed: () => Navigator.pop(ctx, false)),
@@ -32,7 +35,7 @@ Future<bool> _confirmDiscard(BuildContext context) async {
               onPressed: () => Navigator.pop(ctx, true),
               style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14), side: BorderSide(color: AppColors.cardBorder)),
-              child: Text('Discard Changes', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              child: Text(ctx.tr('Discard Changes'), style: TextStyle(color: AppColors.primaryTextOffWhite)),
             ),
           ),
         ]),
@@ -42,15 +45,17 @@ Future<bool> _confirmDiscard(BuildContext context) async {
   return r ?? false;
 }
 
-Widget _switchRow(String title, String? helper, bool value, ValueChanged<bool>? onChanged) => SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      activeThumbColor: AppColors.primaryForestGreen,
-      title: Text(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
-      subtitle: helper == null
-          ? null
-          : Text(helper, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-      value: value,
-      onChanged: onChanged,
+Widget _switchRow(String title, String? helper, bool value, ValueChanged<bool>? onChanged) => Builder(
+      builder: (context) => SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        activeThumbColor: AppColors.primaryForestGreen,
+        title: Text(context.tr(title), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+        subtitle: helper == null
+            ? null
+            : Text(context.tr(helper), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+        value: value,
+        onChanged: onChanged,
+      ),
     );
 
 // ═══ My Profile ═════════════════════════════════════════════════════════════
@@ -104,17 +109,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
             leading: Icon(Icons.photo_camera_outlined, color: AppColors.primaryTextOffWhite),
-            title: Text('Take Photo', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            title: UText('Take Photo', style: TextStyle(color: AppColors.primaryTextOffWhite)),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
           ListTile(
             leading: Icon(Icons.photo_library_outlined, color: AppColors.primaryTextOffWhite),
-            title: Text('Choose from Library', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            title: UText('Choose from Library', style: TextStyle(color: AppColors.primaryTextOffWhite)),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
           if (_photo.isNotEmpty)
             ListTile(
-              title: Text('Remove Photo', style: TextStyle(color: AppColors.destructiveText)),
+              title: UText('Remove Photo', style: TextStyle(color: AppColors.destructiveText)),
               onTap: () {
                 Navigator.pop(ctx);
                 setState(() => _photo = '');
@@ -144,7 +149,22 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       return;
     }
     setState(() => _saving = true);
-    final ok = await _s.saveProfile(first: first, last: _last.text.trim(), display: _display.text.trim(), photo: _photo);
+    final last = _last.text.trim();
+    final display = _display.text.trim();
+    final ok = await _s.saveProfile(first: first, last: last, display: display, photo: _photo);
+    if (ok && AuthSessionStore.instance.isAuthenticated) {
+      try {
+        final updated = await UlvenikApiClient.instance.patch(
+          '/users/me',
+          body: {
+            'firstName': first,
+            if (last.isNotEmpty) 'lastName': last,
+            'displayName': display.isNotEmpty ? display : '$first $last'.trim(),
+          },
+        ) as Map<String, dynamic>;
+        await AuthSessionStore.instance.updateUser(updated);
+      } catch (_) {}
+    }
     if (!mounted) return;
     setState(() => _saving = false);
     if (ok) {
@@ -180,7 +200,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             ),
             child: _saving
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Save Changes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                : Text(context.tr('Save Changes'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
         ),
         body: ListView(
@@ -203,7 +223,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                           : ColoredBox(
                               color: AppColors.cardsCarbon,
                               child: Center(
-                                child: Text(
+                                child: UText(
                                   _first.text.trim().isEmpty ? '?' : _first.text.trim()[0].toUpperCase(),
                                   style: TextStyle(color: AppColors.secondarySage, fontSize: 34, fontWeight: FontWeight.w700),
                                 ),
@@ -212,7 +232,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text('Change photo',
+                  UText('Change photo',
                       style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                 ]),
               ),
@@ -240,7 +260,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             ),
             Padding(
               padding: EdgeInsets.only(top: 8),
-              child: Text(
+              child: UText(
                 'Used to identify you in Ulvenik and on reports you choose to share. This does not create a public profile.',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4),
               ),
@@ -294,7 +314,7 @@ class AppearancePrefsScreen extends StatelessWidget {
                           border: Border.all(
                               color: s.themeMode == mode ? AppColors.primaryForestGreen : AppColors.cardBorder),
                         ),
-                        child: Text(mode,
+                        child: Text(context.tr(mode),
                             style: TextStyle(
                                 color: s.themeMode == mode
                                     ? AppColors.primaryTextOffWhite
@@ -308,19 +328,19 @@ class AppearancePrefsScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Text('Device follows your phone’s own Dark/Light setting.',
+            Text(context.tr('Device follows your phone’s own Dark/Light setting.'),
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             const SizedBox(height: 18),
             const SectionLabel('Text size'),
             for (final t in AppSettings.textSizes)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(t, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: Text(context.tr(t), style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 trailing: s.textSize == t ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                 onTap: () => _apply(context, s.setTextSize(t)),
               ),
             const SizedBox(height: 6),
-            Text('Ulvenik also follows your device’s text size.',
+            Text(context.tr('Ulvenik also follows your device’s text size.'),
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             const SizedBox(height: 18),
             _switchRow('Reduce Animations', 'Use fewer animations and simpler transitions.', s.reduceAnimations,
@@ -338,10 +358,10 @@ class AppearancePrefsScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(20),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text('Reset to defaults?',
+                        UText('Reset to defaults?',
                             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
-                        Text(
+                        UText(
                           'Text size returns to Standard, Reduce Animations turns off and Touch Feedback turns on. Your records, media, reminders and regional preferences are not affected.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.4),
@@ -355,7 +375,7 @@ class AppearancePrefsScreen extends StatelessWidget {
                             onPressed: () => Navigator.pop(ctx, false),
                             style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(vertical: 14), side: BorderSide(color: AppColors.cardBorder)),
-                            child: Text('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                            child: UText('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                           ),
                         ),
                       ]),
@@ -368,7 +388,7 @@ class AppearancePrefsScreen extends StatelessWidget {
                   foregroundColor: AppColors.primaryTextOffWhite,
                   side: BorderSide(color: AppColors.cardBorder),
                   minimumSize: const Size(double.infinity, 48)),
-              child: const Text('Reset to Defaults'),
+              child: Text(context.tr('Reset to Defaults')),
             ),
           ],
         ),
@@ -465,13 +485,13 @@ class _RegionalPreferencesScreenState extends State<RegionalPreferencesScreen> {
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: const Text('Save Changes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            child: Text(context.tr('Save Changes'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            Text('Changing units only affects how values are displayed. Stored data is never modified.',
+            Text(context.tr('Changing units only affects how values are displayed. Stored data is never modified.'),
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
             const SectionLabel('Country or region'),
             OutlinedButton(
@@ -485,7 +505,7 @@ class _RegionalPreferencesScreenState extends State<RegionalPreferencesScreen> {
                   backgroundColor: AppColors.cardsCarbon,
                   alignment: Alignment.centerLeft,
                   minimumSize: const Size(double.infinity, 46)),
-              child: Text(_country.isEmpty ? 'Select a country or region' : _country),
+              child: UText(_country.isEmpty ? context.tr('Select a country or region') : _country),
             ),
             const SectionLabel('Language'),
             OutlinedButton(
@@ -499,17 +519,17 @@ class _RegionalPreferencesScreenState extends State<RegionalPreferencesScreen> {
                   backgroundColor: AppColors.cardsCarbon,
                   alignment: Alignment.centerLeft,
                   minimumSize: const Size(double.infinity, 46)),
-              child: Text(_s.language),
+              child: Text(context.tr(_s.language)),
             ),
             const SectionLabel('Time zone'),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeThumbColor: AppColors.primaryForestGreen,
-              title: Text('Use device time zone', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-              subtitle: Text(
+              title: Text(context.tr('Use device time zone'), style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              subtitle: UText(
                 _autoTz
                     ? 'Follows this device (${DateTime.now().timeZoneName}, UTC ${DateTime.now().timeZoneOffset.isNegative ? '-' : '+'}${DateTime.now().timeZoneOffset.inHours.abs().toString().padLeft(2, '0')}:${(DateTime.now().timeZoneOffset.inMinutes.abs() % 60).toString().padLeft(2, '0')}).'
-                    : 'Using the zone below.',
+                    : context.tr('Using the zone below.'),
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
               ),
               value: _autoTz,
@@ -527,12 +547,12 @@ class _RegionalPreferencesScreenState extends State<RegionalPreferencesScreen> {
                     backgroundColor: AppColors.cardsCarbon,
                     alignment: Alignment.centerLeft,
                     minimumSize: const Size(double.infinity, 46)),
-                child: Text(_tz.isEmpty ? 'Select a time zone' : _tz.replaceAll('_', ' ')),
+                child: UText(_tz.isEmpty ? 'Select a time zone' : _tz.replaceAll('_', ' ')),
               ),
               if (_tz.isNotEmpty && zoneInfo(_tz) != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text('${zoneInfo(_tz)!.offset} · ${zoneInfo(_tz)!.abbr} · now ${zoneInfo(_tz)!.clock}',
+                  child: UText('${zoneInfo(_tz)!.offset} · ${zoneInfo(_tz)!.abbr} · now ${zoneInfo(_tz)!.clock}',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                 ),
             ],
@@ -560,18 +580,18 @@ class _RegionalPreferencesScreenState extends State<RegionalPreferencesScreen> {
             const SizedBox(height: 22),
             HealthCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Example values',
+                Text(context.tr('Example values'),
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text('Examples using your selected units.',
+                Text(context.tr('Examples using your selected units.'),
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                 const SizedBox(height: 10),
-                Text('$w · $d', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
-                Text('$_dateExample · $t', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+                UText('$w · $d', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+                UText('$_dateExample · $t', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
               ]),
             ),
             const SizedBox(height: 12),
-            Text('Saved record times are preserved; their displayed format may change.',
+            Text(context.tr('Saved record times are preserved; their displayed format may change.'),
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4)),
           ],
         ),
@@ -619,7 +639,7 @@ class NotificationPrefsScreen extends StatelessWidget {
                   (v) => _apply(context, s.setNotify('push', v))),
               Padding(
                 padding: EdgeInsets.only(bottom: 8),
-                child: Text(
+                child: UText(
                   'Your device also controls whether Ulvenik may send notifications. These choices only say which alerts you want.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4),
                 ),
@@ -634,27 +654,27 @@ class NotificationPrefsScreen extends StatelessWidget {
               if (s.quietHours) ...[
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('Starts', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                  trailing: Text(s.quietStart, style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+                  title: UText('Starts', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  trailing: UText(s.quietStart, style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
                   onTap: () => _pickTime(context, s.quietStart, s.setQuietStart),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('Ends', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                  trailing: Text(s.quietEnd, style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+                  title: UText('Ends', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  trailing: UText(s.quietEnd, style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
                   onTap: () => _pickTime(context, s.quietEnd, s.setQuietEnd),
                 ),
                 if (s.quietStart == s.quietEnd)
-                  Text('Start and end times are the same, so quiet hours are ambiguous.',
+                  UText('Start and end times are the same, so quiet hours are ambiguous.',
                       style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
-                Text('Saved reminders are still delivered at their saved time.',
+                UText('Saved reminders are still delivered at their saved time.',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               ],
               const SizedBox(height: 14),
               const SectionLabel('Email'),
               _switchRow('Product News', 'Occasional news about Ulvenik.', s.productNews,
                   (v) => _apply(context, s.setProductNews(v))),
-              Text('Essential account and billing emails are managed separately.',
+              UText('Essential account and billing emails are managed separately.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               const SizedBox(height: 14),
               _switchRow('App Icon Badge', 'Show unread notifications on the app icon.', s.appBadge,
@@ -669,24 +689,26 @@ class NotificationPrefsScreen extends StatelessWidget {
 
 /// Small row used by the More hub.
 Widget moreRow({required IconData icon, required String title, String? subtitle, required VoidCallback onTap}) =>
-    Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(children: [
-            Icon(icon, size: 22, color: AppColors.secondarySage),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
-                if (subtitle != null)
-                  Text(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-              ]),
-            ),
-            UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
-          ]),
+    Builder(
+      builder: (context) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(children: [
+              Icon(icon, size: 22, color: AppColors.secondarySage),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(context.tr(title), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+                  if (subtitle != null)
+                    Text(context.tr(subtitle), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                ]),
+              ),
+              UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
+            ]),
+          ),
         ),
       ),
     );

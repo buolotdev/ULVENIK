@@ -3,6 +3,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 enum _UnitSystemPreset { metric, imperial, custom }
 
@@ -318,7 +319,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text(
+                UText(
                   categoryTitle,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -328,7 +329,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Choose your preferred display unit for this category.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -395,7 +396,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
                   children: [
                     Row(
                       children: [
-                        Text(
+                        UText(
                           choice.title,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -414,7 +415,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
                             color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: Text(
+                          child: UText(
                             choice.rowSample,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -427,7 +428,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
                       ],
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       choice.detailHint,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -544,7 +545,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
           ),
           const SizedBox(width: 2),
           Expanded(
-            child: Text(
+            child: UText(
               'Measurement Units',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -559,7 +560,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-              child: Text(
+              child: UText(
                 'Save',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -580,7 +581,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
   Widget _buildSectionLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -621,7 +622,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   _systemTitle,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -632,7 +633,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text(
+                UText(
                   _systemSummaryLine,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -651,7 +652,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: AppColors.cardBorder),
             ),
-            child: Text(
+            child: UText(
               _systemBadge,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -731,7 +732,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     title,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -748,7 +749,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
                   ),
               ],
             ),
-            Text(
+            UText(
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -890,7 +891,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
           bottom: BorderSide(color: AppColors.cardBorder, width: 1),
         ),
       ),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -921,7 +922,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
               SizedBox(width: 22, child: Center(child: leading)),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: UText(
                   title,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -935,7 +936,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
+                  UText(
                     unitLabel,
                     style: const TextStyle(
                       fontFamily: 'Inter',
@@ -945,7 +946,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     sampleLabel,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1036,7 +1037,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
               });
             },
             behavior: HitTestBehavior.opaque,
-            child: Text(
+            child: UText(
               'Values shown using your current unit preferences.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1069,7 +1070,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1080,7 +1081,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               value,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1121,7 +1122,7 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          child: const Text(
+          child: const UText(
             'Save Measurement Units',
             style: TextStyle(
               fontFamily: 'Inter',

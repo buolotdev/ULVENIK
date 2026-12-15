@@ -7,6 +7,7 @@ import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'media_links.dart';
 import 'media_viewer_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum LogFieldType { text, multiline, date, time, choice, number, files, link }
 
@@ -546,10 +547,10 @@ class _HealthLogScreenState extends State<HealthLogScreen> {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_title(l),
+              UText(_title(l),
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
-              Text(fmtDate(l.date) + (first == null ? '' : ' · $first'),
+              UText(fmtDate(l.date) + (first == null ? '' : ' · $first'),
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             ]),
           ),
@@ -667,9 +668,9 @@ class _LogDetailState extends State<_LogDetail> {
     Widget row(String k, String v) => Padding(
           padding: const EdgeInsets.only(bottom: 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(k, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+            UText(k, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             const SizedBox(height: 3),
-            Text(v, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, height: 1.4)),
+            UText(v, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, height: 1.4)),
           ]),
         );
 
@@ -709,7 +710,7 @@ class _LogDetailState extends State<_LogDetail> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 14),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(f.label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                        UText(f.label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 8,
@@ -718,7 +719,7 @@ class _LogDetailState extends State<_LogDetail> {
                             for (final fileName in l.fields[f.label]!.split('|').where((e) => e.isNotEmpty))
                               ActionChip(
                                 avatar: Icon(Icons.attach_file, size: 15, color: AppColors.accentMint),
-                                label: Text(
+                                label: UText(
                                   fileName.trim(),
                                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
                                 ),
@@ -752,7 +753,7 @@ class _LogDetailState extends State<_LogDetail> {
                       foregroundColor: AppColors.primaryTextOffWhite,
                       side: BorderSide(color: AppColors.cardBorder),
                       minimumSize: const Size(0, 46)),
-                  child: const Text('Given'),
+                  child: const UText('Given'),
                 ),
               ),
               const SizedBox(width: 10),
@@ -763,7 +764,7 @@ class _LogDetailState extends State<_LogDetail> {
                       foregroundColor: AppColors.primaryTextOffWhite,
                       side: BorderSide(color: AppColors.cardBorder),
                       minimumSize: const Size(0, 46)),
-                  child: const Text('Skipped'),
+                  child: const UText('Skipped'),
                 ),
               ),
             ]),
@@ -775,12 +776,12 @@ class _LogDetailState extends State<_LogDetail> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   child: Row(children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         '${fmtDate(DateTime.parse(d.split('|').first))} · ${fmtTime(DateTime.parse(d.split('|').first))}',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                       ),
                     ),
-                    Text(d.split('|').last,
+                    UText(d.split('|').last,
                         style: TextStyle(
                             color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
                   ]),
@@ -817,7 +818,7 @@ class _LogDetailState extends State<_LogDetail> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Attachment Preview',
+              UText('Attachment Preview',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               HealthCard(
@@ -829,10 +830,10 @@ class _LogDetailState extends State<_LogDetail> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(fileName,
+                          UText(fileName,
                               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 2),
-                          Text('Attached to $dogName Health record',
+                          UText('Attached to $dogName Health record',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                         ],
                       ),
@@ -1016,7 +1017,7 @@ class _LogFormState extends State<_LogForm> {
           },
           child: InputDecorator(
             decoration: healthDecoration('Select time', error: err),
-            child: Text(_other[f.label]!.isEmpty ? 'Select time' : _other[f.label]!,
+            child: UText(_other[f.label]!.isEmpty ? 'Select time' : _other[f.label]!,
                 style: TextStyle(
                     color: _other[f.label]!.isEmpty ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
                     fontSize: 14.5)),
@@ -1035,7 +1036,7 @@ class _LogFormState extends State<_LogForm> {
           if (err != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(err, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+              child: UText(err, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
         ]);
       case LogFieldType.link:
@@ -1044,7 +1045,7 @@ class _LogFormState extends State<_LogForm> {
             l.title.isNotEmpty ? l.title : fmtDate(l.date),
         ];
         return options.isEmpty
-            ? Text('Nothing to link yet.',
+            ? UText('Nothing to link yet.',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13))
             : ChoiceRow(
                 options: options,
@@ -1057,7 +1058,7 @@ class _LogFormState extends State<_LogForm> {
           OutlinedButton.icon(
             onPressed: () => _addFiles(f),
             icon: const Icon(Icons.attach_file, size: 18),
-            label: const Text('Add File'),
+            label: const UText('Add File'),
             style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryTextOffWhite,
                 side: BorderSide(color: AppColors.cardBorder),
@@ -1069,7 +1070,7 @@ class _LogFormState extends State<_LogForm> {
               child: Wrap(spacing: 8, runSpacing: 6, children: [
                 for (final n in names)
                   InputChip(
-                    label: Text(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                    label: UText(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.cardsCarbon,
                     side: BorderSide(color: AppColors.cardBorder),
                     deleteIconColor: AppColors.secondaryTextStoneGrey,
@@ -1080,7 +1081,7 @@ class _LogFormState extends State<_LogForm> {
           if (err != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(err, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+              child: UText(err, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
         ]);
       default:
@@ -1126,9 +1127,9 @@ class _LogFormState extends State<_LogForm> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeThumbColor: AppColors.primaryForestGreen,
-              title: Text('Add a reminder',
+              title: UText('Add a reminder',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
-              subtitle: Text('Creates a Health Reminder linked to this record.',
+              subtitle: UText('Creates a Health Reminder linked to this record.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               value: _remind,
               onChanged: (v) => setState(() => _remind = v),

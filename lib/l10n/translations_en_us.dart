@@ -1,0 +1,21 @@
+/// US English (`en_US`) overrides relative to canonical UK English keys.
+const Map<String, String> translationsEnUs = {
+  'Favourites': 'Favorites',
+  'Open Source Licences': 'Open Source Licenses',
+  'Licence': 'License',
+  'Licences': 'Licenses',
+  'Optimise': 'Optimize',
+  'Customise': 'Customize',
+  'Favourite': 'Favorite',
+  'Colour': 'Color',
+  'Centre': 'Center',
+  'Help Centre': 'Help Center',
+  'Organisation': 'Organization',
+  'Programme': 'Program',
+  'Programs': 'Programs',
+  'Saved {title} as favourite': 'Saved {title} as favorite',
+  '14 Mar 2026': 'Mar 14, 2026',
+  'Use device time zone': 'Use device time zone',
+  'What’s New': 'What’s New',
+  'Your Training Journey Starts Here': 'Your Training Journey Starts Here',
+};

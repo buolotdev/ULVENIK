@@ -6,6 +6,7 @@ import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'sc_activity_details_screen.dart';
 import 'sc_activity_form_screen.dart';
+import '../l10n/app_strings.dart';
 
 String scSessionsLine(int count, DateTime? last) =>
     '$count ${count == 1 ? 'Session' : 'Sessions'} · ${last == null ? 'Not yet trained' : 'Last: ${fmtDate(last)}'}';
@@ -53,12 +54,12 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Sort Activities',
+              UText('Sort Activities',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               for (var i = 0; i < _sortLabels.length; i++)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(_sortLabels[i], style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  title: UText(_sortLabels[i], style: TextStyle(color: AppColors.primaryTextOffWhite)),
                   trailing: _sort == i ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                   onTap: () {
                     setState(() => _sort = i);
@@ -79,7 +80,7 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               ListTile(
-                title: Text('Archived Activities', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Archived Activities', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(context,
@@ -123,16 +124,16 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: Text('Activity Library',
+        title: UText('Activity Library',
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
           icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
-            tooltip: 'More',
+            tooltip: AppStrings.tr('More'),
             icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
             onPressed: _openMenu,
           ),
@@ -145,8 +146,9 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
               backgroundColor: AppColors.primaryForestGreen,
               foregroundColor: AppColors.onForestGreen,
               elevation: 0,
+              shape: const StadiumBorder(),
               icon: const UlvenikIcon(UlvenikIcons.add, size: 20),
-              label: const Text('Add Activity', style: TextStyle(fontWeight: FontWeight.w600)),
+              label: const UText('Add Activity', style: TextStyle(fontWeight: FontWeight.w600)),
             ),
       body: all.isEmpty
           ? Center(
@@ -180,7 +182,7 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
                             cursorColor: AppColors.primaryForestGreen,
                             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
                             decoration: InputDecoration(
-                              hintText: 'Search activities...',
+                              hintText: AppStrings.tr('Search activities...'),
                               hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14),
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
@@ -204,7 +206,7 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _showSort,
                       icon: UlvenikIcon(UlvenikIcons.sort, size: 18, color: AppColors.secondaryTextStoneGrey),
-                      label: const Text('Sort'),
+                      label: const UText('Sort'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primaryTextOffWhite,
                         side: BorderSide(color: AppColors.cardBorder),
@@ -219,7 +221,7 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),
                     child: Center(
-                      child: Text('No activities match your search.',
+                      child: UText('No activities match your search.',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                     ),
                   ),
@@ -268,19 +270,19 @@ class SCActivityCard extends StatelessWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(activity.name,
+            UText(activity.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
             if (activity.description.trim().isNotEmpty) ...[
               const SizedBox(height: 3),
-              Text(activity.description,
+              UText(activity.description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.35)),
             ],
             const SizedBox(height: 6),
-            Text(
+            UText(
               scSessionsLine(store.sessionCount(dogName, activity.id), store.lastTrained(dogName, activity.id)),
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
             ),
@@ -332,7 +334,7 @@ class SCArchivedActivitiesScreen extends StatelessWidget {
                             store.setArchived(dogName, a.id, false);
                             AppSnackbar.show(context, message: 'Activity restored', type: SnackbarType.success);
                           },
-                          child: Text('Restore',
+                          child: UText('Restore',
                               style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                         ),
                       ),

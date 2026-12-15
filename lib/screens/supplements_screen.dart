@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
 
+import '../l10n/app_strings.dart';
 enum SupplementStatus { active, due, given, stopped }
 
 enum SupplementForm { powder, liquid, capsule, chew, tablet }
@@ -307,9 +308,9 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       leading: IconButton(
         icon: const UlvenikIcon(UlvenikIcons.back, color: Color(0xFF95D3BB), size: 22),
         onPressed: () => Navigator.of(context).maybePop(),
-        tooltip: 'Back',
+        tooltip: AppStrings.tr('Back'),
       ),
-      title: Text(
+      title: UText(
         'Supplements',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -322,7 +323,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       actions: [
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.search, color: AppColors.secondaryTextStoneGrey, size: 20),
-          tooltip: 'Search Supplements',
+          tooltip: AppStrings.tr('Search Supplements'),
           onPressed: () {
             if (_isEmpty) _toggleEmptyState(false);
             _searchFocusNode.requestFocus();
@@ -330,7 +331,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
         ),
         IconButton(
           icon: Icon(Icons.filter_list, color: AppColors.secondaryTextStoneGrey, size: 20),
-          tooltip: 'Filter Supplements',
+          tooltip: AppStrings.tr('Filter Supplements'),
           onPressed: _showFilterOptionsModal,
         ),
         // Toggle State Button (Populated / Empty)
@@ -345,7 +346,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
         ),
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.secondaryTextStoneGrey, size: 22),
-          tooltip: 'Add Supplement',
+          tooltip: AppStrings.tr('Add Supplement'),
           onPressed: _showAddSupplementModal,
         ),
         const SizedBox(width: 4),
@@ -427,7 +428,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _activeDog.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -436,7 +437,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     '${_activeDog.breed} • ${_activeDog.age}',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -534,7 +535,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 UlvenikIcon.fromMaterial(icon, color: iconColor, size: 22),
-                Text(
+                UText(
                   count,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -545,7 +546,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               ],
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -579,7 +580,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'Weekly Adherence',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -594,7 +595,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: const [
-                  Text(
+                  UText(
                     '92% Compliance',
                     style: TextStyle(
                       color: Color(0xFF95D3BB),
@@ -633,7 +634,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     '${activePoint.day}: ',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -641,7 +642,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Text(
+                  UText(
                     '${(activePoint.adherenceRate * 100).toInt()}% Adherence',
                     style: const TextStyle(
                       color: Color(0xFF95D3BB),
@@ -650,7 +651,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                     ),
                   ),
                   const SizedBox(width: 16),
-                  Text(
+                  UText(
                     '${activePoint.dosesGiven}/${activePoint.dosesTotal} doses given',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -770,7 +771,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                             borderRadius: BorderRadius.circular(4),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                              child: Text(
+                              child: UText(
                                 _adherencePoints[index].day,
                                 style: TextStyle(
                                   color: isSelected ? const Color(0xFF95D3BB) : AppColors.secondaryTextStoneGrey,
@@ -814,7 +815,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   "TODAY'S SCHEDULE",
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -823,7 +824,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                     letterSpacing: 0.6,
                   ),
                 ),
-                Text(
+                UText(
                   'Oct 24',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -848,7 +849,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
             alignment: Alignment.center,
             child: InkWell(
               onTap: _showRecordAdminModal,
-              child: const Text(
+              child: const UText(
                 'Record as Given',
                 style: TextStyle(
                   color: Color(0xFF95D3BB),
@@ -882,7 +883,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                 size: 16,
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 name,
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -892,7 +893,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               ),
             ],
           ),
-          Text(
+          UText(
             isGiven ? 'GIVEN' : 'DUE',
             style: TextStyle(
               color: isGiven ? const Color(0xFF95D3BB) : const Color(0xFFFFB4AB),
@@ -930,7 +931,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                 fontSize: 14,
               ),
               decoration: InputDecoration(
-                hintText: 'Search supplements...',
+                hintText: AppStrings.tr('Search supplements...'),
                 hintStyle: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
                   fontSize: 13,
@@ -975,7 +976,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
+          child: UText(
             'ACTIVE SUPPLEMENTS',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -995,7 +996,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               border: Border.all(color: AppColors.cardBorder),
             ),
             child: Center(
-              child: Text(
+              child: UText(
                 'No matching active supplements found.',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
               ),
@@ -1034,7 +1035,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         item.name,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1043,7 +1044,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '${item.category} • ${_formatForm(item.form)}',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1067,7 +1068,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'DOSAGE',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1079,7 +1080,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         item.dosage,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1096,7 +1097,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
+                      UText(
                         'NEXT DUE',
                         style: TextStyle(
                           color: isDue ? const Color(0xFFFFB4AB) : AppColors.secondaryTextStoneGrey,
@@ -1108,7 +1109,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         item.nextDose,
                         style: TextStyle(
                           color: isDue ? const Color(0xFFFFB4AB) : AppColors.primaryTextOffWhite,
@@ -1138,7 +1139,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
+          child: UText(
             'PREVIOUSLY USED',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1167,7 +1168,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             item.name,
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite.withValues(alpha: 0.75),
@@ -1176,7 +1177,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UText(
                             item.category,
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1185,7 +1186,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                           ),
                         ],
                       ),
-                      Text(
+                      UText(
                         'STOPPED',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1229,7 +1230,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         _activeDog.name,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1238,7 +1239,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '${_activeDog.gender} • ${_activeDog.breed}',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1275,7 +1276,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
           const SizedBox(height: 24),
 
           // Heading
-          Text(
+          UText(
             'No Supplements Recorded',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1289,7 +1290,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
           // Subtitle
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
+            child: UText(
               'Keep track of your dog’s supplements, dosages and schedule, with a complete history over time.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1323,7 +1324,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                 children: const [
                   UlvenikIcon(UlvenikIcons.add, color: Color(0xFFAAE9D0), size: 20),
                   SizedBox(width: 8),
-                  Text(
+                  UText(
                     'Add Supplement',
                     style: TextStyle(
                       color: Color(0xFFAAE9D0),
@@ -1430,7 +1431,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'Add Supplement',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -1453,7 +1454,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                       const SizedBox(height: 14),
 
                       // Form Selector
-                      Text(
+                      UText(
                         'SUPPLEMENT FORM',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1468,7 +1469,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                         children: SupplementForm.values.map((f) {
                           final isSel = selectedForm == f;
                           return ChoiceChip(
-                            label: Text(_formatForm(f)),
+                            label: UText(_formatForm(f)),
                             selected: isSel,
                             selectedColor: const Color(0xFF2F5D50),
                             backgroundColor: AppColors.backgroundObsidian,
@@ -1536,7 +1537,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                           alignment: Alignment.center,
-                          child: const Text(
+                          child: const UText(
                             'Save Supplement',
                             style: TextStyle(
                               color: Color(0xFFAAE9D0),
@@ -1579,7 +1580,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           "Record as Given",
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1594,7 +1595,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       'Tap to mark supplements as given today.',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                     ),
@@ -1620,7 +1621,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  UText(
                                     item.name,
                                     style: TextStyle(
                                       color: AppColors.primaryTextOffWhite,
@@ -1628,7 +1629,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  Text(
+                                  UText(
                                     '${item.dosage} • ${item.frequency}',
                                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                                   ),
@@ -1645,7 +1646,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                                 });
                                 setState(() {});
                               },
-                              child: Text(item.isGivenToday ? 'Undo' : 'Mark Given'),
+                              child: UText(item.isGivenToday ? 'Undo' : 'Mark Given'),
                             ),
                           ],
                         ),
@@ -1663,7 +1664,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                           borderRadius: BorderRadius.circular(10),
                         ),
                         alignment: Alignment.center,
-                        child: const Text(
+                        child: const UText(
                           'Done',
                           style: TextStyle(color: Color(0xFFAAE9D0), fontSize: 14, fontWeight: FontWeight.w600),
                         ),
@@ -1703,7 +1704,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           item.name,
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1718,7 +1719,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                       ),
                     ],
                   ),
-                  Text(
+                  UText(
                     '${item.category} • ${_formatForm(item.form)}',
                     style: const TextStyle(color: Color(0xFF95D3BB), fontSize: 13),
                   ),
@@ -1731,7 +1732,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                   _buildDetailRow('Brand', item.brand),
                   const SizedBox(height: 14),
 
-                  Text(
+                  UText(
                     'CLINICAL NOTES & INGREDIENTS',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1741,7 +1742,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     item.notes,
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4),
                   ),
@@ -1765,7 +1766,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                                 item.stoppedDate = DateTime.now();
                               });
                             },
-                            child: Text('Stop Supplement', style: TextStyle(color: AppColors.errorDestructive, fontSize: 13)),
+                            child: UText('Stop Supplement', style: TextStyle(color: AppColors.errorDestructive, fontSize: 13)),
                           ),
                         )
                       else
@@ -1783,7 +1784,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                                 item.stoppedDate = null;
                               });
                             },
-                            child: const Text('Re-activate', style: TextStyle(color: Color(0xFF95D3BB), fontSize: 13)),
+                            child: const UText('Re-activate', style: TextStyle(color: Color(0xFF95D3BB), fontSize: 13)),
                           ),
                         ),
                       const SizedBox(width: 12),
@@ -1802,7 +1803,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                               });
                             }
                           },
-                          child: Text(
+                          child: UText(
                             isActive && !item.isGivenToday ? 'Mark Given Today' : 'Close',
                             style: const TextStyle(color: Color(0xFFAAE9D0), fontSize: 13),
                           ),
@@ -1825,8 +1826,8 @@ class _SupplementsScreenState extends State<SupplementsScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
-          Text(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
+          UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+          UText(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -1841,7 +1842,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -1895,7 +1896,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Select Dog Profile',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
@@ -1931,8 +1932,8 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(dog.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
-                                Text('${dog.gender} • ${dog.breed} • ${dog.age}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                                UText(dog.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
+                                UText('${dog.gender} • ${dog.breed} • ${dog.age}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                               ],
                             ),
                           ),
@@ -1967,7 +1968,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Filter by Category',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
@@ -1976,7 +1977,7 @@ class _SupplementsScreenState extends State<SupplementsScreen>
                   final isSelected = category == _selectedFilter;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(category, style: TextStyle(color: isSelected ? const Color(0xFF95D3BB) : AppColors.primaryTextOffWhite, fontSize: 14)),
+                    title: UText(category, style: TextStyle(color: isSelected ? const Color(0xFF95D3BB) : AppColors.primaryTextOffWhite, fontSize: 14)),
                     trailing: isSelected ? const Icon(Icons.check, color: Color(0xFF95D3BB)) : null,
                     onTap: () {
                       setState(() {

@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 
+import '../l10n/app_strings.dart';
 enum AchievementCategory { qualification, title, award, certificate }
 
 class SportPhaseScore {
@@ -577,7 +578,7 @@ class _QualificationsTitlesAwardsScreenState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         _hasActiveFilter
                             ? 'FILTERED ACHIEVEMENTS (${visible.length})'
                             : 'ALL ACHIEVEMENTS',
@@ -593,7 +594,7 @@ class _QualificationsTitlesAwardsScreenState
                         GestureDetector(
                           onTap: () =>
                               setState(() => _showEarlierRecords = false),
-                          child: Text(
+                          child: UText(
                             'Hide 2024 archive',
                             style: TextStyle(
                               color: _mint,
@@ -642,7 +643,7 @@ class _QualificationsTitlesAwardsScreenState
                           ),
                         ),
                         icon: const UlvenikIcon(UlvenikIcons.history, size: 16),
-                        label: Text(
+                        label: UText(
                           'Show $archivedHiddenCount earlier 2024 qualifications & awards',
                           style: const TextStyle(
                             fontSize: 12,
@@ -674,10 +675,10 @@ class _QualificationsTitlesAwardsScreenState
               size: 28,
             ),
             splashRadius: 22,
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               'Qualifications & Awards',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -705,7 +706,7 @@ class _QualificationsTitlesAwardsScreenState
               color: _searchVisible ? _mint : _stone,
               size: 23,
             ),
-            tooltip: 'Search achievements',
+            tooltip: AppStrings.tr('Search achievements'),
           ),
           Stack(
             clipBehavior: Clip.none,
@@ -716,7 +717,7 @@ class _QualificationsTitlesAwardsScreenState
                   color: _hasActiveFilter ? _mint : _stone,
                   size: 23,
                 ),
-                tooltip: 'Filter by dog, sport, or year',
+                tooltip: AppStrings.tr('Filter by dog, sport, or year'),
               ),
               if (_hasActiveFilter)
                 Positioned(
@@ -757,7 +758,7 @@ class _QualificationsTitlesAwardsScreenState
             fontFamily: 'Inter',
           ),
           decoration: InputDecoration(
-            hintText: 'Search title, sport, judge, or venue...',
+            hintText: AppStrings.tr('Search title, sport, judge, or venue...'),
             hintStyle: TextStyle(
               color: _stone.withValues(alpha: 0.7),
               fontSize: 13.5,
@@ -860,7 +861,7 @@ class _QualificationsTitlesAwardsScreenState
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            UText(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -873,7 +874,7 @@ class _QualificationsTitlesAwardsScreenState
               ),
             ),
             const SizedBox(height: 5),
-            Text(
+            UText(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -912,7 +913,7 @@ class _QualificationsTitlesAwardsScreenState
           Icon(Icons.tune_rounded, color: _mint, size: 16),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: UText(
               chips.isEmpty
                   ? 'Search: "$_searchQuery"'
                   : 'Filtered by ${chips.join(' · ')}',
@@ -926,7 +927,7 @@ class _QualificationsTitlesAwardsScreenState
           ),
           GestureDetector(
             onTap: _resetFilters,
-            child: Text(
+            child: UText(
               'Reset',
               style: TextStyle(
                 color: _mint,
@@ -974,7 +975,7 @@ class _QualificationsTitlesAwardsScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       item.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -994,7 +995,7 @@ class _QualificationsTitlesAwardsScreenState
                       children: [
                         _buildSportBadge(item.sport),
                         _buildCategoryBadge(item.categoryLabel),
-                        Text(
+                        UText(
                           item.dateLabel,
                           style: TextStyle(
                             color: _stone,
@@ -1028,7 +1029,7 @@ class _QualificationsTitlesAwardsScreenState
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: _alpineBlue.withValues(alpha: 0.28)),
       ),
-      child: Text(
+      child: UText(
         sport.toUpperCase(),
         style: TextStyle(
           color: _alpineBlue,
@@ -1049,7 +1050,7 @@ class _QualificationsTitlesAwardsScreenState
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: _border),
       ),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           color: _stone,
@@ -1084,7 +1085,7 @@ class _QualificationsTitlesAwardsScreenState
             ),
           ),
           const SizedBox(height: 14),
-          Text(
+          UText(
             'No matching qualifications or awards',
             style: TextStyle(
               color: _offWhite,
@@ -1094,7 +1095,7 @@ class _QualificationsTitlesAwardsScreenState
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             'Try clearing active sport, dog, or year filters, or log a new qualification with the + button.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1114,7 +1115,7 @@ class _QualificationsTitlesAwardsScreenState
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text('Reset All Filters'),
+            child: const UText('Reset All Filters'),
           ),
         ],
       ),
@@ -1148,7 +1149,7 @@ class _QualificationsTitlesAwardsScreenState
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: _stone,
@@ -1182,7 +1183,7 @@ class _QualificationsTitlesAwardsScreenState
                                   : _border,
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             labelOf(opt),
                             style: TextStyle(
                               color: active ? _offWhite : _stone,
@@ -1221,7 +1222,7 @@ class _QualificationsTitlesAwardsScreenState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter Qualifications & Awards',
                           style: TextStyle(
                             color: _offWhite,
@@ -1239,7 +1240,7 @@ class _QualificationsTitlesAwardsScreenState
                               tempCat = null;
                             });
                           },
-                          child: Text(
+                          child: UText(
                             'Reset',
                             style: TextStyle(color: _mint, fontFamily: 'Inter'),
                           ),
@@ -1324,7 +1325,7 @@ class _QualificationsTitlesAwardsScreenState
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: const UText(
                           'Apply Filters',
                           style: TextStyle(
                             fontSize: 14.5,
@@ -1432,7 +1433,7 @@ class _QualificationsTitlesAwardsScreenState
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
+                      UText(
                         'Log Qualification, Title or Award',
                         style: TextStyle(
                           color: _offWhite,
@@ -1442,7 +1443,7 @@ class _QualificationsTitlesAwardsScreenState
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Text(
+                      UText(
                         'ACHIEVEMENT TYPE',
                         style: TextStyle(
                           color: _stone,
@@ -1478,7 +1479,7 @@ class _QualificationsTitlesAwardsScreenState
                                       : _border,
                                 ),
                               ),
-                              child: Text(
+                              child: UText(
                                 label,
                                 style: TextStyle(
                                   color: active ? _offWhite : _stone,
@@ -1494,7 +1495,7 @@ class _QualificationsTitlesAwardsScreenState
                         }).toList(),
                       ),
                       const SizedBox(height: 14),
-                      Text(
+                      UText(
                         'TITLE / QUALIFICATION NAME',
                         style: TextStyle(
                           color: _stone,
@@ -1513,7 +1514,7 @@ class _QualificationsTitlesAwardsScreenState
                           fontFamily: 'Inter',
                         ),
                         decoration: InputDecoration(
-                          hintText: 'e.g. IGP 2, Clean Run Ribbon, FH 1',
+                          hintText: AppStrings.tr('e.g. IGP 2, Clean Run Ribbon, FH 1'),
                           hintStyle: TextStyle(
                             color: _stone.withValues(alpha: 0.6),
                             fontSize: 13.5,
@@ -1551,7 +1552,7 @@ class _QualificationsTitlesAwardsScreenState
                           return ActionChip(
                             backgroundColor: _bg,
                             side: BorderSide(color: _border),
-                            label: Text(
+                            label: UText(
                               preset,
                               style: TextStyle(
                                 color: _stone,
@@ -1655,7 +1656,7 @@ class _QualificationsTitlesAwardsScreenState
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
-                                      child: Text(
+                                      child: UText(
                                         formatDate(pickedDate),
                                         style: TextStyle(
                                           color: _offWhite,
@@ -1680,7 +1681,7 @@ class _QualificationsTitlesAwardsScreenState
                                 fontFamily: 'Inter',
                               ),
                               decoration: InputDecoration(
-                                labelText: 'Total Score (pts)',
+                                labelText: AppStrings.tr('Total Score (pts)'),
                                 labelStyle: TextStyle(
                                   color: _stone,
                                   fontSize: 12,
@@ -1713,7 +1714,7 @@ class _QualificationsTitlesAwardsScreenState
                           fontFamily: 'Inter',
                         ),
                         decoration: InputDecoration(
-                          labelText: 'Judge & Registry',
+                          labelText: AppStrings.tr('Judge & Registry'),
                           labelStyle: TextStyle(
                             color: _stone,
                             fontSize: 12,
@@ -1743,7 +1744,7 @@ class _QualificationsTitlesAwardsScreenState
                           fontFamily: 'Inter',
                         ),
                         decoration: InputDecoration(
-                          labelText: 'Trial Club / Venue',
+                          labelText: AppStrings.tr('Trial Club / Venue'),
                           labelStyle: TextStyle(
                             color: _stone,
                             fontSize: 12,
@@ -1766,7 +1767,7 @@ class _QualificationsTitlesAwardsScreenState
                       ),
                       if (errorMsg != null) ...[
                         const SizedBox(height: 10),
-                        Text(
+                        UText(
                           errorMsg!,
                           style: const TextStyle(
                             color: Color(0xFFE07A7A),
@@ -1865,7 +1866,7 @@ class _QualificationsTitlesAwardsScreenState
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
+                          child: const UText(
                             'Save Achievement',
                             style: TextStyle(
                               fontSize: 14.5,
@@ -1895,7 +1896,7 @@ class _QualificationsTitlesAwardsScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _stone,
@@ -1928,7 +1929,7 @@ class _QualificationsTitlesAwardsScreenState
                   .map(
                     (s) => DropdownMenuItem(
                       value: s,
-                      child: Text(s),
+                      child: UText(s),
                     ),
                   )
                   .toList(),
@@ -2026,7 +2027,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         item.name,
                         style: TextStyle(
                           color: _offWhite,
@@ -2036,7 +2037,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         '${item.dogName} · ${item.dateLabel} · ${item.registryCode}',
                         style: TextStyle(
                           color: _stone,
@@ -2072,7 +2073,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'PHASE BREAKDOWN (TAP BAR TO INSPECT)',
                   style: TextStyle(
                     color: _stone,
@@ -2082,7 +2083,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                     fontFamily: 'Inter',
                   ),
                 ),
-                Text(
+                UText(
                   'Pass min shown',
                   style: TextStyle(
                     color: _mint,
@@ -2127,7 +2128,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
+                                UText(
                                   p.phaseName,
                                   style: TextStyle(
                                     color: isSelected ? _offWhite : _stone,
@@ -2136,7 +2137,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                                     fontFamily: 'Inter',
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   '${(p.score * _curved.value).round()} / ${p.maxScore} pts',
                                   style: TextStyle(
                                     color: _offWhite,
@@ -2208,7 +2209,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                   ),
                   const SizedBox(width: 9),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       '${selectedPhase.phaseName} (min ${selectedPhase.passMinimum} pts): ${selectedPhase.judgeNote}',
                       style: TextStyle(
                         color: _stone,
@@ -2222,7 +2223,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'VERIFIED REQUIREMENTS & PROGRESSION',
               style: TextStyle(
                 color: _stone,
@@ -2244,7 +2245,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         req,
                         style: TextStyle(
                           color: _offWhite,
@@ -2272,7 +2273,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           item.nextStepLabel,
                           style: TextStyle(
                             color: _offWhite,
@@ -2282,7 +2283,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
                           ),
                         ),
                       ),
-                      Text(
+                      UText(
                         '${(item.nextStepProgress * 100).round()}%',
                         style: TextStyle(
                           color: _mint,
@@ -2316,7 +2317,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
               child: ElevatedButton.icon(
                 onPressed: widget.onShare,
                 icon: const Icon(Icons.ios_share_rounded, size: 18),
-                label: const Text(
+                label: const UText(
                   'Share Official Qualification Summary',
                   style: TextStyle(
                     fontSize: 14,
@@ -2343,7 +2344,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _stone,
@@ -2353,7 +2354,7 @@ class _AchievementInspectorSheetState extends State<_AchievementInspectorSheet>
         ),
         const SizedBox(width: 12),
         Flexible(
-          child: Text(
+          child: UText(
             value,
             textAlign: TextAlign.right,
             maxLines: 1,

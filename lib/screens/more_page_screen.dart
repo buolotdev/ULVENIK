@@ -1,4 +1,6 @@
 import '../data/app_settings.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -9,10 +11,12 @@ import 'app_settings_screen.dart';
 import 'appearance_settings_screen.dart';
 import 'backup_sync_screen.dart';
 import 'billing_history_screen.dart';
+import 'change_password_screen.dart';
 import 'contact_support_screen.dart';
 import 'country_region_screen.dart';
 import 'date_time_format_screen.dart';
 import 'edit_profile_screen.dart';
+import 'email_verification_screen.dart';
 import 'feature_requests_screen.dart';
 import 'global_calendar_screen.dart';
 import 'global_search_screen.dart';
@@ -22,7 +26,7 @@ import 'measurement_units_screen.dart';
 import 'media_library_screen.dart';
 import 'more_dashboard_screen.dart';
 import 'notification_settings_screen.dart';
-import 'notifications_page_screen.dart';
+import 'notifications_inbox_screen.dart';
 import 'offline_mode_screen.dart';
 import 'open_source_licences_screen.dart';
 import 'privacy_policy_screen.dart';
@@ -42,6 +46,7 @@ import 'trainer_reports_screen.dart';
 import 'trainer_workspace_settings_screen.dart';
 import 'two_factor_setup_screen.dart';
 import 'whats_new_screen.dart';
+import '../l10n/app_strings.dart';
 
 class MorePageScreen extends StatefulWidget {
   final bool isCloudSyncAvailable;
@@ -84,21 +89,78 @@ class _MorePageScreenState extends State<MorePageScreen> {
   @override
   void initState() {
     super.initState();
+    _syncUserFromSession();
+    _refreshUserFromServer();
     final which = widget.openSheet;
     if (which != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
+        WidgetBuilder? nextPage;
         switch (which) {
           case 'account':
             await _showAccountSettingsSheet();
           case 'privacy':
-            await _showPrivacySecuritySheet();
+            nextPage = await _showPrivacySecuritySheet();
           default:
             await _showSubscriptionSheet();
         }
-        if (mounted) Navigator.of(context).pop();
+        if (!mounted) return;
+        if (nextPage != null) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: nextPage),
+          );
+        } else {
+          Navigator.of(context).pop();
+        }
       });
     }
+  }
+
+  void _syncUserFromSession() {
+    final u = AuthSessionStore.instance.user;
+    if (u == null) return;
+    final email = (u['email'] as String?)?.trim();
+    final display = (u['display_name'] as String?)?.trim();
+    final first = (u['first_name'] as String?)?.trim() ?? '';
+    final last = (u['last_name'] as String?)?.trim() ?? '';
+    final full = '$first $last'.trim();
+    if (email != null && email.isNotEmpty) _userEmail = email;
+    if (display != null && display.isNotEmpty) {
+      _userName = display;
+    } else if (full.isNotEmpty) {
+      _userName = full;
+    } else if (email != null && email.isNotEmpty) {
+      _userName = email.split('@').first;
+    }
+    if (u['email_verified'] is bool) {
+      _emailVerified = u['email_verified'] as bool;
+    }
+  }
+
+  Future<void> _refreshUserFromServer() async {
+    if (!AuthSessionStore.instance.isAuthenticated) return;
+    try {
+      final me = await UlvenikApiClient.instance.get('/users/me') as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        final email = (me['email'] as String?)?.trim();
+        final display = (me['display_name'] as String?)?.trim();
+        final first = (me['first_name'] as String?)?.trim() ?? '';
+        final last = (me['last_name'] as String?)?.trim() ?? '';
+        final full = '$first $last'.trim();
+        if (email != null && email.isNotEmpty) _userEmail = email;
+        if (display != null && display.isNotEmpty) {
+          _userName = display;
+        } else if (full.isNotEmpty) {
+          _userName = full;
+        } else if (email != null && email.isNotEmpty) {
+          _userName = email.split('@').first;
+        }
+        if (me['email_verified'] is bool) {
+          _emailVerified = me['email_verified'] as bool;
+        }
+      });
+    } catch (_) {}
   }
 
   String get _initials {
@@ -141,8 +203,11 @@ class _MorePageScreenState extends State<MorePageScreen> {
     }
   }
 
-  void _onTapPrivacySecurity() {
-    _showPrivacySecuritySheet();
+  Future<void> _onTapPrivacySecurity() async {
+    final nextPage = await _showPrivacySecuritySheet();
+    if (nextPage != null && mounted) {
+      Navigator.of(context).push(MaterialPageRoute(builder: nextPage));
+    }
   }
 
   void _onTapSubscription() {
@@ -167,7 +232,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
               children: [
                 _buildSheetHandle(),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   widget.isCloudSyncAvailable
                       ? 'Offline Storage & Cloud Sync'
                       : 'Offline Storage',
@@ -179,7 +244,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   widget.isCloudSyncAvailable
                       ? 'Status: $_syncStatusLabel · Local-first encrypted storage'
                       : 'Local-first encrypted device storage',
@@ -354,7 +419,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                               ? 'Offline Storage & Cloud Sync'
                               : 'Offline Storage',
                           trailingBadge: widget.isCloudSyncAvailable
-                              ? Text(
+                              ? UText(
                                   _syncStatusLabel,
                                   style: const TextStyle(
                                     fontFamily: 'Inter',
@@ -442,7 +507,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                           title: 'Notifications Inbox',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => const NotificationsPageScreen(),
+                              builder: (_) => const NotificationsInboxScreen(),
                             ),
                           ),
                         ),
@@ -802,7 +867,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                 ),
               ),
             ),
-          Text(
+          UText(
             'More',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -840,7 +905,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Text(
+                child: UText(
                   _initials,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -856,7 +921,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       _userName,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -867,7 +932,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       _userEmail,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -890,7 +955,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                           width: 1,
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         _subscriptionPlan,
                         style: const TextStyle(
                           fontFamily: 'Inter',
@@ -917,7 +982,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
   Widget _buildSectionHeader(String label) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -963,7 +1028,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
         color: bgColor,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -1003,7 +1068,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       title,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1014,7 +1079,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         subtitle,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1071,7 +1136,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
             children: [
               _buildSheetHandle(),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Account Settings',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1081,7 +1146,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 'Update your handler profile and primary login details.',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1128,7 +1193,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                       type: SnackbarType.success,
                     );
                   },
-                  child: const Text(
+                  child: const UText(
                     'Save Account Changes',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1145,8 +1210,8 @@ class _MorePageScreenState extends State<MorePageScreen> {
     );
   }
 
-  Future<void> _showPrivacySecuritySheet() async {
-    await showModalBottomSheet<void>(
+  Future<WidgetBuilder?> _showPrivacySecuritySheet() async {
+    return showModalBottomSheet<WidgetBuilder>(
       context: context,
       useRootNavigator: true,
       backgroundColor: _carbon,
@@ -1165,7 +1230,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                   children: [
                     _buildSheetHandle(),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Privacy & Security',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1196,7 +1261,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   _emailVerified
                                       ? 'Email Verified'
                                       : 'Email Not Verified',
@@ -1208,7 +1273,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   _userEmail,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -1222,14 +1287,13 @@ class _MorePageScreenState extends State<MorePageScreen> {
                           if (!_emailVerified)
                             TextButton(
                               onPressed: () {
-                                AppSnackbar.show(
-                                  context,
-                                  title: 'Not available yet',
-                                  message: 'Email verification isn\'t available in this build yet.',
-                                  type: SnackbarType.info,
+                                Navigator.of(sheetCtx).pop<WidgetBuilder>(
+                                  (_) => EmailVerificationScreen(
+                                    email: _userEmail,
+                                  ),
                                 );
                               },
-                              child: const Text(
+                              child: const UText(
                                 'Verify Now',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -1243,6 +1307,16 @@ class _MorePageScreenState extends State<MorePageScreen> {
                     ),
                     const SizedBox(height: 12),
                     _buildMenuRow(
+                      iconWidget: Icon(Icons.lock_reset_rounded, color: _stoneGrey, size: 20),
+                      title: 'Change Password',
+                      onTap: () {
+                        Navigator.of(sheetCtx).pop<WidgetBuilder>(
+                          (_) => const ChangePasswordScreen(),
+                        );
+                      },
+                    ),
+                    _buildDivider(),
+                    _buildMenuRow(
                       iconWidget: Icon(Icons.fingerprint_rounded, color: _stoneGrey, size: 20),
                       title: 'App Lock',
                       trailingBadge: _buildStatusPill(
@@ -1250,9 +1324,8 @@ class _MorePageScreenState extends State<MorePageScreen> {
                         isAlert: false,
                       ),
                       onTap: () {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const AppLockScreen()),
+                        Navigator.of(sheetCtx).pop<WidgetBuilder>(
+                          (_) => const AppLockScreen(),
                         );
                       },
                     ),
@@ -1261,9 +1334,8 @@ class _MorePageScreenState extends State<MorePageScreen> {
                       iconWidget: Icon(Icons.verified_user_outlined, color: _stoneGrey, size: 20),
                       title: 'Two-Factor Authentication',
                       onTap: () {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const TwoFactorSetupScreen()),
+                        Navigator.of(sheetCtx).pop<WidgetBuilder>(
+                          (_) => const TwoFactorSetupScreen(),
                         );
                       },
                     ),
@@ -1272,9 +1344,8 @@ class _MorePageScreenState extends State<MorePageScreen> {
                       iconWidget: Icon(Icons.devices_outlined, color: _stoneGrey, size: 20),
                       title: 'Signed-in Devices',
                       onTap: () {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const SignedInDevicesScreen()),
+                        Navigator.of(sheetCtx).pop<WidgetBuilder>(
+                          (_) => const SignedInDevicesScreen(),
                         );
                       },
                     ),
@@ -1314,7 +1385,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                   children: [
                     _buildSheetHandle(),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Subscription Management',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1324,7 +1395,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'Active tier · Renews Nov 28, 2026',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1371,7 +1442,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
-                                  child: Text(
+                                  child: UText(
                                     plan,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -1382,7 +1453,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                                   ),
                                 ),
                                 if (selected)
-                                  const Text(
+                                  const UText(
                                     'ACTIVE',
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -1418,7 +1489,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                                 ),
                               );
                             },
-                            child: Text(
+                            child: UText(
                               'Subscription Details',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -1447,7 +1518,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                                 ),
                               );
                             },
-                            child: Text(
+                            child: UText(
                               'Billing History',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -1488,7 +1559,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
               children: [
                 _buildSheetHandle(),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Help & Support',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1560,7 +1631,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                 children: [
                   _buildSheetHandle(),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Feedback & Feature Requests',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1576,7 +1647,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                         .map((chip) {
                       final active = category == chip;
                       return ChoiceChip(
-                        label: Text(chip),
+                        label: UText(chip),
                         selected: active,
                         selectedColor: _forest.withValues(alpha: 0.25),
                         backgroundColor: _obsidian,
@@ -1619,7 +1690,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Submit Feedback',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1648,7 +1719,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                           ),
                         );
                       },
-                      child: Text(
+                      child: UText(
                         'Open Full Edit Profile',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1686,7 +1757,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
               children: [
                 _buildSheetHandle(),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'About Ulvenik',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1696,7 +1767,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'Version 1.0.0 (Build 100) · Precision Canine Performance & Care OS',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1712,7 +1783,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: _cardBorder),
                   ),
-                  child: Text(
+                  child: UText(
                     'Designed for handlers, trainers, and canine athletes operating across remote field environments with encrypted local-first sync.',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1742,7 +1813,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                         ),
                       );
                     },
-                    child: const Text(
+                    child: const UText(
                       'Open About Ulvenik',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1797,7 +1868,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1807,7 +1878,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1836,7 +1907,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',

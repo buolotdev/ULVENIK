@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _LinkedExerciseItem {
   final String id;
@@ -227,7 +228,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
       SnackBar(
         backgroundColor: _cardBg,
         behavior: SnackBarBehavior.floating,
-        content: Text(
+        content: UText(
           _isComplete
               ? 'Homework marked 100% Complete!'
               : 'Homework reopened at $reopenedPct% completion ($_completedReps/$_totalReps)',
@@ -310,7 +311,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                 const SizedBox(height: 12),
                 ListTile(
                   leading: UlvenikIcon(UlvenikIcons.edit, color: _sage),
-                  title: Text(
+                  title: UText(
                     'Edit Homework Instructions',
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -326,7 +327,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                 ListTile(
                   leading:
                       UlvenikIcon(UlvenikIcons.recordSession, color: _sage),
-                  title: Text(
+                  title: UText(
                     'Add Shared Client / Trainer Note',
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -341,7 +342,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                 ),
                 ListTile(
                   leading: Icon(Icons.restart_alt_rounded, color: _sage),
-                  title: Text(
+                  title: UText(
                     'Reset Rep Progress to 0 / 12',
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -397,7 +398,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Edit Homework Details',
                       style: GoogleFonts.inter(
                         color: _textPrimary,
@@ -422,7 +423,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'High Priority Homework',
                         style: GoogleFonts.inter(
                           color: _textPrimary,
@@ -458,7 +459,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                           });
                           Navigator.of(ctx).pop();
                         },
-                        child: Text(
+                        child: UText(
                           'Save Changes',
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
@@ -509,7 +510,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: UText(
                             ex.title,
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -522,7 +523,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    UText(
                       ex.subtitle,
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -542,7 +543,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'Overall Plan Reps',
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -561,7 +562,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                                   color: _textSecondary,
                                 ),
                               ),
-                              Text(
+                              UText(
                                 '$_completedReps / $_totalReps',
                                 style: GoogleFonts.inter(
                                   color: _textPrimary,
@@ -606,7 +607,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                           ex.isDone ? Icons.undo : Icons.check_rounded,
                           size: 18,
                         ),
-                        label: Text(
+                        label: UText(
                           ex.isDone
                               ? 'Mark Drill Incomplete'
                               : 'Complete Drill & Update Progress',
@@ -656,7 +657,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Add Trainer Feedback',
                 style: GoogleFonts.inter(
                   color: _textPrimary,
@@ -665,7 +666,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              UText(
                 'Visible immediately to Emma Johnson in her Client Homework view.',
                 style: GoogleFonts.inter(
                   color: _textSecondary,
@@ -712,7 +713,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     });
                     Navigator.of(ctx).pop();
                   },
-                  child: Text(
+                  child: UText(
                     'Post Trainer Feedback',
                     style: GoogleFonts.inter(
                       fontWeight: FontWeight.w600,
@@ -761,7 +762,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Add Shared Note',
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -793,7 +794,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                                     : AppColors.cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               role == 'CLIENT'
                                   ? 'Log as Client Note'
                                   : 'Log as Trainer Note',
@@ -849,7 +850,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                         });
                         Navigator.of(ctx).pop();
                       },
-                      child: Text(
+                      child: UText(
                         'Save Shared Note',
                         style: GoogleFonts.inter(
                           fontWeight: FontWeight.w600,
@@ -915,7 +916,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             title,
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -924,7 +925,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UText(
                             subtitle,
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -937,7 +938,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   body,
                   style: GoogleFonts.inter(
                     color: _textSecondary,
@@ -958,7 +959,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       ),
                     ),
                     onPressed: () => Navigator.of(ctx).pop(),
-                    child: Text(
+                    child: UText(
                       'Done',
                       style: GoogleFonts.inter(
                         fontWeight: FontWeight.w600,
@@ -1056,7 +1057,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                               }
                             });
                           },
-                          child: Text(
+                          child: UText(
                             _submissionStatus,
                             style: GoogleFonts.inter(
                               color: _sage,
@@ -1105,7 +1106,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                         _buildSectionLabel('NOTES (SHARED NOTE)'),
                         GestureDetector(
                           onTap: _showAddSharedNoteSheet,
-                          child: Text(
+                          child: UText(
                             '+ Add Note',
                             style: GoogleFonts.inter(
                               color: const Color(0xFF429679),
@@ -1157,7 +1158,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               _title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1183,7 +1184,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: GoogleFonts.inter(
         color: const Color(0xFF367D65),
@@ -1223,7 +1224,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: _crimson.withValues(alpha: 0.5)),
                   ),
-                  child: Text(
+                  child: UText(
                     'HIGH',
                     style: GoogleFonts.inter(
                       color: _crimsonLight,
@@ -1237,7 +1238,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          Text(
+          UText(
             _title,
             style: GoogleFonts.inter(
               color: _textPrimary,
@@ -1248,7 +1249,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             _description,
             style: GoogleFonts.inter(
               color: _textSecondary,
@@ -1296,7 +1297,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'ASSIGNED DOG',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -1327,7 +1328,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                             children: [
                               UlvenikIcon(UlvenikIcons.dogs, size: 12, color: _sage),
                               const SizedBox(width: 6),
-                              Text(
+                              UText(
                                 dog,
                                 style: GoogleFonts.inter(
                                   color: _textPrimary,
@@ -1370,7 +1371,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                 _isComplete ? Icons.replay_rounded : Icons.check_rounded,
                 size: 18,
               ),
-              label: Text(
+              label: UText(
                 _isComplete ? 'Completed · Tap to Reopen' : 'Mark as Complete',
                 style: GoogleFonts.inter(
                   fontSize: 14,
@@ -1406,7 +1407,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: borderColor, width: 1),
       ),
-      child: Text(
+      child: UText(
         status,
         style: GoogleFonts.inter(
           color: textColor,
@@ -1422,7 +1423,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: GoogleFonts.inter(
             color: _textSecondary,
@@ -1432,7 +1433,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
           ),
         ),
         const SizedBox(height: 5),
-        Text(
+        UText(
           value,
           style: GoogleFonts.inter(
             color: _textPrimary,
@@ -1462,7 +1463,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
             duration: const Duration(milliseconds: 520),
             curve: Curves.easeOutCubic,
             builder: (context, val, _) {
-              return Text(
+              return UText(
                 '${(val * 100).round()}%',
                 style: GoogleFonts.inter(
                   color: _textPrimary,
@@ -1475,7 +1476,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
             },
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             'Overall Completion',
             style: GoogleFonts.inter(
               color: _textSecondary,
@@ -1530,7 +1531,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       onTap: () => _adjustReps(1),
                       child: Column(
                         children: [
-                          Text(
+                          UText(
                             '$_completedReps / $_totalReps',
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -1539,7 +1540,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          UText(
                             'Completed',
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -1560,7 +1561,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       onTap: () => _adjustReps(-1),
                       child: Column(
                         children: [
-                          Text(
+                          UText(
                             '$remaining reps',
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -1569,7 +1570,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          UText(
                             'Remaining',
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -1587,7 +1588,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   Expanded(
                     child: Column(
                       children: [
-                        Text(
+                        UText(
                           _lastActiveLabel,
                           style: GoogleFonts.inter(
                             color: _textPrimary,
@@ -1596,7 +1597,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        UText(
                           'Last Active',
                           style: GoogleFonts.inter(
                             color: _textSecondary,
@@ -1612,7 +1613,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
           ),
           Divider(height: 1, color: AppColors.surfaceElevated),
           const SizedBox(height: 12),
-          Text(
+          UText(
             _lastUpdatedLabel,
             style: GoogleFonts.inter(
               color: _textSecondary.withValues(alpha: 0.8),
@@ -1663,7 +1664,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'Decoy Focus & Steady Drive',
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -1672,7 +1673,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     homeworkProgressLabel,
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -1760,7 +1761,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   Row(
                     children: [
                       Flexible(
-                        child: Text(
+                        child: UText(
                           ex.title,
                           style: GoogleFonts.inter(
                             color: _textPrimary,
@@ -1774,7 +1775,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     ],
                   ),
                   const SizedBox(height: 5),
-                  Text(
+                  UText(
                     ex.subtitle,
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -1816,7 +1817,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
         borderRadius: BorderRadius.circular(5),
         border: Border.all(color: border),
       ),
-      child: Text(
+      child: UText(
         badge,
         style: GoogleFonts.inter(
           color: text,
@@ -1863,7 +1864,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                           size: 20,
                         ),
                         if (durationLabel != null)
-                          Text(
+                          UText(
                             durationLabel,
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -1883,7 +1884,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -1892,7 +1893,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     subtitle,
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -1954,7 +1955,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                               color: _forest.withValues(alpha: 0.65),
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             _feedbackList[i].initials,
                             style: GoogleFonts.inter(
                               color: const Color(0xFF429679),
@@ -1968,7 +1969,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 _feedbackList[i].author,
                                 style: GoogleFonts.inter(
                                   color: _textPrimary,
@@ -1976,7 +1977,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              Text(
+                              UText(
                                 _feedbackList[i].role,
                                 style: GoogleFonts.inter(
                                   color: _textSecondary,
@@ -1986,7 +1987,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                             ],
                           ),
                         ),
-                        Text(
+                        UText(
                           _feedbackList[i].timestamp,
                           style: GoogleFonts.inter(
                             color: _textSecondary,
@@ -1996,7 +1997,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Text(
+                    UText(
                       _feedbackList[i].message,
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -2020,7 +2021,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       ),
                       onPressed: _showAddFeedbackSheet,
                       icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-                      label: Text(
+                      label: UText(
                         'Add Feedback',
                         style: GoogleFonts.inter(
                           fontSize: 13.5,
@@ -2053,7 +2054,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
           children: [
             Row(
               children: [
-                Text(
+                UText(
                   note.author,
                   style: GoogleFonts.inter(
                     color: _textPrimary,
@@ -2072,7 +2073,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                       color: AppColors.cardBorder,
                     ),
                   ),
-                  child: Text(
+                  child: UText(
                     note.roleBadge,
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -2083,7 +2084,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   ),
                 ),
                 const Spacer(),
-                Text(
+                UText(
                   note.timestamp,
                   style: GoogleFonts.inter(
                     color: _textSecondary,
@@ -2093,7 +2094,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               note.body,
               style: GoogleFonts.inter(
                 color: _textSecondary,
@@ -2155,7 +2156,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                           color: _bg,
                           borderRadius: BorderRadius.circular(5),
                         ),
-                        child: Text(
+                        child: UText(
                           '01:24',
                           style: GoogleFonts.inter(
                             color: _textSecondary,
@@ -2169,7 +2170,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'DecoyPass.mp4',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -2180,7 +2181,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '24.5 MB',
                         style: GoogleFonts.inter(
                           color: _textSecondary,
@@ -2231,7 +2232,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Protocol.pdf',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -2242,7 +2243,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '1.2 MB',
                         style: GoogleFonts.inter(
                           color: _textSecondary,

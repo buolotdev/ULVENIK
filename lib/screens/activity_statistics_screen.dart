@@ -6,6 +6,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../widgets/custom_snackbar.dart';
 import 'record_session_screen.dart';
 import 'activity_insights_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Screen representing "Activity Statistics" covering both:
 /// 1. Populated State (Line 149 in Handover Doc)
@@ -208,6 +209,36 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
     }
   }
 
+  double _getChartMaxY() {
+    if (_selectedTrendMetric == 'Sessions') {
+      return switch (_selectedInterval) {
+        'D' => 5,
+        'Y' => 55,
+        _ => 16,
+      };
+    }
+    return switch (_selectedInterval) {
+      'M' => 10000,
+      'Y' => 35000,
+      _ => 2200,
+    };
+  }
+
+  double _getChartInterval() {
+    if (_selectedTrendMetric == 'Sessions') {
+      return switch (_selectedInterval) {
+        'D' => 1,
+        'Y' => 20,
+        _ => 5,
+      };
+    }
+    return switch (_selectedInterval) {
+      'M' => 5000,
+      'Y' => 10000,
+      _ => 1000,
+    };
+  }
+
   String _getTooltipValue(int spotIndex) {
     if (_selectedTrendMetric == 'Sessions') {
       switch (_selectedInterval) {
@@ -276,7 +307,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   title.toUpperCase(),
                   style: TextStyle(
                     color: _stoneGrey,
@@ -292,7 +323,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                     color: _forest.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(
+                  child: UText(
                     '+18% vs last month',
                     style: TextStyle(
                       color: _mint,
@@ -304,7 +335,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
               ],
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               val,
               style: TextStyle(
                 color: _offWhite,
@@ -313,7 +344,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               subtitle,
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
@@ -326,7 +357,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                   foregroundColor: _offWhite,
                 ),
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Done'),
+                child: const UText('Done'),
               ),
             ),
           ],
@@ -364,14 +395,14 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
         leading: IconButton(
           icon: UlvenikIcon(UlvenikIcons.back, color: _offWhite, size: 24),
           onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
         ),
         title: GestureDetector(
           onDoubleTap: _toggleState,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              UText(
                 'Activity Statistics',
                 style: TextStyle(
                   color: _offWhite,
@@ -380,7 +411,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                 ),
               ),
               if (_isEmpty)
-                Text(
+                UText(
                   widget.activityName,
                   style: TextStyle(
                     color: _stoneGrey,
@@ -452,7 +483,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                       size: 18,
                     ),
                     const SizedBox(width: 10),
-                    Text(
+                    UText(
                       _isEmpty
                           ? 'View Populated State'
                           : 'View Empty State',
@@ -467,7 +498,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('Activity Insights', style: TextStyle(color: _offWhite, fontWeight: FontWeight.w600)),
+                    UText('Activity Insights', style: TextStyle(color: _offWhite, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -477,7 +508,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.add, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Record New Session', style: TextStyle(color: _offWhite)),
+                    UText('Record New Session', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -487,7 +518,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                   children: [
                     Icon(Icons.file_download, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Export Analytics Report', style: TextStyle(color: _offWhite)),
+                    UText('Export Analytics Report', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -497,7 +528,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                   children: [
                     Icon(Icons.share, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Share Statistics', style: TextStyle(color: _offWhite)),
+                    UText('Share Statistics', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -523,7 +554,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 1. Header Section
-        Text(
+        UText(
           widget.activityName,
           style: TextStyle(
             color: _offWhite,
@@ -533,7 +564,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
           ),
         ),
         const SizedBox(height: 2),
-        Text(
+        UText(
           'Performance & Trends',
           style: TextStyle(
             color: _stoneGrey,
@@ -589,7 +620,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                       ? Border.all(color: _mint.withValues(alpha: 0.5), width: 1)
                       : _hairlineBorder,
                 ),
-                child: Text(
+                child: UText(
                   pill,
                   style: TextStyle(
                     color: isSelected ? _offWhite : _stoneGrey,
@@ -617,7 +648,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'OVERVIEW',
             style: TextStyle(
               color: _stoneGrey,
@@ -744,7 +775,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: valueColor,
@@ -754,7 +785,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
               ),
             ),
             const SizedBox(height: 3),
-            Text(
+            UText(
               title,
               style: TextStyle(
                 color: _stoneGrey,
@@ -790,7 +821,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'ACTIVITY TREND',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -822,7 +853,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                                   : _surfaceHigh,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Text(
+                            child: UText(
                               'Sessions',
                               style: TextStyle(
                                 color: _selectedTrendMetric == 'Sessions'
@@ -854,7 +885,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                                   : _surfaceHigh,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Text(
+                            child: UText(
                               _customMetrics.first.name,
                               style: TextStyle(
                                 color: _selectedTrendMetric == _customMetrics.first.name
@@ -900,7 +931,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                           color: isSel ? _surfaceHigh : Colors.transparent,
                           borderRadius: BorderRadius.circular(9999),
                         ),
-                        child: Text(
+                        child: UText(
                           interval,
                           style: TextStyle(
                             color: isSel ? _offWhite : _stoneGrey,
@@ -928,14 +959,15 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                   return FlSpot(p.x, p.y * _chartProgress.value);
                 }).toList();
 
+                final chartMaxY = _getChartMaxY();
+                final chartInterval = _getChartInterval();
                 return LineChart(
                   LineChartData(
+                    clipData: const FlClipData.all(),
                     minX: 0,
                     maxX: (points.length - 1).toDouble(),
                     minY: 0,
-                    maxY: _selectedTrendMetric == 'Sessions'
-                        ? (_selectedInterval == 'Y' ? 55 : 16)
-                        : (_selectedInterval == 'Y' ? 35000 : 2200),
+                    maxY: chartMaxY,
                     lineTouchData: LineTouchData(
                       enabled: true,
                       handleBuiltInTouches: true,
@@ -971,7 +1003,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                     gridData: FlGridData(
                       show: true,
                       drawVerticalLine: false,
-                      horizontalInterval: 20,
+                      horizontalInterval: chartInterval,
                       getDrawingHorizontalLine: (val) => FlLine(
                         color: AppColors.surfaceElevated,
                         strokeWidth: 1,
@@ -987,43 +1019,29 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                       leftTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          reservedSize: 32,
-                          interval: _selectedTrendMetric == 'Sessions'
-                              ? (_selectedInterval == 'Y' ? 20 : 5)
-                              : (_selectedInterval == 'Y' ? 10000 : 1000),
+                          reservedSize: 36,
+                          interval: chartInterval,
                           getTitlesWidget: (val, meta) {
-                            if (_selectedTrendMetric == 'Sessions') {
-                              if (_selectedInterval == 'Y') {
-                                if (val == 0 || val == 20 || val == 40) {
-                                  return Text('${val.toInt()}',
-                                      style: TextStyle(
-                                          color: _stoneGrey, fontSize: 10));
-                                }
-                              } else {
-                                if (val == 0 || val == 5 || val == 10 || val == 15) {
-                                  return Text('${val.toInt()}',
-                                      style: TextStyle(
-                                          color: _stoneGrey, fontSize: 10));
-                                }
-                              }
-                            } else {
-                              if (val == 0) {
-                                return Text('0',
-                                    style: TextStyle(
-                                        color: _stoneGrey, fontSize: 10));
-                              }
-                              if (val == 1000 || val == 10000) {
-                                return Text('1k',
-                                    style: TextStyle(
-                                        color: _stoneGrey, fontSize: 10));
-                              }
-                              if (val == 2000 || val == 20000) {
-                                return Text('2k',
-                                    style: TextStyle(
-                                        color: _stoneGrey, fontSize: 10));
-                              }
+                            if (val > chartMaxY) {
+                              return const SizedBox.shrink();
                             }
-                            return const SizedBox.shrink();
+                            if (_selectedTrendMetric == 'Sessions') {
+                              return UText('${val.toInt()}',
+                                  style: TextStyle(
+                                      color: _stoneGrey, fontSize: 10));
+                            }
+                            if (val == 0) {
+                              return UText('0',
+                                  style: TextStyle(
+                                      color: _stoneGrey, fontSize: 10));
+                            }
+                            final k = val / 1000;
+                            final label = k == k.roundToDouble()
+                                ? '${k.toInt()}k'
+                                : '${k.toStringAsFixed(1)}k';
+                            return UText(label,
+                                style: TextStyle(
+                                    color: _stoneGrey, fontSize: 10));
                           },
                         ),
                       ),
@@ -1038,7 +1056,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                               final isHighlighted = idx == _selectedSpotIndex;
                               return Padding(
                                 padding: const EdgeInsets.only(top: 8),
-                                child: Text(
+                                child: UText(
                                   xLabels[idx],
                                   style: TextStyle(
                                     color:
@@ -1184,7 +1202,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
         const SizedBox(height: 20),
 
         // 4. Headline
-        Text(
+        UText(
           'No Statistics Available',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -1198,7 +1216,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
         // 5. Explanatory Subtitle
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+          child: UText(
             'Complete your first session to begin generating statistics for this activity.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1230,7 +1248,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.play, size: 20),
                   SizedBox(width: 6),
-                  Text(
+                  UText(
                     'Record Session',
                     style: TextStyle(
                       fontSize: 15,
@@ -1255,7 +1273,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 leftTitle,
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1280,7 +1298,7 @@ class _ActivityStatisticsScreenState extends State<ActivityStatisticsScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 rightTitle,
                 style: TextStyle(
                   color: _stoneGrey,

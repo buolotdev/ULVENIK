@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
+import '../data/persist.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final String initialFirstName;
@@ -165,7 +170,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Discard Unsaved Changes?',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -175,7 +180,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  UText(
                     'You have unsaved edits to your profile or regional preferences. Leaving now will discard these changes.',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -197,7 +202,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             'Keep Editing',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -219,7 +224,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text(
+                          child: const UText(
                             'Discard Changes',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -250,7 +255,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
-  void _saveChanges() {
+  bool _isSaving = false;
+
+  Future<void> _saveChanges() async {
+    if (_isSaving) return;
     final first = _firstNameController.text.trim();
     final last = _lastNameController.text.trim();
     final display = _displayNameController.text.trim();
@@ -273,8 +281,63 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       return;
     }
 
+    setState(() => _isSaving = true);
+
     final shortWeight = _weightUnit.contains('lb') ? 'lb' : 'kg';
     final shortDist = _distanceUnit == 'Miles' ? 'mi' : 'km';
+
+    final s = AppSettings.instance;
+    await s.saveProfile(
+      first: first,
+      last: last,
+      display: display,
+      photo: s.photoPath,
+    );
+
+    var syncedToCloud = false;
+    String? syncError;
+    if (AuthSessionStore.instance.isAuthenticated) {
+      try {
+        final updated = await UlvenikApiClient.instance.patch(
+          '/users/me',
+          body: {
+            'firstName': first,
+            'lastName': last,
+            'displayName': display,
+            'preferences': {
+              'country': _country,
+              'language': _language,
+              'timeZone': _timeZone,
+              'weightUnit': _weightUnit,
+              'distanceUnit': _distanceUnit,
+            },
+          },
+        ) as Map<String, dynamic>;
+        await AuthSessionStore.instance.updateUser(updated);
+        await Persist.write('profile.pending_cloud_push', false);
+        syncedToCloud = true;
+      } catch (e) {
+        syncError = e.toString();
+        await Persist.write('profile.pending_cloud_push', true);
+        final current = AuthSessionStore.instance.user ?? <String, dynamic>{};
+        await AuthSessionStore.instance.updateUser({
+          ...current,
+          'first_name': first,
+          'last_name': last,
+          'display_name': display,
+          'preferences': {
+            if (current['preferences'] is Map) ...(current['preferences'] as Map),
+            'country': _country,
+            'language': _language,
+            'timeZone': _timeZone,
+            'weightUnit': _weightUnit,
+            'distanceUnit': _distanceUnit,
+          },
+        });
+      }
+    }
+
+    if (!mounted) return;
 
     final payload = <String, dynamic>{
       'firstName': first,
@@ -289,9 +352,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       'weightUnit': _weightUnit,
       'distanceUnit': _distanceUnit,
       'unitsAndDate': '$shortWeight · $shortDist · DD/MM/YYYY',
+      'syncedToCloud': syncedToCloud,
+      if (syncError != null) 'syncError': syncError,
     };
 
     setState(() {
+      _isSaving = false;
       _savedFirstName = first;
       _savedLastName = last;
       _savedDisplayName = display;
@@ -308,9 +374,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } else {
       AppSnackbar.show(
         context,
-        title: 'Profile Saved',
-        message: 'Updated profile preferences for $display.',
-        type: SnackbarType.success,
+        title: syncedToCloud ? 'Profile Saved' : 'Saved Locally (Offline)',
+        message: syncedToCloud
+            ? 'Updated profile preferences for $display.'
+            : 'Saved on device, server unreachable.',
+        type: syncedToCloud ? SnackbarType.success : SnackbarType.warning,
       );
     }
   }
@@ -357,7 +425,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           title,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -392,7 +460,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 option,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -460,7 +528,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Change Email Address',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -470,7 +538,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        UText(
                           'Used for Trainer Pack sign-in, security alerts, and billing receipts.',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -488,7 +556,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             fontSize: 14.5,
                           ),
                           decoration: InputDecoration(
-                            labelText: 'New Email Address',
+                            labelText: AppStrings.tr('New Email Address'),
                             errorText: errorText,
                             labelStyle: TextStyle(
                               fontFamily: 'Inter',
@@ -540,7 +608,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            child: const Text(
+                            child: const UText(
                               'Update Email',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -594,7 +662,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Update Password',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -604,7 +672,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        UText(
                           'Choose a strong password of at least 8 characters.',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -621,7 +689,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             color: AppColors.primaryTextOffWhite,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'Current password',
+                            hintText: AppStrings.tr('Current password'),
                             hintStyle: TextStyle(
                               fontFamily: 'Inter',
                               color: AppColors.secondaryTextStoneGrey,
@@ -649,7 +717,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             color: AppColors.primaryTextOffWhite,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'New password (min 8 characters)',
+                            hintText: AppStrings.tr('New password (min 8 characters)'),
                             errorText: errorMsg,
                             hintStyle: TextStyle(
                               fontFamily: 'Inter',
@@ -702,7 +770,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            child: const Text(
+                            child: const UText(
                               'Update Password',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -761,11 +829,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           color: AppColors.secondaryTextStoneGrey,
                           size: 26,
                         ),
-                        tooltip: 'Back',
+                        tooltip: AppStrings.tr('Back'),
                       ),
                       const SizedBox(width: 2),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'Edit Profile',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -778,7 +846,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ),
                       TextButton(
                         onPressed: _saveChanges,
-                        child: Text(
+                        child: UText(
                           'Save',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -833,7 +901,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             controller: _displayNameController,
                             errorText: _displayNameError,
                             helperText:
-                                'Shown in Trainer Pack, shared reports and future public profiles.',
+                                AppStrings.tr('Shown in Trainer Pack, shared reports and future public profiles.'),
                           ),
                         ],
                       ),
@@ -906,7 +974,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             label: 'TIME ZONE',
                             value: _timeZone,
                             helperText:
-                                'Auto-detected from device. Changes update reminders and calendar.',
+                                AppStrings.tr('Auto-detected from device. Changes update reminders and calendar.'),
                             onTap: () => _openSelectorSheet(
                               title: 'Time Zone',
                               options: const [
@@ -965,7 +1033,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: 10),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(
+                      child: UText(
                         'Changing units only affects how values are displayed. Stored data is never modified.',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1011,7 +1079,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                         children: [
                                           Row(
                                             children: [
-                                              Text(
+                                              UText(
                                                 'Email Address',
                                                 style: TextStyle(
                                                   fontFamily: 'Inter',
@@ -1035,7 +1103,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                                   borderRadius:
                                                       BorderRadius.circular(5),
                                                 ),
-                                                child: Text(
+                                                child: UText(
                                                   'VERIFIED',
                                                   style: TextStyle(
                                                     fontFamily: 'Inter',
@@ -1049,7 +1117,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             ],
                                           ),
                                           const SizedBox(height: 4),
-                                          Text(
+                                          UText(
                                             _maskedEmail,
                                             style: TextStyle(
                                               fontFamily: 'Inter',
@@ -1092,7 +1160,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
+                                          UText(
                                             'Password',
                                             style: TextStyle(
                                               fontFamily: 'Inter',
@@ -1103,7 +1171,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             ),
                                           ),
                                           const SizedBox(height: 4),
-                                          Text(
+                                          UText(
                                             _passwordSubtitle,
                                             style: TextStyle(
                                               fontFamily: 'Inter',
@@ -1153,14 +1221,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Save Changes',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const UText(
+                          'Save Changes',
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -1176,7 +1253,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildSectionTitle(String label) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -1201,7 +1278,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1244,7 +1321,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
           if (errorText != null) ...[
             const SizedBox(height: 6),
-            Text(
+            UText(
               errorText,
               style: const TextStyle(
                 fontFamily: 'Inter',
@@ -1256,7 +1333,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ],
           if (helperText != null) ...[
             const SizedBox(height: 10),
-            Text(
+            UText(
               helperText,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1292,7 +1369,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           label,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1303,7 +1380,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        UText(
                           value,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1323,7 +1400,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               if (helperText != null) ...[
                 const SizedBox(height: 10),
-                Text(
+                UText(
                   helperText,
                   style: TextStyle(
                     fontFamily: 'Inter',

@@ -6,6 +6,7 @@ import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'trainer_access_screen.dart';
 import 'trainer_report_screen.dart';
+import '../l10n/app_strings.dart';
 
 void _go(BuildContext c, Widget w) => Navigator.push(c, MaterialPageRoute(builder: (_) => w));
 
@@ -92,7 +93,7 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Filter clients',
+              UText('Filter clients',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               const SectionLabel('Status'),
               ChoiceRow(
@@ -104,14 +105,14 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeThumbColor: AppColors.primaryForestGreen,
-                title: Text('Outstanding homework', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Outstanding homework', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 value: draft.homework,
                 onChanged: (v) => setSheet(() => draft.homework = v),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeThumbColor: AppColors.primaryForestGreen,
-                title: Text('Pinned only', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Pinned only', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 value: draft.pinned,
                 onChanged: (v) => setSheet(() => draft.pinned = v),
               ),
@@ -129,7 +130,7 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                         foregroundColor: AppColors.primaryTextOffWhite,
                         side: BorderSide(color: AppColors.cardBorder),
                         minimumSize: const Size(0, 50)),
-                    child: const Text('Reset'),
+                    child: const UText('Reset'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -152,14 +153,14 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               ListTile(
-                title: Text('Edit Client Details', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Edit Client Details', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _go(context, ClientFormScreen(client: c));
                 },
               ),
               ListTile(
-                title: Text(c.pinned ? 'Unpin Client' : 'Pin Client', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText(c.pinned ? 'Unpin Client' : 'Pin Client', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   c.pinned = !c.pinned;
@@ -167,14 +168,14 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                 },
               ),
               ListTile(
-                title: Text('Client Notes', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Client Notes', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _go(context, ClientNotesScreen(clientId: c.id));
                 },
               ),
               ListTile(
-                title: Text(c.archived ? 'Restore Client' : 'Archive Client', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText(c.archived ? 'Restore Client' : 'Archive Client', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   archiveClient(context, c);
@@ -195,7 +196,7 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
       title: 'Clients',
       actions: [
         IconButton(
-          tooltip: 'Add Client',
+          tooltip: AppStrings.tr('Add Client'),
           icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryForestGreen),
           onPressed: () => _go(context, const ClientFormScreen()),
         ),
@@ -249,7 +250,7 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                     child: Wrap(spacing: 8, runSpacing: 6, children: [
                       if (_filters.status != 'All current')
                         InputChip(
-                          label: Text(_filters.status),
+                          label: UText(_filters.status),
                           onDeleted: () => setState(() => _filters.status = 'All current'),
                           backgroundColor: AppColors.cardsCarbon,
                           side: BorderSide(color: AppColors.cardBorder),
@@ -257,7 +258,7 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                         ),
                       if (_filters.homework)
                         InputChip(
-                          label: const Text('Outstanding homework'),
+                          label: const UText('Outstanding homework'),
                           onDeleted: () => setState(() => _filters.homework = false),
                           backgroundColor: AppColors.cardsCarbon,
                           side: BorderSide(color: AppColors.cardBorder),
@@ -265,7 +266,7 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                         ),
                       if (_filters.pinned)
                         InputChip(
-                          label: const Text('Pinned'),
+                          label: const UText('Pinned'),
                           onDeleted: () => setState(() => _filters.pinned = false),
                           backgroundColor: AppColors.cardsCarbon,
                           side: BorderSide(color: AppColors.cardBorder),
@@ -275,24 +276,24 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                   ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Text('${list.length} ${list.length == 1 ? 'client' : 'clients'}',
+                  child: UText('${list.length} ${list.length == 1 ? 'client' : 'clients'}',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                 ),
                 if (list.isEmpty && searching)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 28),
                     child: Column(children: [
-                      Text('No clients match',
+                      UText('No clients match',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
-                      Text('Try another search or change your filters.',
+                      UText('Try another search or change your filters.',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                       TextButton(
                         onPressed: () {
                           _search.clear();
                           setState(() => _filters = _Filters());
                         },
-                        child: Text('Clear search and filters',
+                        child: UText('Clear search and filters',
                             style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                       ),
                     ]),
@@ -308,7 +309,7 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
                               Flexible(
-                                child: Text(c.name,
+                                child: UText(c.name,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                         color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
@@ -320,7 +321,7 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                                 ),
                             ]),
                             if (c.dogs.isNotEmpty)
-                              Text(c.dogs.join(', '),
+                              UText(c.dogs.join(', '),
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                             Builder(builder: (_) {
                               final n = _store.outstandingCount(c.id);
@@ -331,13 +332,13 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                               ];
                               return bits.isEmpty
                                   ? const SizedBox.shrink()
-                                  : Text(bits.join(' · '),
+                                  : UText(bits.join(' · '),
                                       style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5));
                             }),
                           ]),
                         ),
                         IconButton(
-                          tooltip: 'Client options',
+                          tooltip: AppStrings.tr('Client options'),
                           icon: UlvenikIcon(UlvenikIcons.more, size: 20, color: AppColors.secondaryTextStoneGrey),
                           onPressed: () => _menu(c),
                         ),
@@ -362,10 +363,10 @@ Future<void> archiveClient(BuildContext context, TrainerClient c) async {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Archive client?',
+            UText('Archive client?',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            Text(
+            UText(
                 '${c.name} will leave your current clients. Their dogs, homework and notes are kept, and you can restore them any time.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.4)),
@@ -378,7 +379,7 @@ Future<void> archiveClient(BuildContext context, TrainerClient c) async {
                 onPressed: () => Navigator.pop(ctx, false),
                 style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14), side: BorderSide(color: AppColors.cardBorder)),
-                child: Text('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                child: UText('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               ),
             ),
           ]),
@@ -505,7 +506,7 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
             Wrap(spacing: 8, runSpacing: 6, children: [
               for (final d in _dogs)
                 InputChip(
-                  label: Text(d, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                  label: UText(d, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
                   backgroundColor: AppColors.cardsCarbon,
                   side: BorderSide(color: AppColors.cardBorder),
                   deleteIconColor: AppColors.secondaryTextStoneGrey,
@@ -526,7 +527,7 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
             const SizedBox(width: 8),
             TextButton(
               onPressed: _addDog,
-              child: Text('Add dog', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
+              child: UText('Add dog', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
             ),
           ]),
           const FieldLabel('Client since'),
@@ -568,15 +569,15 @@ class ClientDetailScreen extends StatelessWidget {
         Widget row(String k, String v) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(width: 120, child: Text(k, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5))),
-                Expanded(child: Text(v, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5))),
+                SizedBox(width: 120, child: UText(k, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5))),
+                Expanded(child: UText(v, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5))),
               ]),
             );
         return HealthScaffold(
           title: 'Client',
           actions: [
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -587,14 +588,14 @@ class ClientDetailScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       ListTile(
-                        title: Text('Edit Client Details', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Edit Client Details', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           _go(context, ClientFormScreen(client: c));
                         },
                       ),
                       ListTile(
-                        title: Text(c.pinned ? 'Unpin Client' : 'Pin Client', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText(c.pinned ? 'Unpin Client' : 'Pin Client', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           c.pinned = !c.pinned;
@@ -602,7 +603,7 @@ class ClientDetailScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        title: Text(c.archived ? 'Restore Client' : 'Archive Client', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText(c.archived ? 'Restore Client' : 'Archive Client', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           archiveClient(context, c);
@@ -619,7 +620,7 @@ class ClientDetailScreen extends StatelessWidget {
             children: [
               Row(children: [
                 Expanded(
-                  child: Text(c.name,
+                  child: UText(c.name,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
                 ),
                 if (c.pinned) Icon(Icons.push_pin_outlined, color: AppColors.primaryForestGreen),
@@ -645,8 +646,8 @@ class ClientDetailScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Homework', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                      Text('$out outstanding', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                      UText('Homework', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                      UText('$out outstanding', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     ]),
                   ),
                   UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
@@ -659,7 +660,7 @@ class ClientDetailScreen extends StatelessWidget {
                   Icon(Icons.summarize_outlined, color: AppColors.secondarySage),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Text('Client Report', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                    child: UText('Client Report', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                   UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
                 ]),
@@ -671,7 +672,7 @@ class ClientDetailScreen extends StatelessWidget {
                   Icon(Icons.verified_user_outlined, color: AppColors.secondarySage),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Text('Trainer Access', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                    child: UText('Trainer Access', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                   UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
                 ]),
@@ -684,8 +685,8 @@ class ClientDetailScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Trainer Notes', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                      Text('${store.notes(c.id).length} private ${store.notes(c.id).length == 1 ? 'note' : 'notes'}',
+                      UText('Trainer Notes', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                      UText('${store.notes(c.id).length} private ${store.notes(c.id).length == 1 ? 'note' : 'notes'}',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     ]),
                   ),
@@ -735,12 +736,12 @@ class HomeworkListScreen extends StatelessWidget {
                           // Opening a row shows the assignment; it never changes progress.
                           onTap: () => _go(context, HomeworkFormScreen(clientId: clientId, homework: h)),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(h.title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                            UText(h.title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 2),
-                            Text(h.dog.isEmpty ? 'No dog selected' : h.dog,
+                            UText(h.dog.isEmpty ? 'No dog selected' : h.dog,
                                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                             const SizedBox(height: 4),
-                            Text([if (!h.assigned) 'Draft', h.progress, h.timing].join(' · '),
+                            UText([if (!h.assigned) 'Draft', h.progress, h.timing].join(' · '),
                                 style: TextStyle(
                                     color: h.timing == 'Overdue' ? AppColors.destructiveText : AppColors.secondarySage, fontSize: 12.5)),
                           ]),
@@ -828,7 +829,7 @@ class _HomeworkFormScreenState extends State<HomeworkFormScreen> {
       actions: editing
           ? [
               IconButton(
-                tooltip: 'Delete homework',
+                tooltip: AppStrings.tr('Delete homework'),
                 icon: Icon(Icons.delete_outline, color: AppColors.destructiveText),
                 onPressed: () async {
                   final ok = await confirmDelete(context,
@@ -850,7 +851,7 @@ class _HomeworkFormScreenState extends State<HomeworkFormScreen> {
                   side: BorderSide(color: AppColors.cardBorder),
                   minimumSize: const Size(0, 52),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: const Text('Save Draft'),
+              child: const UText('Save Draft'),
             ),
           ),
         if (!editing || !widget.homework!.assigned) const SizedBox(width: 10),
@@ -863,7 +864,7 @@ class _HomeworkFormScreenState extends State<HomeworkFormScreen> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           if (client != null)
-            Text('For ${client.name}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+            UText('For ${client.name}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
           const FieldLabel('Task title', required: true),
           TextField(
             controller: _title,
@@ -888,7 +889,7 @@ class _HomeworkFormScreenState extends State<HomeworkFormScreen> {
             if (_dogError != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(_dogError!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+                child: UText(_dogError!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
               ),
           ],
           const FieldLabel('Due date'),
@@ -897,17 +898,17 @@ class _HomeworkFormScreenState extends State<HomeworkFormScreen> {
             if (_due != null)
               TextButton(
                 onPressed: () => setState(() => _due = null),
-                child: Text('No due date', style: TextStyle(color: AppColors.primaryForestGreen)),
+                child: UText('No due date', style: TextStyle(color: AppColors.primaryForestGreen)),
               ),
           ]),
           if (editing) ...[
             const FieldLabel('Progress'),
             ChoiceRow(options: kHomeworkProgress, value: _progress, onChanged: (v) => setState(() => _progress = v)),
             const SizedBox(height: 8),
-            Text(widget.homework!.timing, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+            UText(widget.homework!.timing, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
           ],
           const SizedBox(height: 16),
-          Text('Saved to your trainer journal. It isn’t sent to the client.',
+          UText('Saved to your trainer journal. It isn’t sent to the client.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4)),
         ],
       ),
@@ -929,48 +930,14 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
   final _store = TrainerStore.instance;
 
   Future<void> _add() async {
-    final ctrl = TextEditingController();
-    String? error;
     final text = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.cardsCarbon,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Add Note',
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
-            Text('Private: only you can see this.',
-                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: ctrl,
-              autofocus: true,
-              minLines: 4,
-              maxLines: 8,
-              style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-              decoration: healthDecoration('Write your note', error: error),
-            ),
-            const SizedBox(height: 14),
-            PrimaryButton(
-              label: 'Save Note',
-              onPressed: () {
-                if (ctrl.text.trim().isEmpty) {
-                  setSheet(() => error = 'Enter a note.');
-                } else {
-                  Navigator.pop(ctx, ctrl.text.trim());
-                }
-              },
-            ),
-          ]),
-        ),
-      ),
+      builder: (_) => const _AddTrainerNoteSheet(),
     );
-    ctrl.dispose();
-    if (text == null) return;
+    if (!mounted || text == null) return;
     final ok = await _store.addNote(TrainerNote(id: _store.newId(), clientId: widget.clientId, text: text));
     if (!ok && mounted) {
       AppSnackbar.show(context, message: 'Your note couldn’t be saved. Please try again.', type: SnackbarType.error);
@@ -1007,13 +974,13 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(fmtDate(n.at), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                                UText(fmtDate(n.at), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                                 const SizedBox(height: 4),
-                                Text(n.text, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, height: 1.4)),
+                                UText(n.text, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, height: 1.4)),
                               ]),
                             ),
                             IconButton(
-                              tooltip: 'Delete note',
+                              tooltip: AppStrings.tr('Delete note'),
                               icon: Icon(Icons.delete_outline, size: 20, color: AppColors.secondaryTextStoneGrey),
                               onPressed: () async {
                                 final ok = await confirmDelete(context,
@@ -1028,6 +995,63 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
                 ),
         );
       },
+    );
+  }
+}
+
+class _AddTrainerNoteSheet extends StatefulWidget {
+  const _AddTrainerNoteSheet();
+
+  @override
+  State<_AddTrainerNoteSheet> createState() => _AddTrainerNoteSheetState();
+}
+
+class _AddTrainerNoteSheetState extends State<_AddTrainerNoteSheet> {
+  final TextEditingController _ctrl = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UText('Add Note',
+              style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          UText('Private: only you can see this.',
+              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _ctrl,
+            autofocus: true,
+            minLines: 4,
+            maxLines: 8,
+            style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+            decoration: healthDecoration('Write your note', error: _error),
+          ),
+          const SizedBox(height: 14),
+          PrimaryButton(
+            label: 'Save Note',
+            onPressed: () {
+              final value = _ctrl.text.trim();
+              if (value.isEmpty) {
+                setState(() => _error = 'Enter a note.');
+              } else {
+                Navigator.pop(context, value);
+              }
+            },
+          ),
+        ],
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'sport_session_screens.dart';
+import '../l10n/app_strings.dart';
 import 'skills_list_screen.dart' show coreSkillNames;
 
 /// Sport Skills & Exercises for one sport: user-created only.
@@ -36,7 +37,7 @@ class SportItemsScreen extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.75),
               child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-                Text('Link Training skills',
+                UText('Link Training skills',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 for (final n in options)
@@ -45,7 +46,7 @@ class SportItemsScreen extends StatelessWidget {
                     controlAffinity: ListTileControlAffinity.leading,
                     activeColor: AppColors.primaryForestGreen,
                     checkColor: AppColors.primaryTextOffWhite,
-                    title: Text(n, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                    title: UText(n, style: TextStyle(color: AppColors.primaryTextOffWhite)),
                     value: draft.contains(n),
                     onChanged: (v) => setSheet(() => v == true ? draft.add(n) : draft.remove(n)),
                   ),
@@ -94,15 +95,15 @@ class SportItemsScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(i.name,
+                      UText(i.name,
                           style: TextStyle(
                               color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                       if (i.linked)
-                        Text('Linked from Training', style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
+                        UText('Linked from Training', style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
                       if (i.description.trim().isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
-                          child: Text(i.description,
+                          child: UText(i.description,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
@@ -115,7 +116,7 @@ class SportItemsScreen extends StatelessWidget {
                         store.setItemArchived(dogName, i.id, false);
                         AppSnackbar.show(context, message: '${i.kindLabel} restored', type: SnackbarType.success);
                       },
-                      child: Text('Restore',
+                      child: UText('Restore',
                           style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                     )
                   else
@@ -130,7 +131,7 @@ class SportItemsScreen extends StatelessWidget {
               ? null
               : [
                   IconButton(
-                    tooltip: 'More',
+                    tooltip: AppStrings.tr('More'),
                     icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
                     onPressed: () => showModalBottomSheet<void>(
                       context: context,
@@ -141,14 +142,14 @@ class SportItemsScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Column(mainAxisSize: MainAxisSize.min, children: [
                             ListTile(
-                              title: Text('Link a Training skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                              title: UText('Link a Training skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                               onTap: () {
                                 Navigator.pop(ctx);
                                 _linkCore(context);
                               },
                             ),
                             ListTile(
-                              title: Text('Archived Skills & Exercises',
+                              title: UText('Archived Skills & Exercises',
                                   style: TextStyle(color: AppColors.primaryTextOffWhite)),
                               onTap: () {
                                 Navigator.pop(ctx);
@@ -177,7 +178,7 @@ class SportItemsScreen extends StatelessWidget {
                         minimumSize: const Size(0, 52),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: const Text('Add Exercise'),
+                      child: const UText('Add Exercise'),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -192,7 +193,7 @@ class SportItemsScreen extends StatelessWidget {
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Text('Add Skill', style: TextStyle(fontWeight: FontWeight.w600)),
+                        child: const UText('Add Skill', style: TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ),
@@ -280,7 +281,7 @@ class _SportItemFormScreenState extends State<SportItemFormScreen> {
         children: [
           const FieldLabel('Sport'),
           HealthCard(
-            child: Text(sport?.name ?? 'Sport',
+            child: UText(sport?.name ?? 'Sport',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
           ),
           FieldLabel('$_noun Name', required: true),
@@ -325,7 +326,7 @@ class SportItemDetailsScreen extends StatelessWidget {
           title: '${i.kindLabel} Details',
           actions: [
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -337,7 +338,7 @@ class SportItemDetailsScreen extends StatelessWidget {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       ListTile(
                         leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                        title: Text('Edit ${i.kindLabel}', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Edit ${i.kindLabel}', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           Navigator.push(
@@ -349,7 +350,7 @@ class SportItemDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        title: Text('Archive ${i.kindLabel}', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Archive ${i.kindLabel}', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           store.setItemArchived(dogName, i.id, true);
@@ -359,7 +360,7 @@ class SportItemDetailsScreen extends StatelessWidget {
                       ),
                       ListTile(
                         leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                        title: Text('Delete ${i.kindLabel}', style: TextStyle(color: AppColors.destructiveText)),
+                        title: UText('Delete ${i.kindLabel}', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () async {
                           Navigator.pop(ctx);
                           final ok = await confirmDelete(context,
@@ -380,11 +381,11 @@ class SportItemDetailsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              Text(i.name,
+              UText(i.name,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 26, fontWeight: FontWeight.w700)),
               if (i.description.trim().isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(i.description,
+                UText(i.description,
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.45)),
               ],
               const SizedBox(height: 20),
@@ -415,10 +416,10 @@ class SportItemDetailsScreen extends StatelessWidget {
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(s.name,
+                          UText(s.name,
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                          Text(fmtDate(s.at),
+                          UText(fmtDate(s.at),
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                         ]),
                       ),

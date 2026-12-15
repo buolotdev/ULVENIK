@@ -1,8 +1,15 @@
 import '../theme/app_colors.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
+import '../data/goals_store.dart';
+import '../data/health_store.dart';
+import '../data/sc_store.dart';
+import '../data/sport_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
+import 'training_screen.dart';
 
 class _AnalyticsDataset {
   final String totalTime;
@@ -117,257 +124,371 @@ class _TrainerWorkspaceSettingsScreenState
   (int, int)? _selectedHeatCell;
   int? _highlightedKpiIndex;
 
-  static const Map<String, _AnalyticsDataset> _datasetsByTab = {
-    'Overview': _AnalyticsDataset(
-      totalTime: '24h 35m',
-      totalTimeDelta: '+16%',
-      sessions: '18',
-      sessionsDelta: '+12%',
-      frequency: '4.5',
-      goalsCompleted: '8',
-      goalsSubtitle: '3 active goals',
-      timeSpark: [0.22, 0.24, 0.52, 0.56, 0.30, 0.48, 0.72],
-      sessionsSpark: [0.16, 0.34, 0.32, 0.22, 0.26, 0.36, 0.70],
-      freqSpark: [0.28, 0.18, 0.26, 0.48, 0.62, 0.54, 0.46],
-      goalsSpark: [0.36, 0.42, 0.40, 0.48, 0.54, 0.62, 0.70],
-      weeklyValues: [0.26, 0.54, 0.40, 0.63, 0.52, 0.67, 0.74],
-      weeklyLabels: ['6 Apr', '13 Apr', '20 Apr', '27 Apr', '4 May'],
-      weeklyFormatted: [
-        '4h 10m',
-        '5h 40m',
-        '4h 25m',
-        '6h 15m',
-        '5h 30m',
-        '6h 40m',
-        '7h 10m',
-      ],
-      generalTime: '7h 15m',
-      generalRatio: 0.62,
-      scTime: '3h 20m',
-      scRatio: 0.34,
-      compTime: '1h 10m',
-      compRatio: 0.16,
-      peakLabel: 'Tuesdays peak',
-      activeWindow: 'Most active time: 16:00 - 18:00',
-      heatmap: [
-        [0, 1, 2, 4, 1, 0, 0],
-        [1, 4, 3, 2, 3, 1, 0],
-        [0, 3, 4, 2, 0, 0, 0],
-      ],
-      streakDays: 12,
-      streakSubtext: '15 sessions during this streak',
-    ),
-    'Training': _AnalyticsDataset(
-      totalTime: '16h 20m',
-      totalTimeDelta: '+19%',
-      sessions: '12',
-      sessionsDelta: '+15%',
-      frequency: '3.2',
-      goalsCompleted: '5',
-      goalsSubtitle: '2 active goals',
-      timeSpark: [0.20, 0.35, 0.46, 0.58, 0.52, 0.68, 0.80],
-      sessionsSpark: [0.24, 0.30, 0.44, 0.38, 0.52, 0.60, 0.74],
-      freqSpark: [0.22, 0.30, 0.42, 0.50, 0.58, 0.64, 0.62],
-      goalsSpark: [0.40, 0.46, 0.52, 0.56, 0.62, 0.68, 0.74],
-      weeklyValues: [0.30, 0.58, 0.48, 0.68, 0.60, 0.72, 0.82],
-      weeklyLabels: ['6 Apr', '13 Apr', '20 Apr', '27 Apr', '4 May'],
-      weeklyFormatted: [
-        '2h 50m',
-        '3h 45m',
-        '3h 10m',
-        '4h 20m',
-        '3h 55m',
-        '4h 30m',
-        '4h 55m',
-      ],
-      generalTime: '9h 40m',
-      generalRatio: 0.72,
-      scTime: '4h 10m',
-      scRatio: 0.38,
-      compTime: '2h 30m',
-      compRatio: 0.24,
-      peakLabel: 'Thursdays peak',
-      activeWindow: 'Most active time: 17:00 - 19:00',
-      heatmap: [
-        [1, 2, 2, 4, 2, 1, 0],
-        [1, 3, 2, 4, 3, 1, 0],
-        [0, 2, 3, 3, 1, 0, 0],
-      ],
-      streakDays: 14,
-      streakSubtext: '12 sessions during this streak',
-    ),
-    'S&C': _AnalyticsDataset(
-      totalTime: '5h 45m',
-      totalTimeDelta: '+11%',
-      sessions: '8',
-      sessionsDelta: '+9%',
-      frequency: '2.0',
-      goalsCompleted: '3',
-      goalsSubtitle: '1 active goal',
-      timeSpark: [0.18, 0.28, 0.34, 0.48, 0.44, 0.56, 0.66],
-      sessionsSpark: [0.20, 0.24, 0.36, 0.34, 0.42, 0.50, 0.62],
-      freqSpark: [0.30, 0.32, 0.38, 0.44, 0.48, 0.52, 0.56],
-      goalsSpark: [0.55, 0.58, 0.60, 0.64, 0.66, 0.70, 0.76],
-      weeklyValues: [0.22, 0.40, 0.46, 0.54, 0.50, 0.62, 0.68],
-      weeklyLabels: ['6 Apr', '13 Apr', '20 Apr', '27 Apr', '4 May'],
-      weeklyFormatted: [
-        '55m',
-        '1h 15m',
-        '1h 20m',
-        '1h 35m',
-        '1h 25m',
-        '1h 45m',
-        '1h 55m',
-      ],
-      generalTime: '1h 30m',
-      generalRatio: 0.28,
-      scTime: '3h 35m',
-      scRatio: 0.76,
-      compTime: '40m',
-      compRatio: 0.14,
-      peakLabel: 'Wednesdays peak',
-      activeWindow: 'Most active time: 08:00 - 10:00',
-      heatmap: [
-        [1, 0, 4, 1, 2, 2, 0],
-        [0, 2, 4, 2, 1, 3, 0],
-        [0, 1, 3, 1, 1, 1, 0],
-      ],
-      streakDays: 9,
-      streakSubtext: '6 sessions during this streak',
-    ),
-    'Skills': _AnalyticsDataset(
-      totalTime: '8h 10m',
-      totalTimeDelta: '+22%',
-      sessions: '14',
-      sessionsDelta: '+18%',
-      frequency: '3.5',
-      goalsCompleted: '6',
-      goalsSubtitle: '2 active goals',
-      timeSpark: [0.15, 0.26, 0.38, 0.42, 0.58, 0.64, 0.78],
-      sessionsSpark: [0.22, 0.28, 0.40, 0.46, 0.50, 0.62, 0.72],
-      freqSpark: [0.24, 0.34, 0.40, 0.52, 0.56, 0.60, 0.68],
-      goalsSpark: [0.32, 0.34, 0.38, 0.42, 0.40, 0.46, 0.52],
-      weeklyValues: [0.20, 0.38, 0.50, 0.58, 0.64, 0.70, 0.78],
-      weeklyLabels: ['6 Apr', '13 Apr', '20 Apr', '27 Apr', '4 May'],
-      weeklyFormatted: [
-        '1h 15m',
-        '1h 40m',
-        '2h 05m',
-        '2h 20m',
-        '2h 35m',
-        '2h 45m',
-        '3h 05m',
-      ],
-      generalTime: '4h 50m',
-      generalRatio: 0.58,
-      scTime: '1h 35m',
-      scRatio: 0.24,
-      compTime: '1h 45m',
-      compRatio: 0.28,
-      peakLabel: 'Fridays peak',
-      activeWindow: 'Most active time: 15:00 - 17:00',
-      heatmap: [
-        [0, 2, 1, 2, 4, 1, 0],
-        [1, 2, 3, 2, 4, 2, 0],
-        [0, 1, 2, 2, 3, 0, 0],
-      ],
-      streakDays: 11,
-      streakSubtext: '10 sessions during this streak',
-    ),
-    'Health': _AnalyticsDataset(
-      totalTime: '2h 30m',
-      totalTimeDelta: '+8%',
-      sessions: '6',
-      sessionsDelta: '+5%',
-      frequency: '1.5',
-      goalsCompleted: '2',
-      goalsSubtitle: '1 active goal',
-      timeSpark: [0.30, 0.34, 0.32, 0.40, 0.44, 0.48, 0.54],
-      sessionsSpark: [0.28, 0.32, 0.34, 0.38, 0.42, 0.46, 0.52],
-      freqSpark: [0.34, 0.36, 0.36, 0.40, 0.42, 0.44, 0.48],
-      goalsSpark: [0.70, 0.72, 0.76, 0.78, 0.80, 0.84, 0.88],
-      weeklyValues: [0.38, 0.44, 0.42, 0.52, 0.56, 0.60, 0.66],
-      weeklyLabels: ['6 Apr', '13 Apr', '20 Apr', '27 Apr', '4 May'],
-      weeklyFormatted: [
-        '25m',
-        '30m',
-        '28m',
-        '35m',
-        '38m',
-        '42m',
-        '45m',
-      ],
-      generalTime: '1h 05m',
-      generalRatio: 0.44,
-      scTime: '1h 00m',
-      scRatio: 0.40,
-      compTime: '25m',
-      compRatio: 0.16,
-      peakLabel: 'Sundays peak',
-      activeWindow: 'Most active time: 10:00 - 12:00',
-      heatmap: [
-        [0, 1, 0, 1, 0, 2, 4],
-        [0, 1, 1, 0, 1, 2, 4],
-        [0, 0, 1, 0, 0, 1, 3],
-      ],
-      streakDays: 12,
-      streakSubtext: '4 sessions during this streak',
-    ),
-  };
+  static const List<String> _monthsShort = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  static String _formatMinutes(int mins) {
+    if (mins <= 0) return '0m';
+    final h = mins ~/ 60;
+    final m = mins % 60;
+    if (h == 0) return '${m}m';
+    if (m == 0) return '${h}h 00m';
+    return '${h}h ${m.toString().padLeft(2, '0')}m';
+  }
+
+  static String _formatDelta(num current, num previous) {
+    if (current == 0 && previous == 0) return '0%';
+    if (previous <= 0) return '+100%';
+    final pct = (((current - previous) / previous) * 100).round();
+    return pct >= 0 ? '+$pct%' : '$pct%';
+  }
+
+  static List<double> _normalizeSeries(List<num> raw) {
+    final maxVal = raw.fold<double>(0, (m, v) => math.max(m, v.toDouble()));
+    if (maxVal <= 0) return List<double>.filled(raw.length, 0.0);
+    return raw.map((v) => (v.toDouble() / maxVal).clamp(0.0, 1.0)).toList();
+  }
 
   bool _shouldShowCompetition(_AnalyticsDataset data) {
-    return widget.hasSportPack &&
-        widget.hasRecordedCompetitionActivity &&
-        data.compRatio > 0 &&
+    final hasAnyComp = DogsStore.instance.all.any(
+      (d) => SportStore.instance.competitions(d.name).any((c) => !c.archived),
+    );
+    return (widget.hasSportPack || hasAnyComp) &&
+        (data.compRatio > 0 || hasAnyComp) &&
         data.compTime.trim().isNotEmpty;
   }
 
+  String _trackingSubtitle() {
+    final dogs = DogsStore.instance.all;
+    if (dogs.isEmpty) return 'No dogs added yet';
+    if (dogs.length == 1) return "Tracking ${dogs.first.name}'s performance";
+    final preview = dogs.take(2).map((d) => d.name).join(', ');
+    final suffix = dogs.length > 2 ? ' +${dogs.length - 2}' : '';
+    return 'Tracking ${dogs.length} dogs ($preview$suffix)';
+  }
+
   _AnalyticsDataset get _activeData {
-    final base =
-        _datasetsByTab[_tabs[_selectedTabIndex]] ?? _datasetsByTab['Overview']!;
-    if (_selectedPeriod == 'This Month') return base;
+    final now = DateTime.now();
+    late final DateTime winStart;
+    late final DateTime winEnd;
+    late final DateTime prevStart;
+    late final DateTime prevEnd;
+    late final double periodWeeks;
 
-    final mult = switch (_selectedPeriod) {
-      'This Week' => 0.28,
-      'Last 3 Months' => 2.85,
-      'This Year' => 9.4,
-      _ => 1.0,
+    switch (_selectedPeriod) {
+      case 'This Week':
+        final mon = DateTime(now.year, now.month, now.day)
+            .subtract(Duration(days: now.weekday - 1));
+        winStart = mon;
+        winEnd = mon.add(const Duration(days: 6, hours: 23, minutes: 59, seconds: 59));
+        prevStart = mon.subtract(const Duration(days: 7));
+        prevEnd = mon.subtract(const Duration(seconds: 1));
+        periodWeeks = 1.0;
+      case 'Last 3 Months':
+        winStart = DateTime(now.year, now.month - 2, 1);
+        winEnd = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+        prevStart = DateTime(now.year, now.month - 5, 1);
+        prevEnd = winStart.subtract(const Duration(seconds: 1));
+        periodWeeks = 13.0;
+      case 'This Year':
+        winStart = DateTime(now.year, 1, 1);
+        winEnd = DateTime(now.year, 12, 31, 23, 59, 59);
+        prevStart = DateTime(now.year - 1, 1, 1);
+        prevEnd = DateTime(now.year - 1, 12, 31, 23, 59, 59);
+        periodWeeks = 52.0;
+      case 'This Month':
+      default:
+        winStart = DateTime(now.year, now.month, 1);
+        winEnd = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+        prevStart = DateTime(now.year, now.month - 1, 1);
+        prevEnd = winStart.subtract(const Duration(seconds: 1));
+        periodWeeks = math.max(1.0, winEnd.day / 7.0);
+    }
+
+    final dogs = DogsStore.instance.all;
+    final allItems = <({DateTime at, int minutes, String kind, int skills})>[];
+    final seenSessionIds = <String>{};
+
+    for (final s in TrainingSessionStore.sessionsNotifier.value) {
+      if (s.status == SessionStatus.draft) continue;
+      if (!seenSessionIds.add('tr:${s.id}')) continue;
+      final at = DateTime(
+        s.date.year,
+        s.date.month,
+        s.date.day,
+        s.startTime.hour,
+        s.startTime.minute,
+      );
+      allItems.add((
+        at: at,
+        minutes: s.durationMinutes ?? 0,
+        kind: 'training',
+        skills: s.skillCount,
+      ));
+    }
+
+    for (final dog in dogs) {
+      for (final sc in SCStore.instance.sessions(dog.name)) {
+        if (!seenSessionIds.add('sc:${sc.id}')) continue;
+        allItems.add((
+          at: sc.at,
+          minutes: sc.durationMinutes ?? 0,
+          kind: 'sc',
+          skills: 0,
+        ));
+      }
+      for (final sp in SportStore.instance.sessions(dog.name)) {
+        if (!seenSessionIds.add('sp:${sp.id}')) continue;
+        allItems.add((
+          at: sp.at,
+          minutes: sp.durationMinutes ?? 0,
+          kind: 'sport',
+          skills: 0,
+        ));
+      }
+      for (final log in HealthStore.instance.allLogs(dog.name)) {
+        if (!seenSessionIds.add('hl:${log.id}')) continue;
+        allItems.add((at: log.date, minutes: 0, kind: 'health', skills: 0));
+      }
+      for (final w in HealthStore.instance.weights(dog.name)) {
+        if (!seenSessionIds.add('hw:${w.id}')) continue;
+        allItems.add((at: w.date, minutes: 0, kind: 'health', skills: 0));
+      }
+      for (final b in HealthStore.instance.bcs(dog.name)) {
+        if (!seenSessionIds.add('hb:${b.id}')) continue;
+        allItems.add((at: b.date, minutes: 0, kind: 'health', skills: 0));
+      }
+      for (final rem in HealthStore.instance.reminders(dog.name)) {
+        if (!rem.completed) continue;
+        if (!seenSessionIds.add('hr:${rem.id}')) continue;
+        allItems.add((at: rem.due, minutes: 0, kind: 'health', skills: 0));
+      }
+    }
+
+    final tabName = _tabs[_selectedTabIndex];
+    bool matchesTab(({DateTime at, int minutes, String kind, int skills}) item) {
+      return switch (tabName) {
+        'Training' => item.kind == 'training',
+        'S&C' => item.kind == 'sc',
+        'Skills' => item.kind == 'training' && item.skills > 0,
+        'Health' => item.kind == 'health',
+        _ => item.kind == 'training' || item.kind == 'sc' || item.kind == 'sport',
+      };
+    }
+
+    bool inRange(DateTime d, DateTime start, DateTime end) =>
+        !d.isBefore(start) && !d.isAfter(end);
+
+    final filtered = allItems.where(matchesTab).toList();
+    final curItems =
+        filtered.where((e) => inRange(e.at, winStart, winEnd)).toList();
+    final prevItems =
+        filtered.where((e) => inRange(e.at, prevStart, prevEnd)).toList();
+
+    final curMins = curItems.fold<int>(0, (sum, e) => sum + e.minutes);
+    final prevMins = prevItems.fold<int>(0, (sum, e) => sum + e.minutes);
+    final curCount = curItems.length;
+    final prevCount = prevItems.length;
+
+    // Goals calculation across synced dogs
+    final seenGoalIds = <String>{};
+    final tabGoals = <GoalInfo>[];
+    for (final dog in dogs) {
+      for (final g in GoalsStore.instance.goalsFor(dog.name)) {
+        if (g.archived || !seenGoalIds.add(g.id)) continue;
+        final matchesGoalTab = switch (tabName) {
+          'Training' || 'Skills' => g.category == 'Training',
+          'S&C' => g.category == 'S&C',
+          'Health' => g.category == 'Health',
+          _ => true,
+        };
+        if (matchesGoalTab) tabGoals.add(g);
+      }
+    }
+    final completedGoals = tabGoals
+        .where((g) => g.status == GoalStatus.completed)
+        .where((g) => g.completedAt == null || inRange(g.completedAt!, winStart, winEnd))
+        .length;
+    final activeGoals =
+        tabGoals.where((g) => g.status == GoalStatus.active).length;
+
+    // 7 chronological buckets across [winStart, winEnd]
+    const bucketCount = 7;
+    final totalSpanMs =
+        math.max(1, winEnd.difference(winStart).inMilliseconds);
+    final bucketMins = List<int>.filled(bucketCount, 0);
+    final bucketCounts = List<int>.filled(bucketCount, 0);
+    final bucketGoals = List<int>.filled(bucketCount, 0);
+
+    int bucketFor(DateTime d) {
+      final frac = d.difference(winStart).inMilliseconds / totalSpanMs;
+      return (frac * bucketCount).floor().clamp(0, bucketCount - 1);
+    }
+
+    for (final e in curItems) {
+      final idx = bucketFor(e.at);
+      bucketMins[idx] += e.minutes;
+      bucketCounts[idx] += 1;
+    }
+    for (final g in tabGoals) {
+      if (g.status != GoalStatus.completed) continue;
+      final d = g.completedAt ?? g.dueDate;
+      if (d == null || !inRange(d, winStart, winEnd)) continue;
+      bucketGoals[bucketFor(d)] += 1;
+    }
+
+    final useCountTrend = tabName == 'Health' || curMins == 0;
+    final trendRaw = useCountTrend ? bucketCounts : bucketMins;
+    final weeklyValues = _normalizeSeries(trendRaw);
+    final weeklyFormatted = List<String>.generate(bucketCount, (i) {
+      if (useCountTrend) {
+        final c = bucketCounts[i];
+        return '$c ${c == 1 ? (tabName == 'Health' ? 'log' : 'session') : (tabName == 'Health' ? 'logs' : 'sessions')}';
+      }
+      return _formatMinutes(bucketMins[i]);
+    });
+
+    final weeklyLabels = List<String>.generate(5, (i) {
+      final d = winStart.add(
+        Duration(milliseconds: ((totalSpanMs * i) / 4).round()),
+      );
+      return '${d.day} ${_monthsShort[d.month - 1]}';
+    });
+
+    // Session breakdown across General Training, S&C, Competition/Sport
+    final breakdownSource = tabName == 'Health'
+        ? allItems.where((e) => e.kind != 'health' && inRange(e.at, winStart, winEnd))
+        : curItems;
+    var genMins = 0;
+    var scMins = 0;
+    var compMins = 0;
+    for (final e in breakdownSource) {
+      if (e.kind == 'training') {
+        genMins += e.minutes;
+      } else if (e.kind == 'sc') {
+        scMins += e.minutes;
+      } else if (e.kind == 'sport') {
+        compMins += e.minutes;
+      }
+    }
+    final breakdownTotal = genMins + scMins + compMins;
+
+    // Heatmap 3 (Morning/Afternoon/Evening) x 7 (Mon..Sun)
+    final heatmap = List.generate(3, (_) => List<int>.filled(7, 0));
+    for (final e in curItems) {
+      final col = (e.at.weekday - 1).clamp(0, 6);
+      final h = e.at.hour;
+      final row = h < 12 ? 0 : (h < 18 ? 1 : 2);
+      heatmap[row][col] += 1;
+    }
+    const dayPlurals = [
+      'Mondays',
+      'Tuesdays',
+      'Wednesdays',
+      'Thursdays',
+      'Fridays',
+      'Saturdays',
+      'Sundays',
+    ];
+    var bestCol = 0;
+    var bestColSum = 0;
+    for (var c = 0; c < 7; c++) {
+      final sum = heatmap[0][c] + heatmap[1][c] + heatmap[2][c];
+      if (sum > bestColSum) {
+        bestColSum = sum;
+        bestCol = c;
+      }
+    }
+    var bestRow = 0;
+    var bestRowSum = 0;
+    for (var r = 0; r < 3; r++) {
+      final sum = heatmap[r].fold<int>(0, (a, b) => a + b);
+      if (sum > bestRowSum) {
+        bestRowSum = sum;
+        bestRow = r;
+      }
+    }
+    final clampedHeatmap = [
+      for (final row in heatmap) [for (final v in row) v.clamp(0, 4)],
+    ];
+    final peakLabel = bestColSum == 0
+        ? 'No activity yet'
+        : '${dayPlurals[bestCol]} peak';
+    final activeWindow = bestRowSum == 0
+        ? 'Most active time: —'
+        : switch (bestRow) {
+            0 => 'Most active time: 07:00 - 12:00',
+            1 => 'Most active time: 12:00 - 18:00',
+            _ => 'Most active time: 18:00 - 22:00',
+          };
+
+    // Streak calculation across all matching active days
+    final activeDaysSet = <DateTime>{
+      for (final e in filtered) DateTime(e.at.year, e.at.month, e.at.day),
     };
+    final sortedDays = activeDaysSet.toList()..sort();
+    var bestStreak = 0;
+    var bestStreakStart = 0;
+    var bestStreakEnd = 0;
+    var curStreak = 0;
+    var curStreakStart = 0;
+    for (var i = 0; i < sortedDays.length; i++) {
+      if (i == 0 || sortedDays[i].difference(sortedDays[i - 1]).inDays != 1) {
+        curStreak = 1;
+        curStreakStart = i;
+      } else {
+        curStreak += 1;
+      }
+      if (curStreak >= bestStreak) {
+        bestStreak = curStreak;
+        bestStreakStart = curStreakStart;
+        bestStreakEnd = i;
+      }
+    }
+    var streakSessions = 0;
+    if (bestStreak > 0) {
+      final sStart = sortedDays[bestStreakStart];
+      final sEnd = sortedDays[bestStreakEnd].add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      streakSessions = filtered.where((e) => inRange(e.at, sStart, sEnd)).length;
+    }
 
-    final baseSess = int.tryParse(base.sessions) ?? 18;
-    final scaledSess = math.max(1, (baseSess * mult).round());
-    final baseGoals = int.tryParse(base.goalsCompleted) ?? 8;
-    final scaledGoals = math.max(1, (baseGoals * mult).round());
-    final periodHours = (24.58 * mult).round();
-    final periodMins = ((24.58 * mult - periodHours).abs() * 60).round() % 60;
+    final freq = curCount / periodWeeks;
 
     return _AnalyticsDataset(
-      totalTime:
-          '${math.max(2, periodHours)}h ${periodMins.toString().padLeft(2, '0')}m',
-      totalTimeDelta: base.totalTimeDelta,
-      sessions: '$scaledSess',
-      sessionsDelta: base.sessionsDelta,
-      frequency: base.frequency,
-      goalsCompleted: '$scaledGoals',
-      goalsSubtitle: base.goalsSubtitle,
-      timeSpark: base.timeSpark,
-      sessionsSpark: base.sessionsSpark,
-      freqSpark: base.freqSpark,
-      goalsSpark: base.goalsSpark,
-      weeklyValues: base.weeklyValues,
-      weeklyLabels: base.weeklyLabels,
-      weeklyFormatted: base.weeklyFormatted,
-      generalTime: base.generalTime,
-      generalRatio: base.generalRatio,
-      scTime: base.scTime,
-      scRatio: base.scRatio,
-      compTime: base.compTime,
-      compRatio: base.compRatio,
-      peakLabel: base.peakLabel,
-      activeWindow: base.activeWindow,
-      heatmap: base.heatmap,
-      streakDays: base.streakDays,
-      streakSubtext: base.streakSubtext,
+      totalTime: tabName == 'Health'
+          ? '$curCount ${curCount == 1 ? 'log' : 'logs'}'
+          : _formatMinutes(curMins),
+      totalTimeDelta: tabName == 'Health'
+          ? _formatDelta(curCount, prevCount)
+          : _formatDelta(curMins, prevMins),
+      sessions: '$curCount',
+      sessionsDelta: _formatDelta(curCount, prevCount),
+      frequency: freq.toStringAsFixed(1),
+      goalsCompleted: '$completedGoals',
+      goalsSubtitle:
+          '$activeGoals active ${activeGoals == 1 ? 'goal' : 'goals'}',
+      timeSpark: _normalizeSeries(useCountTrend ? bucketCounts : bucketMins),
+      sessionsSpark: _normalizeSeries(bucketCounts),
+      freqSpark: _normalizeSeries(bucketCounts),
+      goalsSpark: _normalizeSeries(bucketGoals),
+      weeklyValues: weeklyValues,
+      weeklyLabels: weeklyLabels,
+      weeklyFormatted: weeklyFormatted,
+      generalTime: _formatMinutes(genMins),
+      generalRatio: breakdownTotal > 0 ? genMins / breakdownTotal : 0.0,
+      scTime: _formatMinutes(scMins),
+      scRatio: breakdownTotal > 0 ? scMins / breakdownTotal : 0.0,
+      compTime: _formatMinutes(compMins),
+      compRatio: breakdownTotal > 0 ? compMins / breakdownTotal : 0.0,
+      peakLabel: peakLabel,
+      activeWindow: activeWindow,
+      heatmap: clampedHeatmap,
+      streakDays: bestStreak,
+      streakSubtext: bestStreak == 0
+          ? 'Log sessions to build your streak'
+          : '$streakSessions ${streakSessions == 1 ? 'session' : 'sessions'} during this streak',
     );
   }
 
@@ -423,7 +544,7 @@ class _TrainerWorkspaceSettingsScreenState
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Select Timeframe',
                   style: TextStyle(
                     color: _textLight,
@@ -447,7 +568,7 @@ class _TrainerWorkspaceSettingsScreenState
                         _triggerReplay();
                       }
                     },
-                    title: Text(
+                    title: UText(
                       period,
                       style: TextStyle(
                         color: isSelected ? _mintBright : _textLight,
@@ -475,7 +596,6 @@ class _TrainerWorkspaceSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
-    final data = _activeData;
     final canPop = Navigator.of(context).canPop();
 
     return Scaffold(
@@ -483,29 +603,42 @@ class _TrainerWorkspaceSettingsScreenState
       bottomNavigationBar:
           const UlvenikBottomNav(activeTab: UlvenikNavTab.more),
       body: SafeArea(
-        child: AnimatedBuilder(
-          animation: _curvedAnim,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            DogsStore.instance,
+            TrainingSessionStore.sessionsNotifier,
+            SCStore.instance,
+            SportStore.instance,
+            HealthStore.instance,
+            GoalsStore.instance,
+          ]),
           builder: (context, _) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeader(canPop),
-                  const SizedBox(height: 20),
-                  _buildTabs(),
-                  const SizedBox(height: 20),
-                  _buildKpiGrid(data),
-                  const SizedBox(height: 16),
-                  _buildTrainingTimeCard(data),
-                  const SizedBox(height: 16),
-                  _buildSessionBreakdownCard(data),
-                  const SizedBox(height: 16),
-                  _buildHeatmapCard(data),
-                  const SizedBox(height: 16),
-                  _buildBestStreakCard(data),
-                ],
-              ),
+            final data = _activeData;
+            return AnimatedBuilder(
+              animation: _curvedAnim,
+              builder: (context, _) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(canPop),
+                      const SizedBox(height: 20),
+                      _buildTabs(),
+                      const SizedBox(height: 20),
+                      _buildKpiGrid(data),
+                      const SizedBox(height: 16),
+                      _buildTrainingTimeCard(data),
+                      const SizedBox(height: 16),
+                      _buildSessionBreakdownCard(data),
+                      const SizedBox(height: 16),
+                      _buildHeatmapCard(data),
+                      const SizedBox(height: 16),
+                      _buildBestStreakCard(data),
+                    ],
+                  ),
+                );
+              },
             );
           },
         ),
@@ -541,7 +674,7 @@ class _TrainerWorkspaceSettingsScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 'Analytics',
                 style: TextStyle(
                   color: _textLight,
@@ -552,8 +685,8 @@ class _TrainerWorkspaceSettingsScreenState
                 ),
               ),
               SizedBox(height: 3),
-              Text(
-                "Tracking Milo's operational performance",
+              UText(
+                _trackingSubtitle(),
                 style: TextStyle(
                   color: _textSecondary,
                   fontSize: 12,
@@ -577,7 +710,7 @@ class _TrainerWorkspaceSettingsScreenState
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   _selectedPeriod,
                   style: TextStyle(
                     color: _textLight,
@@ -639,7 +772,7 @@ class _TrainerWorkspaceSettingsScreenState
                       color: isSelected ? _emeraldBorder : Colors.transparent,
                     ),
                   ),
-                  child: Text(
+                  child: UText(
                     _tabs[i],
                     style: TextStyle(
                       color: isSelected ? _mintBright : _textSecondary,
@@ -752,7 +885,7 @@ class _TrainerWorkspaceSettingsScreenState
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -765,7 +898,7 @@ class _TrainerWorkspaceSettingsScreenState
                   ),
                 ),
                 if (badge != null)
-                  Text(
+                  UText(
                     badge,
                     style: TextStyle(
                       color: _mintBright,
@@ -777,7 +910,7 @@ class _TrainerWorkspaceSettingsScreenState
               ],
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _textLight,
@@ -788,7 +921,7 @@ class _TrainerWorkspaceSettingsScreenState
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               subtitle,
               style: TextStyle(
                 color: _textMuted,
@@ -830,7 +963,7 @@ class _TrainerWorkspaceSettingsScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'Training Time',
                 style: TextStyle(
                   color: _textLight,
@@ -839,7 +972,7 @@ class _TrainerWorkspaceSettingsScreenState
                   fontFamily: 'Inter',
                 ),
               ),
-              Text(
+              UText(
                 selectedIdx != null
                     ? 'Point ${selectedIdx + 1}: ${data.weeklyFormatted[selectedIdx]}'
                     : 'Weekly trend',
@@ -891,7 +1024,7 @@ class _TrainerWorkspaceSettingsScreenState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: data.weeklyLabels
                 .map(
-                  (label) => Text(
+                  (label) => UText(
                     label,
                     style: TextStyle(
                       color: _textMuted,
@@ -937,7 +1070,7 @@ class _TrainerWorkspaceSettingsScreenState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'Session Breakdown',
                   style: TextStyle(
                     color: _textLight,
@@ -950,7 +1083,7 @@ class _TrainerWorkspaceSettingsScreenState
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 'Time spent',
                 style: TextStyle(
                   color: _textSecondary,
@@ -994,7 +1127,7 @@ class _TrainerWorkspaceSettingsScreenState
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          UText(
                             activeSeg != null ? activeSeg.$2 : data.totalTime,
                             style: TextStyle(
                               color: _textLight,
@@ -1004,7 +1137,7 @@ class _TrainerWorkspaceSettingsScreenState
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UText(
                             activeSeg != null
                                 ? activeSeg.$1.split(' ').first
                                 : 'Total',
@@ -1052,7 +1185,7 @@ class _TrainerWorkspaceSettingsScreenState
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: Text(
+                                  child: UText(
                                     seg.$1,
                                     style: TextStyle(
                                       color: _textLight,
@@ -1064,7 +1197,7 @@ class _TrainerWorkspaceSettingsScreenState
                                     ),
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   seg.$2,
                                   style: TextStyle(
                                     color: _textLight,
@@ -1153,7 +1286,7 @@ class _TrainerWorkspaceSettingsScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Training Heatmap',
                       style: TextStyle(
                         color: _textLight,
@@ -1163,7 +1296,7 @@ class _TrainerWorkspaceSettingsScreenState
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       cellDetail ?? data.activeWindow,
                       style: TextStyle(
                         color:
@@ -1176,7 +1309,7 @@ class _TrainerWorkspaceSettingsScreenState
                   ],
                 ),
               ),
-              Text(
+              UText(
                 data.peakLabel,
                 style: TextStyle(
                   color: _mintBright,
@@ -1192,7 +1325,7 @@ class _TrainerWorkspaceSettingsScreenState
             children: List.generate(7, (c) {
               return Expanded(
                 child: Center(
-                  child: Text(
+                  child: UText(
                     days[c],
                     style: TextStyle(
                       color: _textMuted,
@@ -1252,7 +1385,7 @@ class _TrainerWorkspaceSettingsScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'Less active',
                 style: TextStyle(
                   color: _textMuted,
@@ -1273,7 +1406,7 @@ class _TrainerWorkspaceSettingsScreenState
                   );
                 }),
               ),
-              Text(
+              UText(
                 'Highly active',
                 style: TextStyle(
                   color: _textMuted,
@@ -1300,7 +1433,7 @@ class _TrainerWorkspaceSettingsScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'BEST STREAK',
             style: TextStyle(
               color: _textSecondary,
@@ -1311,7 +1444,7 @@ class _TrainerWorkspaceSettingsScreenState
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             '${data.streakDays} days',
             style: TextStyle(
               color: _textLight,
@@ -1321,7 +1454,7 @@ class _TrainerWorkspaceSettingsScreenState
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             data.streakSubtext,
             style: TextStyle(
               color: _mintBright,

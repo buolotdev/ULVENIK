@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 enum _EmailChangeStep { form, pendingVerification, verified }
 
@@ -281,7 +282,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: UText(
               'Change Email Address',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -313,7 +314,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
           color: _sageMint,
         ),
         const SizedBox(height: 20),
-        Text(
+        UText(
           isVerified
               ? 'Email Address Verified'
               : (isPending
@@ -331,7 +332,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
+          child: UText(
             isVerified
                 ? 'Your Ulvenik account, security alerts, and cloud backup receipts now use $_currentEmail.'
                 : (isPending
@@ -364,7 +365,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'CURRENT EMAIL',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -378,7 +379,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   _currentEmail,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -397,7 +398,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
           const SizedBox(height: 18),
           Container(height: 1, color: _cardBorder),
           const SizedBox(height: 18),
-          Text(
+          UText(
             'NEW EMAIL ADDRESS',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -420,7 +421,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
             decoration: InputDecoration(
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(vertical: 10),
-              hintText: 'Enter your new email address',
+              hintText: AppStrings.tr('Enter your new email address'),
               hintStyle: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 15.5,
@@ -463,7 +464,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
           ),
           if (validationMsg != null) ...[
             const SizedBox(height: 8),
-            Text(
+            UText(
               validationMsg,
               style: const TextStyle(
                 fontFamily: 'Inter',
@@ -495,7 +496,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: _cardBorder),
                     ),
-                    child: Text(
+                    child: UText(
                       s,
                       style: const TextStyle(
                         fontFamily: 'Inter',
@@ -520,7 +521,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     'Verify with Current Password',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -557,7 +558,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                         color: _requirePasswordCheck ? _cardBorder : _forest,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       _requirePasswordCheck ? 'Use Face ID' : 'Face ID Active',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -583,7 +584,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                 decoration: InputDecoration(
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  hintText: 'Enter current password (min. 6 chars)',
+                  hintText: AppStrings.tr('Enter current password (min. 6 chars)'),
                   hintStyle: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 14,
@@ -647,7 +648,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                     color: _alpineBlue.withValues(alpha: 0.4),
                   ),
                 ),
-                child: Text(
+                child: UText(
                   'PENDING VERIFICATION',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -663,7 +664,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                 onTap: () {
                   setState(() => _step = _EmailChangeStep.form);
                 },
-                child: const Text(
+                child: const UText(
                   'Edit Email',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -676,7 +677,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          Text(
+          UText(
             _pendingNewEmail,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -691,7 +692,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 '6-DIGIT VERIFICATION CODE',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -705,7 +706,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                 onTap: () {
                   _codeController.text = _demoVerificationCode;
                 },
-                child: const Text(
+                child: const UText(
                   'Paste Demo Code (482910)',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -733,7 +734,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
               color: _offWhite,
             ),
             decoration: InputDecoration(
-              hintText: '000000',
+              hintText: AppStrings.tr('000000'),
               hintStyle: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 20,
@@ -779,7 +780,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                         );
                       },
                 icon: const Icon(Icons.refresh_rounded, size: 16),
-                label: Text(
+                label: UText(
                   _resendSeconds > 0
                       ? 'Resend in ${_resendSeconds}s'
                       : 'Resend Email',
@@ -797,7 +798,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                 ),
                 onPressed: _completeEmailVerification,
                 icon: const Icon(Icons.open_in_new_rounded, size: 15),
-                label: const Text(
+                label: const UText(
                   'Simulate Link Click',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -843,7 +844,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    const UText(
                       'PRIMARY EMAIL ACTIVE',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -854,7 +855,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       _currentEmail,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -883,7 +884,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
               onPressed: () {
                 setState(() => _step = _EmailChangeStep.form);
               },
-              child: const Text(
+              child: const UText(
                 'Change Email Address Again',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -920,7 +921,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: UText(
               message,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -978,7 +979,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                     valueColor: AlwaysStoppedAnimation<Color>(_offWhite),
                   ),
                 )
-              : Text(
+              : UText(
                   label,
                   style: TextStyle(
                     fontFamily: 'Inter',

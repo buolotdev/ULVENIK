@@ -1,4 +1,5 @@
 import '../data/app_settings.dart';
+import '../l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
@@ -19,27 +20,12 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   int _currentIndex = 0;
 
-  // Training tab has its own navigator so pushed screens (e.g. Training
-  // Session) keep the bottom nav visible with Training active.
-  final GlobalKey<NavigatorState> _trainingNavKey = GlobalKey<NavigatorState>();
-  final GlobalKey<NavigatorState> _dogsNavKey = GlobalKey<NavigatorState>();
-
-  late final List<Widget> _screens = [
-    const HomepageScreen(key: ValueKey('home')),
-    Navigator(
-      key: _dogsNavKey,
-      onGenerateRoute: (_) => MaterialPageRoute(
-        builder: (_) => const MyDogsScreen(key: ValueKey('dogs')),
-      ),
-    ),
-    Navigator(
-      key: _trainingNavKey,
-      onGenerateRoute: (_) => MaterialPageRoute(
-        builder: (_) => const TrainingScreen(key: ValueKey('training')),
-      ),
-    ),
-    const TimelineScreen(key: ValueKey('timeline')),
-    const MoreHubScreen(key: ValueKey('more')),
+  final List<Widget> _screens = const [
+    HomepageScreen(key: ValueKey('home')),
+    MyDogsScreen(key: ValueKey('dogs')),
+    TrainingScreen(key: ValueKey('training')),
+    TimelineScreen(key: ValueKey('timeline')),
+    MoreHubScreen(key: ValueKey('more')),
   ];
 
   @override
@@ -53,28 +39,28 @@ class _MainLayoutState extends State<MainLayout> {
       systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
     );
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: overlayStyle,
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundObsidian,
-        body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          transitionBuilder: (child, animation) {
-            final slideAnim = Tween<Offset>(
-              begin: const Offset(0.0, 0.05),
-              end: Offset.zero,
-            ).animate(animation);
-            final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
-            return FadeTransition(
-              opacity: fadeAnim,
-              child: SlideTransition(position: slideAnim, child: child),
-            );
-          },
-          child: _screens[_currentIndex],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        // If on another bottom tab, return to Home tab instead of closing app
+        if (_currentIndex != 0) {
+          setState(() => _currentIndex = 0);
+          return;
+        }
+        // Only exit the app when already at the Home tab
+        SystemNavigator.pop();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlayStyle,
+        child: Scaffold(
+          backgroundColor: AppColors.backgroundObsidian,
+          body: IndexedStack(
+            index: _currentIndex,
+            children: _screens,
+          ),
+          bottomNavigationBar: _buildAnimatedBottomNav(),
         ),
-        bottomNavigationBar: _buildAnimatedBottomNav(),
       ),
     );
   }
@@ -93,11 +79,11 @@ class _MainLayoutState extends State<MainLayout> {
       ),
       child: Row(
         children: [
-          _buildNavItem(0, UlvenikIcons.home, 'Home'),
-          _buildNavItem(1, UlvenikIcons.dogs, 'Dogs'),
-          _buildNavItem(2, UlvenikIcons.training, 'Training'),
-          _buildNavItem(3, UlvenikIcons.timeline, 'Timeline'),
-          _buildNavItem(4, UlvenikIcons.more, 'More'),
+          _buildNavItem(0, UlvenikIcons.home, context.tr('Home')),
+          _buildNavItem(1, UlvenikIcons.dogs, context.tr('Dogs')),
+          _buildNavItem(2, UlvenikIcons.training, context.tr('Training')),
+          _buildNavItem(3, UlvenikIcons.timeline, context.tr('Timeline')),
+          _buildNavItem(4, UlvenikIcons.more, context.tr('More')),
         ],
       ),
     );
@@ -112,11 +98,6 @@ class _MainLayoutState extends State<MainLayout> {
         onTap: () {
           if (_currentIndex != index) {
             setState(() => _currentIndex = index);
-          } else if (index == 2) {
-            // Re-tapping the active Training tab returns to its root
-            _trainingNavKey.currentState?.popUntil((r) => r.isFirst);
-          } else if (index == 1) {
-            _dogsNavKey.currentState?.popUntil((r) => r.isFirst);
           }
         },
         // Full-height container so the green bg fills the entire button
@@ -125,7 +106,8 @@ class _MainLayoutState extends State<MainLayout> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOutCubic,
-            margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
               color: isActive
                   ? AppColors.primaryForestGreen.withValues(alpha: 0.14)
@@ -148,17 +130,26 @@ class _MainLayoutState extends State<MainLayout> {
                   ),
                 ),
                 const SizedBox(height: 3),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 250),
-                  style: TextStyle(
-                    color: isActive
-                        ? AppColors.primaryForestGreen
-                        : AppColors.secondaryTextStoneGrey,
-                    fontSize: 10,
-                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                    letterSpacing: 0.4,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 250),
+                      style: TextStyle(
+                        color: isActive
+                            ? AppColors.primaryForestGreen
+                            : AppColors.secondaryTextStoneGrey,
+                        fontSize: 10,
+                        fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                        letterSpacing: 0.25,
+                      ),
+                      child: UText(
+                        label.toUpperCase(),
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ),
                   ),
-                  child: Text(label.toUpperCase()),
                 ),
               ],
             ),

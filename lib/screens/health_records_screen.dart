@@ -7,6 +7,7 @@ import 'health_record_details_screen.dart';
 import 'health_reminders_screen.dart';
 import 'health_archive_screen.dart';
 
+import '../l10n/app_strings.dart';
 class HealthRecordsScreen extends StatefulWidget {
   const HealthRecordsScreen({super.key});
 
@@ -39,7 +40,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
           icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondarySage, size: 28),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
+        title: UText(
           'Health Records',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -55,7 +56,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddHealthRecordScreen())),
           ),
           IconButton(
-            tooltip: 'Health Archive',
+            tooltip: AppStrings.tr('Health Archive'),
             icon: Icon(Icons.inventory_2_outlined, color: AppColors.secondarySage),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HealthArchiveScreen())),
           ),
@@ -137,7 +138,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
               UlvenikIcon.fromMaterial(icon, size: 14, color: AppColors.secondaryTextStoneGrey),
               const SizedBox(width: 6),
             ],
-            Text(
+            UText(
               text,
               style: TextStyle(
                 color: isActive ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
@@ -192,7 +193,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _selectedDog,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -201,7 +202,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     _selectedDog == 'Koda' ? 'Siberian Husky · 3y 2m' : 'Belgian Malinois · 3 Years',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -264,7 +265,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
+              UText(
                 label.toUpperCase(),
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -276,7 +277,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
-              Text(
+              UText(
                 value,
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -299,7 +300,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
       onChanged: (val) => setState(() {}),
       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
       decoration: InputDecoration(
-        hintText: 'Search records...',
+        hintText: AppStrings.tr('Search records...'),
         hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
         prefixIcon: UlvenikIcon(UlvenikIcons.search, color: AppColors.secondaryTextStoneGrey),
         suffixIcon: _searchController.text.isNotEmpty 
@@ -353,7 +354,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          UText(
             label,
             style: const TextStyle(
               color: Color(0xFF2F5D50),
@@ -464,7 +465,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Text(
+                            child: UText(
                               category,
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -484,7 +485,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                               border: statusBorderColor != null ? Border.all(color: statusBorderColor) : null,
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: Text(
+                            child: UText(
                               status.toUpperCase(),
                               style: TextStyle(
                                 color: statusColor,
@@ -496,7 +497,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         title,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -506,7 +507,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                       ),
                       if (subtitle != null) ...[
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           subtitle,
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -520,7 +521,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                           children: [
                             Icon(Icons.attachment, size: 14, color: AppColors.secondaryTextStoneGrey),
                             const SizedBox(width: 4),
-                            Text(
+                            UText(
                               '$attachments attachments',
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -596,7 +597,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
+        UText(
           name,
           style: TextStyle(
             color: isSelected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
@@ -641,7 +642,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
       children: [
         UlvenikIcon.fromMaterial(icon, color: const Color(0xFF95d3bb), size: 24),
         const SizedBox(height: 8),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -671,7 +672,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        Text(
+        UText(
           'No Health Records Yet',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -682,7 +683,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
+          child: UText(
             "Start building $_selectedDog’s complete health history. Track weight, body condition, vaccinations, medications and vet visits all in one place.",
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -711,7 +712,7 @@ class _HealthRecordsScreenState extends State<HealthRecordsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.add, size: 20),
                     SizedBox(width: 8),
-                    Text('Add Health Record', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    UText('Add Health Record', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ],
                 ),
                 UlvenikIcon(UlvenikIcons.details, size: 20),

@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/sync_engine.dart';
+import '../services/sync_helpers.dart';
+import 'dogs_store.dart';
 
 /// Trainer Pack client data. Everything here is entered by the trainer; there
-/// are no sample clients. Saved on the device. Trainer notes are private and
-/// are never part of anything shown to or shared with a client.
+/// are no sample clients. Saved on the device and synchronised offline-first.
+/// Trainer notes are private and are never shared with a client.
 class TrainerClient {
   final String id;
   String name;
@@ -15,6 +18,7 @@ class TrainerClient {
   bool active; // false = Inactive
   bool archived;
   bool pinned;
+  int recordVersion;
   TrainerClient({
     required this.id,
     required this.name,
@@ -25,6 +29,7 @@ class TrainerClient {
     this.active = true,
     this.archived = false,
     this.pinned = false,
+    this.recordVersion = 1,
   })  : dogs = dogs ?? [],
         clientSince = clientSince ?? DateTime.now();
 
@@ -38,6 +43,7 @@ class TrainerClient {
         'active': active,
         'archived': archived,
         'pinned': pinned,
+        'recordVersion': recordVersion,
       };
   factory TrainerClient.fromJson(Map<String, dynamic> j) => TrainerClient(
         id: j['id'] as String,
@@ -49,6 +55,7 @@ class TrainerClient {
         active: (j['active'] as bool?) ?? true,
         archived: (j['archived'] as bool?) ?? false,
         pinned: (j['pinned'] as bool?) ?? false,
+        recordVersion: (j['recordVersion'] as num?)?.toInt() ?? 1,
       );
 }
 
@@ -64,6 +71,7 @@ class Homework {
   String progress; // Not started | In progress | Completed
   bool assigned; // false = draft
   final DateTime createdAt;
+  int recordVersion;
   Homework({
     required this.id,
     required this.clientId,
@@ -74,6 +82,7 @@ class Homework {
     this.progress = 'Not started',
     this.assigned = true,
     DateTime? createdAt,
+    this.recordVersion = 1,
   }) : createdAt = createdAt ?? DateTime.now();
 
   bool get outstanding => assigned && progress != 'Completed';
@@ -101,6 +110,7 @@ class Homework {
         'progress': progress,
         'assigned': assigned,
         'created': createdAt.toIso8601String(),
+        'recordVersion': recordVersion,
       };
   factory Homework.fromJson(Map<String, dynamic> j) => Homework(
         id: j['id'] as String,
@@ -112,6 +122,7 @@ class Homework {
         progress: (j['progress'] as String?) ?? 'Not started',
         assigned: (j['assigned'] as bool?) ?? true,
         createdAt: DateTime.tryParse((j['created'] as String?) ?? ''),
+        recordVersion: (j['recordVersion'] as num?)?.toInt() ?? 1,
       );
 }
 
@@ -120,14 +131,29 @@ class TrainerNote {
   final String clientId;
   String text;
   final DateTime at;
-  TrainerNote({required this.id, required this.clientId, required this.text, DateTime? at}) : at = at ?? DateTime.now();
+  int recordVersion;
+  TrainerNote({
+    required this.id,
+    required this.clientId,
+    required this.text,
+    DateTime? at,
+    this.recordVersion = 1,
+  }) : at = at ?? DateTime.now();
 
-  Map<String, dynamic> toJson() => {'id': id, 'clientId': clientId, 'text': text, 'at': at.toIso8601String()};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'clientId': clientId,
+        'text': text,
+        'at': at.toIso8601String(),
+        'recordVersion': recordVersion,
+      };
   factory TrainerNote.fromJson(Map<String, dynamic> j) => TrainerNote(
-      id: j['id'] as String,
-      clientId: j['clientId'] as String,
-      text: j['text'] as String,
-      at: DateTime.tryParse((j['at'] as String?) ?? ''));
+        id: j['id'] as String,
+        clientId: j['clientId'] as String,
+        text: j['text'] as String,
+        at: DateTime.tryParse((j['at'] as String?) ?? ''),
+        recordVersion: (j['recordVersion'] as num?)?.toInt() ?? 1,
+      );
 }
 
 /// What a trainer may do with one client's records. Only actions the trainer
@@ -163,7 +189,9 @@ class AccessChange {
 /// The trainer's one saved business identity. Nothing is pre-filled and no
 /// verified/accredited status is ever inferred from what is entered.
 class TrainerProfile {
-  TrainerProfile();
+  TrainerProfile({String? id, this.recordVersion = 1}) : id = id ?? newSyncUuid();
+  String id;
+  int recordVersion;
   String businessName = '';
   String trainerName = ''; // empty = use the saved personal name
   String bio = '';
@@ -177,6 +205,8 @@ class TrainerProfile {
   List<Map<String, String>> services = []; // name, description, duration, amount, currency, basis, enquiry
 
   Map<String, dynamic> toJson() => {
+        'id': id,
+        'recordVersion': recordVersion,
         'businessName': businessName,
         'trainerName': trainerName,
         'bio': bio,
@@ -194,7 +224,10 @@ class TrainerProfile {
         for (final m in (v as List? ?? [])) {for (final e in (m as Map).entries) e.key as String: '${e.value}'},
       ];
 
-  factory TrainerProfile.fromJson(Map<String, dynamic> j) => TrainerProfile()
+  factory TrainerProfile.fromJson(Map<String, dynamic> j) => TrainerProfile(
+        id: isValidUuid(j['id'] as String?) ? j['id'] as String : null,
+        recordVersion: (j['recordVersion'] as num?)?.toInt() ?? 1,
+      )
     ..businessName = (j['businessName'] as String?) ?? ''
     ..trainerName = (j['trainerName'] as String?) ?? ''
     ..bio = (j['bio'] as String?) ?? ''
@@ -218,9 +251,8 @@ class TrainerStore extends ChangeNotifier {
   final Map<String, AccessGrant> _access = {};
   TrainerProfile profile = TrainerProfile();
   SharedPreferences? _p;
-  int _seq = 0;
 
-  String newId() => 'tr${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
+  String newId() => newSyncUuid();
 
   Future<void> load() async {
     try {
@@ -250,6 +282,25 @@ class TrainerStore extends ChangeNotifier {
 
   Future<bool> saveProfile() {
     notifyListeners();
+    if (isValidUuid(profile.id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'trainer_profile',
+        recordId: profile.id,
+        actionType: profile.recordVersion <= 1 ? 'CREATE' : 'UPDATE',
+        baseVersion: profile.recordVersion <= 1 ? 0 : profile.recordVersion,
+        payload: {
+          'businessName': profile.businessName,
+          'trainerName': profile.trainerName,
+          'bio': profile.bio,
+          'contactEmail': profile.email,
+          'instagram': profile.instagram,
+          'website': profile.website,
+          'expertise': profile.expertise,
+          'qualifications': profile.qualifications,
+          'services': profile.services,
+        },
+      );
+    }
     return _persist();
   }
 
@@ -281,8 +332,26 @@ class TrainerStore extends ChangeNotifier {
   TrainerClient? client(String id) => _clients.where((c) => c.id == id).firstOrNull;
 
   Future<bool> saveClient(TrainerClient c) {
-    if (!_clients.any((x) => x.id == c.id)) _clients.add(c);
+    final existed = _clients.any((x) => x.id == c.id);
+    if (!existed) _clients.add(c);
     notifyListeners();
+    if (isValidUuid(c.id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'trainer_client',
+        recordId: c.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? c.recordVersion : 0,
+        payload: {
+          'name': c.name,
+          'email': c.email,
+          'phone': c.phone,
+          'clientSince': c.clientSince.toUtc().toIso8601String(),
+          'isActive': c.active,
+          'isPinned': c.pinned,
+          'isArchived': c.archived,
+        },
+      );
+    }
     return _persist();
   }
 
@@ -308,14 +377,41 @@ class TrainerStore extends ChangeNotifier {
   int outstandingCount(String clientId) => _homework.where((h) => h.clientId == clientId && h.outstanding).length;
 
   Future<bool> saveHomework(Homework h) {
-    if (!_homework.any((x) => x.id == h.id)) _homework.add(h);
+    final existed = _homework.any((x) => x.id == h.id);
+    if (!existed) _homework.add(h);
     notifyListeners();
+    if (isValidUuid(h.id) && isValidUuid(h.clientId)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'homework',
+        recordId: h.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? h.recordVersion : 0,
+        payload: {
+          'trainerClientId': h.clientId,
+          'dogId': DogsStore.instance.dogIdForName(h.dog),
+          'title': h.title,
+          'instructions': h.instructions,
+          'dueDate': h.due?.toUtc().toIso8601String(),
+          'progress': h.progress,
+          'isAssigned': h.assigned,
+        },
+      );
+    }
     return _persist();
   }
 
   Future<bool> deleteHomework(String id) {
+    final existing = _homework.where((h) => h.id == id).firstOrNull;
     _homework.removeWhere((h) => h.id == id);
     notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'homework',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
     return _persist();
   }
 
@@ -326,13 +422,160 @@ class TrainerStore extends ChangeNotifier {
   Future<bool> addNote(TrainerNote n) {
     _notes.add(n);
     notifyListeners();
+    if (isValidUuid(n.id) && isValidUuid(n.clientId)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'trainer_note',
+        recordId: n.id,
+        actionType: 'CREATE',
+        baseVersion: 0,
+        payload: {
+          'trainerClientId': n.clientId,
+          'body': n.text,
+          'recordedAt': n.at.toUtc().toIso8601String(),
+        },
+      );
+    }
     return _persist();
   }
 
   Future<bool> deleteNote(String id) {
+    final existing = _notes.where((n) => n.id == id).firstOrNull;
     _notes.removeWhere((n) => n.id == id);
     notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'trainer_note',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
     return _persist();
+  }
+
+  // ── Cloud Delta Appliers ────────────────────────────────────────────────
+  void applyClientDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      _clients.removeWhere((c) => c.id == recordId);
+      notifyListeners();
+      _persist();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final idx = _clients.indexWhere((c) => c.id == recordId);
+    if (idx >= 0) {
+      final c = _clients[idx];
+      c.name = (rec['name'] as String?) ?? c.name;
+      c.email = (rec['email'] as String?) ?? c.email;
+      c.phone = (rec['phone'] as String?) ?? c.phone;
+      c.active = (rec['isActive'] as bool?) ?? c.active;
+      c.pinned = (rec['isPinned'] as bool?) ?? c.pinned;
+      c.archived = (rec['isArchived'] as bool?) ?? c.archived;
+      c.recordVersion = version;
+    } else {
+      _clients.add(
+        TrainerClient(
+          id: recordId,
+          name: (rec['name'] as String?) ?? 'Client',
+          email: (rec['email'] as String?) ?? '',
+          phone: (rec['phone'] as String?) ?? '',
+          clientSince: parseSyncDate(rec['clientSince']),
+          active: (rec['isActive'] as bool?) ?? true,
+          pinned: (rec['isPinned'] as bool?) ?? false,
+          archived: (rec['isArchived'] as bool?) ?? false,
+          recordVersion: version,
+        ),
+      );
+    }
+    notifyListeners();
+    _persist();
+  }
+
+  void applyHomeworkDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      _homework.removeWhere((h) => h.id == recordId);
+      notifyListeners();
+      _persist();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final item = Homework(
+      id: recordId,
+      clientId: (rec['trainerClientId'] as String?) ?? '',
+      dog: DogsStore.instance.dogNameForId(rec['dogId'] as String?, fallback: ''),
+      title: (rec['title'] as String?) ?? 'Homework',
+      instructions: (rec['instructions'] as String?) ?? '',
+      due: parseSyncDate(rec['dueDate']),
+      progress: (rec['progress'] as String?) ?? 'Not started',
+      assigned: (rec['isAssigned'] as bool?) ?? true,
+      recordVersion: version,
+    );
+    final idx = _homework.indexWhere((h) => h.id == recordId);
+    if (idx >= 0) {
+      _homework[idx] = item;
+    } else {
+      _homework.add(item);
+    }
+    notifyListeners();
+    _persist();
+  }
+
+  void applyNoteDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      _notes.removeWhere((n) => n.id == recordId);
+      notifyListeners();
+      _persist();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final item = TrainerNote(
+      id: recordId,
+      clientId: (rec['trainerClientId'] as String?) ?? '',
+      text: (rec['body'] as String?) ?? '',
+      at: parseSyncDate(rec['recordedAt']),
+      recordVersion: version,
+    );
+    final idx = _notes.indexWhere((n) => n.id == recordId);
+    if (idx >= 0) {
+      _notes[idx] = item;
+    } else {
+      _notes.add(item);
+    }
+    notifyListeners();
+    _persist();
+  }
+
+  void applyProfileDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (recordId == null || rec == null || change['is_deleted'] == true) return;
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    profile
+      ..id = recordId
+      ..recordVersion = version
+      ..businessName = (rec['businessName'] as String?) ?? profile.businessName
+      ..trainerName = (rec['trainerName'] as String?) ?? profile.trainerName
+      ..bio = (rec['bio'] as String?) ?? profile.bio
+      ..email = (rec['contactEmail'] as String?) ?? profile.email
+      ..instagram = (rec['instagram'] as String?) ?? profile.instagram
+      ..website = (rec['website'] as String?) ?? profile.website
+      ..expertise = [for (final e in (rec['expertise'] is List ? rec['expertise'] as List : const [])) '$e']
+      ..qualifications = TrainerProfile._maps(rec['qualifications'])
+      ..services = TrainerProfile._maps(rec['services']);
+    notifyListeners();
+    _persist();
   }
 }
 

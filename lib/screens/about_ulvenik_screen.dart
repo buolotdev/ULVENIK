@@ -10,6 +10,7 @@ import 'open_source_licences_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_conditions_screen.dart';
 import 'whats_new_screen.dart';
+import '../l10n/app_strings.dart';
 
 class AboutUlvenikScreen extends StatefulWidget {
   const AboutUlvenikScreen({super.key});
@@ -129,7 +130,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'support@ulvenik.com',
                     style: TextStyle(
                       color: _offWhite,
@@ -156,7 +157,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                             ),
                           ),
                           icon: const Icon(Icons.copy_rounded, size: 16),
-                          label: const Text('Copy Email'),
+                          label: const UText('Copy Email'),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -182,7 +183,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                           icon: const Icon(Icons.chat_bubble_outline_rounded,
                             size: 16,
                           ),
-                          label: const Text('Contact Form'),
+                          label: const UText('Contact Form'),
                         ),
                       ),
                     ],
@@ -222,7 +223,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                     ),
                     splashRadius: 20,
                   ),
-                  Text(
+                  UText(
                     'About Ulvenik',
                     style: TextStyle(
                       color: _offWhite,
@@ -253,7 +254,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
               children: [
                 const UlvenikLogo.full(width: 160),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Ulvenik',
                   style: TextStyle(
                     color: _offWhite,
@@ -269,7 +270,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                     'Version',
                     'Ulvenik Version 1.0.0 (Released 1 September 2026)',
                   ),
-                  child: Text(
+                  child: UText(
                     'Version 1.0.0',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -279,7 +280,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
+                UText(
                   'The Journey Builds the Wolf.',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -294,7 +295,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Ulvenik is a premium dog training journal designed to help owners, trainers and working dog handlers record every step of their dog\'s journey.',
                       style: TextStyle(
                         color: _offWhite,
@@ -304,7 +305,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                       ),
                     ),
                     SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Whether you\'re raising a family companion, preparing for competition or working towards professional goals, Ulvenik keeps every training session, health record, milestone and achievement organised in one place.',
                       style: TextStyle(
                         color: _offWhite,
@@ -314,7 +315,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                       ),
                     ),
                     SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Built around consistency and long-term progress, Ulvenik allows you to focus on what matters most — your dog\'s development.',
                       style: TextStyle(
                         color: _offWhite,
@@ -343,7 +344,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Ulvenik is a complete dog management platform that brings together training, strength and conditioning, health, goals, statistics and lifetime records into one organised system.',
                   style: TextStyle(
                     color: _offWhite,
@@ -353,7 +354,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   ),
                 ),
                 SizedBox(height: 16),
-                Text(
+                UText(
                   'Rather than teaching you how to train your dog, Ulvenik is designed to document your journey, helping you measure progress, identify patterns and build consistency over time.',
                   style: TextStyle(
                     color: _offWhite,
@@ -363,7 +364,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   ),
                 ),
                 SizedBox(height: 16),
-                Text(
+                UText(
                   'Every session, achievement and milestone becomes part of your dog\'s permanent history.',
                   style: TextStyle(
                     color: _offWhite,
@@ -390,7 +391,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Ulvenik is designed for anyone passionate about developing their dog, including:',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -429,7 +430,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
+                                child: UText(
                                   role['title']!,
                                   style: TextStyle(
                                     color: _offWhite,
@@ -445,7 +446,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                             const SizedBox(height: 6),
                             Padding(
                               padding: const EdgeInsets.only(left: 18),
-                              child: Text(
+                              child: UText(
                                 role['detail']!,
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -462,7 +463,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   );
                 }),
                 const SizedBox(height: 20),
-                Text(
+                UText(
                   'Whether you\'re recording your very first training session or preparing for national competitions, Ulvenik grows with you.',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -489,7 +490,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Progress isn\'t measured in a single training session. It\'s built through hundreds of small moments.\n'
                   'Every repetition. Every success. Every setback. Every lesson learned.\n'
                   'Ulvenik exists to capture those moments, helping you stay organised, motivated and focused on the bigger picture.',
@@ -518,7 +519,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Our vision is to become the world\'s leading dog training journal and management platform.',
                   style: TextStyle(
                     color: _offWhite,
@@ -528,7 +529,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   ),
                 ),
                 SizedBox(height: 16),
-                Text(
+                UText(
                   'By combining thoughtful design with powerful record keeping, Ulvenik aims to give every dog owner and trainer a place where their entire journey can be documented from the day their dog arrives until every achievement that follows.',
                   style: TextStyle(
                     color: _offWhite,
@@ -538,7 +539,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   ),
                 ),
                 SizedBox(height: 16),
-                Text(
+                UText(
                   'No matter your sport, experience or goals — your journey deserves to be remembered.',
                   style: TextStyle(
                     color: _offWhite,
@@ -573,7 +574,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Version',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -581,7 +582,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                             fontFamily: 'Inter',
                           ),
                         ),
-                        Text(
+                        UText(
                           '1.0.0',
                           style: TextStyle(
                             color: _offWhite,
@@ -605,7 +606,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Released',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -613,7 +614,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                             fontFamily: 'Inter',
                           ),
                         ),
-                        Text(
+                        UText(
                           '1 September 2026',
                           style: TextStyle(
                             color: _offWhite,
@@ -729,7 +730,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   size: 22,
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   'DESIGNED & DEVELOPED',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -740,7 +741,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   'Designed with a passion for dogs, training and lifelong progress. Every feature within Ulvenik has been created with one goal in mind — to provide the most complete, organised and enjoyable way to document a dog\'s life and development.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -751,7 +752,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text(
+                UText(
                   '© Ulvenik. All rights reserved.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -772,7 +773,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
   }
 
   Widget _buildSectionHeader(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: _stoneGrey,
@@ -805,7 +806,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
             UlvenikIcon.fromMaterial(icon, color: _stoneGrey, size: 19),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
+              child: UText(
                 label,
                 style: TextStyle(
                   color: _offWhite,
@@ -816,7 +817,7 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
               ),
             ),
             if (trailingValue != null) ...[
-              Text(
+              UText(
                 trailingValue,
                 style: TextStyle(
                   color: _stoneGrey,

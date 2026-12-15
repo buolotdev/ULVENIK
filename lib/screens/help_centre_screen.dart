@@ -7,6 +7,7 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import 'contact_support_screen.dart';
 import 'feature_requests_screen.dart';
 import 'report_bug_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _HelpArticle {
   final String id;
@@ -795,7 +796,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 'Frequently Asked Questions',
                                 style: TextStyle(
                                   color: _offWhite,
@@ -844,7 +845,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                         : _cardBorder,
                                   ),
                                 ),
-                                child: Text(
+                                child: UText(
                                   cat,
                                   style: TextStyle(
                                     color: active ? _offWhite : _stoneGrey,
@@ -903,7 +904,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Text(
+                                                UText(
                                                   faq.category.toUpperCase(),
                                                   style: TextStyle(
                                                     color: _mint,
@@ -914,7 +915,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                                   ),
                                                 ),
                                                 const SizedBox(height: 5),
-                                                Text(
+                                                UText(
                                                   faq.question,
                                                   style: TextStyle(
                                                     color: _offWhite,
@@ -945,7 +946,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                           color: _cardBorder,
                                         ),
                                         const SizedBox(height: 12),
-                                        Text(
+                                        UText(
                                           faq.answer,
                                           style: TextStyle(
                                             color: _stoneGrey,
@@ -1014,40 +1015,54 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                         padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
                         child: Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _forest.withValues(alpha: 0.28),
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: _forest.withValues(alpha: 0.6),
-                                ),
-                              ),
-                              child: Text(
-                                article.section.toUpperCase(),
-                                style: TextStyle(
-                                  color: _mint,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.8,
-                                  fontFamily: 'Inter',
-                                ),
+                            Expanded(
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _forest.withValues(alpha: 0.28),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: _forest.withValues(alpha: 0.6),
+                                      ),
+                                    ),
+                                    child: UText(
+                                      article.section.toUpperCase(),
+                                      style: TextStyle(
+                                        color: _mint,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.8,
+                                        fontFamily: 'Inter',
+                                      ),
+                                    ),
+                                  ),
+                                  UText(
+                                    article.readTime,
+                                    style: TextStyle(
+                                      color: _stoneGrey,
+                                      fontSize: 12,
+                                      fontFamily: 'Inter',
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Text(
-                              article.readTime,
-                              style: TextStyle(
-                                color: _stoneGrey,
-                                fontSize: 12,
-                                fontFamily: 'Inter',
-                              ),
-                            ),
-                            const Spacer(),
+                            const SizedBox(width: 4),
                             IconButton(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.all(6),
+                              constraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
                               tooltip: isBookmarked
                                   ? 'Remove bookmark'
                                   : 'Save article',
@@ -1070,7 +1085,13 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Copy article summary',
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.all(6),
+                              constraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
+                              tooltip: AppStrings.tr('Copy article summary'),
                               onPressed: () {
                                 final text =
                                     '${article.title}\n${article.subtitle}\n\n${article.steps.asMap().entries.map((e) => '${e.key + 1}. ${e.value}').join('\n')}';
@@ -1089,6 +1110,12 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                               ),
                             ),
                             IconButton(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.all(6),
+                              constraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
                               onPressed: () => Navigator.of(ctx).pop(),
                               icon: Icon(Icons.close_rounded,
                                 color: _stoneGrey,
@@ -1104,7 +1131,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                           controller: scrollController,
                           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                           children: [
-                            Text(
+                            UText(
                               article.title,
                               style: TextStyle(
                                 color: _offWhite,
@@ -1115,7 +1142,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Text(
+                            UText(
                               article.subtitle,
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -1125,7 +1152,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                               ),
                             ),
                             const SizedBox(height: 20),
-                            Text(
+                            UText(
                               'STEP-BY-STEP GUIDE',
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -1167,7 +1194,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                                   .withValues(alpha: 0.65),
                                             ),
                                           ),
-                                          child: Text(
+                                          child: UText(
                                             '${i + 1}',
                                             style: TextStyle(
                                               color: _mint,
@@ -1179,7 +1206,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                         ),
                                         const SizedBox(width: 12),
                                         Expanded(
-                                          child: Text(
+                                          child: UText(
                                             article.steps[i],
                                             style: TextStyle(
                                               color: _offWhite,
@@ -1214,7 +1241,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
-                                    child: Text(
+                                    child: UText(
                                       article.proTip,
                                       style: TextStyle(
                                         color: _offWhite,
@@ -1229,7 +1256,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                             ),
                             if (article.relatedFaqs.isNotEmpty) ...[
                               const SizedBox(height: 22),
-                              Text(
+                              UText(
                                 'COMMON QUESTIONS',
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -1271,7 +1298,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                             Row(
                                               children: [
                                                 Expanded(
-                                                  child: Text(
+                                                  child: UText(
                                                     qa['q'] ?? '',
                                                     style: TextStyle(
                                                       color: _offWhite,
@@ -1295,7 +1322,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                             ),
                                             if (open) ...[
                                               const SizedBox(height: 8),
-                                              Text(
+                                              UText(
                                                 qa['a'] ?? '',
                                                 style: TextStyle(
                                                   color: _stoneGrey,
@@ -1324,7 +1351,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  UText(
                                     'Was this article helpful?',
                                     style: TextStyle(
                                       color: _offWhite,
@@ -1374,7 +1401,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                                       : _stoneGrey,
                                                 ),
                                                 const SizedBox(width: 8),
-                                                Text(
+                                                UText(
                                                   'Yes, helpful',
                                                   style: TextStyle(
                                                     color: helpfulVote == true
@@ -1431,7 +1458,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                                       : _stoneGrey,
                                                 ),
                                                 const SizedBox(width: 8),
-                                                Text(
+                                                UText(
                                                   'Still need help',
                                                   style: TextStyle(
                                                     color: helpfulVote == false
@@ -1451,7 +1478,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                   ),
                                   if (helpfulVote == true) ...[
                                     const SizedBox(height: 10),
-                                    Text(
+                                    UText(
                                       'Thanks for your feedback — glad this helped!',
                                       style: TextStyle(
                                         color: _mint,
@@ -1484,7 +1511,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                         icon: const Icon(Icons.chat_bubble_outline_rounded,
                                           size: 16,
                                         ),
-                                        label: const Text(
+                                        label: const UText(
                                           'Contact Support Directly',
                                           style: TextStyle(
                                             fontSize: 13,
@@ -1554,7 +1581,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                     ),
                     splashRadius: 20,
                   ),
-                  Text(
+                  UText(
                     'Help Centre',
                     style: TextStyle(
                       color: _offWhite,
@@ -1610,7 +1637,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                         ),
                       )
                     : null,
-                hintText: 'Search Help Articles',
+                hintText: AppStrings.tr('Search Help Articles'),
                 hintStyle: TextStyle(
                   color: _stoneGrey,
                   fontSize: 14,
@@ -1649,7 +1676,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                               : _cardBorder,
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         cat,
                         style: TextStyle(
                           color: selected ? _offWhite : _stoneGrey,
@@ -1671,44 +1698,50 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
             const SizedBox(height: 22),
             _buildSectionHeader('QUICK ACTIONS'),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildQuickActionCard(
-                    icon: Icons.chat_bubble_outline_rounded,
-                    label: 'Contact Support',
-                    onTap: _openContactSupport,
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildQuickActionCard(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      label: 'Contact Support',
+                      onTap: _openContactSupport,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildQuickActionCard(
-                    icon: Icons.bug_report_outlined,
-                    label: 'Report a Bug',
-                    onTap: _openReportBug,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildQuickActionCard(
+                      icon: Icons.bug_report_outlined,
+                      label: 'Report a Bug',
+                      onTap: _openReportBug,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildQuickActionCard(
-                    icon: Icons.lightbulb_outline_rounded,
-                    label: 'Feature Requests',
-                    onTap: _openFeatureRequests,
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildQuickActionCard(
+                      icon: Icons.lightbulb_outline_rounded,
+                      label: 'Feature Requests',
+                      onTap: _openFeatureRequests,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildQuickActionCard(
-                    icon: Icons.menu_book_outlined,
-                    label: 'FAQs',
-                    onTap: _openFaqSheet,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildQuickActionCard(
+                      icon: Icons.menu_book_outlined,
+                      label: 'FAQs',
+                      onTap: _openFaqSheet,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
 
@@ -1762,7 +1795,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
-                                    child: Text(
+                                    child: UText(
                                       faq.question,
                                       style: TextStyle(
                                         color: _offWhite,
@@ -1786,7 +1819,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                 const SizedBox(height: 10),
                                 Padding(
                                   padding: const EdgeInsets.only(left: 30),
-                                  child: Text(
+                                  child: UText(
                                     faq.answer,
                                     style: TextStyle(
                                       color: _stoneGrey,
@@ -1847,12 +1880,11 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                 size: 18,
                               ),
                               const SizedBox(width: 12),
-                              Flexible(
-                                child: Text(
-                                  item.title,
+                              Expanded(
+                                child: UText(
+                                  context.tr(item.title),
                                   maxLines: 1,
-                                  overflow: TextOverflow.clip,
-                                  softWrap: false,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: _offWhite,
                                     fontSize: 15,
@@ -1871,7 +1903,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                   color: _forest,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
-                                child: Text(
+                                child: UText(
                                   'POPULAR',
                                   style: TextStyle(
                                     color: _offWhite,
@@ -1990,7 +2022,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                     size: 32,
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  UText(
                     'No articles matching "${_searchQuery.trim()}"',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -2001,7 +2033,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     'Try searching with broader keywords or reach out directly to our support team.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -2012,8 +2044,10 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    runSpacing: 8,
                     children: [
                       OutlinedButton(
                         onPressed: () {
@@ -2030,9 +2064,8 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text('Reset Search'),
+                        child: const UText('Reset Search'),
                       ),
-                      const SizedBox(width: 10),
                       ElevatedButton(
                         onPressed: _openContactSupport,
                         style: ElevatedButton.styleFrom(
@@ -2043,7 +2076,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text('Contact Support'),
+                        child: const UText('Contact Support'),
                       ),
                     ],
                   ),
@@ -2060,7 +2093,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
   }
 
   Widget _buildSectionHeader(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _stoneGrey,
@@ -2095,7 +2128,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               UlvenikIcon.fromMaterial(icon, color: _stoneGrey, size: 20),
-              Text(
+              UText(
                 label,
                 style: TextStyle(
                   color: _offWhite,
@@ -2146,7 +2179,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               item.title,
                               style: TextStyle(
                                 color: _offWhite,
@@ -2156,7 +2189,7 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                               ),
                             ),
                             const SizedBox(height: 3),
-                            Text(
+                            UText(
                               item.subtitle,
                               style: TextStyle(
                                 color: _stoneGrey,

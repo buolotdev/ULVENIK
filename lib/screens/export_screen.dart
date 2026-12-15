@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'sc_settings_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Item representing a previously generated export file in Export History.
 class ExportHistoryItem {
@@ -400,7 +401,7 @@ class _ExportScreenState extends State<ExportScreen>
               ),
             ),
             const SizedBox(height: 18),
-            Text(
+            UText(
               item.fileName,
               style: TextStyle(
                 color: _offWhite,
@@ -409,14 +410,14 @@ class _ExportScreenState extends State<ExportScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               '${item.dateLabel} · ${item.fileSize} · ${item.sessionCount} Sessions',
               style: TextStyle(color: _stoneGrey, fontSize: 12),
             ),
             const SizedBox(height: 20),
             ListTile(
               leading: Icon(Icons.share_outlined, color: _mint),
-              title: Text('Share File', style: TextStyle(color: _offWhite)),
+              title: UText('Share File', style: TextStyle(color: _offWhite)),
               contentPadding: EdgeInsets.zero,
               onTap: () {
                 Navigator.pop(ctx);
@@ -424,7 +425,7 @@ class _ExportScreenState extends State<ExportScreen>
             ),
             ListTile(
               leading: Icon(Icons.download_outlined, color: _offWhite),
-              title: Text('Save to Local Storage', style: TextStyle(color: _offWhite)),
+              title: UText('Save to Local Storage', style: TextStyle(color: _offWhite)),
               contentPadding: EdgeInsets.zero,
               onTap: () {
                 Navigator.pop(ctx);
@@ -433,7 +434,7 @@ class _ExportScreenState extends State<ExportScreen>
             ),
             ListTile(
               leading: Icon(Icons.delete_outline, color: _errorRed),
-              title: Text('Delete from History', style: TextStyle(color: _errorRed)),
+              title: UText('Delete from History', style: TextStyle(color: _errorRed)),
               contentPadding: EdgeInsets.zero,
               onTap: () {
                 Navigator.pop(ctx);
@@ -464,14 +465,14 @@ class _ExportScreenState extends State<ExportScreen>
         ),
         leading: IconButton(
           icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: GestureDetector(
           onDoubleTap: () {
             setState(() => _isEmptyState = !_isEmptyState);
           },
-          child: Text(
+          child: UText(
             'Export',
             style: TextStyle(
               color: _offWhite,
@@ -498,7 +499,7 @@ class _ExportScreenState extends State<ExportScreen>
           ),
           PopupMenuButton<String>(
             icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey),
-            tooltip: 'Options',
+            tooltip: AppStrings.tr('Options'),
             color: _carbon,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             onSelected: (val) {
@@ -544,7 +545,7 @@ class _ExportScreenState extends State<ExportScreen>
                       size: 18,
                     ),
                     const SizedBox(width: 10),
-                    Text(
+                    UText(
                       _isEmptyState
                           ? 'View Configured State'
                           : 'View Empty State',
@@ -559,7 +560,7 @@ class _ExportScreenState extends State<ExportScreen>
                   children: [
                     Icon(Icons.refresh, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Reset Configuration', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Reset Configuration', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -569,7 +570,7 @@ class _ExportScreenState extends State<ExportScreen>
                   children: [
                     Icon(Icons.delete_sweep_outlined, color: _errorRed, size: 18),
                     SizedBox(width: 10),
-                    Text('Clear Export History', style: TextStyle(color: _errorRed, fontSize: 13)),
+                    UText('Clear Export History', style: TextStyle(color: _errorRed, fontSize: 13)),
                   ],
                 ),
               ),
@@ -579,7 +580,7 @@ class _ExportScreenState extends State<ExportScreen>
                   children: [
                     Icon(Icons.settings_outlined, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('S & C Settings', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
+                    UText('S & C Settings', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -631,7 +632,7 @@ class _ExportScreenState extends State<ExportScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
               ),
               onPressed: () => _toggleAllIncludeDataConfigured(!areAllSelected),
-              child: Text(
+              child: UText(
                 areAllSelected ? 'Deselect All' : 'Select All',
                 style: TextStyle(
                   color: _mint,
@@ -661,7 +662,7 @@ class _ExportScreenState extends State<ExportScreen>
         const SizedBox(height: 12),
         _buildFileNameInputConfigured(),
         const SizedBox(height: 6),
-        Text(
+        UText(
           'Tap to rename before exporting',
           style: TextStyle(color: _stoneGrey, fontSize: 12),
         ),
@@ -715,7 +716,7 @@ class _ExportScreenState extends State<ExportScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'All Time Data',
                     style: TextStyle(
                       color: _scopeType == 'all' ? _mint : _offWhite,
@@ -760,7 +761,7 @@ class _ExportScreenState extends State<ExportScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Selected Date Range',
                     style: TextStyle(
                       color: _scopeType == 'range' ? _mint : _offWhite,
@@ -823,7 +824,7 @@ class _ExportScreenState extends State<ExportScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   preset,
                   style: TextStyle(
                     color: isSelected ? _offWhite : _offWhite.withValues(alpha: 0.85),
@@ -894,7 +895,7 @@ class _ExportScreenState extends State<ExportScreen>
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         key,
                         style: TextStyle(
                           color: isChecked ? _offWhite : _stoneGrey,
@@ -939,7 +940,7 @@ class _ExportScreenState extends State<ExportScreen>
                     UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'EXPORT DATA PREVIEW',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -961,7 +962,7 @@ class _ExportScreenState extends State<ExportScreen>
                   borderRadius: BorderRadius.circular(9999),
                   border: Border.all(color: _mint.withValues(alpha: 0.3)),
                 ),
-                child: Text(
+                child: UText(
                   '$_totalSessionsToExport Sessions',
                   style: TextStyle(
                     color: _mint,
@@ -973,7 +974,7 @@ class _ExportScreenState extends State<ExportScreen>
             ],
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             'Interactive telemetry over $_selectedDateRange. Tap any bar to view details.',
             style: TextStyle(color: _stoneGrey, fontSize: 12),
           ),
@@ -1029,7 +1030,7 @@ class _ExportScreenState extends State<ExportScreen>
                               final isSelected = _touchedBarIndex == idx;
                               return Padding(
                                 padding: const EdgeInsets.only(top: 6),
-                                child: Text(
+                                child: UText(
                                   points[idx].label,
                                   style: TextStyle(
                                     color: isSelected ? _mint : _stoneGrey,
@@ -1078,7 +1079,7 @@ class _ExportScreenState extends State<ExportScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'Estimated payload size: ~${_exportFormatConfigured == "PDF" ? "2.4 MB" : (_exportFormatConfigured == "CSV" ? "540 KB" : "1.2 MB")}',
                   style: TextStyle(color: _stoneGrey, fontSize: 11),
                   maxLines: 1,
@@ -1091,7 +1092,7 @@ class _ExportScreenState extends State<ExportScreen>
                 children: [
                   Icon(Icons.lock_outline, size: 12, color: _mint),
                   const SizedBox(width: 4),
-                  Text(
+                  UText(
                     'AES-256 Encrypted',
                     style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w500),
                   ),
@@ -1183,7 +1184,7 @@ class _ExportScreenState extends State<ExportScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           item['title'] as String,
                           style: TextStyle(
                             color: _offWhite,
@@ -1192,7 +1193,7 @@ class _ExportScreenState extends State<ExportScreen>
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Text(
+                        UText(
                           item['desc'] as String,
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1231,11 +1232,11 @@ class _ExportScreenState extends State<ExportScreen>
         decoration: InputDecoration(
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          hintText: 'Enter a file name...',
+          hintText: AppStrings.tr('Enter a file name...'),
           hintStyle: TextStyle(color: _stoneGrey.withValues(alpha: 0.5)),
           suffixIcon: IconButton(
             icon: UlvenikIcon(UlvenikIcons.edit, color: _stoneGrey, size: 20),
-            tooltip: 'Rename',
+            tooltip: AppStrings.tr('Rename'),
             onPressed: () {
               FocusScope.of(context).requestFocus(FocusNode());
             },
@@ -1262,7 +1263,7 @@ class _ExportScreenState extends State<ExportScreen>
           children: [
             Icon(Icons.ios_share, size: 20, color: _offWhite),
             SizedBox(width: 8),
-            Text(
+            UText(
               'Generate Export',
               style: TextStyle(
                 fontSize: 15,
@@ -1317,7 +1318,7 @@ class _ExportScreenState extends State<ExportScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       item.fileName,
                       style: TextStyle(
                         color: _offWhite,
@@ -1328,7 +1329,7 @@ class _ExportScreenState extends State<ExportScreen>
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       '${item.dateLabel} · ${item.fileSize}',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1342,12 +1343,12 @@ class _ExportScreenState extends State<ExportScreen>
               // Action: Re-download / Options
               IconButton(
                 icon: Icon(Icons.refresh, color: _stoneGrey),
-                tooltip: 'Re-export',
+                tooltip: AppStrings.tr('Re-export'),
                 onPressed: () => _handleReDownload(item),
               ),
               IconButton(
                 icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey, size: 18),
-                tooltip: 'More actions',
+                tooltip: AppStrings.tr('More actions'),
                 onPressed: () => _showItemOptions(item),
               ),
             ],
@@ -1392,7 +1393,7 @@ class _ExportScreenState extends State<ExportScreen>
                   }
                 });
               },
-              child: Text(
+              child: UText(
                 areAllSelected ? 'Deselect All' : 'Select All',
                 style: TextStyle(
                   color: _mint,
@@ -1454,7 +1455,7 @@ class _ExportScreenState extends State<ExportScreen>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           key,
                           style: TextStyle(
                             color: isChecked
@@ -1528,7 +1529,7 @@ class _ExportScreenState extends State<ExportScreen>
                             : null,
                       ),
                       const SizedBox(width: 14),
-                      Text(
+                      UText(
                         fmt,
                         style: TextStyle(
                           color: _offWhite,
@@ -1564,7 +1565,7 @@ class _ExportScreenState extends State<ExportScreen>
             decoration: InputDecoration(
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              hintText: 'Enter a file name...',
+              hintText: AppStrings.tr('Enter a file name...'),
               hintStyle: TextStyle(
                 color: _stoneGrey.withValues(alpha: 0.6),
                 fontSize: 13,
@@ -1600,7 +1601,7 @@ class _ExportScreenState extends State<ExportScreen>
                       : _mint.withValues(alpha: 0.6),
                 ),
                 const SizedBox(width: 8),
-                Text(
+                UText(
                   'Generate Export',
                   style: TextStyle(
                     fontSize: 14,
@@ -1657,7 +1658,7 @@ class _ExportScreenState extends State<ExportScreen>
             ),
           ),
           const SizedBox(height: 18),
-          Text(
+          UText(
             'No Exports Yet',
             style: TextStyle(
               color: _offWhite,
@@ -1666,7 +1667,7 @@ class _ExportScreenState extends State<ExportScreen>
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          UText(
             'You haven\'t generated any exports yet.\nSelect options above to create your first data file.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1683,7 +1684,7 @@ class _ExportScreenState extends State<ExportScreen>
   // ─── SECTION HEADER HELPER ─────────────────────────────────────────────────
 
   Widget _buildSectionHeader(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _stoneGrey,
@@ -1777,7 +1778,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
             ),
           ),
           const SizedBox(height: 20),
-          Text(
+          UText(
             'Exporting ${widget.format} Bundle',
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -1786,7 +1787,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             widget.fileName,
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
             maxLines: 1,
@@ -1803,7 +1804,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             _currentStep,
             style: TextStyle(
               color: AppColors.accentMint,

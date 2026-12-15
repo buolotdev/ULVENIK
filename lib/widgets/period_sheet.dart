@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 
 const kPeriods = ['Lifetime', 'This Year', 'Last 6 Months', 'This Month'];
 
@@ -29,12 +30,12 @@ Future<String?> showPeriodSheet(BuildContext context, String current) {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Select Time Period',
+          UText('Select Time Period',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
           for (final p in kPeriods)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(p, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText(p, style: TextStyle(color: AppColors.primaryTextOffWhite)),
               trailing: p == current ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
               onTap: () => Navigator.pop(ctx, p),
             ),

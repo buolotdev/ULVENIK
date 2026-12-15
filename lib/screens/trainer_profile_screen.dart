@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
@@ -7,6 +8,7 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import 'clients_page_screen.dart';
 import 'trainer_dashboard_screen.dart';
 import 'trainer_workspace_settings_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _TrainerQualification {
   final String id;
@@ -138,7 +140,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Edit Trainer & Business Identity',
                       style: TextStyle(
                         color: _textPrimary,
@@ -244,7 +246,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: const UText(
                           'Save Business Identity',
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
@@ -331,7 +333,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Add Qualification',
                 style: TextStyle(
                   color: _textPrimary,
@@ -377,7 +379,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Save Qualification'),
+                  child: const UText('Save Qualification'),
                 ),
               ),
             ],
@@ -423,7 +425,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Add Service Offering',
                 style: TextStyle(
                   color: _textPrimary,
@@ -477,7 +479,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Save Service'),
+                  child: const UText('Save Service'),
                 ),
               ),
             ],
@@ -539,7 +541,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   qual.title,
                                   style: TextStyle(
                                     color: _textPrimary,
@@ -548,7 +550,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   qual.body,
                                   style: TextStyle(
                                     color: _textSecondary,
@@ -568,7 +570,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                               borderRadius: BorderRadius.circular(99),
                               border: Border.all(color: _forest),
                             ),
-                            child: Text(
+                            child: UText(
                               'VERIFIED',
                               style: TextStyle(
                                 color: _mintBright,
@@ -586,14 +588,14 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'Status: ${qual.yearLabel}',
                             style: TextStyle(
                               color: _textSecondary,
                               fontSize: 12,
                             ),
                           ),
-                          Text(
+                          UText(
                             'Ref: ${qual.certRef}',
                             style: TextStyle(
                               color: _mintBright,
@@ -631,7 +633,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                       ),
                     ),
                     icon: const Icon(Icons.copy_rounded, size: 17),
-                    label: const Text('Copy Verification Reference'),
+                    label: const UText('Copy Verification Reference'),
                   ),
                 ),
               ],
@@ -679,7 +681,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     service.title,
                     style: TextStyle(
                       color: _textPrimary,
@@ -687,7 +689,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  Text(
+                  UText(
                     service.rateLabel,
                     style: TextStyle(
                       color: _mintBright,
@@ -731,7 +733,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Update Service'),
+                  child: const UText('Update Service'),
                 ),
               ),
             ],
@@ -769,6 +771,8 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                 final activeDogs = clients
                     .where((c) => c.status == 'Active')
                     .fold<int>(0, (s, c) => s + c.dogs.length);
+                final totalSessions = clients.fold<int>(
+                    0, (s, c) => s + c.lessonsCompleted);
 
                 return AnimatedBuilder(
                   animation: _curvedAnim,
@@ -787,6 +791,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                                 _buildStatsStrip(
                                   activeClients: activeClients,
                                   activeDogs: activeDogs,
+                                  totalSessions: totalSessions,
                                 ),
                                 const SizedBox(height: 22),
                                 _buildAboutSection(business),
@@ -826,7 +831,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
             visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: UlvenikIcon(UlvenikIcons.back,
@@ -835,7 +840,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               'Trainer Profile',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -848,7 +853,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             ),
           ),
           IconButton(
-            tooltip: 'Edit Trainer Profile',
+            tooltip: AppStrings.tr('Edit Trainer Profile'),
             visualDensity: VisualDensity.compact,
             onPressed: () => _openEditIdentitySheet(business),
             icon: UlvenikIcon(UlvenikIcons.edit,
@@ -862,6 +867,15 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
   }
 
   Widget _buildHeroBannerCard(TrainerBusinessProfile business) {
+    final userDisplayName = AppSettings.instance.displayName.trim();
+    final heroTitle = business.businessName.trim().isNotEmpty
+        ? business.businessName.trim()
+        : (userDisplayName.isNotEmpty ? userDisplayName : 'Trainer Profile');
+    final heroSubtitle = business.trainerName.trim().isNotEmpty
+        ? business.trainerName.trim()
+        : (userDisplayName.isNotEmpty
+            ? userDisplayName
+            : 'Tap to add name & business');
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: Container(
@@ -950,8 +964,8 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            business.businessName,
+                          UText(
+                            heroTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -968,8 +982,8 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                             spacing: 8,
                             runSpacing: 4,
                             children: [
-                              Text(
-                                business.trainerName,
+                              UText(
+                                heroSubtitle,
                                 style: TextStyle(
                                   color: _textSecondary,
                                   fontSize: 13.5,
@@ -989,7 +1003,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                                     color: _forest.withValues(alpha: 0.85),
                                   ),
                                 ),
-                                child: const Text(
+                                child: const UText(
                                   'TRAINER PACK',
                                   style: TextStyle(
                                     color: Color(0xFF4FA886),
@@ -1018,6 +1032,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
   Widget _buildStatsStrip({
     required int activeClients,
     required int activeDogs,
+    required int totalSessions,
   }) {
     final p = _curvedAnim.value;
     return Container(
@@ -1059,7 +1074,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             VerticalDivider(color: _border, width: 1, indent: 14, endIndent: 14),
             Expanded(
               child: _buildStatCell(
-                value: '${(47 * p).round()}',
+                value: '${(totalSessions * p).round()}',
                 label: 'Sessions',
                 onTap: () {
                   Navigator.of(context).push(
@@ -1073,8 +1088,8 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             VerticalDivider(color: _border, width: 1, indent: 14, endIndent: 14),
             Expanded(
               child: _buildStatCell(
-                value: '3 yrs',
-                label: 'On Ulvenik',
+                value: '${DateTime.now().year}',
+                label: 'Joined',
               ),
             ),
           ],
@@ -1096,7 +1111,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _textPrimary,
@@ -1106,7 +1121,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -1125,7 +1140,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
   }
 
   Widget _buildSectionHeader(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _textSecondary,
@@ -1148,7 +1163,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             _buildSectionHeader('ABOUT'),
             GestureDetector(
               onTap: () => _openEditIdentitySheet(profile),
-              child: Text(
+              child: UText(
                 hasBio ? 'Edit' : 'Add Bio',
                 style: TextStyle(
                   color: _mintBright,
@@ -1175,19 +1190,24 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'No bio added yet',
-                    style: TextStyle(
-                      color: _textSecondary,
-                      fontSize: 13.5,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: UText(
+                      'No bio added yet',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _textSecondary,
+                        fontSize: 13.5,
+                        fontFamily: 'Inter',
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Row(
                     children: [
                       UlvenikIcon(UlvenikIcons.add, size: 16, color: _mintBright),
                       SizedBox(width: 4),
-                      Text(
+                      UText(
                         'Add Bio',
                         style: TextStyle(
                           color: _mintBright,
@@ -1211,7 +1231,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: _border),
             ),
-            child: Text(
+            child: UText(
               _aboutBio,
               style: TextStyle(
                 color: _textSecondary,
@@ -1237,7 +1257,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             _buildSectionHeader('EXPERTISE'),
             GestureDetector(
               onTap: () => _openEditIdentitySheet(profile),
-              child: Text(
+              child: UText(
                 'Add Expertise',
                 style: TextStyle(
                   color: _mintBright,
@@ -1265,7 +1285,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'No expertise tags added yet',
                       style: TextStyle(
                         color: _textSecondary,
@@ -1281,7 +1301,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                     children: [
                       UlvenikIcon(UlvenikIcons.add, size: 16, color: _mintBright),
                       SizedBox(width: 4),
-                      Text(
+                      UText(
                         'Add',
                         style: TextStyle(
                           color: _mintBright,
@@ -1333,7 +1353,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                             : _border,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       tag,
                       style: TextStyle(
                         color: isSelected ? _mintBright : _textSecondary,
@@ -1360,10 +1380,11 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildSectionHeader('QUALIFICATIONS'),
+            Expanded(child: _buildSectionHeader('QUALIFICATIONS')),
+            const SizedBox(width: 8),
             GestureDetector(
               onTap: _showAddQualificationSheet,
-              child: Text(
+              child: UText(
                 'Add Qualification',
                 style: TextStyle(
                   color: _mintBright,
@@ -1391,7 +1412,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'No qualifications added yet',
                       style: TextStyle(
                         color: _textSecondary,
@@ -1407,7 +1428,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                     children: [
                       UlvenikIcon(UlvenikIcons.add, size: 16, color: _mintBright),
                       SizedBox(width: 4),
-                      Text(
+                      UText(
                         'Add',
                         style: TextStyle(
                           color: _mintBright,
@@ -1454,7 +1475,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   q.title,
                                   style: TextStyle(
                                     color: _textPrimary,
@@ -1464,7 +1485,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(
+                                UText(
                                   q.body,
                                   style: TextStyle(
                                     color: _textSecondary,
@@ -1473,7 +1494,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(
+                                UText(
                                   q.yearLabel,
                                   style: TextStyle(
                                     color: _textSecondary,
@@ -1494,7 +1515,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                                   size: 14,
                                 ),
                                 SizedBox(width: 4),
-                                Text(
+                                UText(
                                   'Certificate',
                                   style: TextStyle(
                                     color: Color(0xFF428E70),
@@ -1536,7 +1557,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             _buildSectionHeader('SERVICES'),
             GestureDetector(
               onTap: _showAddServiceSheet,
-              child: Text(
+              child: UText(
                 'Add Service',
                 style: TextStyle(
                   color: _mintBright,
@@ -1563,19 +1584,24 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'No services added yet',
-                    style: TextStyle(
-                      color: _textSecondary,
-                      fontSize: 13.5,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: UText(
+                      'No services added yet',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _textSecondary,
+                        fontSize: 13.5,
+                        fontFamily: 'Inter',
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Row(
                     children: [
                       UlvenikIcon(UlvenikIcons.add, size: 16, color: _mintBright),
                       SizedBox(width: 4),
-                      Text(
+                      UText(
                         'Add',
                         style: TextStyle(
                           color: _mintBright,
@@ -1616,7 +1642,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  UText(
                                     s.title,
                                     style: TextStyle(
                                       color: _textPrimary,
@@ -1626,7 +1652,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
+                                  UText(
                                     s.subtitle,
                                     style: TextStyle(
                                       color: _textSecondary,
@@ -1638,7 +1664,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                               ),
                             ),
                             const SizedBox(width: 12),
-                            Text(
+                            UText(
                               s.durationLabel,
                               style: TextStyle(
                                 color: _textSecondary,
@@ -1675,7 +1701,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             _buildSectionHeader('CONTACT'),
             GestureDetector(
               onTap: () => _openEditIdentitySheet(profile),
-              child: Text(
+              child: UText(
                 hasContact ? 'Edit' : 'Add Contact',
                 style: TextStyle(
                   color: _mintBright,
@@ -1703,7 +1729,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'No contact details added yet',
                       style: TextStyle(
                         color: _textSecondary,
@@ -1719,7 +1745,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                     children: [
                       UlvenikIcon(UlvenikIcons.add, size: 16, color: _mintBright),
                       SizedBox(width: 4),
-                      Text(
+                      UText(
                         'Add',
                         style: TextStyle(
                           color: _mintBright,
@@ -1793,7 +1819,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
             UlvenikIcon.fromMaterial(icon, color: _sage, size: 19),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
+              child: UText(
                 text,
                 style: TextStyle(
                   color: textColor,

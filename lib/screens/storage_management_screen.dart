@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'offline_mode_screen.dart';
+import '../l10n/app_strings.dart';
 
 class StorageManagementScreen extends StatefulWidget {
   const StorageManagementScreen({super.key});
@@ -156,7 +157,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Clear Cache?',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -166,7 +167,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   'This will clear ${_formatSize(_cacheMb)} of temporary cached files. Your training records, media, and account data will not be affected.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -188,7 +189,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                           ),
                         ),
                         onPressed: () => Navigator.of(sheetCtx).pop(),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(color: _offWhite),
                         ),
@@ -218,7 +219,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                             type: SnackbarType.success,
                           );
                         },
-                        child: const Text('Clear Cache'),
+                        child: const UText('Clear Cache'),
                       ),
                     ),
                   ],
@@ -289,7 +290,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Stored Videos · ${_formatSize(_videosMb)}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -303,7 +304,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 20),
                         child: Center(
-                          child: Text(
+                          child: UText(
                             'All local video clips have been removed.',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -338,7 +339,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      UText(
                                         clip.$1,
                                         style: TextStyle(
                                           fontFamily: 'Inter',
@@ -348,7 +349,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                                         ),
                                       ),
                                       const SizedBox(height: 2),
-                                      Text(
+                                      UText(
                                         '${clip.$3} · ${clip.$2} MB',
                                         style: TextStyle(
                                           fontFamily: 'Inter',
@@ -422,7 +423,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Downloaded Media · ${_formatSize(_downloadsMb)}',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -432,7 +433,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'Inspect individual video clips or adjust your offline download packages.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -446,7 +447,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   leading: const Icon(Icons.videocam_outlined,
                     color: _forest,
                   ),
-                  title: Text(
+                  title: UText(
                     'Inspect Individual Video Files',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -455,7 +456,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                       color: _offWhite,
                     ),
                   ),
-                  subtitle: Text(
+                  subtitle: UText(
                     '${_videoClips.length} clips · ${_formatSize(_videosMb)}',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -477,7 +478,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   leading: Icon(Icons.wifi_off_rounded,
                     color: _alpineBlue,
                   ),
-                  title: Text(
+                  title: UText(
                     'Open Offline Mode & Downloads',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -486,7 +487,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                       color: _offWhite,
                     ),
                   ),
-                  subtitle: Text(
+                  subtitle: UText(
                     'Configure download quality & module selection',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -551,7 +552,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Remove All Local Downloads?',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -561,7 +562,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   'This only removes downloaded/local copies (${_formatSize(_downloadsMb)} of photos, videos, and attachments) from this device. Your cloud data and account records will remain safe.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -583,7 +584,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                           ),
                         ),
                         onPressed: () => Navigator.of(sheetCtx).pop(),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(color: _offWhite),
                         ),
@@ -616,7 +617,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                             type: SnackbarType.success,
                           );
                         },
-                        child: const Text('Remove All'),
+                        child: const UText('Remove All'),
                       ),
                     ),
                   ],
@@ -707,7 +708,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: UText(
               'Storage Management',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -726,7 +727,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -764,7 +765,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 _selectedCategoryKey != null
                     ? 'Ulvenik Storage · $_selectedCategoryKey'
                     : 'Ulvenik Storage',
@@ -775,7 +776,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 _formatSize(animatedMb),
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -863,7 +864,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -872,7 +873,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
           ),
         ),
         const SizedBox(height: 3),
-        Text(
+        UText(
           value,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -983,7 +984,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 r.$1,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -993,7 +994,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              UText(
                                 _percentOfTotal(r.$2),
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -1004,7 +1005,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                             ],
                           ),
                         ),
-                        Text(
+                        UText(
                           _formatSize(r.$2),
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1045,7 +1046,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'Cached Data',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1054,7 +1055,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   color: _offWhite,
                 ),
               ),
-              Text(
+              UText(
                 _formatSize(_cacheMb),
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1087,7 +1088,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                 color: _forest,
                 size: 17,
               ),
-              label: const Text(
+              label: const UText(
                 'Clear Cache',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1099,7 +1100,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             'Removes temporary files only. Your data is never affected.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1135,7 +1136,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Manage Downloaded Media',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1145,7 +1146,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                       ),
                     ),
                     SizedBox(height: 3),
-                    Text(
+                    UText(
                       'View and delete individual downloaded files',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1158,7 +1159,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 _formatSize(_downloadsMb),
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1189,7 +1190,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'Removes expired cache, temporary files and duplicate cached media. Your content is never deleted.',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1216,7 +1217,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                 turns: _optimiseSpinController,
                 child: const Icon(Icons.autorenew_rounded, size: 19),
               ),
-              label: Text(
+              label: UText(
                 _isOptimising ? 'Optimising Storage…' : 'Optimise Storage',
                 style: const TextStyle(
                   fontFamily: 'Inter',
@@ -1262,7 +1263,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                     _StorageDbIcon(color: _stoneGrey),
                     const SizedBox(width: 14),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         r.$1,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1272,7 +1273,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                         ),
                       ),
                     ),
-                    Text(
+                    UText(
                       r.$2,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1314,7 +1315,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
                   ),
                   SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'Remove All Local Downloads',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1332,7 +1333,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen>
           ),
         ),
         const SizedBox(height: 12),
-        Text(
+        UText(
           'Your cloud data and account information will remain safe.',
           textAlign: TextAlign.center,
           style: TextStyle(

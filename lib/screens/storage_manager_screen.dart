@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'media_upload_manager_screen.dart';
+import '../l10n/app_strings.dart';
 
 class CleanupMediaCandidate {
   final String id;
@@ -251,7 +252,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Manage $categoryTitle Storage',
                     style: TextStyle(
                       color: _offWhite,
@@ -261,7 +262,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     'Select large local downloads to remove from this device. Originals stay safe in Ulvenik Cloud.',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -288,7 +289,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                           ),
                           SizedBox(width: 10),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               'All large local files in this category have already been optimised!',
                               style: TextStyle(
                                 color: _offWhite,
@@ -342,7 +343,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      UText(
                                         item.title,
                                         style: TextStyle(
                                           color: _offWhite,
@@ -352,7 +353,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                                         ),
                                       ),
                                       const SizedBox(height: 2),
-                                      Text(
+                                      UText(
                                         item.subtitle,
                                         style: TextStyle(
                                           color: _stoneGrey,
@@ -363,7 +364,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                                     ],
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   '${item.sizeMb.round()} MB',
                                   style: TextStyle(
                                     color: AppColors.accentMint,
@@ -441,7 +442,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                                       type: SnackbarType.success,
                                     );
                                   }),
-                      child: Text(
+                      child: UText(
                         currentCandidates.isEmpty
                             ? 'Close'
                             : 'Free ${selectedMb.round()} MB Selected',
@@ -523,7 +524,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
               size: 28,
             ),
           ),
-          Text(
+          UText(
             'Storage Manager',
             style: TextStyle(
               color: _offWhite,
@@ -539,7 +540,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
   }
 
   Widget _buildSectionTitle(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _stoneGrey,
@@ -668,7 +669,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'Available on Device',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -676,7 +677,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                   fontFamily: 'Inter',
                 ),
               ),
-              Text(
+              UText(
                 _availableOnDeviceDisplay,
                 style: TextStyle(
                   color: _offWhite,
@@ -702,7 +703,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
       children: [
         UlvenikIcon.fromMaterial(icon, color: _stoneGrey, size: 22),
         const SizedBox(height: 10),
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: _offWhite,
@@ -712,7 +713,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
           ),
         ),
         const SizedBox(height: 3),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _stoneGrey,
@@ -828,7 +829,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: _offWhite,
@@ -838,7 +839,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: _stoneGrey,
@@ -852,7 +853,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
+                UText(
                   sizeText,
                   style: TextStyle(
                     color: _offWhite,
@@ -864,7 +865,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                 const SizedBox(height: 4),
                 GestureDetector(
                   onTap: onAction,
-                  child: Text(
+                  child: UText(
                     actionLabel,
                     style: TextStyle(
                       color: _forest,
@@ -896,7 +897,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'Optimise Device Storage',
                   style: TextStyle(
                     color: _offWhite,
@@ -926,7 +927,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
             ],
           ),
           const SizedBox(height: 8),
-          Text(
+          UText(
             'Frequently viewed media stays downloaded. Older files are removed from your device but remain available in the cloud.',
             style: TextStyle(
               color: _stoneGrey,
@@ -949,7 +950,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: UText(
                   _optimiseDeviceStorage
                       ? 'Optimisation active — saving ~320 MB locally'
                       : 'Optimisation is currently disabled',
@@ -1022,7 +1023,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 options[idx].$1,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1034,7 +1035,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              Text(
+                              UText(
                                 options[idx].$2,
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -1142,7 +1143,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  UText(
                     'Open Upload Manager',
                     style: TextStyle(
                       color: _forest,
@@ -1174,7 +1175,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          child: Text(
+          child: UText(
             label,
             style: TextStyle(
               color: _stoneGrey,
@@ -1186,7 +1187,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
           ),
         ),
         const SizedBox(width: 8),
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: valueColor,
@@ -1263,7 +1264,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
           ),
         ),
         child: Center(
-          child: Text(
+          child: UText(
             label,
             style: TextStyle(
               color: isDestructive ? _destructive : _offWhite,

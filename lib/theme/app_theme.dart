@@ -64,7 +64,7 @@ class AppTheme {
         focusElevation: 0,
         hoverElevation: 0,
         highlightElevation: 0,
-        shape: CircleBorder(), // 50% circle
+        shape: StadiumBorder(), // exact circle on square FABs, pill on extended FABs
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

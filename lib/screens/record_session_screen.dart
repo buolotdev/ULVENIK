@@ -1,12 +1,15 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../data/app_settings.dart';
 import '../theme/app_colors.dart';
 import 'activity_library_screen.dart';
-import 'package:flutter/material.dart';
 import '../widgets/session_rating.dart';
 import '../widgets/session_items_picker.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import 'session_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 class RecordSessionScreen extends StatefulWidget {
   final String? initialActivityName;
@@ -307,18 +310,18 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
           borderRadius: BorderRadius.circular(14),
           side: _hairlineSide,
         ),
-        title: Text(
+        title: UText(
           'Discard Session?',
           style: TextStyle(color: _offWhite, fontSize: 18, fontWeight: FontWeight.w700),
         ),
-        content: Text(
+        content: UText(
           'Are you sure you want to discard this recorded training session? Unsaved metrics will be lost.',
           style: TextStyle(color: _stoneGrey, fontSize: 13, height: 1.45),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Keep Editing', style: TextStyle(color: _sage)),
+            child: UText('Keep Editing', style: TextStyle(color: _sage)),
           ),
           TextButton(
             onPressed: () {
@@ -331,7 +334,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 type: SnackbarType.info,
               );
             },
-            child: Text('Discard', style: TextStyle(color: AppColors.destructiveText)),
+            child: UText('Discard', style: TextStyle(color: AppColors.destructiveText)),
           ),
         ],
       ),
@@ -341,16 +344,22 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
   void _showActivityPickerSheet() {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: _carbon,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.75,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
             Center(
               child: Container(
                 width: 36,
@@ -365,7 +374,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'Select Activity',
                   style: TextStyle(
                     color: _offWhite,
@@ -387,7 +396,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                         type: SnackbarType.info,
                       );
                     },
-                    child: Text(
+                    child: UText(
                       'Clear Selection',
                       style: TextStyle(
                         color: AppColors.destructiveText,
@@ -463,7 +472,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 act['name'] as String,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -471,7 +480,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              Text(
+                              UText(
                                 act['category'] as String,
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -492,6 +501,8 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
             }),
           ],
         ),
+          ),
+        ),
       ),
     );
   }
@@ -507,7 +518,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
           borderRadius: BorderRadius.circular(14),
           side: _hairlineSide,
         ),
-        title: Text('Record $title ($unit)',
+        title: UText('Record $title ($unit)',
             style: TextStyle(
                 color: _offWhite, fontSize: 17, fontWeight: FontWeight.w700)),
         content: TextField(
@@ -529,7 +540,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -543,7 +554,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
               }
               Navigator.pop(ctx);
             },
-            child: const Text('Save'),
+            child: const UText('Save'),
           ),
         ],
       ),
@@ -562,7 +573,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
         leading: IconButton(
           icon: UlvenikIcon(UlvenikIcons.back, color: _mint, size: 24),
           onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
         ),
         title: GestureDetector(
           onDoubleTap: () {
@@ -577,7 +588,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
               type: SnackbarType.info,
             );
           },
-          child: Text(
+          child: UText(
             'RECORD S&C SESSION',
             style: TextStyle(
               color: _offWhite,
@@ -597,7 +608,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 borderRadius: BorderRadius.circular(4),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  child: Text(
+                  child: UText(
                     'DISCARD',
                     style: TextStyle(
                       color: _mint,
@@ -721,7 +732,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         _activityName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -732,7 +743,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         _category,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -754,7 +765,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
             borderRadius: BorderRadius.circular(4),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Text(
+              child: UText(
                 'Change',
                 style: TextStyle(
                   color: _mint,
@@ -795,7 +806,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                             UlvenikIcon(UlvenikIcons.calendar,
                                 color: _outline, size: 18),
                             SizedBox(width: 8),
-                            Text(
+                            UText(
                               'Date',
                               style: TextStyle(
                                   color: _stoneGrey, fontSize: 14),
@@ -804,7 +815,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                         ),
                         Row(
                           children: [
-                            Text(
+                            UText(
                               _formattedDate,
                               style: TextStyle(
                                   color: _offWhite, fontSize: 14),
@@ -832,7 +843,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                           children: [
                             UlvenikIcon(UlvenikIcons.trainingTime, color: _outline, size: 18),
                             SizedBox(width: 8),
-                            Text(
+                            UText(
                               'Start Time',
                               style: TextStyle(
                                   color: _stoneGrey, fontSize: 14),
@@ -841,7 +852,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                         ),
                         Row(
                           children: [
-                            Text(
+                            UText(
                               _formatTimeOfDay(_startTime),
                               style: TextStyle(
                                   color: _offWhite, fontSize: 14),
@@ -869,7 +880,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                           children: [
                             Icon(Icons.update, color: _outline, size: 18),
                             SizedBox(width: 8),
-                            Text(
+                            UText(
                               'End Time',
                               style: TextStyle(
                                   color: _stoneGrey, fontSize: 14),
@@ -878,7 +889,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                         ),
                         Row(
                           children: [
-                            Text(
+                            UText(
                               _formatTimeOfDay(_endTime),
                               style: TextStyle(
                                   color: _offWhite, fontSize: 14),
@@ -905,7 +916,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
               border: Border(top: _hairlineSide),
             ),
-            child: Text(
+            child: UText(
               'SESSION DURATION: $_durationMinutes min',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -939,7 +950,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'METRICS',
               style: TextStyle(
                 color: _stoneGrey,
@@ -948,7 +959,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 letterSpacing: 0.8,
               ),
             ),
-            Text(
+            UText(
               'Activity Custom Metrics',
               style: TextStyle(
                 color: _mint,
@@ -1019,7 +1030,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'Intensity',
             style: TextStyle(
               color: _stoneGrey,
@@ -1058,7 +1069,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                             : null,
                       ),
                       child: Center(
-                        child: Text(
+                        child: UText(
                           opt,
                           style: TextStyle(
                             color: isSelected ? _offWhite : _stoneGrey,
@@ -1099,7 +1110,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: _stoneGrey,
@@ -1116,7 +1127,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(
+                    child: UText(
                       value,
                       style: TextStyle(
                         color: _offWhite,
@@ -1127,7 +1138,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Text(
+                UText(
                   unit,
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1169,7 +1180,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 children: [
                   UlvenikIcon(UlvenikIcons.edit, size: 16, color: _stoneGrey),
                   SizedBox(width: 6),
-                  Text(
+                  UText(
                     'Notes',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1179,7 +1190,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   ),
                 ],
               ),
-              Text(
+              UText(
                 '$count/5000',
                 style: TextStyle(color: _stoneGrey, fontSize: 12),
               ),
@@ -1191,9 +1202,9 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
             maxLines: 4,
             maxLength: 5000,
             style: TextStyle(color: _offWhite, fontSize: 14),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               counterText: '',
-              hintText: 'Add details about performance, mood, or conditions...',
+              hintText: AppStrings.tr('Add details about performance, mood, or conditions...'),
               hintStyle: TextStyle(
                 color: _outlineVariant,
                 fontSize: 14,
@@ -1205,6 +1216,72 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1600,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+      setState(() {
+        _attachedMedia.add({
+          'url': picked.path,
+          'localPath': picked.path,
+          'isVideo': false,
+          'source': source == ImageSource.camera ? 'Camera' : 'Library',
+          'caption': picked.name,
+        });
+      });
+      ScaffoldMessenger.of(context).clearSnackBars();
+      AppSnackbar.show(
+        context,
+        message: source == ImageSource.camera
+            ? 'Photo captured and attached to session'
+            : 'Photo selected from library and attached',
+        type: SnackbarType.success,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        message: 'Unable to open photo picker on this device',
+        type: SnackbarType.error,
+      );
+    }
+  }
+
+  Future<void> _pickVideo(ImageSource source) async {
+    try {
+      final picked = await ImagePicker().pickVideo(source: source);
+      if (picked == null || !mounted) return;
+      setState(() {
+        _attachedMedia.add({
+          'url': picked.path,
+          'localPath': picked.path,
+          'isVideo': true,
+          'source': source == ImageSource.camera ? 'Camera' : 'Library',
+          'caption': picked.name,
+        });
+      });
+      ScaffoldMessenger.of(context).clearSnackBars();
+      AppSnackbar.show(
+        context,
+        message: source == ImageSource.camera
+            ? 'Video recorded and attached to session'
+            : 'Video selected from library and attached',
+        type: SnackbarType.success,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        message: 'Unable to open video picker on this device',
+        type: SnackbarType.error,
+      );
+    }
   }
 
   void _showAddPhotoSheet() {
@@ -1225,7 +1302,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   child: Row(
                     children: [
-                      Text(
+                      UText(
                         'Add Photo',
                         style: TextStyle(
                           color: _offWhite,
@@ -1238,54 +1315,26 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 ),
                 ListTile(
                   leading: Icon(Icons.camera_alt_outlined, color: _mint),
-                  title: Text('Capture with Camera',
+                  title: UText('Capture with Camera',
                       style: TextStyle(
                           color: _offWhite, fontWeight: FontWeight.w600)),
-                  subtitle: Text('Take a photo using device camera',
+                  subtitle: UText('Take a photo using device camera',
                       style: TextStyle(color: _stoneGrey, fontSize: 12)),
                   onTap: () {
                     Navigator.pop(ctx);
-                    setState(() {
-                      _attachedMedia.add({
-                        'url':
-                            'assets/images/photo_viewer_1.jpg',
-                        'isVideo': false,
-                        'source': 'Camera',
-                        'caption': 'Captured session photo',
-                      });
-                    });
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    AppSnackbar.show(
-                      context,
-                      message: 'Photo captured and attached to session',
-                      type: SnackbarType.success,
-                    );
+                    _pickPhoto(ImageSource.camera);
                   },
                 ),
                 ListTile(
                   leading: Icon(Icons.photo_library_outlined, color: _sage),
-                  title: Text('Choose from Library',
+                  title: UText('Choose from Library',
                       style: TextStyle(
                           color: _offWhite, fontWeight: FontWeight.w600)),
-                  subtitle: Text('Select existing photo from device library',
+                  subtitle: UText('Select existing photo from device library',
                       style: TextStyle(color: _stoneGrey, fontSize: 12)),
                   onTap: () {
                     Navigator.pop(ctx);
-                    setState(() {
-                      _attachedMedia.add({
-                        'url':
-                            'assets/images/photo_viewer_2.jpg',
-                        'isVideo': false,
-                        'source': 'Library',
-                        'caption': 'Selected library photo',
-                      });
-                    });
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    AppSnackbar.show(
-                      context,
-                      message: 'Photo selected from library and attached',
-                      type: SnackbarType.success,
-                    );
+                    _pickPhoto(ImageSource.gallery);
                   },
                 ),
               ],
@@ -1314,7 +1363,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   child: Row(
                     children: [
-                      Text(
+                      UText(
                         'Add Video',
                         style: TextStyle(
                           color: _offWhite,
@@ -1327,54 +1376,26 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 ),
                 ListTile(
                   leading: Icon(Icons.videocam_outlined, color: _mint),
-                  title: Text('Record with Camera',
+                  title: UText('Record with Camera',
                       style: TextStyle(
                           color: _offWhite, fontWeight: FontWeight.w600)),
-                  subtitle: Text('Record video clip using device camera',
+                  subtitle: UText('Record video clip using device camera',
                       style: TextStyle(color: _stoneGrey, fontSize: 12)),
                   onTap: () {
                     Navigator.pop(ctx);
-                    setState(() {
-                      _attachedMedia.add({
-                        'url':
-                            'assets/images/calendar_dog_thumb.jpg',
-                        'isVideo': true,
-                        'source': 'Camera',
-                        'caption': 'Recorded session video clip',
-                      });
-                    });
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    AppSnackbar.show(
-                      context,
-                      message: 'Video recorded and attached to session',
-                      type: SnackbarType.success,
-                    );
+                    _pickVideo(ImageSource.camera);
                   },
                 ),
                 ListTile(
                   leading: Icon(Icons.video_library_outlined, color: _sage),
-                  title: Text('Choose from Library',
+                  title: UText('Choose from Library',
                       style: TextStyle(
                           color: _offWhite, fontWeight: FontWeight.w600)),
-                  subtitle: Text('Select existing video from device library',
+                  subtitle: UText('Select existing video from device library',
                       style: TextStyle(color: _stoneGrey, fontSize: 12)),
                   onTap: () {
                     Navigator.pop(ctx);
-                    setState(() {
-                      _attachedMedia.add({
-                        'url':
-                            'assets/images/calendar_hero_banner.jpg',
-                        'isVideo': true,
-                        'source': 'Library',
-                        'caption': 'Selected library video clip',
-                      });
-                    });
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    AppSnackbar.show(
-                      context,
-                      message: 'Video selected from library and attached',
-                      type: SnackbarType.success,
-                    );
+                    _pickVideo(ImageSource.gallery);
                   },
                 ),
               ],
@@ -1389,7 +1410,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'MEDIA',
           style: TextStyle(
             color: _stoneGrey,
@@ -1416,7 +1437,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 icon: const Icon(Icons.add_photo_alternate, size: 18),
-                label: const Text('Add Photo',
+                label: const UText('Add Photo',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
               ),
             ),
@@ -1435,7 +1456,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 icon: const Icon(Icons.video_call, size: 18),
-                label: const Text('Add Video',
+                label: const UText('Add Video',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
               ),
             ),
@@ -1468,17 +1489,37 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     ),
                     child: Stack(
                       children: [
-                        Center(
-                          child: UlvenikIcon.fromMaterial(
-                            hasAttachment
-                                ? (isVid
-                                    ? Icons.play_circle_outline
-                                    : Icons.image)
-                                : Icons.image,
-                            color: hasAttachment ? _mint : _outlineVariant,
-                            size: 26,
+                        if (hasAttachment &&
+                            !isVid &&
+                            _attachedMedia[index]['localPath'] != null)
+                          Positioned.fill(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(7),
+                              child: Image.file(
+                                File(_attachedMedia[index]['localPath'] as String),
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Center(
+                                  child: UlvenikIcon.fromMaterial(
+                                    Icons.image,
+                                    color: _mint,
+                                    size: 26,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          Center(
+                            child: UlvenikIcon.fromMaterial(
+                              hasAttachment
+                                  ? (isVid
+                                      ? Icons.play_circle_outline
+                                      : Icons.image)
+                                  : Icons.image,
+                              color: hasAttachment ? _mint : _outlineVariant,
+                              size: 26,
+                            ),
                           ),
-                        ),
                         if (hasAttachment)
                           Positioned(
                             top: 4,
@@ -1519,7 +1560,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'ACTIVITY',
           style: TextStyle(
             color: _stoneGrey,
@@ -1564,7 +1605,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Select an Activity',
                         style: TextStyle(
                           color: _offWhite,
@@ -1573,7 +1614,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                         ),
                       ),
                       SizedBox(height: 2),
-                      Text(
+                      UText(
                         'Required to save the session.',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -1586,7 +1627,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 ),
                 Row(
                   children: [
-                    Text(
+                    UText(
                       'Browse',
                       style: TextStyle(
                         color: _mint,
@@ -1610,7 +1651,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'DATE & TIME',
           style: TextStyle(
             color: _stoneGrey,
@@ -1638,7 +1679,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     children: [
                       UlvenikIcon(UlvenikIcons.calendar, color: _outline, size: 18),
                       SizedBox(width: 12),
-                      Text(
+                      UText(
                         'Today',
                         style: TextStyle(
                           color: _offWhite,
@@ -1664,7 +1705,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                         children: [
                           UlvenikIcon(UlvenikIcons.trainingTime, color: _outline, size: 18),
                           SizedBox(width: 12),
-                          Text(
+                          UText(
                             '08:00',
                             style: TextStyle(
                               color: _offWhite,
@@ -1674,7 +1715,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                           ),
                         ],
                       ),
-                      Text(
+                      UText(
                         '45 min',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -1700,7 +1741,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'METRICS',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1709,7 +1750,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 letterSpacing: 0.8,
               ),
             ),
-            Text(
+            UText(
               'Select activity to unlock',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1732,7 +1773,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
             children: [
               Icon(Icons.tune, color: _outlineVariant, size: 28),
               SizedBox(height: 10),
-              Text(
+              UText(
                 'Custom Metrics Locked',
                 style: TextStyle(
                   color: _offWhite,
@@ -1741,7 +1782,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                 ),
               ),
               SizedBox(height: 4),
-              Text(
+              UText(
                 'Select an activity above to load and record its custom metrics (e.g. Load, Distance, Speed).',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: _stoneGrey, fontSize: 12),
@@ -1771,7 +1812,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (_hasActivity) ...[
-            Text(
+            UText(
               'Draft saved automatically',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1799,7 +1840,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.save, size: 20),
                     SizedBox(width: 8),
-                    Text(
+                    UText(
                       'Save Session',
                       style: TextStyle(
                         fontSize: 16,
@@ -1834,7 +1875,7 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: const Text(
+                child: const UText(
                   'Save Session',
                   style: TextStyle(
                     fontSize: 16,

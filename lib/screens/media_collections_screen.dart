@@ -6,6 +6,7 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import 'document_viewer_screen.dart';
 import 'photo_viewer_screen.dart';
 import 'video_viewer_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum CollectionEntryType { photo, video, document }
 
@@ -369,7 +370,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Sort & Filter Collections',
                   style: TextStyle(
                     color: _offWhite,
@@ -379,7 +380,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   'DOG WORKSPACE',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -414,7 +415,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                             color: active ? _forest : _cardBorder,
                           ),
                         ),
-                        child: Text(
+                        child: UText(
                           dog,
                           style: TextStyle(
                             color: active ? AppColors.accentMint : _offWhite,
@@ -428,7 +429,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'SORT BY',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -444,7 +445,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     dense: true,
-                    title: Text(
+                    title: UText(
                       opt,
                       style: TextStyle(
                         color: selected ? AppColors.accentMint : _offWhite,
@@ -474,18 +475,8 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
     );
   }
 
-  void _showCreateCollectionSheet() {
-    final nameController = TextEditingController();
-    String selectedDog = 'Kodi';
-    int coverChoice = 0; // 0 = Forest Trail, 1 = Alpine Fjord, 2 = Folder Icon
-    final coverAssets = <String?>[
-      'assets/images/photo_viewer_2.jpg',
-      'assets/bg-images/onboarding_1.png',
-      null,
-    ];
-    final coverLabels = ['Trail Cover', 'Fjord Cover', 'Folder Icon'];
-
-    showModalBottomSheet<void>(
+  Future<void> _showCreateCollectionSheet() async {
+    final created = await showModalBottomSheet<MediaCollectionAlbum>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -493,262 +484,16 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 14,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBorder,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Create Collection',
-                style: TextStyle(
-                  color: _offWhite,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: 'Inter',
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'COLLECTION NAME',
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.7,
-                  fontFamily: 'Inter',
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: nameController,
-                autofocus: true,
-                style: TextStyle(
-                  color: _offWhite,
-                  fontSize: 14,
-                  fontFamily: 'Inter',
-                ),
-                decoration: InputDecoration(
-                  hintText: 'e.g., Winter Tracking Camp — Bergen',
-                  hintStyle: TextStyle(
-                    color: _stoneGrey,
-                    fontSize: 13,
-                    fontFamily: 'Inter',
-                  ),
-                  filled: true,
-                  fillColor: _obsidian,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _cardBorder),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _cardBorder),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _forest),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'DOG WORKSPACE',
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.7,
-                  fontFamily: 'Inter',
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: ['Kodi', 'Freja', 'Bjørn'].map((dog) {
-                  final active = selectedDog == dog;
-                  return GestureDetector(
-                    onTap: () => setModalState(() => selectedDog = dog),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: active
-                            ? _forest.withValues(alpha: 0.24)
-                            : _obsidian,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: active ? _forest : _cardBorder,
-                        ),
-                      ),
-                      child: Text(
-                        dog,
-                        style: TextStyle(
-                          color: active ? AppColors.accentMint : _offWhite,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'COVER STYLE',
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.7,
-                  fontFamily: 'Inter',
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: List.generate(3, (idx) {
-                  final selected = coverChoice == idx;
-                  return Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(right: idx < 2 ? 8 : 0),
-                      child: GestureDetector(
-                        onTap: () => setModalState(() => coverChoice = idx),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            color: selected
-                                ? _forest.withValues(alpha: 0.22)
-                                : _obsidian,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: selected ? _forest : _cardBorder,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              UlvenikIcon.fromMaterial(
-                                idx == 2
-                                    ? Icons.folder_outlined
-                                    : Icons.image_outlined,
-                                color: selected
-                                    ? AppColors.accentMint
-                                    : _stoneGrey,
-                                size: 18,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                coverLabels[idx],
-                                style: TextStyle(
-                                  color: selected ? _offWhite : _stoneGrey,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  fontFamily: 'Inter',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _forest,
-                    foregroundColor: _offWhite,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    final raw = nameController.text.trim();
-                    final title = raw.isEmpty
-                        ? '$selectedDog Training Collection'
-                        : raw;
-                    final created = MediaCollectionAlbum(
-                      id: 'col_${DateTime.now().millisecondsSinceEpoch}',
-                      title: title,
-                      itemCount: 3,
-                      updatedLabel: 'Updated just now',
-                      updatedAt: DateTime(2026, 7, 15),
-                      dogName: selectedDog,
-                      coverAsset: coverAssets[coverChoice],
-                      previewEntries: [
-                        CollectionMediaEntry(
-                          id: 'new_1',
-                          title: '$selectedDog Field Photo',
-                          dateLabel: 'Today',
-                          dogName: selectedDog,
-                          type: CollectionEntryType.photo,
-                          badgeText: 'JPG',
-                        ),
-                        CollectionMediaEntry(
-                          id: 'new_2',
-                          title: '$selectedDog Session Clip',
-                          dateLabel: 'Today',
-                          dogName: selectedDog,
-                          type: CollectionEntryType.video,
-                          badgeText: '0:52',
-                        ),
-                        CollectionMediaEntry(
-                          id: 'new_3',
-                          title: '$selectedDog Session Notes',
-                          dateLabel: 'Today',
-                          dogName: selectedDog,
-                          type: CollectionEntryType.document,
-                          badgeText: 'PDF',
-                        ),
-                      ],
-                    );
-                    setState(() {
-                      _collections.insert(0, created);
-                    });
-                    Navigator.pop(ctx);
-                    AppSnackbar.show(
-                      context,
-                      message: 'Created collection "$title".',
-                      type: SnackbarType.success,
-                    );
-                  },
-                  child: const Text(
-                    'Create Collection',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'Inter',
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      builder: (_) => const _CreateCollectionSheet(),
+    );
+    if (!mounted || created == null) return;
+    setState(() {
+      _collections.insert(0, created);
+    });
+    AppSnackbar.show(
+      context,
+      message: 'Created collection "${created.title}".',
+      type: SnackbarType.success,
     );
   }
 
@@ -785,7 +530,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           album.title,
                           style: TextStyle(
                             color: _offWhite,
@@ -795,7 +540,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        UText(
                           '${album.itemCount} items · ${album.updatedLabel} · ${album.dogName}',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -807,7 +552,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Delete collection',
+                    tooltip: AppStrings.tr('Delete collection'),
                     onPressed: () {
                       setState(() => _collections.remove(album));
                       Navigator.pop(ctx);
@@ -824,7 +569,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                 ],
               ),
               const SizedBox(height: 14),
-              Text(
+              UText(
                 'COLLECTION MEDIA — TAP TO OPEN VIEWER',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -885,7 +630,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   entry.title,
                                   style: TextStyle(
                                     color: _offWhite,
@@ -895,7 +640,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   '${entry.dogName} · ${entry.dateLabel}',
                                   style: TextStyle(
                                     color: _stoneGrey,
@@ -916,7 +661,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(color: _cardBorder),
                             ),
-                            child: Text(
+                            child: UText(
                               entry.badgeText,
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -991,7 +736,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               'Collections',
               style: TextStyle(
                 color: _offWhite,
@@ -1003,7 +748,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Search collections',
+            tooltip: AppStrings.tr('Search collections'),
             onPressed: () {
               setState(() {
                 _showSearchBar = !_showSearchBar;
@@ -1019,7 +764,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Sort & filter collections',
+            tooltip: AppStrings.tr('Sort & filter collections'),
             onPressed: _showSortAndFilterSheet,
             icon: Icon(Icons.drag_handle_rounded,
               color: _selectedDogFilter != 'All Dogs'
@@ -1029,7 +774,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Create collection',
+            tooltip: AppStrings.tr('Create collection'),
             onPressed: _showCreateCollectionSheet,
             icon: UlvenikIcon(UlvenikIcons.add,
               color: _stoneGrey,
@@ -1062,7 +807,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                 fontFamily: 'Inter',
               ),
               decoration: InputDecoration(
-                hintText: 'Search collections or media items...',
+                hintText: AppStrings.tr('Search collections or media items...'),
                 hintStyle: TextStyle(
                   color: _stoneGrey,
                   fontSize: 13,
@@ -1126,7 +871,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                           color: selected ? _forest : _cardBorder,
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         dog,
                         style: TextStyle(
                           color: selected
@@ -1199,7 +944,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
+                    UText(
                       album.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1211,7 +956,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       '${album.itemCount} items · ${album.updatedLabel}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -1248,7 +993,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
           children: [
             Icon(Icons.folder_off_outlined, color: _stoneGrey, size: 40),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No matching collections',
               style: TextStyle(
                 color: _offWhite,
@@ -1258,13 +1003,290 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               'Try clearing your search filter or tap + to create a new album.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: _stoneGrey,
                 fontSize: 12.5,
                 fontFamily: 'Inter',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CreateCollectionSheet extends StatefulWidget {
+  const _CreateCollectionSheet();
+
+  @override
+  State<_CreateCollectionSheet> createState() => _CreateCollectionSheetState();
+}
+
+class _CreateCollectionSheetState extends State<_CreateCollectionSheet> {
+  final TextEditingController _nameController = TextEditingController();
+  String _selectedDog = 'Kodi';
+  int _coverChoice = 0;
+
+  static const _coverAssets = <String?>[
+    'assets/images/photo_viewer_2.jpg',
+    'assets/bg-images/onboarding_1.png',
+    null,
+  ];
+  static const _coverLabels = ['Trail Cover', 'Fjord Cover', 'Folder Icon'];
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 14,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.cardBorder,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            UText(
+              'Create Collection',
+              style: TextStyle(
+                color: AppColors.primaryTextOffWhite,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'Inter',
+              ),
+            ),
+            const SizedBox(height: 14),
+            UText(
+              'COLLECTION NAME',
+              style: TextStyle(
+                color: AppColors.secondaryTextStoneGrey,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.7,
+                fontFamily: 'Inter',
+              ),
+            ),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _nameController,
+              autofocus: true,
+              style: TextStyle(
+                color: AppColors.primaryTextOffWhite,
+                fontSize: 14,
+                fontFamily: 'Inter',
+              ),
+              decoration: InputDecoration(
+                hintText: AppStrings.tr('e.g., Winter Tracking Camp — Bergen'),
+                hintStyle: TextStyle(
+                  color: AppColors.secondaryTextStoneGrey,
+                  fontSize: 13,
+                  fontFamily: 'Inter',
+                ),
+                filled: true,
+                fillColor: AppColors.backgroundObsidian,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.cardBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.cardBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.primaryForestGreen),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            UText(
+              'DOG WORKSPACE',
+              style: TextStyle(
+                color: AppColors.secondaryTextStoneGrey,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.7,
+                fontFamily: 'Inter',
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: ['Kodi', 'Freja', 'Bjørn'].map((dog) {
+                final active = _selectedDog == dog;
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedDog = dog),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: active
+                          ? AppColors.primaryForestGreen.withValues(alpha: 0.24)
+                          : AppColors.backgroundObsidian,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: active ? AppColors.primaryForestGreen : AppColors.cardBorder,
+                      ),
+                    ),
+                    child: UText(
+                      dog,
+                      style: TextStyle(
+                        color: active ? AppColors.accentMint : AppColors.primaryTextOffWhite,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Inter',
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 14),
+            UText(
+              'COVER STYLE',
+              style: TextStyle(
+                color: AppColors.secondaryTextStoneGrey,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.7,
+                fontFamily: 'Inter',
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: List.generate(3, (idx) {
+                final selected = _coverChoice == idx;
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: idx < 2 ? 8 : 0),
+                    child: GestureDetector(
+                      onTap: () => setState(() => _coverChoice = idx),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? AppColors.primaryForestGreen.withValues(alpha: 0.22)
+                              : AppColors.backgroundObsidian,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: selected ? AppColors.primaryForestGreen : AppColors.cardBorder,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            UlvenikIcon.fromMaterial(
+                              idx == 2 ? Icons.folder_outlined : Icons.image_outlined,
+                              color: selected
+                                  ? AppColors.accentMint
+                                  : AppColors.secondaryTextStoneGrey,
+                              size: 18,
+                            ),
+                            const SizedBox(height: 4),
+                            UText(
+                              _coverLabels[idx],
+                              style: TextStyle(
+                                color: selected
+                                    ? AppColors.primaryTextOffWhite
+                                    : AppColors.secondaryTextStoneGrey,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryForestGreen,
+                  foregroundColor: AppColors.primaryTextOffWhite,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  final raw = _nameController.text.trim();
+                  final title = raw.isEmpty ? '$_selectedDog Training Collection' : raw;
+                  final created = MediaCollectionAlbum(
+                    id: 'col_${DateTime.now().millisecondsSinceEpoch}',
+                    title: title,
+                    itemCount: 3,
+                    updatedLabel: 'Updated just now',
+                    updatedAt: DateTime(2026, 7, 15),
+                    dogName: _selectedDog,
+                    coverAsset: _coverAssets[_coverChoice],
+                    previewEntries: [
+                      CollectionMediaEntry(
+                        id: 'new_1',
+                        title: '$_selectedDog Field Photo',
+                        dateLabel: 'Today',
+                        dogName: _selectedDog,
+                        type: CollectionEntryType.photo,
+                        badgeText: 'JPG',
+                      ),
+                      CollectionMediaEntry(
+                        id: 'new_2',
+                        title: '$_selectedDog Session Clip',
+                        dateLabel: 'Today',
+                        dogName: _selectedDog,
+                        type: CollectionEntryType.video,
+                        badgeText: '0:52',
+                      ),
+                      CollectionMediaEntry(
+                        id: 'new_3',
+                        title: '$_selectedDog Session Notes',
+                        dateLabel: 'Today',
+                        dogName: _selectedDog,
+                        type: CollectionEntryType.document,
+                        badgeText: 'PDF',
+                      ),
+                    ],
+                  );
+                  Navigator.pop(context, created);
+                },
+                child: const UText(
+                  'Create Collection',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: 'Inter',
+                  ),
+                ),
               ),
             ),
           ],

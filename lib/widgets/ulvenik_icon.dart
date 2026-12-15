@@ -246,13 +246,21 @@ class UlvenikIcon extends StatelessWidget {
       );
     }
 
-    return SvgPicture.asset(
-      UlvenikIcons.assetPath(icon),
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      semanticsLabel: semanticsLabel ?? icon,
-      colorFilter: ColorFilter.mode(effectiveColor, BlendMode.srcIn),
+    return Center(
+      widthFactor: 1.0,
+      heightFactor: 1.0,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: SvgPicture.asset(
+          UlvenikIcons.assetPath(icon),
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          semanticsLabel: semanticsLabel ?? icon,
+          colorFilter: ColorFilter.mode(effectiveColor, BlendMode.srcIn),
+        ),
+      ),
     );
   }
 }

@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import 'timeline_common.dart';
+import '../l10n/app_strings.dart';
 
 const kWidgetTypes = <String, String>{
   'recent': 'Recent Records',
@@ -100,12 +101,12 @@ class HomeWidgetPanel extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
-              Text(sub, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+              UText(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+              UText(sub, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
             ]),
           ),
         );
-    Widget empty(String t) => Text(t, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5));
+    Widget empty(String t) => UText(t, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5));
 
     final rows = <Widget>[];
     switch (cfg.type) {
@@ -173,7 +174,7 @@ class HomeWidgetPanel extends StatelessWidget {
     }
     return HealthCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(_label(cfg.type), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+        UText(_label(cfg.type), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         ...rows,
       ]),
@@ -218,19 +219,19 @@ class HomeWidgetsScreen extends StatelessWidget {
             if (items.isNotEmpty)
               TextButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EditHomeLayoutScreen())),
-                child: Text('Edit Layout', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
+                child: UText('Edit Layout', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
               ),
           ],
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
-              Text('Choose which panels appear on your Home page.',
+              UText('Choose which panels appear on your Home page.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
               const SizedBox(height: 14),
               if (items.isEmpty)
                 Padding(
                   padding: EdgeInsets.only(bottom: 14),
-                  child: Text('No Home Widgets Added. Choose optional widgets to personalise your Home page.',
+                  child: UText('No Home Widgets Added. Choose optional widgets to personalise your Home page.',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
                 ),
               for (final e in kWidgetTypes.entries)
@@ -240,8 +241,8 @@ class HomeWidgetsScreen extends StatelessWidget {
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(e.value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                          Text(_widgetBlurb[e.key]!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                          UText(e.value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                          UText(_widgetBlurb[e.key]!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                         ]),
                       ),
                       OutlinedButton(
@@ -256,7 +257,7 @@ class HomeWidgetsScreen extends StatelessWidget {
                           foregroundColor: store.byType(e.key) == null ? AppColors.primaryForestGreen : AppColors.secondaryTextStoneGrey,
                           side: BorderSide(color: store.byType(e.key) == null ? AppColors.primaryForestGreen : AppColors.cardBorder),
                         ),
-                        child: Text(store.byType(e.key) == null ? 'Add to Home' : 'Added to Home', style: const TextStyle(fontSize: 12.5)),
+                        child: UText(store.byType(e.key) == null ? 'Add to Home' : 'Added to Home', style: const TextStyle(fontSize: 12.5)),
                       ),
                     ]),
                   ),
@@ -291,7 +292,7 @@ class _ConfigureSheetState extends State<_ConfigureSheet> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_label(widget.type), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+          UText(_label(widget.type), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
           const SectionLabel('Widget Size'),
           ChoiceRow(options: const ['Small', 'Medium', 'Large'], value: _size, onChanged: (v) => setState(() => _size = v)),
           const SectionLabel('Dogs'),
@@ -301,7 +302,7 @@ class _ConfigureSheetState extends State<_ConfigureSheet> {
             onChanged: (v) => setState(() => _dog = v == kAllDogsLabel ? kAllDogs : v),
           ),
           if (missing)
-            Padding(padding: EdgeInsets.only(top: 6), child: Text('Choose a Dog', style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5))),
+            Padding(padding: EdgeInsets.only(top: 6), child: UText('Choose a Dog', style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5))),
           const SizedBox(height: 18),
           Row(children: [
             Expanded(
@@ -309,7 +310,7 @@ class _ConfigureSheetState extends State<_ConfigureSheet> {
                 onPressed: () => Navigator.pop(context),
                 style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primaryTextOffWhite, side: BorderSide(color: AppColors.cardBorder), minimumSize: const Size(0, 50)),
-                child: const Text('Cancel'),
+                child: const UText('Cancel'),
               ),
             ),
             const SizedBox(width: 10),
@@ -359,7 +360,7 @@ class _EditHomeLayoutScreenState extends State<EditHomeLayoutScreen> {
                 side: BorderSide(color: AppColors.cardBorder),
                 minimumSize: const Size(0, 52),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            child: const Text('Cancel'),
+            child: const UText('Cancel'),
           ),
         ),
         const SizedBox(width: 10),
@@ -376,7 +377,7 @@ class _EditHomeLayoutScreenState extends State<EditHomeLayoutScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
-          Text('Move your Home widgets up or down, or remove them from Home.',
+          UText('Move your Home widgets up or down, or remove them from Home.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
           const SizedBox(height: 12),
           for (var i = 0; i < _draft.length; i++)
@@ -385,9 +386,9 @@ class _EditHomeLayoutScreenState extends State<EditHomeLayoutScreen> {
               child: HealthCard(
                 padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
                 child: Row(children: [
-                  Expanded(child: Text(_label(_draft[i].type), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15))),
+                  Expanded(child: UText(_label(_draft[i].type), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15))),
                   IconButton(
-                    tooltip: 'Move Up',
+                    tooltip: AppStrings.tr('Move Up'),
                     icon: const Icon(Icons.arrow_upward, size: 20),
                     color: AppColors.secondaryTextStoneGrey,
                     onPressed: i == 0
@@ -399,7 +400,7 @@ class _EditHomeLayoutScreenState extends State<EditHomeLayoutScreen> {
                             }),
                   ),
                   IconButton(
-                    tooltip: 'Move Down',
+                    tooltip: AppStrings.tr('Move Down'),
                     icon: const Icon(Icons.arrow_downward, size: 20),
                     color: AppColors.secondaryTextStoneGrey,
                     onPressed: i == _draft.length - 1
@@ -411,7 +412,7 @@ class _EditHomeLayoutScreenState extends State<EditHomeLayoutScreen> {
                             }),
                   ),
                   IconButton(
-                    tooltip: 'Remove from Home',
+                    tooltip: AppStrings.tr('Remove from Home'),
                     icon: const Icon(Icons.close, size: 20),
                     color: AppColors.destructiveText,
                     onPressed: () => setState(() => _draft = [..._draft]..removeAt(i)),
@@ -420,7 +421,7 @@ class _EditHomeLayoutScreenState extends State<EditHomeLayoutScreen> {
               ),
             ),
           if (_draft.isEmpty)
-            Text('No Home Widgets Added.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
+            UText('No Home Widgets Added.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
           if (_draft.isNotEmpty)
             TextButton(
               onPressed: () async {
@@ -429,7 +430,7 @@ class _EditHomeLayoutScreenState extends State<EditHomeLayoutScreen> {
                     message: 'This removes all optional widgets from Home when you save. Your records and the required Home sections are not affected.');
                 if (ok) setState(() => _draft = []);
               },
-              child: Text('Reset Home Layout', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+              child: UText('Reset Home Layout', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
             ),
         ],
       ),

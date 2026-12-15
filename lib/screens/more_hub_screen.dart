@@ -2,12 +2,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../data/app_settings.dart';
+import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../widgets/health_ui.dart';
 import 'about_ulvenik_screen.dart';
 import 'app_lock.dart';
 import 'backup_sync_screen.dart';
+import 'delete_account_screen.dart';
 import 'dog_profile_screen.dart';
+import 'export_my_data_screen.dart';
 import 'global_calendar_screen.dart';
 import 'global_search_screen.dart';
 import 'help_centre_screen.dart';
@@ -55,14 +58,19 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
   static const _allTitles = [
     'Notifications Inbox', 'Search All Records', 'Calendar', 'Session Templates', 'Media Library', 'Rewards', 'Equipment', 'Clients',
     'Trainer Profile', 'Trainer Workspace', 'Account Settings', 'Appearance', 'Notification Settings',
-    'Privacy & Security', 'App Lock', 'Subscription', 'Storage & Sync', 'Regional Preferences', 'Help & Support',
+    'Privacy & Security', 'App Lock', 'Subscription', 'Storage & Sync', 'Export My Data', 'Delete Account', 'Regional Preferences', 'Help & Support',
     'Feature Requests', 'About Ulvenik', 'What’s New', 'Privacy Policy', 'Terms & Conditions', 'Open Source Licences',
   ];
 
   /// A row that only appears when it matches the search text.
   Widget? _row({required IconData icon, required String title, String? subtitle, required VoidCallback onTap}) {
     final q = _q.text.trim().toLowerCase();
-    if (q.isNotEmpty && !title.toLowerCase().contains(q)) return null;
+    final localizedTitle = context.tr(title);
+    if (q.isNotEmpty &&
+        !title.toLowerCase().contains(q) &&
+        !localizedTitle.toLowerCase().contains(q)) {
+      return null;
+    }
     return moreRow(icon: icon, title: title, subtitle: subtitle, onTap: onTap);
   }
 
@@ -95,7 +103,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(title,
+            child: Text(context.tr(title),
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, fontWeight: FontWeight.w600)),
           ),
           Container(
@@ -128,7 +136,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             automaticallyImplyLeading: false,
-            title: Text('More',
+            title: Text(context.tr('More'),
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
           ),
           body: ListView(
@@ -143,12 +151,31 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                       width: 52,
                       height: 52,
                       child: s.photoPath.isNotEmpty
-                          ? Image.file(File(s.photoPath),
-                              fit: BoxFit.cover, errorBuilder: (_, _, _) => ColoredBox(color: AppColors.backgroundObsidian))
+                          ? (s.photoPath.startsWith('assets/')
+                              ? Image.asset(s.photoPath,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => ColoredBox(color: AppColors.backgroundObsidian))
+                              : Image.file(File(s.photoPath),
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => ColoredBox(color: AppColors.backgroundObsidian)))
                           : ColoredBox(
                               color: AppColors.backgroundObsidian,
                               child: Center(
-                                child: Text(name.isEmpty ? '?' : name[0].toUpperCase(),
+                                child: UText(
+                                  () {
+                                    final dn = s.displayName.trim();
+                                    if (dn.isNotEmpty && dn.length <= 2) {
+                                      return dn.toUpperCase();
+                                    }
+                                    if (s.firstName.trim().isNotEmpty && s.lastName.trim().isNotEmpty) {
+                                      return '${s.firstName.trim()[0]}${s.lastName.trim()[0]}'.toUpperCase();
+                                    }
+                                    final parts = dn.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+                                    if (parts.length >= 2) {
+                                      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+                                    }
+                                    return dn.isEmpty ? '?' : (dn.length >= 2 ? dn.substring(0, 2).toUpperCase() : dn[0].toUpperCase());
+                                  }(),
                                     style: TextStyle(color: AppColors.secondarySage, fontSize: 20, fontWeight: FontWeight.w700)),
                               ),
                             ),
@@ -157,9 +184,9 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(name.isEmpty ? 'Add your name' : name,
+                      UText(name.isEmpty ? context.tr('Add your name') : name,
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
-                      Text('My Profile', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                      Text(context.tr('My Profile'), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     ]),
                   ),
                   Icon(Icons.chevron_right, color: AppColors.secondaryTextStoneGrey),
@@ -169,12 +196,12 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
               TextField(
                 controller: _q,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-                decoration: healthDecoration('Search settings and tools...').copyWith(
+                decoration: healthDecoration(context.tr('Search settings and tools...')).copyWith(
                   prefixIcon: Icon(Icons.search, size: 20, color: AppColors.secondaryTextStoneGrey),
                   suffixIcon: _q.text.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear search',
+                          tooltip: context.tr('Clear search'),
                           icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
                           onPressed: _q.clear,
                         ),
@@ -201,6 +228,8 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                 ?_row(icon: Icons.fingerprint, title: 'App Lock', subtitle: AppSettings.instance.appLock ? 'On' : 'Off', onTap: () => _go(context, const AppLockScreen())),
                 ?_row(icon: Icons.workspace_premium_outlined, title: 'Subscription', onTap: () => _go(context, const SubscriptionDetailsScreen())),
                 ?_row(icon: Icons.cloud_outlined, title: 'Storage & Sync', onTap: () => _go(context, const BackupSyncScreen())),
+                ?_row(icon: Icons.download_outlined, title: 'Export My Data', onTap: () => _go(context, const ExportMyDataScreen())),
+                ?_row(icon: Icons.delete_forever_outlined, title: 'Delete Account', onTap: () => _go(context, const DeleteAccountScreen())),
                 ?_row(icon: Icons.language, title: 'Regional Preferences', onTap: () => _go(context, const RegionalPreferencesScreen())),
               ]),
               _group('Support', [
@@ -214,11 +243,14 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                 ?_row(icon: Icons.description_outlined, title: 'Terms & Conditions', onTap: () => _go(context, const TermsConditionsScreen())),
                 ?_row(icon: Icons.code, title: 'Open Source Licences', onTap: () => _go(context, const OpenSourceLicencesScreen())),
               ]),
-              if (_q.text.trim().isNotEmpty && !_allTitles.any((t) => t.toLowerCase().contains(_q.text.trim().toLowerCase())))
+              if (_q.text.trim().isNotEmpty &&
+                  !_allTitles.any((t) =>
+                      t.toLowerCase().contains(_q.text.trim().toLowerCase()) ||
+                      context.tr(t).toLowerCase().contains(_q.text.trim().toLowerCase())))
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
                   child: Center(
-                    child: Text('No settings or tools match your search.',
+                    child: Text(context.tr('No settings or tools match your search.'),
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                   ),
                 ),
@@ -226,7 +258,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                 future: PackageInfo.fromPlatform(),
                 builder: (context, snap) => snap.hasData
                     ? Center(
-                        child: Text('Version ${snap.data!.version} (${snap.data!.buildNumber})',
+                        child: Text(context.tr('Version ${snap.data!.version} (${snap.data!.buildNumber})'),
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                       )
                     : const SizedBox.shrink(),

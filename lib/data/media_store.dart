@@ -1,6 +1,93 @@
+import 'dart:async';
+import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
+import '../services/sync_helpers.dart';
+import 'dogs_store.dart';
 import 'persist.dart';
+
+String _mimeTypeForFileName(String fileName) {
+  final ext = fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
+  switch (ext) {
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg';
+    case 'png':
+      return 'image/png';
+    case 'webp':
+      return 'image/webp';
+    case 'gif':
+      return 'image/gif';
+    case 'heic':
+      return 'image/heic';
+    case 'heif':
+      return 'image/heif';
+    case 'mp4':
+    case 'm4v':
+      return 'video/mp4';
+    case 'mov':
+      return 'video/quicktime';
+    case 'webm':
+      return 'video/webm';
+    case 'mkv':
+      return 'video/x-matroska';
+    case 'pdf':
+      return 'application/pdf';
+    case 'csv':
+      return 'text/csv';
+    default:
+      return 'text/plain';
+  }
+}
+
+String _sniffMimeFromBytes(List<int> bytes, String fallback) {
+  if (bytes.length >= 3 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff) {
+    return 'image/jpeg';
+  }
+  if (bytes.length >= 8 &&
+      bytes[0] == 0x89 &&
+      bytes[1] == 0x50 &&
+      bytes[2] == 0x4e &&
+      bytes[3] == 0x47) {
+    return 'image/png';
+  }
+  if (bytes.length >= 4 &&
+      bytes[0] == 0x47 &&
+      bytes[1] == 0x49 &&
+      bytes[2] == 0x46 &&
+      bytes[3] == 0x38) {
+    return 'image/gif';
+  }
+  if (bytes.length >= 12 &&
+      bytes[0] == 0x52 &&
+      bytes[1] == 0x49 &&
+      bytes[2] == 0x46 &&
+      bytes[3] == 0x46 &&
+      bytes[8] == 0x57 &&
+      bytes[9] == 0x45 &&
+      bytes[10] == 0x42 &&
+      bytes[11] == 0x50) {
+    return 'image/webp';
+  }
+  if (bytes.length >= 4 &&
+      bytes[0] == 0x25 &&
+      bytes[1] == 0x50 &&
+      bytes[2] == 0x44 &&
+      bytes[3] == 0x46) {
+    return 'application/pdf';
+  }
+  if (bytes.length >= 8 &&
+      bytes[4] == 0x66 &&
+      bytes[5] == 0x74 &&
+      bytes[6] == 0x79 &&
+      bytes[7] == 0x70) {
+    return fallback.startsWith('image/') ? 'image/heic' : 'video/mp4';
+  }
+  return fallback;
+}
 
 /// Dog Media library data: one item per file, however many records or
 /// collections reach it. Per dog, in memory until a backend exists. No sample
@@ -56,6 +143,7 @@ class MediaItem {
   final String id;
   final String name;
   final String? path;
+  String? remoteUrl;
   final int size;
   final MediaType type;
   String title;
@@ -69,6 +157,7 @@ class MediaItem {
     required this.id,
     required this.name,
     required this.path,
+    this.remoteUrl,
     required this.size,
     required this.type,
     required this.mediaDate,
@@ -96,8 +185,7 @@ class MediaStore extends ChangeNotifier {
 
   final Map<String, List<MediaItem>> _items = {};
   final Map<String, List<MediaCollection>> _collections = {};
-  int _seq = 0;
-  String newId() => 'm${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
+  String newId() => newSyncUuid();
 
   List<MediaItem> items(String dog) => List.of(_items[dog] ?? const []);
 
@@ -134,7 +222,10 @@ class MediaStore extends ChangeNotifier {
         title: files.length == 1 ? title : '',
         description: description,
       );
-      if (!list.contains(existing)) list.add(existing);
+      if (!list.contains(existing)) {
+        list.add(existing);
+        unawaited(_uploadToBackend(dog, existing));
+      }
       existing.collectionIds.addAll(collectionIds);
       for (final l in links) {
         if (!existing.links.any((x) => x.key == l.key)) existing.links.add(l);
@@ -255,13 +346,203 @@ class MediaStore extends ChangeNotifier {
     if (!_loading) _save();
   }
 
+  Future<({String mediaId, String? signedUrl})?> uploadLocalFile({
+    required String filePath,
+    String? id,
+    String? dogId,
+    String? title,
+    String? description,
+    DateTime? mediaDate,
+  }) async {
+    if (!AuthSessionStore.instance.isAuthenticated) return null;
+    if (filePath.isEmpty) return null;
+    final file = File(filePath);
+    if (!await file.exists()) return null;
+
+    try {
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty) return null;
+      var fileName = filePath.split(RegExp(r'[/\\]')).last;
+      if (fileName.isEmpty) fileName = 'photo.jpg';
+      final detectedMime = _mimeTypeForFileName(fileName);
+      final mime = _sniffMimeFromBytes(
+        bytes,
+        detectedMime == 'text/plain' && title?.endsWith('Cover') == true
+            ? 'image/jpeg'
+            : detectedMime,
+      );
+      if (mime == 'image/jpeg' && fileName.toLowerCase().endsWith('.png')) {
+        fileName = fileName.replaceFirst(RegExp(r'\.png$', caseSensitive: false), '.jpg');
+      }
+
+      final init = await UlvenikApiClient.instance.post(
+        '/media/uploads/initiate',
+        body: {
+          if (id != null && isValidUuid(id)) 'id': id,
+          'dogId': ?dogId,
+          'originalFileName': fileName,
+          'mimeType': mime,
+          'fileSizeBytes': bytes.length,
+          if (title != null && title.trim().isNotEmpty) 'title': title.trim(),
+          if (description != null && description.trim().isNotEmpty)
+            'description': description.trim(),
+          if (mediaDate != null) 'mediaDate': mediaDate.toIso8601String(),
+        },
+      );
+      if (init is! Map) return null;
+      final remoteId = init['media_id']?.toString();
+      if (remoteId == null || remoteId.isEmpty) return null;
+
+      // Upload through the shared API proxy (/media/:id/content) so Mobile only
+      // ever needs connectivity to the API server (port 3000), not port 9000.
+      final token = AuthSessionStore.instance.accessToken;
+      if (token == null || token.isEmpty) return null;
+      final putRes = await http.put(
+        Uri.parse('${UlvenikApiClient.instance.baseUrl}/media/$remoteId/content'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': mime,
+        },
+        body: bytes,
+      );
+      if (putRes.statusCode < 200 || putRes.statusCode >= 300) return null;
+
+      final signedUrl = await fetchSignedMediaUrl(remoteId);
+      return (mediaId: remoteId, signedUrl: signedUrl);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> fetchSignedMediaUrl(String mediaId) async {
+    if (!AuthSessionStore.instance.isAuthenticated || !isValidUuid(mediaId)) {
+      return null;
+    }
+    try {
+      final detail = await UlvenikApiClient.instance.get('/media/$mediaId');
+      if (detail is Map) {
+        final raw = detail['signed_url'] ?? detail['thumbnail_url'];
+        if (raw != null && raw.toString().isNotEmpty) {
+          return raw.toString();
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> _uploadToBackend(String dogName, MediaItem item) async {
+    final filePath = item.path;
+    if (filePath == null || filePath.isEmpty) return;
+    final uploaded = await uploadLocalFile(
+      filePath: filePath,
+      id: item.id,
+      dogId: DogsStore.instance.dogIdForName(dogName),
+      title: item.title,
+      description: item.description,
+      mediaDate: item.mediaDate,
+    );
+    if (uploaded != null && uploaded.signedUrl != null) {
+      item.remoteUrl = uploaded.signedUrl;
+      notifyListeners();
+    }
+  }
+
+  /// Refreshes cloud media metadata and signed URLs across all dogs.
+  Future<void> syncAllDogsFromBackend() async {
+    for (final dog in List.of(DogsStore.instance.all)) {
+      await syncFromBackend(dog.name);
+    }
+  }
+
+  /// Pulls cloud media items (photos/videos/documents uploaded from Web or other devices)
+  /// into this dog's local MediaStore with signed backend URLs.
+  Future<void> syncFromBackend(String dogName) async {
+    if (!AuthSessionStore.instance.isAuthenticated) return;
+    final dogId = DogsStore.instance.dogIdForName(dogName);
+    try {
+      final res = await UlvenikApiClient.instance.get(
+        '/media',
+        query: {
+          'dogId': ?dogId,
+          'limit': '100',
+        },
+      );
+      final rawItems = res is Map && res['items'] is List ? res['items'] as List : const [];
+      if (rawItems.isEmpty) return;
+
+      final list = _items.putIfAbsent(dogName, () => []);
+      final remoteIds = <String>{};
+      var changed = false;
+      for (final raw in rawItems) {
+        if (raw is! Map) continue;
+        final id = raw['id']?.toString();
+        if (id == null || id.isEmpty) continue;
+        final status = (raw['upload_status'] ?? raw['uploadStatus'] ?? '').toString().toUpperCase();
+        if (status == 'FAILED' || status == 'INITIATED') continue;
+        remoteIds.add(id);
+
+        final existing = list.where((x) => x.id == id).firstOrNull;
+        String? signedUrl = (raw['signed_url'] ?? raw['thumbnail_url'])?.toString();
+        if (signedUrl == null || signedUrl.isEmpty) {
+          try {
+            final detail = await UlvenikApiClient.instance.get('/media/$id');
+            if (detail is Map && detail['signed_url'] != null) {
+              signedUrl = detail['signed_url'].toString();
+            }
+          } catch (_) {
+            signedUrl = existing?.remoteUrl;
+          }
+        }
+
+        if (existing != null) {
+          if (signedUrl != null && signedUrl.isNotEmpty && existing.remoteUrl != signedUrl) {
+            existing.remoteUrl = signedUrl;
+            changed = true;
+          }
+          continue;
+        }
+
+        final fileName = (raw['original_file_name'] ?? raw['originalFileName'] ?? 'media').toString();
+        final fileTypeRaw = (raw['file_type'] ?? raw['fileType'] ?? '').toString().toUpperCase();
+        final type = fileTypeRaw == 'VIDEO'
+            ? MediaType.video
+            : fileTypeRaw == 'PHOTO'
+                ? MediaType.photo
+                : mediaTypeFor(fileName);
+        final mediaDate = DateTime.tryParse((raw['media_date'] ?? raw['mediaDate'] ?? '').toString()) ?? DateTime.now();
+        final createdAt = DateTime.tryParse((raw['created_at'] ?? raw['createdAt'] ?? '').toString()) ?? mediaDate;
+
+        list.add(MediaItem(
+          id: id,
+          name: fileName,
+          path: null,
+          remoteUrl: signedUrl,
+          size: (raw['file_size_bytes'] ?? raw['fileSizeBytes'] as num?)?.toInt() ?? 0,
+          type: type,
+          mediaDate: mediaDate,
+          uploadedAt: createdAt,
+          title: (raw['title'] ?? '').toString(),
+          description: (raw['description'] ?? '').toString(),
+          favourite: raw['is_favourite'] == true || raw['isFavourite'] == true,
+        ));
+        changed = true;
+      }
+      final beforeCount = list.length;
+      list.removeWhere((item) => item.path == null && !remoteIds.contains(item.id));
+      if (list.length != beforeCount) changed = true;
+      if (changed) notifyListeners();
+    } catch (_) {
+      // Offline-safe
+    }
+  }
+
   void _save() => Persist.write('store.media', {
         'items': {
           for (final e in _items.entries)
             e.key: [
               for (final i in e.value)
                 {
-                  'id': i.id, 'name': i.name, 'path': i.path, 'size': i.size, 'type': i.type.name,
+                  'id': i.id, 'name': i.name, 'path': i.path, 'remoteUrl': i.remoteUrl, 'size': i.size, 'type': i.type.name,
                   'title': i.title, 'description': i.description, 'mediaDate': i.mediaDate.toIso8601String(),
                   'uploadedAt': i.uploadedAt.toIso8601String(), 'favourite': i.favourite,
                   'collections': i.collectionIds.toList(), 'links': [for (final l in i.links) l.key],
@@ -289,7 +570,7 @@ class MediaStore extends ChangeNotifier {
             e.key as String: [
               for (final m in (e.value as List).cast<Map>())
                 MediaItem(
-                  id: m['id'], name: m['name'], path: m['path'], size: m['size'] ?? 0,
+                  id: m['id'], name: m['name'], path: m['path'], remoteUrl: m['remoteUrl'], size: m['size'] ?? 0,
                   type: MediaType.values.firstWhere((t) => t.name == m['type'], orElse: () => MediaType.document),
                   mediaDate: DateTime.parse(m['mediaDate']), uploadedAt: DateTime.parse(m['uploadedAt']),
                   title: m['title'] ?? '', description: m['description'] ?? '', favourite: m['favourite'] ?? false,

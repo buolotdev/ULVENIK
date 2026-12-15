@@ -6,6 +6,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'record_competition_result_screen.dart';
 import 'sport_pack_overview_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _AttachmentDoc {
   final String fileName;
@@ -176,7 +177,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'EDIT COMPETITION DETAILS',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -264,7 +265,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                         type: SnackbarType.success,
                       );
                     },
-                    child: const Text(
+                    child: const UText(
                       'Save Changes',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
@@ -285,7 +286,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -346,7 +347,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 _notes.isEmpty ? 'ADD COMPETITION NOTE' : 'COMPETITION NOTES',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -367,7 +368,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   fontFamily: 'Inter',
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Add any additional notes about this competition…',
+                  hintText: AppStrings.tr('Add any additional notes about this competition…'),
                   hintStyle: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
                     fontSize: 13.5,
@@ -409,7 +410,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                       type: SnackbarType.success,
                     );
                   },
-                  child: Text(
+                  child: UText(
                     _notes.isEmpty ? 'Add Note' : 'Save Notes',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
@@ -470,7 +471,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             doc.fileName,
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -480,7 +481,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UText(
                             doc.uploadedDate,
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -502,7 +503,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.cardBorder),
                   ),
-                  child: Text(
+                  child: UText(
                     doc.previewSummary,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -526,7 +527,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                       ),
                     ),
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text(
+                    child: const UText(
                       'Done',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
@@ -570,7 +571,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   leading: UlvenikIcon(UlvenikIcons.edit,
                     color: AppColors.primaryTextOffWhite,
                   ),
-                  title: Text(
+                  title: UText(
                     'Edit Competition',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -587,7 +588,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   leading: Icon(Icons.upload_file_outlined,
                     color: AppColors.accentMint,
                   ),
-                  title: Text(
+                  title: UText(
                     'Add Scorebook / Schedule PDF',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -619,7 +620,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   leading: Icon(Icons.emoji_events_outlined,
                     color: AppColors.infoAlpineBlue,
                   ),
-                  title: Text(
+                  title: UText(
                     comp.status.toLowerCase() == 'completed'
                         ? 'Update Recorded Result'
                         : 'Record Competition Result',
@@ -720,11 +721,11 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
               color: AppColors.secondaryTextStoneGrey,
               size: 22,
             ),
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           Expanded(
             child: Center(
-              child: Text(
+              child: UText(
                 'Competition Details',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -741,7 +742,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
               color: AppColors.secondaryTextStoneGrey,
               size: 22,
             ),
-            tooltip: 'More',
+            tooltip: AppStrings.tr('More'),
           ),
         ],
       ),
@@ -749,7 +750,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: AppColors.secondaryTextStoneGrey,
@@ -777,7 +778,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             _title,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -796,7 +797,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   color: AppColors.infoAlpineBlue.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(
+                child: UText(
                   comp.sportTag.toUpperCase(),
                   style: TextStyle(
                     color: AppColors.infoAlpineBlue,
@@ -807,7 +808,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 '•  $_dateDisplay',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -826,7 +827,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   : AppColors.primaryForestGreen.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Text(
+            child: UText(
               statusLabel,
               style: TextStyle(
                 color: isCompleted
@@ -846,7 +847,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                 size: 15,
               ),
               const SizedBox(width: 5),
-              Text(
+              UText(
                 _location,
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -891,7 +892,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       item.$1,
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -901,7 +902,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                     ),
                     const SizedBox(width: 12),
                     Flexible(
-                      child: Text(
+                      child: UText(
                         item.$2,
                         textAlign: TextAlign.right,
                         style: TextStyle(
@@ -949,7 +950,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                 size: 36,
               ),
               const SizedBox(height: 12),
-              Text(
+              UText(
                 'No Result Recorded',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -972,7 +973,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                     ),
                   ),
                   onPressed: () => _openRecordResult(comp),
-                  child: const Text(
+                  child: const UText(
                     'Record Result',
                     style: TextStyle(
                       fontSize: 14.5,
@@ -1000,7 +1001,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'Pre-Trial Phase Readiness · Tap bar to inspect target',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1026,7 +1027,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: UText(
                                     item.$1,
                                     style: TextStyle(
                                       color: selected
@@ -1043,7 +1044,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
+                                UText(
                                   '$val / 100 target',
                                   style: TextStyle(
                                     color: selected
@@ -1076,7 +1077,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                       ),
                     );
                   }),
-                  Text(
+                  UText(
                     selectedReadiness.$3,
                     style: TextStyle(
                       color: AppColors.accentMint,
@@ -1127,7 +1128,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         '${(total * _chartAnim.value).round()} / $max pts',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1137,7 +1138,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         '${comp.placement ?? '1st Place'}  ·  ${comp.qualificationResult ?? 'Qualified'}',
                         style: TextStyle(
                           color: AppColors.accentMint,
@@ -1158,7 +1159,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                           AppColors.primaryForestGreen.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: Text(
+                    child: UText(
                       'Official Score',
                       style: TextStyle(
                         color: AppColors.accentMint,
@@ -1190,7 +1191,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                               selected: selected,
                             ),
                             child: Center(
-                              child: Text(
+                              child: UText(
                                 '${(ph.$3 * _chartAnim.value).round()}',
                                 style: TextStyle(
                                   color: AppColors.primaryTextOffWhite,
@@ -1203,7 +1204,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        UText(
                           ph.$1,
                           style: TextStyle(
                             color: selected
@@ -1214,7 +1215,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                             fontFamily: 'Inter',
                           ),
                         ),
-                        Text(
+                        UText(
                           ph.$2,
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -1247,7 +1248,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.cardBorder),
         ),
-        child: Text(
+        child: UText(
           'No qualifications or awards linked to this\ncompetition.',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -1286,7 +1287,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   '$_entryClass · ${comp.qualificationResult ?? 'Qualified'}',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -1296,7 +1297,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                UText(
                   '$_organisation · $_dateDisplay',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -1327,7 +1328,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'No notes added',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1342,7 +1343,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                     color: AppColors.accentMint,
                   ),
                   SizedBox(width: 4),
-                  Text(
+                  UText(
                     'Add Note',
                     style: TextStyle(
                       color: AppColors.accentMint,
@@ -1370,7 +1371,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             _notes,
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1384,7 +1385,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
             alignment: Alignment.centerRight,
             child: GestureDetector(
               onTap: _openEditNotesSheet,
-              child: Text(
+              child: UText(
                 'Edit Notes',
                 style: TextStyle(
                   color: AppColors.accentMint,
@@ -1431,7 +1432,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               doc.fileName,
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -1441,7 +1442,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                               ),
                             ),
                             const SizedBox(height: 3),
-                            Text(
+                            UText(
                               doc.uploadedDate,
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -1452,7 +1453,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                           ],
                         ),
                       ),
-                      Text(
+                      UText(
                         'Open',
                         style: TextStyle(
                           color: AppColors.accentMint,
@@ -1501,7 +1502,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   ),
                 ),
                 onPressed: _openEditCompetitionSheet,
-                child: const Text(
+                child: const UText(
                   'Edit Competition',
                   style: TextStyle(
                     fontSize: 14,
@@ -1526,7 +1527,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
                   ),
                 ),
                 onPressed: () => _openRecordResult(comp),
-                child: Text(
+                child: UText(
                   isCompleted ? 'Update Result' : 'Record Result',
                   style: const TextStyle(
                     fontSize: 14,

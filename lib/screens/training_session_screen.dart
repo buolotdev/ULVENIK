@@ -11,6 +11,7 @@ import '../widgets/custom_snackbar.dart';
 import 'media_links.dart';
 import 'media_viewer_screen.dart';
 import 'training_screen.dart';
+import '../l10n/app_strings.dart';
 
 // ─── Local mutable working models for live session editing ───────────────────
 
@@ -344,10 +345,10 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Recorded Duration',
+              UText('Recorded Duration',
                   style: _ts(18, AppColors.primaryTextOffWhite, FontWeight.w600)),
               const SizedBox(height: 6),
-              Text(
+              UText(
                 'Enter the duration recorded for this session in minutes.',
                 style: _ts(13, AppColors.secondaryTextStoneGrey, FontWeight.w400, 1.4),
               ),
@@ -366,7 +367,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   style: _ts(15, AppColors.primaryTextOffWhite),
                   cursorColor: AppColors.primaryForestGreen,
                   decoration: InputDecoration(
-                    hintText: 'e.g. 8',
+                    hintText: AppStrings.tr('e.g. 8'),
                     suffixText: 'min',
                     suffixStyle: _ts(14, AppColors.secondaryTextStoneGrey),
                     hintStyle: _ts(15, AppColors.secondaryTextStoneGrey),
@@ -387,7 +388,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(c),
-                    child: Text('Cancel',
+                    child: UText('Cancel',
                         style: _ts(14, AppColors.secondaryTextStoneGrey,
                             FontWeight.w600)),
                   ),
@@ -397,7 +398,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                       final parsed = int.tryParse(ctrl.text.trim());
                       Navigator.pop(c, parsed);
                     },
-                    child: Text('Save',
+                    child: UText('Save',
                         style: _ts(
                             14, AppColors.primaryForestGreen, FontWeight.w700)),
                   ),
@@ -438,7 +439,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _sheetHandle(),
-              Text(title,
+              UText(title,
                   style:
                       _ts(18, AppColors.primaryTextOffWhite, FontWeight.w600)),
               const SizedBox(height: 8),
@@ -448,7 +449,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   children: [
                     ...merged.map((o) => ListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(o,
+                          title: UText(o,
                               style: _ts(15, AppColors.primaryTextOffWhite)),
                           trailing: o == current
                               ? Icon(Icons.check,
@@ -461,7 +462,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(Icons.add_circle_outline,
                             color: AppColors.accentMint),
-                        title: Text('Add Custom $title',
+                        title: UText('Add Custom $title',
                             style: _ts(
                                 15, AppColors.accentMint, FontWeight.w600)),
                         onTap: () => Navigator.pop(c, '__custom__'),
@@ -513,7 +514,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title,
+              UText(title,
                   style:
                       _ts(18, AppColors.primaryTextOffWhite, FontWeight.w600)),
               const SizedBox(height: 14),
@@ -546,14 +547,14 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(c),
-                    child: Text('Cancel',
+                    child: UText('Cancel',
                         style: _ts(14, AppColors.secondaryTextStoneGrey,
                             FontWeight.w600)),
                   ),
                   const SizedBox(width: 8),
                   TextButton(
                     onPressed: () => Navigator.pop(c, ctrl.text.trim()),
-                    child: Text('Save',
+                    child: UText('Save',
                         style: _ts(14, AppColors.primaryForestGreen,
                             FontWeight.w700)),
                   ),
@@ -606,13 +607,13 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _sheetHandle(),
-                    Text(
+                    UText(
                       'Add Skill to Session',
                       style: _ts(
                           18, AppColors.primaryTextOffWhite, FontWeight.w600),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       'Select one of your skills or enter a custom skill name. Each distinct skill is counted once per session.',
                       style: _ts(13, AppColors.secondaryTextStoneGrey,
                           FontWeight.w400, 1.4),
@@ -639,7 +640,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                               cursorColor: AppColors.primaryForestGreen,
                               decoration: InputDecoration(
                                 hintText:
-                                    'Search or create custom skill (e.g. Platform Send)...',
+                                    AppStrings.tr('Search or create custom skill (e.g. Platform Send)...'),
                                 hintStyle:
                                     _ts(13, AppColors.secondaryTextStoneGrey),
                                 border: InputBorder.none,
@@ -708,7 +709,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                       color: AppColors.primaryForestGreen),
                                   const SizedBox(width: 5),
                                 ],
-                                Text(
+                                UText(
                                   entry.skillName,
                                   style: _ts(
                                     13,
@@ -720,7 +721,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                 ),
                                 if (entry.isCustom) ...[
                                   const SizedBox(width: 6),
-                                  Text(
+                                  UText(
                                     'CUSTOM',
                                     style: _ts(
                                         9,
@@ -810,13 +811,13 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _sheetHandle(),
-                    Text(
+                    UText(
                       'Add Exercise · ${skill.skillName}',
                       style: _ts(
                           18, AppColors.primaryTextOffWhite, FontWeight.w600),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       'Select an exercise or enter a custom one. Repetitions are recorded separately and do not increase the distinct exercise count.',
                       style: _ts(13, AppColors.secondaryTextStoneGrey,
                           FontWeight.w400, 1.4),
@@ -848,7 +849,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                       : AppColors.cardBorder,
                                 ),
                               ),
-                              child: Text(
+                              child: UText(
                                 exName,
                                 style: _ts(
                                   13,
@@ -880,7 +881,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                         cursorColor: AppColors.primaryForestGreen,
                         decoration: InputDecoration(
                           hintText:
-                              'e.g. Down on verbal cue (or custom exercise)',
+                              AppStrings.tr('e.g. Down on verbal cue (or custom exercise)'),
                           hintStyle:
                               _ts(13, AppColors.secondaryTextStoneGrey),
                           border: InputBorder.none,
@@ -906,13 +907,13 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   'Repetitions',
                                   style: _ts(14, AppColors.primaryTextOffWhite,
                                       FontWeight.w600),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   'Recorded separately from exercise count',
                                   style: _ts(
                                       11, AppColors.secondaryTextStoneGrey),
@@ -921,7 +922,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Decrease repetitions',
+                            tooltip: AppStrings.tr('Decrease repetitions'),
                             onPressed: reps > 1
                                 ? () => setSheet(() => reps--)
                                 : null,
@@ -934,7 +935,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                           ),
                           SizedBox(
                             width: 36,
-                            child: Text(
+                            child: UText(
                               '$reps',
                               textAlign: TextAlign.center,
                               style: _ts(16, AppColors.primaryTextOffWhite,
@@ -942,7 +943,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Increase repetitions',
+                            tooltip: AppStrings.tr('Increase repetitions'),
                             onPressed: () => setSheet(() => reps++),
                             icon: UlvenikIcon(UlvenikIcons.add,
                               color: AppColors.primaryForestGreen,
@@ -970,7 +971,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                               borderRadius: BorderRadius.circular(12)),
                           elevation: 0,
                         ),
-                        child: Text(
+                        child: UText(
                           'Add Exercise',
                           style: _ts(14, AppColors.primaryTextOffWhite,
                               FontWeight.w600),
@@ -1087,11 +1088,11 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _sheetHandle(),
-              Text('Delete this session?',
+              UText('Delete this session?',
                   style:
                       _ts(18, AppColors.primaryTextOffWhite, FontWeight.w600)),
               const SizedBox(height: 8),
-              Text(
+              UText(
                   'This will permanently remove "$_title" and all recorded skills, exercises, notes, and media. This action cannot be undone.',
                   style: _ts(14, AppColors.secondaryTextStoneGrey,
                       FontWeight.w400, 1.4)),
@@ -1139,9 +1140,9 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _sheetHandle(),
-            Text("Couldn't export PDF", style: _ts(18, AppColors.primaryTextOffWhite, FontWeight.w600)),
+            UText("Couldn't export PDF", style: _ts(18, AppColors.primaryTextOffWhite, FontWeight.w600)),
             const SizedBox(height: 8),
-            Text('PDF export is not available in this build yet. Your session is unchanged.',
+            UText('PDF export is not available in this build yet. Your session is unchanged.',
                 style: _ts(14, AppColors.secondaryTextStoneGrey, FontWeight.w400, 1.4)),
             const SizedBox(height: 18),
             _outlineBtn('Close', null, () => Navigator.pop(c)),
@@ -1179,7 +1180,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: UlvenikIcon.fromMaterial(i.$1, color: color),
-                  title: Text(i.$2, style: _ts(15, color)),
+                  title: UText(i.$2, style: _ts(15, color)),
                   onTap: () {
                     Navigator.pop(c);
                     i.$3();
@@ -1270,8 +1271,13 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _circleBtn(
-                    Icons.chevron_left, () => Navigator.of(context).maybePop()),
+                _circleBtn(Icons.chevron_left, () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop();
+                  } else {
+                    Navigator.of(context, rootNavigator: true).maybePop();
+                  }
+                }),
                 _circleBtn(Icons.more_vert, _showMore),
               ],
             ),
@@ -1308,7 +1314,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
               border: Border.all(
                   color: AppColors.primaryForestGreen.withValues(alpha: 0.7)),
             ),
-            child: Text('DRAFT',
+            child: UText('DRAFT',
                 style: _ts(11, AppColors.primaryForestGreen, FontWeight.w700)
                     .copyWith(letterSpacing: 0.6)),
           )
@@ -1319,7 +1325,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: AppColors.cardBorder),
             ),
-            child: Text(_isEditing ? 'EDITING' : 'COMPLETED',
+            child: UText(_isEditing ? 'EDITING' : 'COMPLETED',
                 style: _ts(11, const Color(0xFFAAE9D0), FontWeight.w700)
                     .copyWith(letterSpacing: 0.6)),
           );
@@ -1338,13 +1344,13 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 border: Border.all(color: AppColors.primaryForestGreen),
               ),
               child: Center(
-                child: Text(preview.dogInitial,
+                child: UText(preview.dogInitial,
                     style: _ts(16, preview.dogColor, FontWeight.w700)),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(preview.dogName,
+              child: UText(preview.dogName,
                   overflow: TextOverflow.ellipsis,
                   style: _ts(16, AppColors.primaryTextOffWhite, FontWeight.w600)),
             ),
@@ -1353,7 +1359,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           ],
         ),
         const SizedBox(height: 14),
-        Text(_title,
+        UText(_title,
             style: _ts(28, AppColors.primaryTextOffWhite, FontWeight.w700, 1.2)),
         const SizedBox(height: 6),
         Row(
@@ -1362,7 +1368,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 size: 14, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(width: 6),
             Flexible(
-              child: Text('${_fmtDate(_date)} · ${_fmtTime(_start)}',
+              child: UText('${_fmtDate(_date)} · ${_fmtTime(_start)}',
                   style: _ts(14, AppColors.secondaryTextStoneGrey)),
             ),
           ],
@@ -1406,7 +1412,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       children: [
         UlvenikIcon.fromMaterial(icon, size: 15, color: AppColors.primaryForestGreen),
         const SizedBox(width: 5),
-        Text(
+        UText(
           text,
           style: _ts(13, AppColors.primaryTextOffWhite, FontWeight.w600),
         ),
@@ -1502,7 +1508,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             runSpacing: 4,
             children: [
               _label('SKILLS & EXERCISES'),
-              Text(
+              UText(
                 '${preview.formattedSkillCount} · ${preview.formattedExerciseCount}',
                 style: _ts(12, AppColors.primaryForestGreen, FontWeight.w600),
               ),
@@ -1514,7 +1520,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: _card(
-              child: Text(
+              child: UText(
                 'No skills recorded yet. Add a skill and its exercises below — Ulvenik automatically calculates distinct skills and exercises for you.',
                 style: _ts(
                     13, AppColors.secondaryTextStoneGrey, FontWeight.w400, 1.45),
@@ -1557,7 +1563,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             style:
                 _ts(14, AppColors.primaryTextOffWhite, FontWeight.w400, 1.5),
             decoration: InputDecoration(
-              hintText: 'Add notes about this session...',
+              hintText: AppStrings.tr('Add notes about this session...'),
               hintStyle: _ts(14, AppColors.secondaryTextStoneGrey),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
@@ -1574,7 +1580,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           Center(
             child: TextButton(
               onPressed: _confirmDelete,
-              child: Text('Delete Draft', style: _ts(13, const Color(0xFFB05A5A), FontWeight.w600)),
+              child: UText('Delete Draft', style: _ts(13, const Color(0xFFB05A5A), FontWeight.w600)),
             ),
           ),
         ],
@@ -1610,7 +1616,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                           Row(
                             children: [
                               Flexible(
-                                child: Text(
+                                child: UText(
                                   skill.skillName,
                                   overflow: TextOverflow.ellipsis,
                                   style: _ts(17, AppColors.primaryTextOffWhite,
@@ -1627,7 +1633,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                         .withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: Text(
+                                  child: UText(
                                     'CUSTOM',
                                     style: _ts(
                                         9,
@@ -1639,7 +1645,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UText(
                             exLabel,
                             style: _ts(12, AppColors.secondaryTextStoneGrey),
                           ),
@@ -1647,7 +1653,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Remove Skill',
+                      tooltip: AppStrings.tr('Remove Skill'),
                       icon: Icon(Icons.delete_outline,
                           size: 19, color: AppColors.secondaryTextStoneGrey),
                       onPressed: () {
@@ -1693,7 +1699,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
+                                        UText(
                                           ex.name,
                                           style: _ts(
                                               14,
@@ -1704,7 +1710,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                           Padding(
                                             padding:
                                                 const EdgeInsets.only(top: 2),
-                                            child: Text(
+                                            child: UText(
                                               'Custom exercise',
                                               style: _ts(
                                                   11,
@@ -1754,7 +1760,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                         Padding(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 6),
-                                          child: Text(
+                                          child: UText(
                                             '${ex.repetitions} ${ex.repetitions == 1 ? 'rep' : 'reps'}',
                                             style: _ts(
                                                 12,
@@ -1783,7 +1789,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                     ),
                                   ),
                                   IconButton(
-                                    tooltip: 'Remove Exercise',
+                                    tooltip: AppStrings.tr('Remove Exercise'),
                                     visualDensity: VisualDensity.compact,
                                     icon: Icon(Icons.close,
                                         size: 18,
@@ -1858,7 +1864,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             runSpacing: 4,
             children: [
               _label('SKILLS & EXERCISES'),
-              Text(
+              UText(
                 '${preview.formattedSkillCount} · ${preview.formattedExerciseCount}',
                 style: _ts(12, AppColors.primaryForestGreen, FontWeight.w600),
               ),
@@ -1868,7 +1874,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
         const SizedBox(height: 10),
         if (_skills.isEmpty)
           _card(
-            child: Text(
+            child: UText(
               'No skills recorded in this session.',
               style: _ts(13, AppColors.secondaryTextStoneGrey),
             ),
@@ -1883,7 +1889,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             if (!hasNotes)
               GestureDetector(
                 onTap: _enterEditMode,
-                child: Text('Add Note',
+                child: UText('Add Note',
                     style: _ts(
                         13, AppColors.primaryForestGreen, FontWeight.w600)),
               ),
@@ -1891,7 +1897,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
         ),
         const SizedBox(height: 8),
         _card(
-          child: Text(
+          child: UText(
             hasNotes ? _notes.text.trim() : 'No notes added',
             style: _ts(
               14,
@@ -1939,7 +1945,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   borderRadius: BorderRadius.circular(9999),
                   border: Border.all(color: AppColors.cardBorder),
                 ),
-                child: Text(i, style: _ts(12.5, AppColors.primaryTextOffWhite)),
+                child: UText(i, style: _ts(12.5, AppColors.primaryTextOffWhite)),
               ),
           ]),
         ]),
@@ -1971,7 +1977,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                         color: AppColors.primaryForestGreen, size: 22),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(skill.skillName,
+                      child: UText(skill.skillName,
                           style: _ts(18, AppColors.primaryTextOffWhite,
                               FontWeight.w600)),
                     ),
@@ -2009,7 +2015,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                         ),
                                         const SizedBox(width: 10),
                                         Expanded(
-                                          child: Text(
+                                          child: UText(
                                             ex.name,
                                             style: _ts(
                                                 14,
@@ -2072,7 +2078,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                     onPressed: _attachSessionMedia,
                     icon: Icon(Icons.add_photo_alternate_outlined,
                         size: 16, color: AppColors.accentMint),
-                    label: Text(
+                    label: UText(
                       'Add Media',
                       style: _ts(12.5, AppColors.accentMint, FontWeight.w600),
                     ),
@@ -2090,7 +2096,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                           size: 20, color: AppColors.secondaryTextStoneGrey),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'No media attached yet. Tap to add photos, videos or files to ${widget.session.dogName}\'s Media Library.',
                           style: _ts(13, AppColors.secondaryTextStoneGrey,
                               FontWeight.w400, 1.4),
@@ -2158,7 +2164,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                           size: 26,
                                         ),
                                         const SizedBox(height: 4),
-                                        Text(
+                                        UText(
                                           visible[i].displayTitle,
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
@@ -2203,7 +2209,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                             border: Border.all(color: AppColors.cardBorder),
                           ),
                           child: Center(
-                            child: Text('+$hidden more',
+                            child: UText('+$hidden more',
                                 style: _ts(13, AppColors.secondaryTextStoneGrey,
                                     FontWeight.w500)),
                           ),
@@ -2234,7 +2240,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     );
   }
 
-  Widget _label(String t) => Text(t,
+  Widget _label(String t) => UText(t,
       style: _ts(11, AppColors.secondaryTextStoneGrey, FontWeight.w700)
           .copyWith(letterSpacing: 0.8));
 
@@ -2245,7 +2251,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           borderRadius: BorderRadius.circular(4),
           border: Border.all(color: AppColors.cardBorder),
         ),
-        child: Text(t, style: _ts(11, AppColors.secondaryTextStoneGrey)),
+        child: UText(t, style: _ts(11, AppColors.secondaryTextStoneGrey)),
       );
 
   Widget _detailRow(IconData icon, String label, String value,
@@ -2267,10 +2273,10 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, size: 20, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(width: 12),
-            Text(label, style: _ts(14, AppColors.secondaryTextStoneGrey)),
+            UText(label, style: _ts(14, AppColors.secondaryTextStoneGrey)),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(value,
+              child: UText(value,
                   textAlign: TextAlign.right,
                   overflow: TextOverflow.ellipsis,
                   style: _ts(
@@ -2298,12 +2304,12 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       ),
       child: Row(
         children: [
-          Text(label,
+          UText(label,
               style: _ts(
                   13, AppColors.secondaryTextStoneGrey, FontWeight.w500)),
           const SizedBox(width: 16),
           Expanded(
-            child: Text(value,
+            child: UText(value,
                 textAlign: TextAlign.right,
                 overflow: TextOverflow.ellipsis,
                 style: _ts(14, valueColor ?? AppColors.primaryTextOffWhite,
@@ -2339,7 +2345,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 const SizedBox(width: 8),
               ],
               Flexible(
-                child: Text(label,
+                child: UText(label,
                     overflow: TextOverflow.ellipsis,
                     style: _ts(
                         14, AppColors.onForestGreen, FontWeight.w600)),
@@ -2372,7 +2378,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 const SizedBox(width: 8),
               ],
               Flexible(
-                child: Text(label,
+                child: UText(label,
                     overflow: TextOverflow.ellipsis,
                     style: _ts(
                         14, AppColors.primaryTextOffWhite, FontWeight.w600)),
@@ -2403,7 +2409,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             children: [
               UlvenikIcon.fromMaterial(icon, size: 18, color: AppColors.secondaryTextStoneGrey),
               const SizedBox(width: 6),
-              Text(label,
+              UText(label,
                   style: _ts(
                       13, AppColors.secondaryTextStoneGrey, FontWeight.w500)),
             ],

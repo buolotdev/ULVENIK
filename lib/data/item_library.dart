@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/sync_engine.dart';
+import '../services/sync_helpers.dart';
 
 /// User-created Rewards and Equipment libraries. Nothing is preloaded. Items
 /// are archived rather than erased, so past sessions keep their recorded names.
@@ -12,15 +14,32 @@ class LibraryItem {
   String type;
   String notes;
   bool archived;
-  LibraryItem({required this.id, required this.name, this.type = '', this.notes = '', this.archived = false});
+  int recordVersion;
+  LibraryItem({
+    required this.id,
+    required this.name,
+    this.type = '',
+    this.notes = '',
+    this.archived = false,
+    this.recordVersion = 1,
+  });
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'type': type, 'notes': notes, 'archived': archived};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'type': type,
+        'notes': notes,
+        'archived': archived,
+        'recordVersion': recordVersion,
+      };
   factory LibraryItem.fromJson(Map<String, dynamic> j) => LibraryItem(
-      id: j['id'] as String,
-      name: j['name'] as String,
-      type: (j['type'] as String?) ?? '',
-      notes: (j['notes'] as String?) ?? '',
-      archived: (j['archived'] as bool?) ?? false);
+        id: j['id'] as String,
+        name: j['name'] as String,
+        type: (j['type'] as String?) ?? '',
+        notes: (j['notes'] as String?) ?? '',
+        archived: (j['archived'] as bool?) ?? false,
+        recordVersion: (j['recordVersion'] as num?)?.toInt() ?? 1,
+      );
 }
 
 class ItemLibraryStore extends ChangeNotifier {
@@ -30,7 +49,6 @@ class ItemLibraryStore extends ChangeNotifier {
   final Map<LibraryKind, List<LibraryItem>> _items = {LibraryKind.rewards: [], LibraryKind.equipment: []};
   final Map<LibraryKind, List<String>> _types = {LibraryKind.rewards: [], LibraryKind.equipment: []};
   SharedPreferences? _p;
-  int _seq = 0;
 
   String _k(LibraryKind k, String what) => 'library.${k.name}.$what';
 
@@ -61,7 +79,7 @@ class ItemLibraryStore extends ChangeNotifier {
   List<String> types(LibraryKind k) => List.of(_types[k]!);
   List<String> names(LibraryKind k) => [for (final i in items(k)) i.name];
 
-  String newId() => 'lib${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
+  String newId() => newSyncUuid();
 
   void addType(LibraryKind k, String type) {
     final t = type.trim();
@@ -97,30 +115,124 @@ class ItemLibraryStore extends ChangeNotifier {
     final n = name.trim();
     final existing = _items[k]!.where((i) => i.name.toLowerCase() == n.toLowerCase()).firstOrNull;
     if (existing != null) {
+      final wasArchived = existing.archived;
       existing.archived = false;
       _save(k);
       notifyListeners();
+      if (wasArchived && isValidUuid(existing.id)) {
+        SyncEngine.instance.enqueueMutation(
+          entityType: 'library_item',
+          recordId: existing.id,
+          actionType: 'ARCHIVE',
+          baseVersion: existing.recordVersion,
+          payload: {'isArchived': false},
+          baseSnapshot: {'isArchived': true},
+        );
+      }
       return existing;
     }
     final it = LibraryItem(id: newId(), name: n);
     _items[k]!.add(it);
     _save(k);
     notifyListeners();
+    SyncEngine.instance.enqueueMutation(
+      entityType: 'library_item',
+      recordId: it.id,
+      actionType: 'CREATE',
+      baseVersion: 0,
+      payload: _toSyncPayload(k, it),
+    );
     return it;
   }
 
   void save(LibraryKind k, LibraryItem item) {
-    if (!_items[k]!.any((i) => i.id == item.id)) _items[k]!.add(item);
+    final existed = _items[k]!.any((i) => i.id == item.id);
+    if (!existed) _items[k]!.add(item);
     if (item.type.isNotEmpty && !_types[k]!.any((e) => e.toLowerCase() == item.type.toLowerCase())) {
       _types[k]!.add(item.type);
     }
     _save(k);
     notifyListeners();
+    if (isValidUuid(item.id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'library_item',
+        recordId: item.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? item.recordVersion : 0,
+        payload: _toSyncPayload(k, item),
+      );
+    }
   }
 
   void setArchived(LibraryKind k, LibraryItem item, bool v) {
+    final prev = item.archived;
     item.archived = v;
     _save(k);
     notifyListeners();
+    if (isValidUuid(item.id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'library_item',
+        recordId: item.id,
+        actionType: 'ARCHIVE',
+        baseVersion: item.recordVersion,
+        payload: {'isArchived': v},
+        baseSnapshot: {'isArchived': prev},
+      );
+    }
   }
+
+  void applyCloudDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      for (final k in LibraryKind.values) {
+        _items[k]!.removeWhere((i) => i.id == recordId);
+        _save(k);
+      }
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final kind = '${rec['kind'] ?? 'REWARD'}'.toUpperCase() == 'EQUIPMENT'
+        ? LibraryKind.equipment
+        : LibraryKind.rewards;
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final list = _items[kind]!;
+    final idx = list.indexWhere((i) => i.id == recordId);
+    final category = (rec['category'] as String?) ?? '';
+    if (idx >= 0) {
+      final it = list[idx];
+      it.name = (rec['name'] as String?) ?? it.name;
+      it.type = category;
+      it.notes = (rec['notes'] as String?) ?? it.notes;
+      it.archived = (rec['isArchived'] as bool?) ?? it.archived;
+      it.recordVersion = version;
+    } else {
+      list.add(
+        LibraryItem(
+          id: recordId,
+          name: (rec['name'] as String?) ?? 'Item',
+          type: category,
+          notes: (rec['notes'] as String?) ?? '',
+          archived: (rec['isArchived'] as bool?) ?? false,
+          recordVersion: version,
+        ),
+      );
+    }
+    if (category.isNotEmpty &&
+        !_types[kind]!.any((e) => e.toLowerCase() == category.toLowerCase())) {
+      _types[kind]!.add(category);
+    }
+    _save(kind);
+    notifyListeners();
+  }
+
+  Map<String, dynamic> _toSyncPayload(LibraryKind k, LibraryItem item) => {
+        'kind': k == LibraryKind.equipment ? 'EQUIPMENT' : 'REWARD',
+        'name': item.name,
+        'category': item.type,
+        'notes': item.notes,
+        'isArchived': item.archived,
+      };
 }

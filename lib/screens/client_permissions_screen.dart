@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'trainer_dashboard_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _PermissionItem {
   final String key;
@@ -436,7 +437,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
       SnackBar(
         backgroundColor: _cardBg,
         behavior: SnackBarBehavior.floating,
-        content: Text(
+        content: UText(
           'Reset switches to Standard Trainer preset',
           style: GoogleFonts.inter(color: _textPrimary, fontSize: 13),
         ),
@@ -491,7 +492,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             'Confirm Client Permissions',
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -499,7 +500,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          Text(
+                          UText(
                             'Client: Emily Johnson · 2 dogs connected',
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -527,7 +528,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             'ACTIVE ROLE PRESET',
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -537,7 +538,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          UText(
                             _selectedPreset,
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -547,7 +548,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                           ),
                         ],
                       ),
-                      Text(
+                      UText(
                         '$_enabledCount / ${_allItems.length} Enabled',
                         style: GoogleFonts.inter(
                           color: AppColors.accentMint,
@@ -574,7 +575,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
@@ -624,7 +625,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                             SnackBar(
                               backgroundColor: _cardBg,
                               behavior: SnackBarBehavior.floating,
-                              content: Text(
+                              content: UText(
                                 'Saved $_selectedPreset permissions for Emily Johnson',
                                 style: GoogleFonts.inter(
                                   color: _textPrimary,
@@ -634,7 +635,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                             ),
                           );
                         },
-                        child: Text(
+                        child: UText(
                           'Confirm & Save',
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
@@ -670,7 +671,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                 children: [
                   _buildClientHeaderCard(),
                   const SizedBox(height: 22),
-                  Text(
+                  UText(
                     'PERMISSION PRESETS',
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -725,7 +726,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                     color: _textSecondary,
                     size: 23,
                   ),
-                  Text(
+                  UText(
                     'Back',
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -737,7 +738,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               'Client Permissions',
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
@@ -752,7 +753,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
             onTap: _resetToStandard,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              child: Text(
+              child: UText(
                 'Reset',
                 style: GoogleFonts.inter(
                   color: dirty ? _textSecondary : const Color(0xFF6B7280),
@@ -766,7 +767,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
             onTap: _showSaveConfirmationSheet,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              child: Text(
+              child: UText(
                 'Save',
                 style: GoogleFonts.inter(
                   color: dirty ? AppColors.accentMint : _forest,
@@ -806,7 +807,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Emily Johnson',
                   style: GoogleFonts.inter(
                     color: _textPrimary,
@@ -815,7 +816,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   '2 dogs\nconnected',
                   style: GoogleFonts.inter(
                     color: _textSecondary,
@@ -824,7 +825,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   _updatedAgoLabel,
                   style: GoogleFonts.inter(
                     color: _textSecondary.withValues(alpha: 0.72),
@@ -842,7 +843,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: _forest),
             ),
-            child: Text(
+            child: UText(
               _selectedPreset.toUpperCase(),
               style: GoogleFonts.inter(
                 color: AppColors.accentMint,
@@ -948,7 +949,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               title,
               style: GoogleFonts.inter(
                 color: _textPrimary,
@@ -957,7 +958,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               subtitle,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
@@ -989,7 +990,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
               children: [
                 UlvenikIcon.fromMaterial(section.icon, color: _sage, size: 18),
                 const SizedBox(width: 10),
-                Text(
+                UText(
                   section.title,
                   style: GoogleFonts.inter(
                     color: _textPrimary,
@@ -1026,7 +1027,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     item.title,
                     style: GoogleFonts.inter(
                       color: _textPrimary,
@@ -1035,7 +1036,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     item.subtitle,
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -1093,7 +1094,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: UText(
               'Trainer-only notes are always private and never visible to clients.',
               style: GoogleFonts.inter(
                 color: _infoBlue,
@@ -1111,7 +1112,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'PERMISSION HISTORY',
           style: GoogleFonts.inter(
             color: _textSecondary,
@@ -1165,7 +1166,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 entry.timestamp,
                                 style: GoogleFonts.inter(
                                   color: _textSecondary,
@@ -1173,7 +1174,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              UText(
                                 entry.action,
                                 style: GoogleFonts.inter(
                                   color: _textPrimary,
@@ -1183,7 +1184,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              UText(
                                 entry.changedBy,
                                 style: GoogleFonts.inter(
                                   color: _textSecondary.withValues(alpha: 0.8),
@@ -1221,7 +1222,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
               ),
             ),
             onPressed: _resetToStandard,
-            child: Text(
+            child: UText(
               'Reset to Standard Trainer',
               style: GoogleFonts.inter(
                 fontSize: 14,
@@ -1247,7 +1248,7 @@ class _ClientPermissionsScreenState extends State<ClientPermissionsScreen> {
               ),
             ),
             onPressed: _showSaveConfirmationSheet,
-            child: Text(
+            child: UText(
               'Save Permissions',
               style: GoogleFonts.inter(
                 fontSize: 14,

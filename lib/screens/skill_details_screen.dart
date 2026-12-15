@@ -8,13 +8,15 @@ import 'add_exercise_screen.dart';
 import 'exercise_details_screen.dart';
 import '../widgets/animated_progress_bar.dart';
 import '../widgets/session_rating.dart';
-import 'training_screen.dart' show openNewTrainingSession, TrainingSessionStore, SessionStatus;
+import 'training_screen.dart' show openNewTrainingSession, TrainingSessionStore, SessionStatus, normalizeTrainingKey;
 import 'training_session_screen.dart';
 import 'goals_list_screen.dart';
 import 'photo_viewer_screen.dart';
 import 'video_viewer_screen.dart';
 import 'dog_media_library.dart';
 import 'cover_photo_editor_screen.dart';
+import 'goal_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _SkillSessionRecord {
   final String date;
@@ -50,23 +52,6 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
   static const _moss = Color(0xFF5E7D68); // muted forest green
   static const _coverUrl = 'assets/images/calendar_hero_banner.jpg';
 
-  final List<_SkillSessionRecord> _sessions = [
-    _SkillSessionRecord(
-      date: '22 JULY 2026',
-      rating: SessionRating.excellent,
-      title: 'Emergency Recall',
-      time: '15m',
-      location: 'Woods',
-    ),
-    _SkillSessionRecord(
-      date: '20 JULY 2026',
-      rating: SessionRating.mixed,
-      title: 'Recall Through Distractions',
-      time: '20m',
-      location: 'Park',
-    ),
-  ];
-
   void _toast(BuildContext context, String msg) {
     AppSnackbar.show(context, message: msg, type: SnackbarType.info);
   }
@@ -74,7 +59,12 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
   void _openAddExercise(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => AddExerciseScreen(parentSkill: widget.skillName)),
+      MaterialPageRoute(
+        builder: (_) => AddExerciseScreen(
+          parentSkill: widget.skillName,
+          dogName: widget.dogName,
+        ),
+      ),
     );
   }
 
@@ -105,7 +95,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                     ),
                   ),
                 ),
-                Text(
+                UText(
                   'Update Goal Progress',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -114,7 +104,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'Update your dog\'s progress based on your own assessment.',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -126,7 +116,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Progress',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -143,7 +133,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        child: Text(
+                        child: UText(
                           '${(tempVal * 100).round()}%',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -186,7 +176,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       elevation: 0,
                     ),
-                    child: const Text('Save Progress',
+                    child: const UText('Save Progress',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ),
@@ -199,31 +189,10 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
   }
 
   Future<int?> _askPercent(int current) {
-    final ctrl = TextEditingController(text: '$current');
     return showDialog<int>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.cardsCarbon,
-        title: Text('Exact progress', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          style: TextStyle(color: AppColors.primaryTextOffWhite),
-          decoration: const InputDecoration(suffixText: '%', hintText: '0-100'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () {
-              final v = int.tryParse(ctrl.text.trim());
-              Navigator.pop(ctx, v?.clamp(0, 100));
-            },
-            child: const Text('Done'),
-          ),
-        ],
-      ),
-    ).whenComplete(ctrl.dispose);
+      builder: (_) => _PercentDialog(initialPercent: current),
+    );
   }
 
   void _openSkillMenu() {
@@ -237,8 +206,8 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             ListTile(
               leading: UlvenikIcon(UlvenikIcons.edit, size: 22, color: AppColors.primaryTextOffWhite),
-              title: Text('Edit Skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-              subtitle: Text('Name, description, photo and notes',
+              title: UText('Edit Skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              subtitle: UText('Name, description, photo and notes',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               onTap: () {
                 Navigator.pop(ctx);
@@ -247,7 +216,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
             ),
             ListTile(
               leading: const SizedBox(width: 22),
-              title: Text('Archive Skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText('Archive Skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () {
                 Navigator.pop(ctx);
                 _confirm(
@@ -262,7 +231,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
             ),
             ListTile(
               leading: const SizedBox(width: 22),
-              title: Text('Delete Skill', style: TextStyle(color: AppColors.destructiveText)),
+              title: UText('Delete Skill', style: TextStyle(color: AppColors.destructiveText)),
               onTap: () {
                 Navigator.pop(ctx);
                 _confirm(
@@ -296,11 +265,11 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(title,
+            UText(title,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 10),
-            Text(message,
+            UText(message,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.45)),
             const SizedBox(height: 22),
@@ -318,7 +287,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text(action, style: const TextStyle(fontWeight: FontWeight.w600)),
+                child: UText(action, style: const TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
             const SizedBox(height: 10),
@@ -331,7 +300,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                   side: BorderSide(color: AppColors.cardBorder),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('Cancel'),
+                child: const UText('Cancel'),
               ),
             ),
           ]),
@@ -341,54 +310,13 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
   }
 
   Future<void> _editNotes() async {
-    final ctrl = TextEditingController(text: _notes);
     final v = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.cardsCarbon,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('Skill notes',
-                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: ctrl,
-                autofocus: true,
-                minLines: 3,
-                maxLines: 8,
-                style: TextStyle(color: AppColors.primaryTextOffWhite),
-                decoration: InputDecoration(
-                  hintText: 'Add training cues, observations or reminders...',
-                  filled: true,
-                  fillColor: AppColors.backgroundObsidian,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                ),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryForestGreen,
-                    foregroundColor: AppColors.onForestGreen,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const Text('Save', style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-              ),
-            ]),
-          ),
-        ),
-      ),
+      builder: (_) => _SkillNotesSheet(initialNotes: _notes),
     );
-    ctrl.dispose();
     if (v != null && mounted) setState(() => _notes = v);
   }
 
@@ -427,113 +355,130 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundObsidian,
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          _buildHeroSection(context),
-          const SizedBox(height: 24),
-          _buildQuickActions(context),
-          const SizedBox(height: 32),
-          _buildGoalsSection(),
-          const SizedBox(height: 32),
-          _buildExercisesSection(context),
-          const SizedBox(height: 32),
-          _buildRecentSessions(),
-          const SizedBox(height: 32),
-          _buildMediaSection(context),
-          const SizedBox(height: 32),
-          _buildNotesSection(context),
-          const SizedBox(height: 32),
-          _buildTimelineSection(),
-          const SizedBox(height: 64),
+      body: CustomScrollView(
+        slivers: [
+          _buildHeroSliverBar(context),
+          SliverList(
+            delegate: SliverChildListDelegate([
+              const SizedBox(height: 24),
+              _buildQuickActions(context),
+              const SizedBox(height: 32),
+              _buildGoalsSection(),
+              const SizedBox(height: 32),
+              _buildExercisesSection(context),
+              const SizedBox(height: 32),
+              _buildRecentSessions(),
+              const SizedBox(height: 32),
+              _buildMediaSection(context),
+              const SizedBox(height: 32),
+              _buildNotesSection(context),
+              const SizedBox(height: 32),
+              _buildTimelineSection(),
+              const SizedBox(height: 64),
+            ]),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildHeroSection(BuildContext context) {
+  Widget _buildHeroSliverBar(BuildContext context) {
     final topSafe = MediaQuery.of(context).padding.top;
-    return SizedBox(
-      height: 380 + topSafe,
-      child: Stack(
-        children: [
-          // Full bleed image
-          Positioned.fill(
-            child: CroppedCover(
+    return SliverAppBar(
+      expandedHeight: 340,
+      pinned: true,
+      backgroundColor: AppColors.backgroundObsidian,
+      surfaceTintColor: Colors.transparent,
+      leading: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Material(
+          color: const Color(0x88121212),
+          shape: const CircleBorder(),
+          child: IconButton(
+            tooltip: AppStrings.tr('Back'),
+            padding: EdgeInsets.zero,
+            icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+      ),
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: 4, top: 8, bottom: 8),
+          child: Material(
+            color: const Color(0x88121212),
+            shape: const CircleBorder(),
+            child: IconButton(
+              tooltip: AppStrings.tr('Skill options'),
+              padding: EdgeInsets.zero,
+              icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite, size: 20),
+              onPressed: _openSkillMenu,
+            ),
+          ),
+        ),
+      ],
+      flexibleSpace: FlexibleSpaceBar(
+        collapseMode: CollapseMode.pin,
+        background: Stack(
+          fit: StackFit.expand,
+          children: [
+            CroppedCover(
               image: const AssetImage(_coverUrl),
               crop: _coverCrop,
               placeholder: ColoredBox(color: AppColors.cardsCarbon),
             ),
-          ),
-          // Bottom-up gradient fading into app background
-          Positioned.fill(
-            child: Container(
+            Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: [
                     AppColors.backgroundObsidian,
-                    AppColors.backgroundObsidian.withValues(alpha: 0.6),
-                    Colors.transparent,
+                    AppColors.backgroundObsidian.withValues(alpha: 0.65),
+                    const Color(0x66121212),
                   ],
-                  stops: const [0.0, 0.3, 0.65],
+                  stops: const [0.0, 0.35, 1.0],
                 ),
               ),
             ),
-          ),
-          // Floating back button — no AppBar, no clip
-          Positioned(
-            top: topSafe + 4,
-            left: 4,
-            child: IconButton(
-              icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ),
-          Positioned(
-            top: topSafe + 4,
-            right: 4,
-            child: IconButton(
-              tooltip: 'Skill options',
-              icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
-              onPressed: _openSkillMenu,
-            ),
-          ),
-          Positioned(
-            top: topSafe + 56,
-            right: 10,
-            child: Material(
-              color: const Color(0x99121212),
-              shape: const CircleBorder(),
-              child: IconButton(
-                tooltip: 'Edit cover photo',
-                icon: UlvenikIcon(UlvenikIcons.edit, size: 18, color: AppColors.primaryTextOffWhite),
-                onPressed: _editCover,
+            Positioned(
+              top: topSafe + 56,
+              right: 10,
+              child: Material(
+                color: const Color(0x99121212),
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: AppStrings.tr('Edit cover photo'),
+                  icon: UlvenikIcon(UlvenikIcons.edit, size: 18, color: AppColors.primaryTextOffWhite),
+                  onPressed: _editCover,
+                ),
               ),
             ),
-          ),
-          // Text content pinned to bottom
-          Positioned(
-            left: 20,
-            right: 20,
-            bottom: 0,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.skillName,
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.primaryTextOffWhite, letterSpacing: -0.5),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Returning immediately to the handler upon command, regardless of distractions. Essential for safety and advanced off-lead work.',
-                  style: TextStyle(fontSize: 14, color: AppColors.secondaryTextStoneGrey, height: 1.4),
-                ),
-              ],
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: 12,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UText(
+                    widget.skillName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.primaryTextOffWhite, letterSpacing: -0.5),
+                  ),
+                  const SizedBox(height: 8),
+                  UText(
+                    'Returning immediately to the handler upon command, regardless of distractions. Essential for safety and advanced off-lead work.',
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14, color: AppColors.secondaryTextStoneGrey, height: 1.4),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -587,7 +532,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                 child: UlvenikIcon.fromMaterial(icon, color: color, size: 20),
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 label,
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite),
               ),
@@ -608,7 +553,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text('Current Goal',
+                child: UText('Current Goal',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
               ),
@@ -621,7 +566,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                     children: [
                       UlvenikIcon(UlvenikIcons.edit, size: 16, color: _moss),
                       SizedBox(width: 6),
-                      Text('Update Progress',
+                      UText('Update Progress',
                           style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: _moss)),
                     ],
                   ),
@@ -630,51 +575,71 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.cardsCarbon,
+          Material(
+            color: AppColors.cardsCarbon,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => GoalDetailsScreen(
+                    title: 'Reliable Off-Lead Recall',
+                    category: 'Training',
+                    targetText: '% success',
+                    current: (_goalProgress * 100).round(),
+                    total: 100,
+                    isAutomatic: false,
+                  ),
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Column(
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Reliable Off-Lead Recall', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
-                          SizedBox(height: 4),
-                          Text('Target: 95% success', style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
-                        ],
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              UText('Reliable Off-Lead Recall', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
+                              const SizedBox(height: 4),
+                              UText('Target: 95% success', style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryForestGreen.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: AppColors.primaryForestGreen.withValues(alpha: 0.3)),
+                          ),
+                          child: UText('ACTIVE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.primaryForestGreen)),
+                        ),
+                      ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryForestGreen.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: AppColors.primaryForestGreen.withValues(alpha: 0.3)),
-                      ),
-                      child: Text('ACTIVE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.primaryForestGreen)),
+                    const SizedBox(height: 16),
+                    AnimatedProgressBar(value: _goalProgress),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        UText('PROGRESS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.secondaryTextStoneGrey)),
+                        AnimatedPercentText(value: _goalProgress, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.primaryForestGreen)),
+                      ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                AnimatedProgressBar(value: _goalProgress),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('PROGRESS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.secondaryTextStoneGrey)),
-                    AnimatedPercentText(value: _goalProgress, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.primaryForestGreen)),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
           // Shown because this skill has more than one active goal.
@@ -686,7 +651,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                 MaterialPageRoute(builder: (_) => GoalsListScreen(dogName: widget.dogName)),
               ),
               style: TextButton.styleFrom(foregroundColor: AppColors.secondaryTextStoneGrey, padding: const EdgeInsets.symmetric(horizontal: 4)),
-              child: const Text('View All Goals ›', style: TextStyle(fontSize: 13)),
+              child: const UText('View All Goals ›', style: TextStyle(fontSize: 13)),
             ),
           ),
         ],
@@ -695,29 +660,54 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
   }
 
   Widget _buildExercisesSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return ValueListenableBuilder<List<dynamic>>(
+      valueListenable: TrainingSessionStore.skillCatalogNotifier,
+      builder: (context, _, _) {
+        final exercises = TrainingSessionStore.exercisesForSkill(
+          widget.skillName,
+          dogName: widget.dogName,
+        );
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Exercises', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
-              TextButton.icon(
-                onPressed: () => _openAddExercise(context),
-                icon: UlvenikIcon(UlvenikIcons.add, size: 16, color: AppColors.primaryForestGreen),
-                label: Text('Add', style: TextStyle(color: AppColors.primaryForestGreen, fontSize: 13, fontWeight: FontWeight.w500)),
-                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  UText('Exercises', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
+                  TextButton.icon(
+                    onPressed: () => _openAddExercise(context),
+                    icon: UlvenikIcon(UlvenikIcons.add, size: 16, color: AppColors.primaryForestGreen),
+                    label: UText('Add', style: TextStyle(color: AppColors.primaryForestGreen, fontSize: 13, fontWeight: FontWeight.w500)),
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                  ),
+                ],
               ),
+              const SizedBox(height: 12),
+              if (exercises.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardsCarbon,
+                    border: Border.all(color: AppColors.cardBorder),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: UText(
+                    'No exercises added yet.',
+                    style: TextStyle(fontSize: 13, color: AppColors.secondaryTextStoneGrey),
+                  ),
+                )
+              else
+                for (var i = 0; i < exercises.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  _exerciseCard(context, exercises[i], 'Tap to view exercise details'),
+                ],
             ],
           ),
-          const SizedBox(height: 12),
-          _exerciseCard(context, 'Emergency Recall (Whistle)', 'Last trained yesterday'),
-          const SizedBox(height: 8),
-          _exerciseCard(context, 'Recall Through Distractions', 'Last trained 3 days ago'),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -750,9 +740,9 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
+                    UText(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
+                    UText(subtitle, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
                   ],
                 ),
               ),
@@ -765,18 +755,52 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
     );
   }
 
+  List<_SkillSessionRecord> _matchingSessions() {
+    final skillKey = normalizeTrainingKey(widget.skillName);
+    const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+    return [
+      for (final s in TrainingSessionStore.sessionsNotifier.value)
+        if (s.dogName == widget.dogName &&
+            s.status == SessionStatus.completed &&
+            s.recordedSkills.any((r) => normalizeTrainingKey(r.skillName) == skillKey))
+          _SkillSessionRecord(
+            date: '${s.date.day} ${months[s.date.month - 1]} ${s.date.year}',
+            rating: null,
+            title: s.title,
+            time: '${s.durationMinutes}m',
+            location: s.location,
+          ),
+    ];
+  }
+
   Widget _buildRecentSessions() {
+    final sessions = _matchingSessions();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Recent Sessions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
+          UText('Recent Sessions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
           const SizedBox(height: 12),
-          ..._sessions.map((sess) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _sessionCard(sess),
-              )),
+          if (sessions.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.cardsCarbon,
+                border: Border.all(color: AppColors.cardBorder),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: UText(
+                'No sessions logged for this skill yet.',
+                style: TextStyle(fontSize: 13, color: AppColors.secondaryTextStoneGrey),
+              ),
+            )
+          else
+            ...sessions.map((sess) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _sessionCard(sess),
+                )),
         ],
       ),
     );
@@ -801,7 +825,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(sess.date, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.secondaryTextStoneGrey)),
+                  UText(sess.date, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.secondaryTextStoneGrey)),
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     SessionRatingBadge(
                       rating: sess.rating,
@@ -813,17 +837,17 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(sess.title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
+              UText(sess.title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
               const SizedBox(height: 4),
               Row(
                 children: [
                   UlvenikIcon(UlvenikIcons.trainingTime, size: 14, color: AppColors.secondaryTextStoneGrey),
                   const SizedBox(width: 4),
-                  Text(sess.time, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
+                  UText(sess.time, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
                   const SizedBox(width: 16),
                   Icon(Icons.park_outlined, size: 14, color: AppColors.secondaryTextStoneGrey),
                   const SizedBox(width: 4),
-                  Text(sess.location, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
+                  UText(sess.location, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
                 ],
               ),
             ],
@@ -840,7 +864,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(children: [
-            Expanded(child: Text('Media', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite))),
+            Expanded(child: UText('Media', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite))),
             TextButton(
               onPressed: () => Navigator.push(
                 context,
@@ -855,7 +879,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                         icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite),
                         onPressed: () => Navigator.pop(context),
                       ),
-                      title: Text('${widget.dogName} Media',
+                      title: UText('${widget.dogName} Media',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                     ),
                     body: DogMediaLibrary(dogName: widget.dogName),
@@ -863,7 +887,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                 ),
               ),
               style: TextButton.styleFrom(foregroundColor: AppColors.primaryTextOffWhite.withValues(alpha: 0.85)),
-              child: const Text('View All', style: TextStyle(fontSize: 13)),
+              child: const UText('View All', style: TextStyle(fontSize: 13)),
             ),
           ]),
         ),
@@ -938,11 +962,11 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Notes', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
+              UText('Notes', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
               TextButton.icon(
                 onPressed: _editNotes,
                 icon: UlvenikIcon(UlvenikIcons.edit, size: 16, color: AppColors.secondarySage),
-                label: Text('Edit', style: TextStyle(color: AppColors.secondarySage, fontSize: 13, fontWeight: FontWeight.w500)),
+                label: UText('Edit', style: TextStyle(color: AppColors.secondarySage, fontSize: 13, fontWeight: FontWeight.w500)),
                 style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               ),
             ],
@@ -955,7 +979,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: AppColors.cardBorder),
             ),
-            child: Text(
+            child: UText(
               _notes.isEmpty ? 'No notes yet' : _notes,
               style: TextStyle(fontSize: 14, color: AppColors.secondaryTextStoneGrey, height: 1.5),
             ),
@@ -971,7 +995,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Skill History', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
+          UText('Skill History', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
           const SizedBox(height: 16),
           _timelineItem('TODAY', AppColors.primaryForestGreen, 'Training Session', 'Practiced whistle recall in the woods. Solid response.'),
           _timelineItem('15 JULY 2026', AppColors.secondarySage, 'Goal Updated', 'Target adjusted to 95% success rate.'),
@@ -1015,16 +1039,135 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(date, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: color)),
+                  UText(date, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: color)),
                   const SizedBox(height: 4),
-                  Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
+                  UText(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
                   const SizedBox(height: 4),
-                  Text(desc, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
+                  UText(desc, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PercentDialog extends StatefulWidget {
+  final int initialPercent;
+  const _PercentDialog({required this.initialPercent});
+
+  @override
+  State<_PercentDialog> createState() => _PercentDialogState();
+}
+
+class _PercentDialogState extends State<_PercentDialog> {
+  late final TextEditingController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(text: '${widget.initialPercent}');
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.cardsCarbon,
+      title: UText('Exact progress', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+      content: TextField(
+        controller: _ctrl,
+        keyboardType: TextInputType.number,
+        style: TextStyle(color: AppColors.primaryTextOffWhite),
+        decoration: InputDecoration(suffixText: '%', hintText: AppStrings.tr('0-100')),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const UText('Cancel')),
+        TextButton(
+          onPressed: () {
+            final v = int.tryParse(_ctrl.text.trim());
+            Navigator.pop(context, v?.clamp(0, 100));
+          },
+          child: const UText('Done'),
+        ),
+      ],
+    );
+  }
+}
+
+class _SkillNotesSheet extends StatefulWidget {
+  final String initialNotes;
+  const _SkillNotesSheet({required this.initialNotes});
+
+  @override
+  State<_SkillNotesSheet> createState() => _SkillNotesSheetState();
+}
+
+class _SkillNotesSheetState extends State<_SkillNotesSheet> {
+  late final TextEditingController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(text: widget.initialNotes);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              UText('Skill notes',
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _ctrl,
+                minLines: 3,
+                maxLines: 8,
+                style: TextStyle(color: AppColors.primaryTextOffWhite),
+                decoration: InputDecoration(
+                  hintText: AppStrings.tr('Add training cues, observations or reminders...'),
+                  filled: true,
+                  fillColor: AppColors.backgroundObsidian,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                ),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context, _ctrl.text.trim()),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryForestGreen,
+                    foregroundColor: AppColors.onForestGreen,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const UText('Save', style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

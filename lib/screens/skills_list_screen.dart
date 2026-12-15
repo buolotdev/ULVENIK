@@ -1,9 +1,12 @@
+// ignore_for_file: unused_element_parameter
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import 'skill_details_screen.dart';
 import 'add_skill_screen.dart';
 import 'training_screen.dart';
+import '../l10n/app_strings.dart';
 
 // ─── Models ───────────────────────────────────────────────────────────────────
 
@@ -44,68 +47,46 @@ class _Dog {
 
 /// Names of the Core Training skills, so other areas (Sport) can link to them
 /// instead of copying them.
-List<String> coreSkillNames() => [for (final s in _skills) s.name];
+List<String> coreSkillNames() => [for (final e in TrainingSessionStore.skillCatalogNotifier.value) e.skillName];
 
-const _skills = [
-  _Skill(
-    name: 'Recall',
-    exercises: 4,
-    sessions: 86,
-    activeGoals: 1,
-    videos: 3,
-    lastTrained: 'Last trained yesterday',
-    recencyRank: 0,
-    needsWork: true,
-    imageUrl: 'assets/images/photo_viewer_1.jpg',
-  ),
-  _Skill(
-    name: 'Heelwork',
-    exercises: 3,
-    sessions: 42,
-    videos: 2,
-    lastTrained: 'Last trained 3 days ago',
-    recencyRank: 1,
-    mastered: true,
-    imageUrl: 'assets/images/photo_viewer_2.jpg',
-  ),
-  _Skill(
-    name: 'Retrieve',
-    exercises: 6,
-    sessions: 31,
-    lastTrained: 'Last trained last week',
-    recencyRank: 2,
-    needsWork: true,
-    imageUrl: 'assets/images/calendar_dog_thumb.jpg',
-  ),
-  _Skill(
-    name: 'Send-away',
-    exercises: 3,
-    sessions: 23,
-    lastTrained: 'Last trained 2 weeks ago',
-    recencyRank: 3,
-    needsWork: true,
-    fallbackIcon: Icons.north_east,
-  ),
-  _Skill(
-    name: 'Tracking',
-    exercises: 5,
-    sessions: 57,
-    videos: 1,
-    lastTrained: 'Last trained 3 weeks ago',
-    recencyRank: 4,
-    mastered: true,
-    fallbackIcon: Icons.explore_outlined,
-  ),
-  _Skill(
-    name: 'Stay',
-    exercises: 0,
-    sessions: 14,
-    lastTrained: 'Last trained last month',
-    recencyRank: 5,
-    fallbackIcon: Icons.pause_circle_outline,
-  ),
-];
+String _formatLastTrained(DateTime? latest) {
+  if (latest == null) return 'Not trained yet';
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final thatDay = DateTime(latest.year, latest.month, latest.day);
+  final diff = today.difference(thatDay).inDays;
+  if (diff <= 0) return 'Last trained today';
+  if (diff == 1) return 'Last trained yesterday';
+  if (diff < 7) return 'Last trained $diff days ago';
+  if (diff < 14) return 'Last trained last week';
+  final weeks = (diff / 7).floor();
+  return 'Last trained $weeks weeks ago';
+}
 
+/// Builds the skill rows for [dogName] from the real (synced) skill catalog.
+List<_Skill> _skillsFromCatalog(String dogName) {
+  final sessions = TrainingSessionStore.sessionsNotifier.value
+      .where((s) => s.dogName == dogName)
+      .toList();
+  var rank = 0;
+  return [
+    for (final e in TrainingSessionStore.catalogForDog(dogName))
+      () {
+        final key = normalizeTrainingKey(e.skillName);
+        final matching = [
+          for (final s in sessions)
+            if (s.recordedSkills.any((r) => normalizeTrainingKey(r.skillName) == key)) s,
+        ]..sort((a, b) => b.date.compareTo(a.date));
+        return _Skill(
+          name: e.skillName,
+          exercises: e.exercises.length,
+          sessions: matching.length,
+          lastTrained: _formatLastTrained(matching.isNotEmpty ? matching.first.date : null),
+          recencyRank: rank++,
+        );
+      }(),
+  ];
+}
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 class SkillsListScreen extends StatefulWidget {
@@ -133,35 +114,53 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
   int _filter = 0; // 0 = All (default), 1 = Recent, 2 = Focus Areas
   int _sort = 1; // display order only; never changes records
   // Focus Areas are chosen by the handler, never classified automatically.
-  final Set<String> _userMarkedNeedsWork = {'Recall', 'Retrieve', 'Send-away'};
+  final Set<String> _userMarkedNeedsWork = {};
   final List<_Skill> _customSkills = [];
 
-  List<_Skill> get _allSkills => [..._customSkills, ..._skills];
+  List<_Skill> get _allSkills {
+    final fromCatalog = _skillsFromCatalog(_dog.name);
+    final names = {for (final s in fromCatalog) normalizeTrainingKey(s.name)};
+    return [
+      ..._customSkills.where((s) => !names.contains(normalizeTrainingKey(s.name))),
+      ...fromCatalog,
+    ];
+  }
+
   String _query = '';
   final TextEditingController _search = TextEditingController();
 
-  bool get _hasData => _dog.hasData;
+  bool get _hasData => _allSkills.isNotEmpty;
+
+  void _onCatalogChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void initState() {
     super.initState();
-    // The dog the user came from, plus one more of the opposite state so the
-    // dog selector can switch between populated and empty.
+    final storeDogs = DogsStore.instance.all;
     final current = _Dog(widget.dogName, widget.breed, widget.hasData);
-    final other = widget.hasData
-        ? const _Dog('Nova', 'German Shepherd', false)
-        : const _Dog('Koda', 'Belgian Malinois', true);
-    _dogs = [current, other];
-    _dog = current;
+    if (storeDogs.isNotEmpty) {
+      _dogs = [
+        for (final d in storeDogs) _Dog(d.name, d.breed, true),
+      ];
+      _dog = _dogs.firstWhere((d) => d.name == widget.dogName, orElse: () => current);
+    } else {
+      _dogs = [current];
+      _dog = current;
+    }
+    TrainingSessionStore.skillCatalogNotifier.addListener(_onCatalogChanged);
+    TrainingSessionStore.sessionsNotifier.addListener(_onCatalogChanged);
     _search.addListener(() => setState(() => _query = _search.text.toLowerCase()));
   }
 
   @override
   void dispose() {
+    TrainingSessionStore.skillCatalogNotifier.removeListener(_onCatalogChanged);
+    TrainingSessionStore.sessionsNotifier.removeListener(_onCatalogChanged);
     _search.dispose();
     super.dispose();
   }
-
   List<_Skill> get _visible {
     if (!_hasData) return const [];
     var list = _allSkills.where((s) {
@@ -198,7 +197,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             ListTile(
               leading: UlvenikIcon(UlvenikIcons.skills, size: 22, color: AppColors.primaryTextOffWhite),
-              title: Text('Manage Skills', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText('Manage Skills', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () {
                 Navigator.pop(ctx);
                 _showManage(exercises: false);
@@ -206,7 +205,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
             ),
             ListTile(
               leading: UlvenikIcon(UlvenikIcons.exercises, size: 22, color: AppColors.primaryTextOffWhite),
-              title: Text('Manage Exercises', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText('Manage Exercises', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () {
                 Navigator.pop(ctx);
                 _showManage(exercises: true);
@@ -214,7 +213,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
             ),
             ListTile(
               leading: UlvenikIcon(UlvenikIcons.sort, size: 22, color: AppColors.primaryTextOffWhite),
-              title: Text('Sort Skills', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText('Sort Skills', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () {
                 Navigator.pop(ctx);
                 _showSort();
@@ -235,15 +234,15 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Sort Skills',
+            UText('Sort Skills',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text('Changes the display order only.',
+            UText('Changes the display order only.',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
             for (var i = 0; i < _sortLabels.length; i++)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(_sortLabels[i], style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText(_sortLabels[i], style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 trailing: _sort == i ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                 onTap: () {
                   setState(() {
@@ -275,10 +274,10 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             children: [
-              Text(exercises ? 'Manage Exercises' : 'Manage Skills',
+              UText(exercises ? 'Manage Exercises' : 'Manage Skills',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 exercises
                     ? '${_dog.name}\'s exercises, grouped by skill. Open a skill to add or edit them.'
                     : 'Open a skill to edit, archive or delete it.',
@@ -288,8 +287,8 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
               for (final s in skills) ...[
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(s.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
-                  subtitle: Text('${s.exercises} ${s.exercises == 1 ? 'Exercise' : 'Exercises'}',
+                  title: UText(s.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
+                  subtitle: UText('${s.exercises} ${s.exercises == 1 ? 'Exercise' : 'Exercises'}',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                   trailing: UlvenikIcon(UlvenikIcons.details, size: 18, color: AppColors.secondaryTextStoneGrey),
                   onTap: () {
@@ -298,10 +297,10 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                   },
                 ),
                 if (exercises)
-                  for (final e in TrainingSessionStore.exercisesForSkill(s.name))
+                  for (final e in TrainingSessionStore.exercisesForSkill(s.name, dogName: _dog.name))
                     Padding(
                       padding: const EdgeInsets.only(left: 12, bottom: 6),
-                      child: Text('• $e', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                      child: UText('• $e', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                     ),
               ],
             ],
@@ -315,7 +314,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
   Future<void> _openCreateSkill() async {
     final created = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => const AddSkillScreen()),
+      MaterialPageRoute(builder: (_) => AddSkillScreen(dogName: _dog.name)),
     );
     if (created != null && created.trim().isNotEmpty) {
       final key = normalizeTrainingKey(created);
@@ -326,7 +325,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
             0,
             _Skill(
               name: created.trim(),
-              exercises: TrainingSessionStore.exercisesForSkill(created).length,
+              exercises: TrainingSessionStore.exercisesForSkill(created, dogName: _dog.name).length,
               sessions: 0,
               lastTrained: 'Created just now',
               recencyRank: -1,
@@ -363,7 +362,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                       borderRadius: BorderRadius.circular(2)),
                 ),
               ),
-              Text('Select dog',
+              UText('Select dog',
                   style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
                       fontSize: 18,
@@ -372,12 +371,12 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
               ..._dogs.map((d) => ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: _dogAvatar(d.name, 40),
-                    title: Text(d.name,
+                    title: UText(d.name,
                         style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
                             fontSize: 15,
                             fontWeight: FontWeight.w500)),
-                    subtitle: Text(d.breed,
+                    subtitle: UText(d.breed,
                         style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
                             fontSize: 12)),
@@ -462,7 +461,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
       child: ElevatedButton.icon(
         onPressed: _openCreateSkill,
         icon: const UlvenikIcon(UlvenikIcons.add, size: 20),
-        label: const Text('Add Skill', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        label: const UText('Add Skill', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryForestGreen,
           foregroundColor: AppColors.onForestGreen,
@@ -500,7 +499,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                         ? _Dog(_dog.name, _dog.breed, false)
                         : _Dog(_dog.name, _dog.breed, true);
                   }),
-                  child: Text('Skills & Exercises',
+                  child: UText('Skills & Exercises',
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -512,7 +511,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Skill options',
+                tooltip: AppStrings.tr('Skill options'),
                 icon: UlvenikIcon(UlvenikIcons.overflowMenu,
                     color: AppColors.secondaryTextStoneGrey),
                 onPressed: _openSkillOptions,
@@ -534,7 +533,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
         border: Border.all(color: AppColors.cardBorder),
       ),
       child: Center(
-        child: Text(name.isEmpty ? '?' : name[0],
+        child: UText(name.isEmpty ? '?' : name[0],
             style: TextStyle(
                 color: AppColors.secondarySage,
                 fontSize: size * 0.4,
@@ -564,13 +563,13 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_dog.name,
+                    UText(_dog.name,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
                             fontSize: 14,
                             fontWeight: FontWeight.w600)),
-                    Text(_dog.breed,
+                    UText(_dog.breed,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -605,10 +604,10 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                 child: Column(children: [
                   UlvenikIcon(icon, size: 22, color: AppColors.secondarySage),
                   const SizedBox(height: 8),
-                  Text(value,
+                  UText(value,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
-                  Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                  UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                 ]),
               ),
             ),
@@ -647,7 +646,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
               style: TextStyle(
                   color: AppColors.primaryTextOffWhite, fontSize: 14),
               decoration: InputDecoration(
-                hintText: 'Search skills and exercises...',
+                hintText: AppStrings.tr('Search skills and exercises...'),
                 hintStyle: TextStyle(
                     color: AppColors.secondaryTextStoneGrey, fontSize: 14),
                 border: InputBorder.none,
@@ -695,7 +694,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                         ? AppColors.primaryForestGreen
                         : AppColors.cardBorder),
               ),
-              child: Text(_filters[i],
+              child: UText(_filters[i],
                   style: TextStyle(
                       color: active
                           ? AppColors.primaryTextOffWhite
@@ -741,7 +740,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                     Row(
                       children: [
                         Flexible(
-                          child: Text(s.name,
+                          child: UText(s.name,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite,
@@ -752,7 +751,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                         if (_userMarkedNeedsWork.contains(s.name)) ...[
                           const SizedBox(width: 8),
                           Tooltip(
-                            message: 'Focus Area',
+                            message: AppStrings.tr('Focus Area'),
                             child: Container(
                               width: 8,
                               height: 8,
@@ -767,14 +766,14 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text('${s.exercises} ${s.exercises == 1 ? 'Exercise' : 'Exercises'}',
+                    UText('${s.exercises} ${s.exercises == 1 ? 'Exercise' : 'Exercises'}',
                         style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
                             fontSize: 13)),
                     // Only when a qualifying session exists; no placeholder wording.
                     if (s.sessions > 0 && s.lastTrained.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Text(s.lastTrained,
+                      UText(s.lastTrained,
                           style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
                               fontSize: 13)),
@@ -836,13 +835,13 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                 size: 30, color: AppColors.primaryForestGreen),
           ),
           const SizedBox(height: 20),
-          Text('No Skills Yet',
+          UText('No Skills Yet',
               style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
                   fontSize: 22,
                   fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
-          Text(
+          UText(
             "Create your dog’s skills, add exercises and track their progress over time.",
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -865,7 +864,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Flexible(
-                        child: Text('Create First Skill',
+                        child: UText('Create First Skill',
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -895,7 +894,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
               size: 40,
               color: AppColors.secondaryTextStoneGrey.withValues(alpha: 0.5)),
           const SizedBox(height: 12),
-          Text('No skills match your filters',
+          UText('No skills match your filters',
               style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
           const SizedBox(height: 8),
@@ -904,7 +903,7 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
               _filter = 0;
               _search.clear();
             }),
-            child: Text('Clear Filters',
+            child: UText('Clear Filters',
                 style: TextStyle(color: AppColors.primaryForestGreen)),
           ),
         ],

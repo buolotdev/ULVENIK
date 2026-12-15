@@ -7,6 +7,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'timeline_event_details_screen.dart';
 
+import '../l10n/app_strings.dart';
 class _CollectionMatchedEntry {
   final String title;
   final String subtitle;
@@ -641,7 +642,7 @@ class _TimelineSmartCollectionsScreenState
         ),
         onPressed: () => Navigator.maybePop(context),
       ),
-      title: Text(
+      title: UText(
         'Smart Collections',
         style: TextStyle(
           color: _offWhite,
@@ -652,7 +653,7 @@ class _TimelineSmartCollectionsScreenState
       ),
       actions: [
         IconButton(
-          tooltip: 'Search Smart Collections',
+          tooltip: AppStrings.tr('Search Smart Collections'),
           icon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 21),
           onPressed: () {
             _searchFocusNode.requestFocus();
@@ -692,7 +693,7 @@ class _TimelineSmartCollectionsScreenState
           itemBuilder: (_) => [
             const PopupMenuItem(
               value: 'new_rule',
-              child: Text(
+              child: UText(
                 '+ New Rule-Based Smart Collection',
                 style: TextStyle(
                     color: _mint, fontSize: 13, fontWeight: FontWeight.w600),
@@ -700,7 +701,7 @@ class _TimelineSmartCollectionsScreenState
             ),
             PopupMenuItem(
               value: 'toggle_empty',
-              child: Text(
+              child: UText(
                 _isEmptyState
                     ? 'Switch to Populated State'
                     : 'Switch to Empty State',
@@ -709,7 +710,7 @@ class _TimelineSmartCollectionsScreenState
             ),
             PopupMenuItem(
               value: 'toggle_archived',
-              child: Text(
+              child: UText(
                 _showArchived
                     ? 'Show Active Collections'
                     : 'View Archived Collections',
@@ -718,7 +719,7 @@ class _TimelineSmartCollectionsScreenState
             ),
             PopupMenuItem(
               value: 'reset',
-              child: Text(
+              child: UText(
                 'Reset Search, Sort & Filters',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
@@ -751,7 +752,7 @@ class _TimelineSmartCollectionsScreenState
           fontFamily: 'Inter',
         ),
         decoration: InputDecoration(
-          hintText: 'Search collections...',
+          hintText: AppStrings.tr('Search collections...'),
           hintStyle: TextStyle(
             color: _stoneGrey,
             fontSize: 14,
@@ -826,7 +827,7 @@ class _TimelineSmartCollectionsScreenState
               ),
               const SizedBox(width: 7),
               Expanded(
-                child: Text(
+                child: UText(
                   '$activeTotal SMART PRESETS SYNCED',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -839,7 +840,7 @@ class _TimelineSmartCollectionsScreenState
               ),
               GestureDetector(
                 onTap: _showCreateRuleCollectionSheet,
-                child: Text(
+                child: UText(
                   'AUTO-COMPILED',
                   style: TextStyle(
                     color: _sage,
@@ -870,7 +871,7 @@ class _TimelineSmartCollectionsScreenState
                       color: _mint, size: 15),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       [
                         if (_showArchived) 'Archived',
                         if (_badgeFilter != 'ALL') 'Badge: $_badgeFilter',
@@ -889,7 +890,7 @@ class _TimelineSmartCollectionsScreenState
                       _sortMode = 'Default Grouping';
                       _showArchived = false;
                     }),
-                    child: const Text(
+                    child: const UText(
                       'Reset',
                       style: TextStyle(
                         color: _mint,
@@ -919,7 +920,7 @@ class _TimelineSmartCollectionsScreenState
                   Icon(Icons.folder_off_outlined,
                       color: _stoneGrey, size: 32),
                   const SizedBox(height: 10),
-                  Text(
+                  UText(
                     _showArchived
                         ? 'No archived collections yet'
                         : 'No collections match your filter',
@@ -1012,7 +1013,7 @@ class _TimelineSmartCollectionsScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Create Custom Smart Collection',
                           style: TextStyle(
                             color: _offWhite,
@@ -1021,7 +1022,7 @@ class _TimelineSmartCollectionsScreenState
                           ),
                         ),
                         SizedBox(height: 2),
-                        Text(
+                        UText(
                           'Auto-compile entries by category, media, or duration rule',
                           style: TextStyle(color: _stoneGrey, fontSize: 11.5),
                         ),
@@ -1039,7 +1040,7 @@ class _TimelineSmartCollectionsScreenState
   }
 
   Widget _buildSectionHeader(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _stoneGrey,
@@ -1209,7 +1210,7 @@ class _TimelineSmartCollectionsScreenState
                           border: Border.all(
                               color: AppColors.cardBorder),
                         ),
-                        child: Text(
+                        child: UText(
                           item.badgeLabel,
                           style: TextStyle(
                             color: item.badgeTextColor,
@@ -1231,7 +1232,7 @@ class _TimelineSmartCollectionsScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -1249,7 +1250,7 @@ class _TimelineSmartCollectionsScreenState
                         style: const TextStyle(fontFamily: 'Inter'),
                         children: [
                           TextSpan(
-                            text: '${item.eventCount}',
+                            text: AppStrings.tr('${item.eventCount}'),
                             style: TextStyle(
                               color: _offWhite,
                               fontSize: 18,
@@ -1257,7 +1258,7 @@ class _TimelineSmartCollectionsScreenState
                             ),
                           ),
                           TextSpan(
-                            text: ' events',
+                            text: AppStrings.tr(' events'),
                             style: TextStyle(
                               color: _stoneGrey,
                               fontSize: 12,
@@ -1268,7 +1269,7 @@ class _TimelineSmartCollectionsScreenState
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       item.updatedLabel,
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1346,7 +1347,7 @@ class _TimelineSmartCollectionsScreenState
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Flexible(
-                            child: Text(
+                            child: UText(
                               item.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1365,7 +1366,7 @@ class _TimelineSmartCollectionsScreenState
                               color: _obsidian.withValues(alpha: 0.7),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text(
+                            child: UText(
                               item.badgeLabel,
                               style: TextStyle(
                                 color: item.badgeTextColor,
@@ -1379,7 +1380,7 @@ class _TimelineSmartCollectionsScreenState
                       ),
                       const SizedBox(height: 6),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           item.description ??
                               'Medical checkups & lab results',
                           maxLines: 3,
@@ -1404,7 +1405,7 @@ class _TimelineSmartCollectionsScreenState
                                 style: const TextStyle(fontFamily: 'Inter'),
                                 children: [
                                   TextSpan(
-                                    text: '${item.eventCount}',
+                                    text: AppStrings.tr('${item.eventCount}'),
                                     style: TextStyle(
                                       color: _offWhite,
                                       fontSize: 17,
@@ -1412,7 +1413,7 @@ class _TimelineSmartCollectionsScreenState
                                     ),
                                   ),
                                   TextSpan(
-                                    text: ' events logged',
+                                    text: AppStrings.tr(' events logged'),
                                     style: TextStyle(
                                       color: _stoneGrey,
                                       fontSize: 11,
@@ -1423,7 +1424,7 @@ class _TimelineSmartCollectionsScreenState
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          UText(
                             item.updatedLabel,
                             style: TextStyle(
                               color: _stoneGrey,
@@ -1498,7 +1499,7 @@ class _TimelineSmartCollectionsScreenState
                       ),
                     ),
                     const SizedBox(height: 22),
-                    Text(
+                    UText(
                       'No Collections Available',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -1511,7 +1512,7 @@ class _TimelineSmartCollectionsScreenState
                     const SizedBox(height: 10),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 18),
-                      child: Text(
+                      child: UText(
                         'Related Timeline events are automatically organised into collections as your history grows.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -1541,7 +1542,7 @@ class _TimelineSmartCollectionsScreenState
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
+                              UText(
                                 'Go to Timeline',
                                 style: TextStyle(
                                   fontSize: 15,
@@ -1585,7 +1586,7 @@ class _TimelineSmartCollectionsScreenState
                 UlvenikIcon(UlvenikIcons.sort,
                     color: _stoneGrey.withValues(alpha: 0.45), size: 17),
                 const SizedBox(width: 6),
-                Text(
+                UText(
                   'Sort',
                   style: TextStyle(
                     color: _stoneGrey.withValues(alpha: 0.45),
@@ -1600,7 +1601,7 @@ class _TimelineSmartCollectionsScreenState
                 Icon(Icons.manage_search,
                     color: _stoneGrey.withValues(alpha: 0.45), size: 18),
                 const SizedBox(width: 6),
-                Text(
+                UText(
                   'Search',
                   style: TextStyle(
                     color: _stoneGrey.withValues(alpha: 0.45),
@@ -1631,7 +1632,7 @@ class _TimelineSmartCollectionsScreenState
               children: [
                 UlvenikIcon(UlvenikIcons.sort, color: _stoneGrey, size: 17),
                 SizedBox(width: 6),
-                Text(
+                UText(
                   'Sort',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1646,7 +1647,7 @@ class _TimelineSmartCollectionsScreenState
           Flexible(
             child: GestureDetector(
               onTap: _showCreateRuleCollectionSheet,
-              child: Text(
+              child: UText(
                 '|   INDEX: SPORT v4.2   |',
                 style: TextStyle(
                   color: _stoneGrey.withValues(alpha: 0.6),
@@ -1670,7 +1671,7 @@ class _TimelineSmartCollectionsScreenState
                   size: 17,
                 ),
                 const SizedBox(width: 6),
-                Text(
+                UText(
                   'Filter',
                   style: TextStyle(
                     color: _badgeFilter != 'ALL' ? _mint : _stoneGrey,
@@ -1738,7 +1739,7 @@ class _TimelineSmartCollectionsScreenState
                                     color: _obsidian,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: Text(
+                                  child: UText(
                                     item.badgeLabel,
                                     style: TextStyle(
                                       color: item.badgeTextColor,
@@ -1748,7 +1749,7 @@ class _TimelineSmartCollectionsScreenState
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
+                                UText(
                                   '${item.eventCount} matched events',
                                   style: TextStyle(
                                       color: _stoneGrey, fontSize: 12),
@@ -1756,7 +1757,7 @@ class _TimelineSmartCollectionsScreenState
                               ],
                             ),
                             const SizedBox(height: 6),
-                            Text(
+                            UText(
                               item.title,
                               style: TextStyle(
                                 color: _offWhite,
@@ -1826,7 +1827,7 @@ class _TimelineSmartCollectionsScreenState
                         const Icon(Icons.bolt, color: _mint, size: 14),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Smart Rule: ${item.ruleFormula}',
                             style: TextStyle(
                               color: _sage,
@@ -1854,7 +1855,7 @@ class _TimelineSmartCollectionsScreenState
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
+                            UText(
                               '6-MONTH AUTO-MATCH TREND',
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -1863,7 +1864,7 @@ class _TimelineSmartCollectionsScreenState
                                 letterSpacing: 0.6,
                               ),
                             ),
-                            Text(
+                            UText(
                               scrubMonth != null
                                   ? '${months[scrubMonth!]}: ${item.monthlySparkline[scrubMonth!]}'
                                   : 'Tap bars to inspect',
@@ -1918,7 +1919,7 @@ class _TimelineSmartCollectionsScreenState
                   ),
 
                   const SizedBox(height: 14),
-                  Text(
+                  UText(
                     'MATCHED TIMELINE ENTRIES',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1947,7 +1948,7 @@ class _TimelineSmartCollectionsScreenState
                           size: 17,
                         ),
                       ),
-                      title: Text(
+                      title: UText(
                         entry.title,
                         style: TextStyle(
                           color: _offWhite,
@@ -1955,7 +1956,7 @@ class _TimelineSmartCollectionsScreenState
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      subtitle: Text(
+                      subtitle: UText(
                         entry.subtitle,
                         style: TextStyle(
                             color: _stoneGrey, fontSize: 11.5),
@@ -2026,7 +2027,7 @@ class _TimelineSmartCollectionsScreenState
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'New Rule-Based Smart Collection',
                     style: TextStyle(
                       color: _offWhite,
@@ -2039,7 +2040,7 @@ class _TimelineSmartCollectionsScreenState
                     controller: nameCtrl,
                     style: TextStyle(color: _offWhite, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'e.g., High-Drive Trail Sessions',
+                      hintText: AppStrings.tr('e.g., High-Drive Trail Sessions'),
                       hintStyle:
                           TextStyle(color: _stoneGrey, fontSize: 13),
                       filled: true,
@@ -2051,7 +2052,7 @@ class _TimelineSmartCollectionsScreenState
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(
+                  UText(
                     'MATCH CATEGORY RULE',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -2073,7 +2074,7 @@ class _TimelineSmartCollectionsScreenState
                         'MEDIA'
                       ])
                         ChoiceChip(
-                          label: Text(cat),
+                          label: UText(cat),
                           selected: selectedBadge == cat,
                           onSelected: (_) =>
                               setModalState(() => selectedBadge = cat),
@@ -2092,7 +2093,7 @@ class _TimelineSmartCollectionsScreenState
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     activeThumbColor: _mint,
-                    title: Text(
+                    title: UText(
                       'Require Photo or Video Attachment',
                       style: TextStyle(color: _offWhite, fontSize: 13.5),
                     ),
@@ -2102,11 +2103,11 @@ class _TimelineSmartCollectionsScreenState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'Minimum Session Duration',
                         style: TextStyle(color: _stoneGrey, fontSize: 12.5),
                       ),
-                      Text(
+                      UText(
                         '${minMins.round()} mins',
                         style: const TextStyle(
                             color: _mint,
@@ -2187,7 +2188,7 @@ class _TimelineSmartCollectionsScreenState
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
+                      child: const UText(
                         'Compile Smart Collection',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
@@ -2218,7 +2219,7 @@ class _TimelineSmartCollectionsScreenState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 'Sort Smart Collections',
                 style: TextStyle(
                     color: _offWhite,
@@ -2229,7 +2230,7 @@ class _TimelineSmartCollectionsScreenState
               for (final m in modes)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(
+                  title: UText(
                     m,
                     style: TextStyle(color: _offWhite, fontSize: 14),
                   ),
@@ -2272,7 +2273,7 @@ class _TimelineSmartCollectionsScreenState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 'Filter by Preset Type',
                 style: TextStyle(
                     color: _offWhite,
@@ -2286,7 +2287,7 @@ class _TimelineSmartCollectionsScreenState
                 children: [
                   for (final b in badges)
                     ChoiceChip(
-                      label: Text(b),
+                      label: UText(b),
                       selected: _badgeFilter == b,
                       onSelected: (_) {
                         Navigator.pop(ctx);

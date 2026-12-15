@@ -13,6 +13,7 @@ import 'timeline_insights_screen.dart';
 import 'homepage_screen.dart';
 import 'my_dogs_screen.dart';
 import 'training_screen.dart';
+import '../l10n/app_strings.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
 Color get _obsidian => AppColors.backgroundObsidian;
@@ -264,7 +265,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'SORT FAVOURITES',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -294,7 +295,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
         color: isSelected ? _mint : _stoneGrey,
         size: 20,
       ),
-      title: Text(
+      title: UText(
         label,
         style: TextStyle(
           color: isSelected ? _offWhite : _stoneGrey,
@@ -334,7 +335,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'FILTER BY CATEGORY',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -369,7 +370,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: Text(
+                  child: UText(
                     'Apply Filters',
                     style: TextStyle(
                       color: _offWhite,
@@ -414,7 +415,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               ),
               const SizedBox(width: 6),
             ],
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: isSelected ? _offWhite : _stoneGrey,
@@ -463,7 +464,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           }
         },
       ),
-      title: Text(
+      title: UText(
         'FAVOURITES',
         style: TextStyle(
           color: _offWhite,
@@ -475,7 +476,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
       ),
       actions: [
         IconButton(
-          tooltip: 'Toggle Empty/Populated State',
+          tooltip: AppStrings.tr('Toggle Empty/Populated State'),
           icon: UlvenikIcon.fromMaterial(
             _isEmptyState ? Icons.visibility : Icons.visibility_off_outlined,
             color: _mint,
@@ -557,7 +558,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  UText(
                     _isEmptyState ? 'Switch to Populated' : 'Switch to Empty State',
                     style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
@@ -574,7 +575,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  UText(
                     _hasSportPack ? 'Disable Sport Pack' : 'Enable Sport Pack',
                     style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
@@ -587,7 +588,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 children: [
                   Icon(Icons.refresh, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Restore All Favourites',
+                  UText('Restore All Favourites',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -599,7 +600,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 children: [
                   Icon(Icons.archive_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Archive',
+                  UText('Timeline Archive',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -610,7 +611,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 children: [
                   Icon(Icons.settings_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Settings',
+                  UText('Timeline Settings',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -621,7 +622,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 children: [
                   Icon(Icons.lightbulb_outline, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Insights',
+                  UText('Timeline Insights',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -632,7 +633,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Statistics',
+                  UText('Timeline Statistics',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -643,7 +644,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 children: [
                   Icon(Icons.file_download_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Export',
+                  UText('Timeline Export',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -654,7 +655,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 children: [
                   Icon(Icons.space_dashboard_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Dashboard',
+                  UText('Timeline Dashboard',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -688,7 +689,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               ),
             ),
             const SizedBox(height: 28),
-            Text(
+            UText(
               'No Favourite Events',
               style: TextStyle(
                 color: _offWhite,
@@ -698,7 +699,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'Favourite important Timeline events to find them quickly. Tap the heart icon on any event to save it here.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -733,7 +734,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
+                    UText(
                       'Go to Timeline',
                       style: TextStyle(
                         color: _offWhite,
@@ -751,7 +752,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
             const SizedBox(height: 16),
             TextButton(
               onPressed: _restoreAllFavourites,
-              child: Text(
+              child: UText(
                 'Load Demo Favourites',
                 style: TextStyle(
                   color: _mint,
@@ -824,7 +825,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
           prefixIcon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 20),
-          hintText: 'Search favourites...',
+          hintText: AppStrings.tr('Search favourites...'),
           hintStyle: TextStyle(color: _stoneGrey, fontSize: 14),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
@@ -861,7 +862,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               Expanded(
                 child: Column(
                   children: [
-                    Text(
+                    UText(
                       '$activeCount',
                       style: TextStyle(
                         color: _offWhite,
@@ -871,7 +872,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'FAVOURITE\nEVENTS',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -891,7 +892,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               Expanded(
                 child: Column(
                   children: [
-                    Text(
+                    UText(
                       'Today',
                       style: TextStyle(
                         color: _offWhite,
@@ -901,7 +902,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                       ),
                     ),
                     SizedBox(height: 4),
-                    Text(
+                    UText(
                       'LATEST',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -919,7 +920,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               Expanded(
                 child: Column(
                   children: [
-                    Text(
+                    UText(
                       "Aug '23",
                       style: TextStyle(
                         color: _offWhite,
@@ -929,7 +930,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                       ),
                     ),
                     SizedBox(height: 4),
-                    Text(
+                    UText(
                       'OLDEST',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -951,7 +952,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'ACROSS',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1032,7 +1033,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
+                UText(
                   _selectedCategoryFilter!,
                   style: TextStyle(
                     color: _offWhite,
@@ -1062,7 +1063,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
               children: [
                 Icon(Icons.filter_list, color: _mint, size: 13),
                 SizedBox(width: 4),
-                Text(
+                UText(
                   'All Categories',
                   style: TextStyle(color: _offWhite, fontSize: 12),
                 ),
@@ -1081,7 +1082,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 _searchQuery = '';
               });
             },
-            child: Text(
+            child: UText(
               'Clear All',
               style: TextStyle(
                 color: _sage,
@@ -1116,7 +1117,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          child: Text(
+          child: UText(
             'FAVOURITE EVENTS',
             style: TextStyle(
               color: _stoneGrey,
@@ -1134,7 +1135,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           onTap: _showSortModal,
           child: Row(
             children: [
-              Text(
+              UText(
                 '$count Events · $_sortOrder',
                 style: TextStyle(
                   color: _mint,
@@ -1160,12 +1161,12 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
           children: [
             Icon(Icons.search_off, size: 48, color: _stoneGrey),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No matches found',
               style: TextStyle(color: _offWhite, fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               'No favourites match "$_searchQuery"',
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
@@ -1178,7 +1179,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   _selectedCategoryFilter = null;
                 });
               },
-              child: Text('Reset Search & Filters', style: TextStyle(color: _mint)),
+              child: UText('Reset Search & Filters', style: TextStyle(color: _mint)),
             ),
           ],
         ),
@@ -1233,7 +1234,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        UText(
                           item.category,
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1257,7 +1258,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 const SizedBox(height: 10),
 
                 // Event Title
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     color: _offWhite,
@@ -1270,7 +1271,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                 const SizedBox(height: 6),
 
                 // Event Date
-                Text(
+                UText(
                   item.date,
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1289,7 +1290,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                     if (item.photoCount > 0) ...[
                       Icon(Icons.camera_alt_outlined, color: _stoneGrey, size: 15),
                       const SizedBox(width: 4),
-                      Text(
+                      UText(
                         '${item.photoCount}',
                         style: TextStyle(color: _stoneGrey, fontSize: 12),
                       ),
@@ -1298,7 +1299,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                     if (item.videoCount > 0) ...[
                       Icon(Icons.videocam_outlined, color: _stoneGrey, size: 16),
                       const SizedBox(width: 4),
-                      Text(
+                      UText(
                         '${item.videoCount}',
                         style: TextStyle(color: _stoneGrey, fontSize: 12),
                       ),
@@ -1307,7 +1308,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                     if (item.trophyCount != null) ...[
                       Icon(Icons.emoji_events_outlined, color: _stoneGrey, size: 15),
                       const SizedBox(width: 4),
-                      Text(
+                      UText(
                         '${item.trophyCount}',
                         style: TextStyle(color: _stoneGrey, fontSize: 12),
                       ),
@@ -1357,7 +1358,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.sort, color: _stoneGrey, size: 16),
                     SizedBox(width: 6),
-                    Text(
+                    UText(
                       'Sort',
                       style: TextStyle(
                         color: _offWhite,
@@ -1382,7 +1383,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
                   children: [
                     Icon(Icons.tune, color: _stoneGrey, size: 16),
                     SizedBox(width: 6),
-                    Text(
+                    UText(
                       'Filter',
                       style: TextStyle(
                         color: _offWhite,
@@ -1466,7 +1467,7 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen>
             size: 22,
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: isSelected ? _mint : _stoneGrey,

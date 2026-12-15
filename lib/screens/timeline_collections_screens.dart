@@ -6,6 +6,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'timeline_common.dart';
+import '../l10n/app_strings.dart';
 
 /// One row in the overview: either a built-in rule or a saved definition.
 class _Def {
@@ -106,11 +107,11 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+            UText(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             for (final o in options)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(o, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText(o, style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 trailing: o == current ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                 onTap: () => Navigator.pop(ctx, o),
               ),
@@ -166,13 +167,13 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
               Expanded(
                 child: Row(children: [
                   Flexible(
-                    child: Text(d.name, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+                    child: UText(d.name, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
                   ),
                   if (d.pinned)
                     Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.push_pin_outlined, size: 15, color: AppColors.primaryForestGreen)),
                 ]),
               ),
-              Text('${counts[d.key]}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+              UText('${counts[d.key]}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
               const SizedBox(width: 6),
               UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
             ]),
@@ -183,7 +184,7 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
       title: 'Smart Collections',
       actions: [
         IconButton(
-          tooltip: 'More',
+          tooltip: AppStrings.tr('More'),
           icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
           onPressed: () => showModalBottomSheet<void>(
             context: context,
@@ -191,7 +192,7 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
             builder: (ctx) => SafeArea(
               child: ListTile(
-                title: Text('Archived Collections', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Archived Collections', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(context, MaterialPageRoute(builder: (_) => const ArchivedCollectionsScreen()));
@@ -212,7 +213,7 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
             },
           ),
           const SizedBox(height: 6),
-          Text('Find groups of records using saved filters.',
+          UText('Find groups of records using saved filters.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
           const SizedBox(height: 12),
           if (noHistory)
@@ -236,7 +237,7 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
                       side: BorderSide(color: AppColors.cardBorder),
                       backgroundColor: AppColors.cardsCarbon,
                       minimumSize: const Size(0, 44)),
-                  child: Text(_sort, overflow: TextOverflow.ellipsis),
+                  child: UText(_sort, overflow: TextOverflow.ellipsis),
                 ),
               ),
               const SizedBox(width: 10),
@@ -249,7 +250,7 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
                       side: BorderSide(color: AppColors.cardBorder),
                       backgroundColor: AppColors.cardsCarbon,
                       minimumSize: const Size(0, 44)),
-                  child: Text(_type, overflow: TextOverflow.ellipsis),
+                  child: UText(_type, overflow: TextOverflow.ellipsis),
                 ),
               ),
             ]),
@@ -258,23 +259,23 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
               child: TextButton.icon(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CreateCollectionScreen(dog: _dog))),
                 icon: UlvenikIcon(UlvenikIcons.add, size: 16, color: AppColors.primaryForestGreen),
-                label: Text('Create Collection', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
+                label: UText('Create Collection', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
               ),
             ),
             if (list.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Column(children: [
-                  Text('No Matching Collections',
+                  UText('No Matching Collections',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
-                  Text('Try another search or collection type.',
+                  UText('Try another search or collection type.',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                   TextButton(
                     onPressed: () {
                       _search.clear();
                       setState(() => _type = 'All Collections');
                     },
-                    child: Text('Clear Search and Filters', style: TextStyle(color: AppColors.primaryForestGreen)),
+                    child: UText('Clear Search and Filters', style: TextStyle(color: AppColors.primaryForestGreen)),
                   ),
                 ]),
               )
@@ -290,7 +291,7 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
             if (grouped && !defs.any((d) => d.group == 'My Collections') && _type == 'All Collections' && q.isEmpty)
               Padding(
                 padding: EdgeInsets.only(top: 6),
-                child: Text('No Custom Collections Yet. Create one to group records your own way.',
+                child: UText('No Custom Collections Yet. Create one to group records your own way.',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
               ),
           ],
@@ -314,14 +315,14 @@ class SmartCollectionDetailScreen extends StatelessWidget {
       builder: (context, _) {
         final d = _definitions(st).where((x) => x.key == defKey).firstOrNull;
         if (d == null) {
-          return const HealthScaffold(title: 'Collection', body: Center(child: Text('This collection is no longer available.')));
+          return const HealthScaffold(title: 'Collection', body: Center(child: UText('This collection is no longer available.')));
         }
         final matches = st.events(dog: dogScope(dog)).where(d.test).toList()..sort((a, b) => b.at.compareTo(a.at));
         return HealthScaffold(
           title: d.name,
           actions: [
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -330,7 +331,7 @@ class SmartCollectionDetailScreen extends StatelessWidget {
                 builder: (ctx) => SafeArea(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     ListTile(
-                      title: Text(d.pinned ? 'Unpin Collection' : 'Pin Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                      title: UText(d.pinned ? 'Unpin Collection' : 'Pin Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                       onTap: () {
                         Navigator.pop(ctx);
                         if (d.custom != null) {
@@ -343,7 +344,7 @@ class SmartCollectionDetailScreen extends StatelessWidget {
                     ),
                     if (d.custom != null)
                       ListTile(
-                        title: Text('Archive Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Archive Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           d.custom!
@@ -363,16 +364,16 @@ class SmartCollectionDetailScreen extends StatelessWidget {
             children: [
               HealthCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${matches.length} matching ${matches.length == 1 ? 'record' : 'records'}',
+                  UText('${matches.length} matching ${matches.length == 1 ? 'record' : 'records'}',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  Text(d.rule, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
-                  Text(dog == kAllDogs ? 'All Dogs' : dog, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+                  UText(d.rule, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+                  UText(dog == kAllDogs ? 'All Dogs' : dog, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                 ]),
               ),
               const SectionLabel('Matching Records'),
               if (matches.isEmpty)
-                Text('No Matching Records', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
+                UText('No Matching Records', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
               for (final e in matches) TimelineEventCard(event: e, showDog: dog == kAllDogs, onTap: () => openEvent(context, e)),
             ],
           ),
@@ -431,7 +432,7 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
                 side: BorderSide(color: AppColors.cardBorder),
                 minimumSize: const Size(0, 52),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            child: const Text('Cancel'),
+            child: const UText('Cancel'),
           ),
         ),
         const SizedBox(width: 10),
@@ -465,10 +466,10 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          Text('Save filters to group matching Timeline records automatically.',
+          UText('Save filters to group matching Timeline records automatically.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
           const FieldLabel('Dog'),
-          HealthCard(child: Text(widget.dog == kAllDogs ? 'All Dogs' : widget.dog, style: TextStyle(color: AppColors.primaryTextOffWhite))),
+          HealthCard(child: UText(widget.dog == kAllDogs ? 'All Dogs' : widget.dog, style: TextStyle(color: AppColors.primaryTextOffWhite))),
           const FieldLabel('Collection name', required: true),
           TextField(
             controller: _name,
@@ -489,8 +490,8 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: AppColors.primaryForestGreen,
-            title: Text('With photos or videos', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-            subtitle: Text('Only include records with at least one photo or video.',
+            title: UText('With photos or videos', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            subtitle: UText('Only include records with at least one photo or video.',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             value: _media,
             onChanged: (v) => setState(() => _media = v),
@@ -506,15 +507,15 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
             ),
             Padding(
               padding: EdgeInsets.only(top: 6),
-              child: Text('Leave blank for any duration.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+              child: UText('Leave blank for any duration.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             ),
           ],
           const SizedBox(height: 18),
           HealthCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(d.rule, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+              UText(d.rule, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
               const SizedBox(height: 4),
-              Text('$count matching ${count == 1 ? 'record' : 'records'} now',
+              UText('$count matching ${count == 1 ? 'record' : 'records'} now',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
             ]),
           ),
@@ -556,8 +557,8 @@ class ArchivedCollectionsScreen extends StatelessWidget {
                           child: Row(children: [
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(c.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                                Text(c.rule, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                                UText(c.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                                UText(c.rule, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                               ]),
                             ),
                             TextButton(
@@ -565,7 +566,7 @@ class ArchivedCollectionsScreen extends StatelessWidget {
                                 c.archived = false; // restored unpinned, same definition
                                 st.saveCollection(c);
                               },
-                              child: Text('Restore Collection',
+                              child: UText('Restore Collection',
                                   style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600, fontSize: 13)),
                             ),
                           ]),

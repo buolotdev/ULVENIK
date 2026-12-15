@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 enum UploadQueueState { uploading, paused, waiting, failed, completed }
 
@@ -372,7 +373,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: _cardBorder),
         ),
-        title: Text(
+        title: UText(
           'Cancel All Pending Uploads?',
           style: TextStyle(
             color: _offWhite,
@@ -381,7 +382,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             fontFamily: 'Inter',
           ),
         ),
-        content: Text(
+        content: UText(
           'Remove all $targets active, waiting, and failed items from the upload queue?',
           style: TextStyle(
             color: _stoneGrey,
@@ -392,7 +393,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
+            child: UText(
               'Keep Queue',
               style: TextStyle(color: _stoneGrey, fontFamily: 'Inter'),
             ),
@@ -419,7 +420,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                 type: SnackbarType.warning,
               );
             },
-            child: const Text(
+            child: const UText(
               'Cancel All',
               style: TextStyle(fontFamily: 'Inter'),
             ),
@@ -493,7 +494,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Queue Media for Cloud Sync',
                 style: TextStyle(
                   color: _offWhite,
@@ -503,7 +504,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 'Select media type to simulate adding a new file into the live upload queue.',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -611,7 +612,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: _offWhite,
@@ -621,7 +622,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: _stoneGrey,
@@ -701,7 +702,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                               onTap: () => setState(
                                 () => _showAllWaiting = !_showAllWaiting,
                               ),
-                              child: Text(
+                              child: UText(
                                 _showAllWaiting
                                     ? 'Show fewer'
                                     : 'Show all (${waitingList.length})',
@@ -773,7 +774,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               'Media Uploads',
               style: TextStyle(
                 color: _offWhite,
@@ -792,7 +793,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Text(
+              child: UText(
                 _isEditMode ? 'Done' : 'Edit',
                 style: TextStyle(
                   color: _isEditMode ? AppColors.accentMint : _stoneGrey,
@@ -808,7 +809,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             onTap: _clearCompleted,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 6),
-              child: Text(
+              child: UText(
                 'Clear Completed',
                 style: TextStyle(
                   color: _forest,
@@ -825,7 +826,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
   }
 
   Widget _buildSectionHeader(String title, Color color) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: color,
@@ -886,7 +887,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   isSyncActive
                       ? '${mbNow.toStringAsFixed(1)} MB uploading now'
                       : 'Queue idle · 0.0 MB active',
@@ -916,7 +917,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
+                    UText(
                       isSyncActive ? 'Sync active' : 'Sync paused',
                       style: TextStyle(
                         color: isSyncActive ? _forest : _stoneGrey,
@@ -942,7 +943,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
   }) {
     return Column(
       children: [
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: _offWhite,
@@ -952,7 +953,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: labelColor,
@@ -976,7 +977,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
           children: [
             GestureDetector(
               onTap: _retryAllFailed,
-              child: Text(
+              child: UText(
                 'Retry All Failed',
                 style: TextStyle(
                   color: _destructive,
@@ -989,7 +990,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             const SizedBox(width: 18),
             GestureDetector(
               onTap: _pauseAll,
-              child: Text(
+              child: UText(
                 'Pause All',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1002,7 +1003,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             const SizedBox(width: 18),
             GestureDetector(
               onTap: _resumeAll,
-              child: Text(
+              child: UText(
                 'Resume All',
                 style: TextStyle(
                   color: _forest,
@@ -1015,7 +1016,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             const SizedBox(width: 18),
             GestureDetector(
               onTap: _cancelAllActiveAndWaiting,
-              child: Text(
+              child: UText(
                 'Cancel All',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1059,7 +1060,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                   type: SnackbarType.info,
                 );
               },
-              child: Text(
+              child: UText(
                 _wifiOnly ? 'Wi-Fi Only Sync' : 'Wi-Fi & Cellular Sync',
                 style: TextStyle(
                   color: _offWhite,
@@ -1106,7 +1107,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.add, color: AppColors.accentMint, size: 15),
                   SizedBox(width: 3),
-                  Text(
+                  UText(
                     'Add Media',
                     style: TextStyle(
                       color: AppColors.accentMint,
@@ -1135,7 +1136,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          UText(
             '${_selectedIds.length} item(s) selected',
             style: TextStyle(
               color: _offWhite,
@@ -1158,7 +1159,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                 type: SnackbarType.warning,
               );
             },
-            child: const Text(
+            child: const UText(
               'Remove Selected',
               style: TextStyle(
                 color: Color(0xFFFFDAD6),
@@ -1249,7 +1250,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       item.fileName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1261,7 +1262,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       item.contextSubtitle,
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1283,7 +1284,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                                 : AppColors.primaryForestGreen.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Text(
+                          child: UText(
                             isPaused ? 'PAUSED' : 'UPLOADING',
                             style: TextStyle(
                               color: isPaused
@@ -1297,7 +1298,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        UText(
                           '${item.sizeMb.toStringAsFixed(1)} MB',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1368,7 +1369,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
           const SizedBox(height: 7),
           Align(
             alignment: Alignment.centerRight,
-            child: Text(
+            child: UText(
               _etaLabel(item),
               style: TextStyle(
                 color: _stoneGrey,
@@ -1402,7 +1403,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       item.fileName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1414,7 +1415,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       item.contextSubtitle,
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1446,7 +1447,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                               color: AppColors.surfaceElevated,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Text(
+                            child: UText(
                               'WAITING',
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -1459,7 +1460,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        UText(
                           '${item.sizeMb.toStringAsFixed(1)} MB',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1531,7 +1532,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         item.fileName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1543,7 +1544,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         item.contextSubtitle,
                         style: TextStyle(
                           color: _stoneGrey,
@@ -1563,7 +1564,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                               color: const Color(0xFF93000A),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Text(
+                            child: const UText(
                               'FAILED',
                               style: TextStyle(
                                 color: Color(0xFFFFDAD6),
@@ -1575,7 +1576,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          UText(
                             '${item.sizeMb.toStringAsFixed(1)} MB',
                             style: TextStyle(
                               color: _stoneGrey,
@@ -1639,7 +1640,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     'Upload interrupted — tap Retry',
                     style: TextStyle(
                       color: _destructive,
@@ -1651,7 +1652,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
+                UText(
                   '$pct%',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1684,7 +1685,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   item.fileName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1696,7 +1697,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                UText(
                   '${item.contextSubtitle} · ${item.completedTimeLabel}',
                   style: TextStyle(
                     color: _stoneGrey.withValues(alpha: 0.72),
@@ -1727,7 +1728,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
               size: 42,
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               'All media uploads synced',
               style: TextStyle(
                 color: _offWhite,
@@ -1737,7 +1738,7 @@ class _MediaUploadManagerScreenState extends State<MediaUploadManagerScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               'Tap Add Media above to queue photos, videos, or PDFs.',
               style: TextStyle(
                 color: _stoneGrey,

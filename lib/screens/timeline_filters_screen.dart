@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
+import '../l10n/app_strings.dart';
 
 /// Result returned when filters are applied
 class TimelineFilterResult {
@@ -312,7 +313,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: _borderHairline),
         ),
-        title: Text(
+        title: UText(
           'Save Current Filter Preset',
           style: TextStyle(
             color: _offWhite,
@@ -324,7 +325,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               'Give your filter preset a memorable name:',
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
@@ -336,7 +337,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
               decoration: InputDecoration(
                 filled: true,
                 fillColor: _surfaceDim,
-                hintText: 'e.g. Weekly Conditioning',
+                hintText: AppStrings.tr('e.g. Weekly Conditioning'),
                 hintStyle: const TextStyle(color: Color(0x66A7B0AB)),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -357,7 +358,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -388,7 +389,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
               }
               Navigator.pop(ctx);
             },
-            child: const Text('Save Preset'),
+            child: const UText('Save Preset'),
           ),
         ],
       ),
@@ -466,7 +467,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
         icon: UlvenikIcon(UlvenikIcons.back, color: _stoneGrey, size: 24),
         onPressed: () => Navigator.maybePop(context),
       ),
-      title: Text(
+      title: UText(
         'Timeline Filters',
         style: TextStyle(
           color: _offWhite,
@@ -486,7 +487,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: Text(
+            child: UText(
               'Reset All',
               style: TextStyle(
                 color: _hasActiveFilters ? _mint : _stoneGrey.withValues(alpha: 0.4),
@@ -545,7 +546,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
           children: [
             Icon(Icons.info_outline, size: 16, color: _stoneGrey),
             SizedBox(width: 8),
-            Text(
+            UText(
               'No active filters — showing all timeline events',
               style: TextStyle(color: _stoneGrey, fontSize: 12),
             ),
@@ -573,7 +574,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   chip['label'] as String,
                   style: TextStyle(
                     color: _offWhite,
@@ -624,7 +625,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                 borderRadius: BorderRadius.circular(6),
                 child: Row(
                   children: [
-                    Text(
+                    UText(
                       'SAVED FILTERS',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -654,7 +655,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                       Icon(Icons.bookmark_add_outlined,
                           color: _mint, size: 14),
                       SizedBox(width: 4),
-                      Text(
+                      UText(
                         'Save Current',
                         style: TextStyle(
                           color: _mint,
@@ -698,7 +699,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   preset.name,
                                   style: TextStyle(
                                     color: _offWhite,
@@ -707,7 +708,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   preset.description,
                                   style: TextStyle(
                                     color: _stoneGrey,
@@ -729,7 +730,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       onPressed: () => _applyPreset(preset),
-                      child: Text(
+                      child: UText(
                         isCurrent ? 'Active' : 'Apply',
                         style: TextStyle(
                           color: isCurrent ? _mintLight : _mint,
@@ -818,7 +819,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'EVENT CATEGORIES',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -891,7 +892,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                                 ),
                                 const SizedBox(width: 6),
                               ],
-                              Text(
+                              UText(
                                 label,
                                 style: TextStyle(
                                   color: isSelected ? _offWhite : _stoneGrey,
@@ -908,7 +909,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(color: _borderHairline),
                                 ),
-                                child: Text(
+                                child: UText(
                                   badge!,
                                   style: TextStyle(
                                     color: _stoneGrey,
@@ -955,7 +956,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
+                            UText(
                               label,
                               style: TextStyle(
                                 color: isSelected ? _offWhite : const Color(0xFFE1E3E0),
@@ -1018,7 +1019,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                   child: Row(
                     children: [
                       Flexible(
-                        child: Text(
+                        child: UText(
                           'FILTERED EVENT BREAKDOWN',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1049,7 +1050,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                   color: _forest.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text(
+                child: UText(
                   '$_calculatedMatchCount Matches',
                   style: TextStyle(
                     color: _mint,
@@ -1063,7 +1064,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
 
           if (_showAnalyticsChart) ...[
             const SizedBox(height: 6),
-            Text(
+            UText(
               'Tap any column below to toggle category filtering:',
               style: TextStyle(color: _stoneGrey, fontSize: 12),
             ),
@@ -1093,7 +1094,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                               ),
                               children: [
                                 TextSpan(
-                                  text: '${rod.toY.toInt()} events',
+                                  text: AppStrings.tr('${rod.toY.toInt()} events'),
                                   style: TextStyle(
                                     color: _mint,
                                     fontSize: 11,
@@ -1135,7 +1136,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                             reservedSize: 28,
                             getTitlesWidget: (val, meta) {
                               if (val == 0 || val == 50 || val == 100) {
-                                return Text(
+                                return UText(
                                   '${val.toInt()}',
                                   style: const TextStyle(
                                     color: Color(0x66A7B0AB),
@@ -1157,7 +1158,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                                     _selectedCategories.contains(categories[idx]);
                                 return Padding(
                                   padding: const EdgeInsets.only(top: 6),
-                                  child: Text(
+                                  child: UText(
                                     categories[idx].substring(0, 3),
                                     style: TextStyle(
                                       color: isSelected ? _offWhite : _stoneGrey,
@@ -1255,7 +1256,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
               children: [
                 Row(
                   children: [
-                    Text(
+                    UText(
                       'DATE RANGE',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1272,7 +1273,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                         color: _forest,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(
+                      child: UText(
                         _selectedDateRange,
                         style: TextStyle(
                           color: _offWhite,
@@ -1319,7 +1320,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                         width: 1,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       range,
                       style: TextStyle(
                         color: isSelected ? _offWhite : _stoneGrey,
@@ -1363,7 +1364,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
               children: [
                 Row(
                   children: [
-                    Text(
+                    UText(
                       'DOG FILTER',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1380,7 +1381,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                         color: _surfaceVariant,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(
+                      child: UText(
                         _selectedDog,
                         style: TextStyle(
                           color: _stoneGrey,
@@ -1427,7 +1428,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                         ),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
+                          child: UText(
                             dog,
                             style: TextStyle(
                               color: isSelected ? _offWhite : _stoneGrey,
@@ -1466,7 +1467,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
           // Reset Button
           TextButton(
             onPressed: _hasActiveFilters ? _resetAllFilters : null,
-            child: Text(
+            child: UText(
               'Reset',
               style: TextStyle(
                 color: _hasActiveFilters
@@ -1492,7 +1493,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                 ),
               ),
               onPressed: _applyAndReturn,
-              child: Text(
+              child: UText(
                 'Apply ($matchCount)',
                 style: const TextStyle(
                   fontSize: 14,

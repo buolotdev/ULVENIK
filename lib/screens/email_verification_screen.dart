@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../services/api_client.dart';
 import 'two_factor_setup_screen.dart';
 import '../widgets/custom_snackbar.dart';
+import '../l10n/app_strings.dart';
 
 class EmailVerificationScreen extends StatefulWidget {
   final String email;
@@ -72,10 +74,50 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     super.dispose();
   }
 
-  void _verifyEmail() {
-    setState(() {
-      _isVerified = true;
-    });
+  Future<void> _verifyEmail() async {
+    try {
+      final me = await UlvenikApiClient.instance.get('/users/me') as Map<String, dynamic>;
+      if (!mounted) return;
+      if (me['email_verified'] == true || me['emailVerified'] == true) {
+        setState(() => _isVerified = true);
+      } else {
+        AppSnackbar.show(
+          context,
+          title: 'Not Verified Yet',
+          message: 'Please click the verification link in your inbox first, then tap again.',
+          type: SnackbarType.warning,
+        );
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        title: e.isNetworkError ? 'Server Unreachable' : 'Check Failed',
+        message: e.message,
+        type: SnackbarType.error,
+      );
+    }
+  }
+
+  Future<void> _resendVerificationEmail() async {
+    try {
+      await UlvenikApiClient.instance.post('/auth/resend-verification');
+      if (!mounted) return;
+      _startTimer();
+      AppSnackbar.show(
+        context,
+        message: 'Verification email resent to ${widget.email}',
+        type: SnackbarType.success,
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        title: e.isNetworkError ? 'Server Unreachable' : 'Resend Failed',
+        message: e.message,
+        type: SnackbarType.error,
+      );
+    }
   }
 
   void _showEmailInboxSheet() {
@@ -92,7 +134,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              UText(
                 'Check Your Email',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -101,7 +143,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 'Open your email app on this device and look for the verification message sent to ${widget.email}. Check Spam or Promotions if it does not appear within a minute.',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -122,14 +164,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('I Confirmed the Link'),
+                child: const UText('I Confirmed the Link'),
               ),
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  _startTimer();
-                  AppSnackbar.show(context, message: 'Verification email resent to ${widget.email}', type: SnackbarType.success);
+                  _resendVerificationEmail();
                 },
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primaryTextOffWhite,
@@ -137,7 +178,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   minimumSize: const Size(double.infinity, 48),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('Resend Verification Email'),
+                child: const UText('Resend Verification Email'),
               ),
             ],
           ),
@@ -186,7 +227,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
             color: AppColors.primaryForestGreen,
           ),
           const SizedBox(height: 24),
-          Text(
+          UText(
             'Verify Your Email',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.displaySmall?.copyWith(
@@ -197,7 +238,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             "We’ve sent a verification link to your email address. Follow the link to verify your account.",
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -230,7 +271,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                           color: AppColors.secondaryTextStoneGrey,
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        UText(
                           'AWAITING VERIFICATION',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -258,7 +299,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   padding: EdgeInsets.symmetric(vertical: 16),
                   child: Divider(color: AppColors.cardBorder, height: 1),
                 ),
-                Text(
+                UText(
                   'Verification sent to',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -266,7 +307,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   widget.email,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -275,7 +316,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
+                UText(
                   'Check your inbox and spam folder for an email from Ulvenik, then follow the link to verify your account.',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -294,7 +335,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           ElevatedButton.icon(
             onPressed: _showEmailInboxSheet,
             icon: const Icon(Icons.mark_email_unread_outlined, size: 20),
-            label: const Text('Open Email App'),
+            label: const UText('Open Email App'),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryForestGreen,
               foregroundColor: AppColors.onForestGreen,
@@ -316,7 +357,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text(
+            child: const UText(
               "I’ve Verified — Continue",
               style: TextStyle(
                 fontSize: 15,
@@ -331,7 +372,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           Column(
             children: [
               if (_countdown > 0) ...[
-                Text(
+                UText(
                   'Resend Verification Email',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey.withValues(alpha: 0.5),
@@ -339,7 +380,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Available in ${_countdown}s',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -350,7 +391,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 TextButton.icon(
                   onPressed: _startTimer,
                   icon: const Icon(Icons.refresh_rounded, size: 16),
-                  label: const Text(
+                  label: const UText(
                     'Resend Verification Email',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
@@ -371,7 +412,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
               const SizedBox(height: 16),
               GestureDetector(
                 onTap: () => Navigator.of(context).pop(),
-                child: Text(
+                child: UText(
                   'Use a Different Email Address',
                   style: TextStyle(
                     color: AppColors.primaryForestGreen,
@@ -427,7 +468,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
             ),
           ),
           const SizedBox(height: 24),
-          Text(
+          UText(
             'Email Verified',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.displaySmall?.copyWith(
@@ -438,7 +479,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             "Your email address has been successfully verified.",
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -468,7 +509,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                       color: AppColors.primaryForestGreen,
                     ),
                     const SizedBox(width: 8),
-                    Text(
+                    UText(
                       'VERIFIED',
                       style: TextStyle(
                         color: AppColors.primaryForestGreen,
@@ -483,7 +524,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   padding: EdgeInsets.symmetric(vertical: 16),
                   child: Divider(color: AppColors.cardBorder, height: 1),
                 ),
-                Text(
+                UText(
                   'Verified address',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -491,7 +532,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   widget.email,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -532,7 +573,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
               ),
               elevation: 0,
             ),
-            child: const Text(
+            child: const UText(
               'Continue',
               style: TextStyle(
                 fontSize: 16,

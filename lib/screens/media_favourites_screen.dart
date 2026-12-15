@@ -5,6 +5,7 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import 'document_viewer_screen.dart';
 import 'photo_viewer_screen.dart';
 import 'video_viewer_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum FavouriteEntryKind { photo, video, document, trainingSession, goal }
 
@@ -234,7 +235,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
           side: BorderSide(color: _cardBorder),
         ),
         duration: const Duration(seconds: 4),
-        content: Text(
+        content: UText(
           'Removed "${item.title}" from Favourites',
           style: TextStyle(
             color: _offWhite,
@@ -347,7 +348,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           item.title,
                           style: TextStyle(
                             color: _offWhite,
@@ -357,7 +358,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Text(
+                        UText(
                           '${item.pillLabel} · ${item.dogName} · ${item.addedAgoLabel}',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -379,7 +380,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: _cardBorder),
                 ),
-                child: Text(
+                child: UText(
                   isGoal
                       ? 'Milestone target at 85% completion — 6 consecutive clean long-line whistle recalls logged under outdoor distraction.'
                       : '45 min structured agility sequence · 94% contact zone accuracy · 3 video clips attached.',
@@ -408,7 +409,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                         Navigator.pop(ctx);
                         _unfavouriteItem(item);
                       },
-                      child: const Text(
+                      child: const UText(
                         'Unfavourite',
                         style: TextStyle(fontFamily: 'Inter'),
                       ),
@@ -437,7 +438,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                           ),
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Watch Session Clip',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -489,7 +490,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Sort & Filter Favourites',
                   style: TextStyle(
                     color: _offWhite,
@@ -499,7 +500,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   'DOG',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -534,7 +535,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                             color: active ? _forest : _cardBorder,
                           ),
                         ),
-                        child: Text(
+                        child: UText(
                           dog,
                           style: TextStyle(
                             color: active ? AppColors.accentMint : _offWhite,
@@ -548,7 +549,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'SORT ORDER',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -564,7 +565,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     dense: true,
-                    title: Text(
+                    title: UText(
                       opt,
                       style: TextStyle(
                         color: selected ? AppColors.accentMint : _offWhite,
@@ -645,7 +646,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               'Favourites',
               style: TextStyle(
                 color: _offWhite,
@@ -657,7 +658,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Search favourites',
+            tooltip: AppStrings.tr('Search favourites'),
             onPressed: () {
               setState(() {
                 _showSearchBar = !_showSearchBar;
@@ -673,7 +674,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Sort & filter',
+            tooltip: AppStrings.tr('Sort & filter'),
             onPressed: _showSortAndFilterSheet,
             icon: Icon(Icons.tune_rounded,
               color: _selectedDog != 'All Dogs'
@@ -705,7 +706,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
             fontFamily: 'Inter',
           ),
           decoration: InputDecoration(
-            hintText: 'Search starred photos, videos, PDFs...',
+            hintText: AppStrings.tr('Search starred photos, videos, PDFs...'),
             hintStyle: TextStyle(
               color: _stoneGrey,
               fontSize: 13,
@@ -769,7 +770,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                   ),
                 ),
               ),
-              child: Text(
+              child: UText(
                 _tabs[idx],
                 style: TextStyle(
                   color: active ? _offWhite : _stoneGrey,
@@ -799,7 +800,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
           Icon(Icons.star_border_rounded, color: _favGold, size: 18),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: UText(
               'Removed "${_lastRemovedItem!.title}"',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -812,7 +813,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
           ),
           GestureDetector(
             onTap: _restoreLastRemoved,
-            child: Text(
+            child: UText(
               'Undo',
               style: TextStyle(
                 color: _favGold,
@@ -847,7 +848,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
+                    UText(
                       item.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -870,7 +871,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                             color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Text(
+                          child: UText(
                             item.pillLabel,
                             style: TextStyle(
                               color: _stoneGrey,
@@ -882,7 +883,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                         ),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             '· ${item.dogName} · ${item.addedAgoLabel}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -1015,7 +1016,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            Text(
+            UText(
               'No Favourites in This View',
               style: TextStyle(
                 color: _offWhite,
@@ -1025,7 +1026,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               'Starred photos, training videos, and health documents appear here for instant access.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1054,7 +1055,7 @@ class _MediaFavouritesScreenState extends State<MediaFavouritesScreen> {
                   _lastRemovedItem = null;
                 });
               },
-              child: const Text(
+              child: const UText(
                 'Restore Default Favourites',
                 style: TextStyle(fontFamily: 'Inter'),
               ),

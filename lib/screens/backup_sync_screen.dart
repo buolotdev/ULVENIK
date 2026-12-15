@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
+import '../services/sync_engine.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
@@ -44,10 +48,12 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
     ('iPhone 16 Pro', 'Last Active: Just Now', Icons.smartphone_rounded, true),
     ('MacBook Pro', 'Last Active: 2 hours ago', Icons.laptop_mac_rounded, false),
   ];
+  List<String?> _connectedDeviceIds = [null, null];
 
   @override
   void initState() {
     super.initState();
+    _syncMobileData = SyncEngine.instance.allowMobileData;
     _entranceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -61,6 +67,38 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
       duration: const Duration(milliseconds: 900),
     );
     _entranceController.forward();
+    _loadServerDevices();
+  }
+
+  Future<void> _loadServerDevices() async {
+    if (!AuthSessionStore.instance.isAuthenticated) return;
+    try {
+      final raw = await UlvenikApiClient.instance.get('/auth/devices');
+      if (!mounted || raw is! List) return;
+      final loaded = <(String, String, IconData, bool)>[];
+      final ids = <String?>[];
+      for (final item in raw.whereType<Map>()) {
+        final name = '${item['device_name'] ?? 'Device'}';
+        final isCurrent = item['is_current'] == true;
+        final platform = '${item['platform'] ?? ''}'.toUpperCase();
+        final icon = (platform == 'IOS' || platform == 'ANDROID')
+            ? Icons.smartphone_rounded
+            : Icons.laptop_mac_rounded;
+        final lastActive = isCurrent
+            ? 'Last Active: Just Now'
+            : 'Last Active: ${item['last_active_at'] ?? ''}';
+        loaded.add((name, lastActive, icon, isCurrent));
+        ids.add(item['device_id'] as String?);
+      }
+      if (loaded.isNotEmpty) {
+        setState(() {
+          _connectedDevices = loaded;
+          _connectedDeviceIds = ids;
+        });
+      }
+    } catch (_) {
+      // Keep local fallback list while offline
+    }
   }
 
   @override
@@ -74,16 +112,25 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
     if (_isSyncingNow) return;
     setState(() {
       _isSyncingNow = true;
-      _syncProgress = 0.08;
+      _syncProgress = 0.25;
     });
     _syncSpinController.repeat();
 
-    for (final step in [0.34, 0.68, 0.92, 1.0]) {
-      await Future<void>.delayed(const Duration(milliseconds: 260));
-      if (!mounted) return;
-      setState(() => _syncProgress = step);
+    bool syncedOk = true;
+    String? errorMsg;
+    if (AuthSessionStore.instance.isAuthenticated) {
+      syncedOk = await SyncEngine.instance.syncNow();
+      errorMsg = SyncEngine.instance.lastError;
+      await _loadServerDevices();
+    } else {
+      for (final step in [0.55, 0.85, 1.0]) {
+        await Future<void>.delayed(const Duration(milliseconds: 180));
+        if (!mounted) return;
+        setState(() => _syncProgress = step);
+      }
     }
 
+    if (!mounted) return;
     _syncSpinController.stop();
     _syncSpinController.reset();
 
@@ -93,16 +140,33 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
 
     setState(() {
       _isSyncingNow = false;
-      _lastSyncLabel = 'Today · $hh:$mm';
-      _backupSizeMb = 844;
+      _syncProgress = syncedOk ? 1.0 : 0.0;
+      if (syncedOk) {
+        _lastSyncLabel = 'Today · $hh:$mm';
+        _backupSizeMb = 844;
+      }
     });
 
-    AppSnackbar.show(
-      context,
-      title: 'Cloud Sync Complete',
-      message: 'All training sessions, health records & media backed up ($hh:$mm).',
-      type: SnackbarType.success,
-    );
+    if (syncedOk) {
+      final conflicts = SyncEngine.instance.openConflictsCount;
+      AppSnackbar.show(
+        context,
+        title: conflicts > 0 ? 'Sync Completed with Conflicts' : 'Cloud Sync Complete',
+        message: conflicts > 0
+            ? '$conflicts record conflict(s) require your review.'
+            : 'All training sessions, health records & media backed up ($hh:$mm).',
+        type: conflicts > 0 ? SnackbarType.warning : SnackbarType.success,
+      );
+    } else {
+      AppSnackbar.show(
+        context,
+        title: SyncEngine.instance.state == SyncVisualState.offline
+            ? 'Offline Mode'
+            : 'Sync Deferred',
+        message: errorMsg ?? 'Changes remain safely queued locally and will retry automatically.',
+        type: SnackbarType.warning,
+      );
+    }
   }
 
   void _confirmRemoveDevice(int index) {
@@ -133,7 +197,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Disconnect ${dev.$1}?',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -143,7 +207,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   '${dev.$1} will stop receiving background cloud sync updates until you sign back in.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -165,7 +229,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                           ),
                         ),
                         onPressed: () => Navigator.of(sheetCtx).pop(),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(color: _offWhite),
                         ),
@@ -182,12 +246,37 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        onPressed: () {
+                        onPressed: () async {
+                          final deviceId = index < _connectedDeviceIds.length
+                              ? _connectedDeviceIds[index]
+                              : null;
+                          if (deviceId != null &&
+                              AuthSessionStore.instance.isAuthenticated) {
+                            try {
+                              await UlvenikApiClient.instance
+                                  .delete('/auth/devices/$deviceId');
+                            } on ApiException catch (e) {
+                              if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                              if (!mounted) return;
+                              AppSnackbar.show(
+                                context,
+                                title: 'Unable to Disconnect',
+                                message: e.message,
+                                type: SnackbarType.error,
+                              );
+                              return;
+                            }
+                          }
+                          if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                          if (!mounted) return;
                           setState(() {
                             _connectedDevices = List.of(_connectedDevices)
                               ..removeAt(index);
+                            if (index < _connectedDeviceIds.length) {
+                              _connectedDeviceIds = List.of(_connectedDeviceIds)
+                                ..removeAt(index);
+                            }
                           });
-                          Navigator.of(sheetCtx).pop();
                           AppSnackbar.show(
                             context,
                             title: 'Device Disconnected',
@@ -195,7 +284,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                             type: SnackbarType.info,
                           );
                         },
-                        child: Text('Disconnect'),
+                        child: UText('Disconnect'),
                       ),
                     ),
                   ],
@@ -242,7 +331,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Cloud Storage · ${_cloudUsedGb.toStringAsFixed(1)} GB of ${_cloudTotalGb.toStringAsFixed(0)} GB',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -314,7 +403,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
-                                  child: Text(
+                                  child: UText(
                                     seg.$1,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -324,7 +413,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                                     ),
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   seg.$4,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -430,7 +519,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              'Backup & Sync',
+              context.tr('Backup & Sync'),
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 20,
@@ -452,8 +541,8 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
-                _isSyncingNow ? 'SYNCING' : 'SAVED',
+              UText(
+                _isSyncingNow ? context.tr('SYNCING') : context.tr('SAVED'),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 11,
@@ -473,7 +562,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
     return Padding(
       padding: const EdgeInsets.only(left: 2),
       child: Text(
-        title,
+        context.tr(title),
         style: TextStyle(
           fontFamily: 'Inter',
           fontSize: 11,
@@ -517,7 +606,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                         const SizedBox(width: 7),
                         Flexible(
                           child: Text(
-                            statusWord,
+                            context.tr(statusWord),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -531,7 +620,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Status',
+                      context.tr('Status'),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
@@ -547,7 +636,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _lastSyncLabel,
+                      context.tr(_lastSyncLabel),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 16.5,
@@ -557,7 +646,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Last Sync',
+                      context.tr('Last Sync'),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
@@ -573,7 +662,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${_connectedDevices.length} Active',
+                      context.tr('${_connectedDevices.length} Active'),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 16.5,
@@ -583,7 +672,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Devices',
+                      context.tr('Devices'),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
@@ -612,7 +701,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Cloud Storage: ${_cloudUsedGb.toStringAsFixed(1)} GB used',
+                        context.tr('Cloud Storage: ${_cloudUsedGb.toStringAsFixed(1)} GB used'),
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 13,
@@ -622,7 +711,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                       ),
                     ),
                     Text(
-                      'of ${_cloudTotalGb.toStringAsFixed(0)} GB',
+                      context.tr('of ${_cloudTotalGb.toStringAsFixed(0)} GB'),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 13,
@@ -673,7 +762,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Automatic Cloud Sync',
+                  context.tr('Automatic Cloud Sync'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 15.5,
@@ -683,7 +772,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Training, health and media sync in the background',
+                  context.tr('Training, health and media sync in the background'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 13,
@@ -724,7 +813,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Sync Using Mobile Data',
+                  context.tr('Sync Using Mobile Data'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 15.5,
@@ -734,7 +823,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'When off, Ulvenik only syncs on Wi-Fi',
+                  context.tr('When off, Ulvenik only syncs on Wi-Fi'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 13,
@@ -748,7 +837,10 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
           const SizedBox(width: 12),
           _SyncPillSwitch(
             value: _syncMobileData,
-            onChanged: (v) => setState(() => _syncMobileData = v),
+            onChanged: (v) {
+              setState(() => _syncMobileData = v);
+              SyncEngine.instance.setAllowMobileData(v);
+            },
           ),
         ],
       ),
@@ -784,10 +876,10 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _isSyncingNow
-                              ? 'Syncing (${(_syncProgress * 100).round()}%)…'
-                              : 'Sync Now',
+                              ? '${context.tr('Syncing…')} (${(_syncProgress * 100).round()}%)'
+                              : context.tr('Sync Now'),
                           style: const TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 15.5,
@@ -797,7 +889,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Immediately sync all outstanding data',
+                          context.tr('Immediately sync all outstanding data'),
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 12.5,
@@ -857,7 +949,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               dev.$1,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -868,7 +960,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              dev.$2,
+                              context.tr(dev.$2),
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 12.5,
@@ -889,7 +981,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
-                            'THIS DEVICE',
+                            context.tr('THIS DEVICE'),
                             style: TextStyle(
                               fontFamily: 'Inter',
                               fontSize: 10,
@@ -943,7 +1035,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.add, color: _forest, size: 18),
                     SizedBox(width: 6),
-                    Text(
+                    UText(
                       'Link Companion Device',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -999,7 +1091,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
-                          r.$1,
+                          context.tr(r.$1),
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 14.5,
@@ -1009,7 +1101,7 @@ class _BackupSyncScreenState extends State<BackupSyncScreen>
                         ),
                       ),
                       Text(
-                        r.$2,
+                        context.tr(r.$2),
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 13.5,

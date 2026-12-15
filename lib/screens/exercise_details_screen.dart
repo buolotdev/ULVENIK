@@ -5,6 +5,7 @@ import '../widgets/animated_progress_bar.dart';
 import '../widgets/custom_snackbar.dart';
 import 'edit_exercise_screen.dart';
 import 'skill_details_screen.dart';
+import '../l10n/app_strings.dart';
 import 'training_screen.dart' show openNewTrainingSession;
 
 class ExerciseDetailsScreen extends StatefulWidget {
@@ -63,7 +64,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Archive Exercise?',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -72,7 +73,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 'This exercise will be removed from your active exercises. Your training history will be preserved, and you can restore it at any time.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -97,7 +98,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     elevation: 0,
                   ),
-                  child: const Text('Archive Exercise',
+                  child: const UText('Archive Exercise',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
               ),
@@ -111,7 +112,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     side: BorderSide(color: AppColors.cardBorder),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  child: Text('Cancel',
+                  child: UText('Cancel',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w500)),
                 ),
               ),
@@ -148,7 +149,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Delete Exercise?',
                 style: TextStyle(
                   color: AppColors.destructiveText,
@@ -157,7 +158,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 'This exercise will be permanently deleted. Your previous training sessions and their records will remain intact.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -181,7 +182,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                       children: [
                         Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.destructiveText),
                         SizedBox(width: 8),
-                        Text(
+                        UText(
                           'WILL BE DELETED',
                           style: TextStyle(
                             color: AppColors.destructiveText,
@@ -195,7 +196,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     const SizedBox(height: 8),
                     Padding(
                       padding: EdgeInsets.only(left: 24),
-                      child: Text(
+                      child: UText(
                         'The exercise and its description',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4),
                       ),
@@ -208,7 +209,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                       children: [
                         UlvenikIcon(UlvenikIcons.completed, size: 16, color: AppColors.primaryForestGreen),
                         SizedBox(width: 8),
-                        Text(
+                        UText(
                           'WILL NOT BE DELETED',
                           style: TextStyle(
                             color: AppColors.primaryForestGreen,
@@ -222,7 +223,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     const SizedBox(height: 8),
                     Padding(
                       padding: EdgeInsets.only(left: 24),
-                      child: Text(
+                      child: UText(
                         'Past session records\nHistorical chart data',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4),
                       ),
@@ -246,7 +247,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     elevation: 0,
                   ),
-                  child: const Text('Delete Exercise',
+                  child: const UText('Delete Exercise',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
               ),
@@ -260,7 +261,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     side: BorderSide(color: AppColors.cardBorder),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  child: Text('Cancel',
+                  child: UText('Cancel',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w500)),
                 ),
               ),
@@ -298,7 +299,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     ),
                   ),
                 ),
-                Text(
+                UText(
                   'Update Goal Progress',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -307,7 +308,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'Update your dog’s progress based on your own assessment.',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -319,9 +320,9 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Progress',
+                    UText('Progress',
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
-                    Text(
+                    UText(
                       '${(tempVal * 100).round()}%',
                       style: TextStyle(
                         color: AppColors.primaryForestGreen,
@@ -362,7 +363,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       elevation: 0,
                     ),
-                    child: const Text('Save Progress',
+                    child: const UText('Save Progress',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ),
@@ -400,10 +401,10 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     decoration: BoxDecoration(color: AppColors.cardBorder, borderRadius: BorderRadius.circular(2)),
                   ),
                 ),
-                Text('Success Rate',
+                UText('Success Rate',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'Enter your own assessment for this session, from 0 to 100.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4),
                 ),
@@ -446,7 +447,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       elevation: 0,
                     ),
-                    child: const Text('Save', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    child: const UText('Save', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
@@ -472,7 +473,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
             children: [
               ListTile(
                 leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                title: Text('Edit Exercise', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Edit Exercise', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final renamed = await Navigator.push<String>(
@@ -490,7 +491,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
               ),
               ListTile(
                 leading: Icon(Icons.archive_outlined, color: AppColors.primaryForestGreen),
-                title: Text('Archive Exercise', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Archive Exercise', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _showArchiveDialog();
@@ -498,7 +499,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
               ),
               ListTile(
                 leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                title: Text('Delete Exercise', style: TextStyle(color: AppColors.destructiveText)),
+                title: UText('Delete Exercise', style: TextStyle(color: AppColors.destructiveText)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _showDeleteDialog();
@@ -523,7 +524,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
           icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryForestGreen),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: UText(
           'Exercise Details',
           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
         ),
@@ -592,7 +593,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             _name,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -603,7 +604,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
           ),
           if (widget.description.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(
+            UText(
               widget.description,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.45),
             ),
@@ -622,7 +623,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
         child: ElevatedButton.icon(
           onPressed: () => openNewTrainingSession(context, dogName: widget.dogName),
           icon: const UlvenikIcon(UlvenikIcons.recordSession, size: 20),
-          label: const Text('Record Session', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          label: const UText('Record Session', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primaryForestGreen,
             foregroundColor: AppColors.onForestGreen,
@@ -641,7 +642,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'Linked Skill',
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
           ),
@@ -680,13 +681,13 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           widget.skillName,
                           style: TextStyle(
                               color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w500),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           'View ${widget.skillName}',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                         ),
@@ -714,7 +715,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'Active Goal',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
@@ -726,7 +727,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.edit, size: 14, color: AppColors.secondarySage),
                     SizedBox(width: 4),
-                    Text(
+                    UText(
                       'Update Progress',
                       style: TextStyle(color: AppColors.secondarySage, fontSize: 12, fontWeight: FontWeight.w500),
                     ),
@@ -752,7 +753,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'Emergency Recall at 50m with distraction',
                           style: TextStyle(
                               color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w500),
@@ -766,7 +767,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                           border: Border.all(color: AppColors.primaryForestGreen.withValues(alpha: 0.3)),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text(
+                        child: UText(
                           'ACTIVE',
                           style: TextStyle(
                             color: AppColors.primaryForestGreen,
@@ -790,12 +791,12 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'Started 12 Jun',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                         ),
                       ),
-                      Text(
+                      UText(
                         '${(_goalProgress * 100).round()}% COMPLETE',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -823,7 +824,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             _showAll ? 'All Sessions' : 'Recent Sessions',
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
           ),
@@ -836,7 +837,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
             Center(
               child: TextButton(
                 onPressed: () => setState(() => _showAll = !_showAll),
-                child: Text(
+                child: UText(
                   _showAll ? 'Show Fewer' : 'View All Sessions',
                   style: TextStyle(
                       color: AppColors.primaryForestGreen, fontSize: 14, fontWeight: FontWeight.w600),
@@ -861,25 +862,31 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
         child: Row(
           children: [
             Container(
-              width: 52,
-              height: 52,
+              constraints: const BoxConstraints(minWidth: 54, minHeight: 54),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               decoration: BoxDecoration(
                 color: AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: AppColors.cardBorder),
               ),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(s.month,
+                  UText(s.month,
                       style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
                           fontSize: 11,
+                          height: 1.1,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.0)),
-                  Text(s.day,
+                  const SizedBox(height: 2),
+                  UText(s.day,
                       style: TextStyle(
-                          color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+                          color: AppColors.primaryTextOffWhite,
+                          fontSize: 18,
+                          height: 1.1,
+                          fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -888,11 +895,11 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(s.title,
+                  UText(s.title,
                       style: TextStyle(
                           color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w500)),
                   const SizedBox(height: 4),
-                  Text('Success Rate: ${s.rate}%',
+                  UText('Success Rate: ${s.rate}%',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                 ],
               ),

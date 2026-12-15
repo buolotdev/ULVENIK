@@ -9,6 +9,7 @@ import 'competitions_overview_screen.dart';
 import 'qualifications_titles_awards_screen.dart';
 import 'sport_details_igp_screen.dart';
 
+import '../l10n/app_strings.dart';
 class _MonthlyVolumePoint {
   final String month;
   final int sessions;
@@ -560,10 +561,10 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
               size: 28,
             ),
             splashRadius: 22,
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               'Sport Statistics',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -585,7 +586,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   color: hasCustomScope ? _mint : _stone,
                   size: 20,
                 ),
-                tooltip: 'Date range & sport filter',
+                tooltip: AppStrings.tr('Date range & sport filter'),
               ),
               if (hasCustomScope)
                 Positioned(
@@ -608,7 +609,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
               color: _stone,
               size: 21,
             ),
-            tooltip: 'Export or share statistics',
+            tooltip: AppStrings.tr('Export or share statistics'),
           ),
         ],
       ),
@@ -642,7 +643,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                     width: 1,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   period,
                   style: TextStyle(
                     color: selected ? _offWhite : _stone,
@@ -676,7 +677,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
           Icon(Icons.filter_alt_outlined, color: _mint, size: 16),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: UText(
               parts.join('  ·  '),
               style: TextStyle(
                 color: _offWhite,
@@ -695,7 +696,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
               });
               _animController.forward(from: 0.0);
             },
-            child: Text(
+            child: UText(
               'Reset',
               style: TextStyle(
                 color: _mint,
@@ -711,7 +712,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
   }
 
   Widget _buildSectionHeader(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _stone,
@@ -836,7 +837,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     value,
                     style: TextStyle(
                       color: _offWhite,
@@ -858,7 +859,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
+              UText(
                 label,
                 style: TextStyle(
                   color: _stone,
@@ -935,7 +936,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   _showHoursLineMode
                       ? 'MONTHLY TRAINING HOURS'
                       : 'MONTHLY SESSION VOLUME',
@@ -962,7 +963,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    UText(
                       snap.rangeSubtitle,
                       style: TextStyle(
                         color: AppColors.accentMint,
@@ -1005,7 +1006,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       '${selectedPoint.month} 2026: ${selectedPoint.sessions} sessions · ${selectedPoint.hours}h  '
                       '(IGP ${selectedPoint.igpSessions} · Agility ${selectedPoint.agilitySessions} · PSA ${selectedPoint.psaSessions})',
                       style: TextStyle(
@@ -1074,7 +1075,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           top,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1087,7 +1088,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
           ),
         ),
         const SizedBox(height: 2),
-        Text(
+        UText(
           bottom,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1143,7 +1144,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         '$skillsCount Skills',
                         style: TextStyle(
                           color: _offWhite,
@@ -1157,7 +1158,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                     Container(width: 1, color: _border),
                     const SizedBox(width: 18),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         '$exercisesCount Exercises',
                         style: TextStyle(
                           color: _offWhite,
@@ -1189,7 +1190,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      UText(
                         'Skills with Training:  ',
                         style: TextStyle(
                           color: _stone,
@@ -1197,7 +1198,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                           fontFamily: 'Inter',
                         ),
                       ),
-                      Text(
+                      UText(
                         '$withTraining',
                         style: TextStyle(
                           color: _offWhite,
@@ -1220,7 +1221,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      UText(
                         'Without Training:  ',
                         style: TextStyle(
                           color: _stone,
@@ -1228,7 +1229,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                           fontFamily: 'Inter',
                         ),
                       ),
-                      Text(
+                      UText(
                         '$withoutTraining',
                         style: TextStyle(
                           color: _offWhite,
@@ -1349,7 +1350,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
+                      UText(
                         item.value,
                         style: TextStyle(
                           color: _offWhite,
@@ -1360,7 +1361,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      UText(
                         item.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1415,7 +1416,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Date Range & Sport Scope',
                       style: TextStyle(
                         color: _offWhite,
@@ -1425,7 +1426,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'SPORT',
                       style: TextStyle(
                         color: _stone,
@@ -1459,7 +1460,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                                     : _border,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               s,
                               style: TextStyle(
                                 color: active ? _offWhite : _stone,
@@ -1475,7 +1476,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                       }).toList(),
                     ),
                     const SizedBox(height: 18),
-                    Text(
+                    UText(
                       'CUSTOM CALENDAR WINDOW',
                       style: TextStyle(
                         color: _stone,
@@ -1555,7 +1556,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                         color: _mint,
                         size: 18,
                       ),
-                      label: Text(
+                      label: UText(
                         tempCustom ?? 'Pick Custom Date Range...',
                         style: const TextStyle(
                           fontSize: 13,
@@ -1585,7 +1586,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: const UText(
                           'Apply Statistics Scope',
                           style: TextStyle(
                             fontSize: 14.5,
@@ -1633,7 +1634,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Share or Export Sport Statistics',
                   style: TextStyle(
                     color: _offWhite,
@@ -1643,7 +1644,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   '$_selectedSport · $_selectedPeriod (${snap.trainingSessions} sessions, ${snap.trainingHours}h)',
                   style: TextStyle(
                     color: _stone,
@@ -1730,7 +1731,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: _offWhite,
@@ -1740,7 +1741,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: _stone,
@@ -1796,7 +1797,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       title,
                       style: TextStyle(
                         color: _offWhite,
@@ -1805,7 +1806,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                         fontFamily: 'Inter',
                       ),
                     ),
-                    Text(
+                    UText(
                       totalLabel,
                       style: TextStyle(
                         color: _mint,
@@ -1846,7 +1847,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
+                    child: const UText(
                       'Open Sport & Training Records',
                       style: TextStyle(
                         fontSize: 14,
@@ -1879,7 +1880,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
+              child: UText(
                 label,
                 style: TextStyle(
                   color: _offWhite,
@@ -1889,7 +1890,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                 ),
               ),
             ),
-            Text(
+            UText(
               unit == 'h' ? '${value}h ($pct%)' : '$value $unit ($pct%)',
               style: TextStyle(
                 color: _stone,
@@ -1941,7 +1942,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Skills Coverage (${snap.skillsWithTraining}/${snap.activeSkills} Active)',
                   style: TextStyle(
                     color: _offWhite,
@@ -1951,7 +1952,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   '${snap.activeExercises} exercises tracked across active sports.',
                   style: TextStyle(
                     color: _stone,
@@ -2008,7 +2009,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
+                    child: const UText(
                       'Inspect All Sport Skills',
                       style: TextStyle(
                         fontSize: 14,
@@ -2053,7 +2054,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   name,
                   style: TextStyle(
                     color: _offWhite,
@@ -2063,7 +2064,7 @@ class _SportStatisticsScreenState extends State<SportStatisticsScreen>
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                UText(
                   status,
                   style: TextStyle(
                     color: trained ? _stone : AppColors.bronzeAccent,
@@ -2134,7 +2135,7 @@ class _MonthlyVolumeChartPainter extends CustomPainter {
 
       final tp = TextPainter(
         text: TextSpan(
-          text: '$tick',
+          text: AppStrings.tr('$tick'),
           style: TextStyle(
             color: _stone.withValues(alpha: 0.65),
             fontSize: 10,

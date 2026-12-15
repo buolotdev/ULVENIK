@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'sport_pack_overview_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _ResultAttachmentItem {
   final String name;
@@ -154,7 +155,7 @@ class _RecordCompetitionResultScreenState
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'SELECT COMPETITION',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -169,7 +170,7 @@ class _RecordCompetitionResultScreenState
                   final active = c.id == _selectedCompetitionId;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
+                    title: UText(
                       c.title,
                       style: TextStyle(
                         color: active
@@ -180,7 +181,7 @@ class _RecordCompetitionResultScreenState
                         fontFamily: 'Inter',
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: UText(
                       '${c.sportTag} · ${c.date} · ${c.location}',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -245,7 +246,7 @@ class _RecordCompetitionResultScreenState
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   'SELECT RESULT STATUS',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -260,7 +261,7 @@ class _RecordCompetitionResultScreenState
                   final active = st == _resultStatus;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
+                    title: UText(
                       st,
                       style: TextStyle(
                         color: active
@@ -320,7 +321,7 @@ class _RecordCompetitionResultScreenState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 isAward ? 'ADD AWARD' : 'ADD QUALIFICATION',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -358,7 +359,7 @@ class _RecordCompetitionResultScreenState
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: AppColors.cardBorder),
                       ),
-                      child: Text(
+                      child: UText(
                         '+ $p',
                         style: TextStyle(
                           color: AppColors.accentMint,
@@ -432,7 +433,7 @@ class _RecordCompetitionResultScreenState
                     }
                     Navigator.pop(ctx);
                   },
-                  child: Text(
+                  child: UText(
                     isAward ? 'Add Award' : 'Add Qualification',
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
@@ -602,7 +603,7 @@ class _RecordCompetitionResultScreenState
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -614,7 +615,7 @@ class _RecordCompetitionResultScreenState
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               'Record Result',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -632,7 +633,7 @@ class _RecordCompetitionResultScreenState
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text(
+              child: UText(
                 'Save',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -649,7 +650,7 @@ class _RecordCompetitionResultScreenState
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: AppColors.secondaryTextStoneGrey,
@@ -662,7 +663,7 @@ class _RecordCompetitionResultScreenState
   }
 
   Widget _buildFieldLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: AppColors.secondaryTextStoneGrey,
@@ -691,7 +692,7 @@ class _RecordCompetitionResultScreenState
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     _selectedCompetitionTitle,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -720,7 +721,7 @@ class _RecordCompetitionResultScreenState
                     color: AppColors.infoAlpineBlue.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Text(
+                  child: UText(
                     _selectedSportTag.toUpperCase(),
                     style: TextStyle(
                       color: AppColors.infoAlpineBlue,
@@ -731,7 +732,7 @@ class _RecordCompetitionResultScreenState
                   ),
                 ),
                 const SizedBox(width: 9),
-                Text(
+                UText(
                   _selectedDateLabel,
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -749,7 +750,7 @@ class _RecordCompetitionResultScreenState
                 color: AppColors.primaryForestGreen.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Text(
+              child: UText(
                 _resultStatus,
                 style: TextStyle(
                   color: AppColors.accentMint,
@@ -815,7 +816,7 @@ class _RecordCompetitionResultScreenState
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
+                            UText(
                               _resultStatus,
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -867,7 +868,7 @@ class _RecordCompetitionResultScreenState
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Phase Score Rings · Tap phase to fine-tune',
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -880,7 +881,7 @@ class _RecordCompetitionResultScreenState
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        UText(
                           '${_formatScoreNumber(_computedTotal)}/300',
                           style: TextStyle(
                             color: AppColors.accentMint,
@@ -913,7 +914,7 @@ class _RecordCompetitionResultScreenState
                                     selected: selected,
                                   ),
                                   child: Center(
-                                    child: Text(
+                                    child: UText(
                                       _formatScoreNumber(
                                         ph.$3 * _chartAnim.value,
                                       ),
@@ -928,7 +929,7 @@ class _RecordCompetitionResultScreenState
                                 ),
                               ),
                               const SizedBox(height: 5),
-                              Text(
+                              UText(
                                 ph.$1,
                                 style: TextStyle(
                                   color: selected
@@ -939,7 +940,7 @@ class _RecordCompetitionResultScreenState
                                   fontFamily: 'Inter',
                                 ),
                               ),
-                              Text(
+                              UText(
                                 ph.$2,
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -1040,7 +1041,7 @@ class _RecordCompetitionResultScreenState
               children: [
                 UlvenikIcon(UlvenikIcons.add, color: AppColors.accentMint, size: 18),
                 SizedBox(width: 6),
-                Text(
+                UText(
                   'Add Qualification',
                   style: TextStyle(
                     color: AppColors.accentMint,
@@ -1075,7 +1076,7 @@ class _RecordCompetitionResultScreenState
               children: [
                 UlvenikIcon(UlvenikIcons.add, color: AppColors.accentMint, size: 18),
                 SizedBox(width: 6),
-                Text(
+                UText(
                   'Add Award',
                   style: TextStyle(
                     color: AppColors.accentMint,
@@ -1119,7 +1120,7 @@ class _RecordCompetitionResultScreenState
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -1209,7 +1210,7 @@ class _RecordCompetitionResultScreenState
                   size: 18,
                 ),
                 SizedBox(width: 6),
-                Text(
+                UText(
                   'Add Attachment',
                   style: TextStyle(
                     color: AppColors.accentMint,
@@ -1250,7 +1251,7 @@ class _RecordCompetitionResultScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               att.name,
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -1260,7 +1261,7 @@ class _RecordCompetitionResultScreenState
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            UText(
                               att.sizeLabel,
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -1318,7 +1319,7 @@ class _RecordCompetitionResultScreenState
                   ),
                 ),
                 onPressed: _handleCancel,
-                child: const Text(
+                child: const UText(
                   'Cancel',
                   style: TextStyle(
                     fontSize: 15,
@@ -1344,7 +1345,7 @@ class _RecordCompetitionResultScreenState
                   ),
                 ),
                 onPressed: _handleSaveResult,
-                child: const Text(
+                child: const UText(
                   'Save Result',
                   style: TextStyle(
                     fontSize: 15,

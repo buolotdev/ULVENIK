@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _LicencePackage {
   final String name;
@@ -258,7 +259,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                             Row(
                               children: [
                                 Flexible(
-                                  child: Text(
+                                  child: UText(
                                     pkg.name,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -273,7 +274,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                               ],
                             ),
                             const SizedBox(height: 3),
-                            Text(
+                            UText(
                               '${pkg.version} • ${pkg.repository}',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -302,7 +303,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           pkg.description,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -312,7 +313,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Text(
+                        UText(
                           'FULL LICENCE TEXT',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -363,7 +364,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                                   size: 16,
                                   color: _mint,
                                 ),
-                                label: Text(
+                                label: UText(
                                   'Copy Licence Text',
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -408,7 +409,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
         color: _badgeBg,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -452,11 +453,11 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                         color: AppColors.secondaryTextStoneGrey,
                         size: 26,
                       ),
-                      tooltip: 'Back',
+                      tooltip: AppStrings.tr('Back'),
                     ),
                     const SizedBox(width: 2),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Open Source Licences',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -479,7 +480,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               'OPEN SOURCE',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -506,7 +507,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                     size: 20,
                   ),
                   SizedBox(height: 12),
-                  Text(
+                  UText(
                     'Open Source Software',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -517,7 +518,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                     ),
                   ),
                   SizedBox(height: 10),
-                  Text(
+                  UText(
                     'Ulvenik is built using a number of trusted open-source libraries and frameworks. We gratefully acknowledge the developers and communities who maintain these projects.',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -560,7 +561,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                       ),
                       cursorColor: _mint,
                       decoration: InputDecoration(
-                        hintText: 'Search Libraries',
+                        hintText: AppStrings.tr('Search Libraries'),
                         hintStyle: TextStyle(
                           fontFamily: 'Inter',
                           color: AppColors.secondaryTextStoneGrey,
@@ -620,7 +621,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                                 : AppColors.cardBorder,
                           ),
                         ),
-                        child: Text(
+                        child: UText(
                           filter == 'All' ? 'All Licences' : filter,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -643,7 +644,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'LIBRARIES',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -653,7 +654,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                     letterSpacing: 1.1,
                   ),
                 ),
-                Text(
+                UText(
                   isFiltered
                       ? '${visible.length} of ${_packages.length}'
                       : '${_packages.length} Total',
@@ -683,7 +684,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                       size: 28,
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    UText(
                       'No libraries match your filter',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -701,7 +702,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                           _selectedLicenceFilter = 'All';
                         });
                       },
-                      child: Text(
+                      child: UText(
                         'Show all libraries',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -745,7 +746,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                         size: 15,
                       ),
                       SizedBox(width: 6),
-                      Text(
+                      UText(
                         'ULVENIK CORE ENGINE',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -758,7 +759,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                     ],
                   ),
                   const SizedBox(height: 5),
-                  Text(
+                  UText(
                     'Version 2.4.1 (Build 4092)',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -800,7 +801,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       pkg.name,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -810,7 +811,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       pkg.version,
                       style: TextStyle(
                         fontFamily: 'Inter',

@@ -3,6 +3,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'trainer_dashboard_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum ClientStatusOption {
   active('ACTIVE', 'Client appears in your main Client List.'),
@@ -381,7 +382,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Select Country',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -411,7 +412,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                       return ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: Text(
+                        title: UText(
                           country,
                           style: TextStyle(
                             color: isSelected
@@ -472,7 +473,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Change Client Photo',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -486,7 +487,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                   leading: Icon(Icons.camera_alt_outlined,
                     color: AppColors.primaryForestGreen,
                   ),
-                  title: Text(
+                  title: UText(
                     'Take Photo',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -496,7 +497,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                   onTap: () {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Camera opened.')),
+                      const SnackBar(content: UText('Camera opened.')),
                     );
                   },
                 ),
@@ -504,7 +505,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                   leading: Icon(Icons.photo_library_outlined,
                     color: AppColors.infoAlpineBlue,
                   ),
-                  title: Text(
+                  title: UText(
                     'Choose from Gallery',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -514,7 +515,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                   onTap: () {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Gallery opened.')),
+                      const SnackBar(content: UText('Gallery opened.')),
                     );
                   },
                 ),
@@ -522,7 +523,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                   leading: Icon(Icons.delete_outline,
                     color: AppColors.errorDestructive,
                   ),
-                  title: Text(
+                  title: UText(
                     'Remove Photo',
                     style: TextStyle(
                       color: AppColors.errorDestructive,
@@ -532,7 +533,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                   onTap: () {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Reset to client initials.')),
+                      const SnackBar(content: UText('Reset to client initials.')),
                     );
                   },
                 ),
@@ -549,7 +550,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.errorDestructive,
-          content: Text('Please enter first and last name.'),
+          content: UText('Please enter first and last name.'),
         ),
       );
       return;
@@ -592,7 +593,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.cardsCarbon,
-          content: Text(
+          content: UText(
             'Client profile for "$_clientFullName" updated successfully.',
             style: TextStyle(color: AppColors.primaryTextOffWhite),
           ),
@@ -611,7 +612,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: Text(
+          title: UText(
             'Discard Changes?',
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -619,7 +620,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
               fontFamily: 'Inter',
             ),
           ),
-          content: Text(
+          content: UText(
             'Any unsaved modifications to this client profile will be lost.',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -630,7 +631,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(
+              child: UText(
                 'Keep Editing',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey),
               ),
@@ -644,7 +645,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                 Navigator.pop(ctx);
                 Navigator.maybePop(context);
               },
-              child: const Text('Discard'),
+              child: const UText('Discard'),
             ),
           ],
         );
@@ -661,7 +662,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
         elevation: 0,
         leading: TextButton(
           onPressed: _onCancelPressed,
-          child: Text(
+          child: UText(
             'Cancel',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -673,7 +674,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
         ),
         leadingWidth: 80,
         centerTitle: true,
-        title: Text(
+        title: UText(
           'Edit Client',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -694,7 +695,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                       color: AppColors.primaryForestGreen,
                     ),
                   )
-                : Text(
+                : UText(
                     'Save',
                     style: TextStyle(
                       color: AppColors.primaryForestGreen,
@@ -729,7 +730,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                           ),
                         ),
                         child: Center(
-                          child: Text(
+                          child: UText(
                             _clientInitials,
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -766,7 +767,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  UText(
                     _clientFullName,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -798,7 +799,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Text(
+                        UText(
                           '${_status.label} CLIENT',
                           style: TextStyle(
                             color: AppColors.primaryForestGreen,
@@ -843,7 +844,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                   _buildInputField(
                     label: 'Preferred Name (optional)',
                     controller: _preferredNameCtrl,
-                    helperText: 'Used informally within Trainer Pack',
+                    helperText: AppStrings.tr('Used informally within Trainer Pack'),
                   ),
                 ],
               ),
@@ -946,7 +947,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 'Country',
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -955,7 +956,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              UText(
                                 _selectedCountry,
                                 style: TextStyle(
                                   color: AppColors.primaryTextOffWhite,
@@ -1010,7 +1011,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     'These notes are only visible to you. The client cannot see them.',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1034,7 +1035,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                         ),
                         SizedBox(width: 10),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Trainer notes are private and never shared with clients.',
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1094,7 +1095,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                                       : AppColors.cardBorder,
                                 ),
                               ),
-                              child: Text(
+                              child: UText(
                                 preset.label,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -1116,7 +1117,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                     }).toList(),
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  UText(
                     'Changes take effect immediately after saving.',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1297,7 +1298,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                                       : AppColors.cardBorder,
                                 ),
                               ),
-                              child: Text(
+                              child: UText(
                                 opt.label,
                                 style: TextStyle(
                                   color: isSel
@@ -1318,7 +1319,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                     }).toList(),
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  UText(
                     _status.description,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1354,7 +1355,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text(
+                    : const UText(
                         'Save Changes',
                         style: TextStyle(
                           fontSize: 16,
@@ -1368,7 +1369,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
             Center(
               child: TextButton(
                 onPressed: _onCancelPressed,
-                child: Text(
+                child: UText(
                   'Cancel',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -1395,7 +1396,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             title,
             style: TextStyle(
               color: AppColors.primaryForestGreen,
@@ -1407,7 +1408,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 2),
-            Text(
+            UText(
               subtitle,
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -1428,7 +1429,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          UText(
             title,
             style: TextStyle(
               color: AppColors.primaryForestGreen,
@@ -1443,7 +1444,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
             children: [
               UlvenikIcon.fromMaterial(icon, size: 13, color: AppColors.secondaryTextStoneGrey),
               const SizedBox(width: 4),
-              Text(
+              UText(
                 badgeText,
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1476,7 +1477,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
               UlvenikIcon.fromMaterial(icon, size: 16, color: AppColors.secondaryTextStoneGrey),
               const SizedBox(width: 6),
             ],
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -1539,7 +1540,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   title,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -1550,7 +1551,7 @@ class _EditClientScreenState extends State<EditClientScreen> {
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,

@@ -5,6 +5,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _SupportAttachment {
   final String id;
@@ -172,6 +173,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
   void _openCategoryPicker() {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
@@ -182,10 +184,15 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
           ),
           child: SafeArea(
             top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                 const SizedBox(height: 10),
                 Center(
                   child: Container(
@@ -199,7 +206,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(20, 16, 20, 10),
-                  child: Text(
+                  child: UText(
                     'Select Support Category',
                     style: TextStyle(
                       color: _offWhite,
@@ -226,7 +233,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: UText(
                               cat,
                               style: TextStyle(
                                 color: selected ? _mint : _offWhite,
@@ -249,7 +256,9 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                   );
                 }),
                 const SizedBox(height: 8),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         );
@@ -270,6 +279,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
 
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
@@ -280,12 +290,16 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
           ),
           child: SafeArea(
             top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                   Center(
                     child: Container(
                       width: 36,
@@ -297,7 +311,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Add Attachment',
                     style: TextStyle(
                       color: _offWhite,
@@ -307,7 +321,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     'Choose a screenshot, recording, or document from your device',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -363,7 +377,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    UText(
                                       candidate.name,
                                       style: TextStyle(
                                         color: alreadyAdded
@@ -374,7 +388,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                         fontFamily: 'Inter',
                                       ),
                                     ),
-                                    Text(
+                                    UText(
                                       candidate.sizeLabel,
                                       style: TextStyle(
                                         color: _stoneGrey,
@@ -385,7 +399,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                   ],
                                 ),
                               ),
-                              Text(
+                              UText(
                                 alreadyAdded ? 'Added' : 'Attach',
                                 style: TextStyle(
                                   color: alreadyAdded ? _stoneGrey : _mint,
@@ -404,6 +418,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
               ),
             ),
           ),
+        ),
         );
       },
     );
@@ -488,16 +503,21 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                     ),
                     splashRadius: 20,
                   ),
-                  Text(
-                    'Contact Support',
-                    style: TextStyle(
-                      color: _offWhite,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: UText(
+                      'Contact Support',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _offWhite,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        fontFamily: 'Inter',
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 12),
                 ],
               ),
             ),
@@ -527,19 +547,21 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                             size: 18,
                           ),
                           SizedBox(width: 10),
-                          Text(
-                            'Need some help?',
-                            style: TextStyle(
-                              color: _offWhite,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              fontFamily: 'Inter',
+                          Expanded(
+                            child: UText(
+                              'Need some help?',
+                              style: TextStyle(
+                                color: _offWhite,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Inter',
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Text(
+                      UText(
                         'Our support team is here to help. Complete the form below and we\'ll get back to you as soon as possible.',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -566,7 +588,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                     children: [
                       Padding(
                         padding: EdgeInsets.fromLTRB(16, 14, 16, 12),
-                        child: Text(
+                        child: UText(
                           'Support Category',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -587,7 +609,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: UText(
                                   _selectedCategory,
                                   style: TextStyle(
                                     color: _offWhite,
@@ -629,7 +651,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Subject',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -653,7 +675,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                           isDense: true,
                           contentPadding: const EdgeInsets.only(bottom: 8),
                           counterText: '',
-                          hintText: 'Briefly describe your issue',
+                          hintText: AppStrings.tr('Briefly describe your issue'),
                           hintStyle: TextStyle(
                             color: _stoneGrey.withValues(alpha: 0.55),
                             fontSize: 15,
@@ -672,7 +694,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: Text(
+                        child: UText(
                           '${_subjectController.text.length} / 100',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -705,7 +727,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Description',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -733,7 +755,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                           contentPadding: const EdgeInsets.only(bottom: 8),
                           counterText: '',
                           hintText:
-                              'Please describe your issue in as much detail as possible...',
+                              AppStrings.tr('Please describe your issue in as much detail as possible...'),
                           hintStyle: TextStyle(
                             color: _stoneGrey.withValues(alpha: 0.55),
                             fontSize: 15,
@@ -753,7 +775,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: Text(
+                        child: UText(
                           '${_formatWithCommas(_descriptionController.text.length)} / 5,000',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -803,7 +825,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      UText(
                                         'Add Attachment',
                                         style: TextStyle(
                                           color: _offWhite.withValues(
@@ -815,7 +837,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                         ),
                                       ),
                                       const SizedBox(height: 2),
-                                      Text(
+                                      UText(
                                         'Screenshots, photos, recordings or documents',
                                         style: TextStyle(
                                           color: _stoneGrey,
@@ -862,7 +884,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
+                                        UText(
                                           item.name,
                                           style: TextStyle(
                                             color: _offWhite,
@@ -872,7 +894,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                           ),
                                         ),
                                         const SizedBox(height: 2),
-                                        Text(
+                                        UText(
                                           item.sizeLabel,
                                           style: TextStyle(
                                             color: _stoneGrey,
@@ -939,7 +961,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    UText(
                                       'Include Diagnostic Information',
                                       style: TextStyle(
                                         color: _offWhite,
@@ -949,7 +971,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                       ),
                                     ),
                                     SizedBox(height: 3),
-                                    Text(
+                                    UText(
                                       'Helps our team resolve your issue faster',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -1039,7 +1061,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Reply To',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -1072,7 +1094,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                 contentPadding: const EdgeInsets.only(
                                   bottom: 4,
                                 ),
-                                hintText: 'user@example.com',
+                                hintText: AppStrings.tr('user@example.com'),
                                 hintStyle: TextStyle(
                                   color: _stoneGrey.withValues(alpha: 0.55),
                                   fontSize: 15,
@@ -1120,7 +1142,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                           color: _offWhite,
                         ),
                         SizedBox(width: 10),
-                        Text(
+                        UText(
                           'Send Support Request',
                           style: TextStyle(
                             color: _offWhite,
@@ -1174,7 +1196,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Request Received',
                           style: TextStyle(
                             color: _offWhite,
@@ -1184,7 +1206,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           'Ticket $_submittedTicketId · Typical response < 24h',
                           style: TextStyle(
                             color: _mint,
@@ -1246,7 +1268,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                         ),
                       ),
                       icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: const Text('Copy Ticket ID'),
+                      label: const UText('Copy Ticket ID'),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1262,7 +1284,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('New Request'),
+                      child: const UText('New Request'),
                     ),
                   ),
                 ],
@@ -1280,7 +1302,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
       children: [
         SizedBox(
           width: 100,
-          child: Text(
+          child: UText(
             label,
             style: TextStyle(
               color: _stoneGrey,
@@ -1290,7 +1312,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
           ),
         ),
         Expanded(
-          child: Text(
+          child: UText(
             value,
             style: TextStyle(
               color: _offWhite,
@@ -1305,7 +1327,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: _stoneGrey,
@@ -1327,21 +1349,27 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: _stoneGrey,
-              fontSize: 13.5,
-              fontFamily: 'Inter',
+          Expanded(
+            child: UText(
+              label,
+              style: TextStyle(
+                color: _stoneGrey,
+                fontSize: 13.5,
+                fontFamily: 'Inter',
+              ),
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              color: _offWhite,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w500,
-              fontFamily: monospace ? 'monospace' : 'Inter',
+          const SizedBox(width: 12),
+          Flexible(
+            child: UText(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: _offWhite,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+                fontFamily: monospace ? 'monospace' : 'Inter',
+              ),
             ),
           ),
         ],

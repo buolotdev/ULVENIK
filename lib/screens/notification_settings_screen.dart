@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   final bool hasSportPack;
@@ -308,7 +309,7 @@ class _NotificationSettingsScreenState
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: UText(
               'Notification Settings',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -327,7 +328,7 @@ class _NotificationSettingsScreenState
               fontWeight: FontWeight.w500,
               color: _justSaved ? _forest : _stoneGrey,
             ),
-            child: const Text('Saved'),
+            child: const UText('Saved'),
           ),
         ],
       ),
@@ -337,7 +338,7 @@ class _NotificationSettingsScreenState
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -413,7 +414,7 @@ class _NotificationSettingsScreenState
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           '${val.round()} Active',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -424,7 +425,7 @@ class _NotificationSettingsScreenState
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Text(
+                        UText(
                           'notifications',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -452,7 +453,7 @@ class _NotificationSettingsScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -472,7 +473,7 @@ class _NotificationSettingsScreenState
               ),
             ),
             const SizedBox(width: 8),
-            Text(
+            UText(
               value,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -641,7 +642,7 @@ class _NotificationSettingsScreenState
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     'Enable Quiet Hours',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -798,7 +799,7 @@ class _NotificationSettingsScreenState
                           UlvenikIcon.fromMaterial(s.$2, color: _stoneGrey, size: 19),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               s.$1,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -840,7 +841,7 @@ class _NotificationSettingsScreenState
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
+                          UText(
                             'Training Alert Tones',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -853,7 +854,7 @@ class _NotificationSettingsScreenState
                           for (final tone in extraTones)
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: Text(tone, style: TextStyle(color: _offWhite, fontSize: 14.5)),
+                              title: UText(tone, style: TextStyle(color: _offWhite, fontSize: 14.5)),
                               trailing: _selectedSound == tone
                                   ? const Icon(Icons.check_rounded, color: _forest, size: 19)
                                   : null,
@@ -888,7 +889,7 @@ class _NotificationSettingsScreenState
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Training Alert Tones',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -898,7 +899,7 @@ class _NotificationSettingsScreenState
                         ),
                       ),
                     ),
-                    Text(
+                    UText(
                       const ['Whistle Tone', 'Clicker Crisp', 'Gentle Bell'].contains(_selectedSound)
                           ? _selectedSound
                           : 'Choose',
@@ -937,7 +938,7 @@ class _NotificationSettingsScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Show App Badge',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -947,7 +948,7 @@ class _NotificationSettingsScreenState
                   ),
                 ),
                 SizedBox(height: 3),
-                Text(
+                UText(
                   'Display notification count on app icon',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -992,7 +993,7 @@ class _NotificationSettingsScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'View Notification History',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1002,7 +1003,7 @@ class _NotificationSettingsScreenState
                       ),
                     ),
                     SizedBox(height: 3),
-                    Text(
+                    UText(
                       'Chronological log of delivered notifications',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1041,7 +1042,7 @@ class _NotificationSettingsScreenState
               Icon(Icons.sync_rounded, color: _destructiveText, size: 18),
               SizedBox(width: 8),
               Flexible(
-                child: Text(
+                child: UText(
                   'Reset Notification Settings',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1072,7 +1073,7 @@ class _NotificationSettingsScreenState
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: UText(
               title,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1101,7 +1102,7 @@ class _NotificationSettingsScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1122,7 +1123,7 @@ class _NotificationSettingsScreenState
                   width: 1,
                 ),
               ),
-              child: Text(
+              child: UText(
                 packBadge,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1153,7 +1154,7 @@ class _NotificationSettingsScreenState
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: UText(
                 keyName,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1195,7 +1196,7 @@ class _NotificationSettingsScreenState
             UlvenikIcon.fromMaterial(icon, color: _stoneGrey, size: 18),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: UText(
                 keyName,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1243,7 +1244,7 @@ class _NotificationSettingsScreenState
               UlvenikIcon.fromMaterial(icon, color: _stoneGrey, size: 18),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: UText(
                   title,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1253,7 +1254,7 @@ class _NotificationSettingsScreenState
                   ),
                 ),
               ),
-              Text(
+              UText(
                 value,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1312,7 +1313,7 @@ class _NotificationSettingsScreenState
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   '$category Reminder Timing',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1326,7 +1327,7 @@ class _NotificationSettingsScreenState
                   final active = opt == current;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
+                    title: UText(
                       opt,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1392,7 +1393,7 @@ class _NotificationSettingsScreenState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Notification History',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1407,7 +1408,7 @@ class _NotificationSettingsScreenState
                               setState(() => _historyLogs = []);
                               setSheetState(() {});
                             },
-                            child: const Text(
+                            child: const UText(
                               'Clear Log',
                               style: TextStyle(
                                 color: _destructiveText,
@@ -1424,7 +1425,7 @@ class _NotificationSettingsScreenState
                           .map((cat) {
                         final active = selectedFilter == cat;
                         return ChoiceChip(
-                          label: Text(cat),
+                          label: UText(cat),
                           selected: active,
                           selectedColor: _forest.withValues(alpha: 0.25),
                           backgroundColor: _obsidian,
@@ -1444,7 +1445,7 @@ class _NotificationSettingsScreenState
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 24),
                         child: Center(
-                          child: Text(
+                          child: UText(
                             'No delivered notifications in this category.',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1472,7 +1473,7 @@ class _NotificationSettingsScreenState
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      UText(
                                         entry.$2,
                                         style: TextStyle(
                                           fontFamily: 'Inter',
@@ -1482,7 +1483,7 @@ class _NotificationSettingsScreenState
                                         ),
                                       ),
                                       const SizedBox(height: 3),
-                                      Text(
+                                      UText(
                                         '${entry.$1} · ${entry.$3}',
                                         style: TextStyle(
                                           fontFamily: 'Inter',
@@ -1535,7 +1536,7 @@ class _NotificationSettingsScreenState
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Reset Notification Settings?',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1545,7 +1546,7 @@ class _NotificationSettingsScreenState
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   'This restores all Push, Email, Quiet Hours, Reminder Timing, and Sound preferences to Ulvenik defaults.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1567,7 +1568,7 @@ class _NotificationSettingsScreenState
                           ),
                         ),
                         onPressed: () => Navigator.of(sheetCtx).pop(),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(color: _offWhite),
                         ),
@@ -1596,7 +1597,7 @@ class _NotificationSettingsScreenState
                             type: SnackbarType.success,
                           );
                         },
-                        child: const Text('Reset All'),
+                        child: const UText('Reset All'),
                       ),
                     ),
                   ],

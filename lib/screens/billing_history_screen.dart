@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 enum _BillingStatus { renewed, paid, refunded, trial }
 
@@ -243,7 +244,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                               });
                             },
                             behavior: HitTestBehavior.opaque,
-                            child: Text(
+                            child: UText(
                               '${transactions.length} SHOWN · RESET',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -300,7 +301,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: UText(
               'Billing History',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -372,7 +373,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'FILTER TRANSACTIONS',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -389,7 +390,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                             _selectedStatus = 'All';
                           });
                         },
-                        child: Text(
+                        child: UText(
                           'Reset',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -402,7 +403,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  UText(
                     'Billing Year',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -425,7 +426,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  Text(
+                  UText(
                     'Payment Status',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -480,7 +481,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
             width: 1,
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -496,7 +497,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
   Widget _buildSectionHeader(String label) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -563,7 +564,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -574,7 +575,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
+              UText(
                 value,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -646,7 +647,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                     Row(
                       children: [
                         Flexible(
-                          child: Text(
+                          child: UText(
                             tx.title,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -667,7 +668,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       '${tx.dateLabel} · ${tx.platform}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -684,7 +685,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
+                  UText(
                     tx.amountLabel,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -707,7 +708,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                         width: 1,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       _statusLabel(tx.status),
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -748,7 +749,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
             size: 32,
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             'No matching transactions',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -758,7 +759,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             'No $_selectedStatus invoices found for $_selectedYear.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -775,7 +776,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                 _selectedStatus = 'All';
               });
             },
-            child: Text(
+            child: UText(
               'Reset Filters',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -853,7 +854,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 tx.title,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -863,7 +864,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              UText(
                                 'Receipt · ${tx.invoiceCode}',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -886,7 +887,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                               color: badgeColor.withValues(alpha: 0.4),
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             _statusLabel(tx.status),
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -938,7 +939,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              UText(
                                 'Total Amount',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -947,7 +948,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                                   color: _offWhite,
                                 ),
                               ),
-                              Text(
+                              UText(
                                 tx.amountLabel,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -1011,7 +1012,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                                     : Icons.picture_as_pdf_outlined,
                                 size: 18,
                               ),
-                        label: Text(
+                        label: UText(
                           isGeneratingPdf
                               ? 'Preparing PDF Receipt...'
                               : downloadedInSheet
@@ -1052,7 +1053,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                               );
                             },
                             icon: const Icon(Icons.copy_rounded, size: 16),
-                            label: const Text(
+                            label: const UText(
                               'Copy ID',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -1084,7 +1085,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                               );
                             },
                             icon: const Icon(Icons.mail_outline_rounded, size: 16),
-                            label: const Text(
+                            label: const UText(
                               'Email Copy',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -1110,7 +1111,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1118,7 +1119,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
             color: _stoneGrey,
           ),
         ),
-        Text(
+        UText(
           value,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1217,7 +1218,7 @@ class _AnnualSpendSheetContentState extends State<_AnnualSpendSheetContent>
               ),
             ),
             const SizedBox(height: 18),
-            Text(
+            UText(
               'Account Billing Overview',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1227,7 +1228,7 @@ class _AnnualSpendSheetContentState extends State<_AnnualSpendSheetContent>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               '${activeMonth.$1} 2025: ${activeMonth.$3}',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1247,8 +1248,8 @@ class _AnnualSpendSheetContentState extends State<_AnnualSpendSheetContent>
                 animation: _animCtrl,
                 builder: (context, _) {
                   final t = Curves.easeOutCubic.transform(_animCtrl.value);
-                  return SizedBox(
-                    height: 120,
+                  return ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 136),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -1258,9 +1259,10 @@ class _AnnualSpendSheetContentState extends State<_AnnualSpendSheetContent>
                               onTap: () => setState(() => _selectedBarIndex = i),
                               behavior: HitTestBehavior.opaque,
                               child: Column(
+                                mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  Text(
+                                  UText(
                                     '£${_months[i].$2.toStringAsFixed(0)}',
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -1286,7 +1288,7 @@ class _AnnualSpendSheetContentState extends State<_AnnualSpendSheetContent>
                                     ),
                                   ),
                                   const SizedBox(height: 8),
-                                  Text(
+                                  UText(
                                     _months[i].$1,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -1323,7 +1325,7 @@ class _AnnualSpendSheetContentState extends State<_AnnualSpendSheetContent>
                 ),
                 onPressed: widget.onExportStatement,
                 icon: const Icon(Icons.download_rounded, size: 18),
-                label: const Text(
+                label: const UText(
                   'Export Annual Statement (CSV)',
                   style: TextStyle(
                     fontFamily: 'Inter',

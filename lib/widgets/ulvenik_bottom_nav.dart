@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
 import 'ulvenik_icon.dart';
 import '../screens/homepage_screen.dart';
@@ -54,35 +55,35 @@ class UlvenikBottomNav extends StatelessWidget {
                 context,
                 tab: UlvenikNavTab.home,
                 iconKey: UlvenikIcons.home,
-                label: 'Home',
+                label: context.tr('Home'),
                 onTap: () => _navigateToTab(context, UlvenikNavTab.home),
               ),
               _buildItem(
                 context,
                 tab: UlvenikNavTab.dogs,
                 iconKey: UlvenikIcons.dogs,
-                label: 'Dogs',
+                label: context.tr('Dogs'),
                 onTap: () => _navigateToTab(context, UlvenikNavTab.dogs),
               ),
               _buildItem(
                 context,
                 tab: UlvenikNavTab.training,
                 iconKey: UlvenikIcons.training,
-                label: 'Training',
+                label: context.tr('Training'),
                 onTap: () => _navigateToTab(context, UlvenikNavTab.training),
               ),
               _buildItem(
                 context,
                 tab: UlvenikNavTab.timeline,
                 iconKey: UlvenikIcons.timeline,
-                label: 'Timeline',
+                label: context.tr('Timeline'),
                 onTap: () => _navigateToTab(context, UlvenikNavTab.timeline),
               ),
               _buildItem(
                 context,
                 tab: UlvenikNavTab.more,
                 iconKey: UlvenikIcons.more,
-                label: 'More',
+                label: context.tr('More'),
                 onTap: () => _navigateToTab(context, UlvenikNavTab.more),
               ),
             ],
@@ -134,30 +135,37 @@ class UlvenikBottomNav extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     final isSelected = activeTab == tab;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            UlvenikIcon(
-              iconKey,
-              color: isSelected ? _active : _stoneGrey,
-              size: 22,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              UlvenikIcon(
+                iconKey,
                 color: isSelected ? _active : _stoneGrey,
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                fontFamily: 'Inter',
+                size: 22,
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: UText(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: isSelected ? _active : _stoneGrey,
+                    fontSize: 10,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

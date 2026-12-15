@@ -5,73 +5,20 @@ import '../data/media_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../l10n/app_strings.dart';
 
 /// "Add to Collection" sheet: pick one or more personal collections (or create
 /// one) and add the existing items to them. No file is copied.
 Future<bool> showAddToCollectionSheet(BuildContext context, String dog, List<MediaItem> items) async {
   final store = MediaStore.instance;
-  final nameCtrl = TextEditingController();
-  final chosen = <String>{};
-  final done = await showModalBottomSheet<bool>(
+  final chosen = await showModalBottomSheet<Set<String>>(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColors.cardsCarbon,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setSheet) {
-        final cols = store.collections(dog);
-        return Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-          child: SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.8),
-              child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-                Text('Add to Collection',
-                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                for (final c in cols)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: AppColors.primaryForestGreen,
-                    checkColor: AppColors.primaryTextOffWhite,
-                    title: Text(c.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                    value: chosen.contains(c.id),
-                    onChanged: (v) => setSheet(() => v == true ? chosen.add(c.id) : chosen.remove(c.id)),
-                  ),
-                const SizedBox(height: 8),
-                Row(children: [
-                  Expanded(
-                    child: TextField(
-                      controller: nameCtrl,
-                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-                      decoration: healthDecoration('New collection name'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: () {
-                      final n = nameCtrl.text.trim();
-                      if (n.isEmpty) return;
-                      final c = store.createCollection(dog, n);
-                      nameCtrl.clear();
-                      setSheet(() => chosen.add(c.id));
-                    },
-                    child: Text('Create',
-                        style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
-                  ),
-                ]),
-                const SizedBox(height: 14),
-                PrimaryButton(label: 'Add', onPressed: () => Navigator.pop(ctx, chosen.isNotEmpty)),
-              ]),
-            ),
-          ),
-        );
-      },
-    ),
+    builder: (_) => _AddToCollectionSheet(dog: dog),
   );
-  nameCtrl.dispose();
-  if (done == true) {
+  if (chosen != null && chosen.isNotEmpty) {
     for (final id in chosen) {
       store.addToCollection(items, id);
     }
@@ -81,6 +28,85 @@ Future<bool> showAddToCollectionSheet(BuildContext context, String dog, List<Med
     return true;
   }
   return false;
+}
+
+class _AddToCollectionSheet extends StatefulWidget {
+  final String dog;
+  const _AddToCollectionSheet({required this.dog});
+
+  @override
+  State<_AddToCollectionSheet> createState() => _AddToCollectionSheetState();
+}
+
+class _AddToCollectionSheetState extends State<_AddToCollectionSheet> {
+  final TextEditingController _nameCtrl = TextEditingController();
+  final Set<String> _chosen = <String>{};
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = MediaStore.instance;
+    final cols = store.collections(widget.dog);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            children: [
+              UText('Add to Collection',
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              for (final c in cols)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  activeColor: AppColors.primaryForestGreen,
+                  checkColor: AppColors.primaryTextOffWhite,
+                  title: UText(c.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  value: _chosen.contains(c.id),
+                  onChanged: (v) => setState(() => v == true ? _chosen.add(c.id) : _chosen.remove(c.id)),
+                ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: _nameCtrl,
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+                    decoration: healthDecoration('New collection name'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: () {
+                    final n = _nameCtrl.text.trim();
+                    if (n.isEmpty) return;
+                    final c = store.createCollection(widget.dog, n);
+                    _nameCtrl.clear();
+                    setState(() => _chosen.add(c.id));
+                  },
+                  child: UText('Create',
+                      style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
+                ),
+              ]),
+              const SizedBox(height: 14),
+              PrimaryButton(
+                label: 'Add',
+                onPressed: () => Navigator.pop(context, _chosen.isEmpty ? null : _chosen),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Saves each file to a location the user picks. The saved file is the same

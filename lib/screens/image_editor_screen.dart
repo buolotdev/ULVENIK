@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 
 class ImageEditorResult {
   final String assetPath;
@@ -154,7 +155,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      const UText(
                         'Choose Another Photo',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -165,7 +166,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                       ),
                       GestureDetector(
                         onTap: () => Navigator.of(sheetCtx).pop(),
-                        child: const Text(
+                        child: const UText(
                           'Cancel',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -178,7 +179,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  const UText(
                     'Select a portrait from your library to frame and crop.',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -226,7 +227,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      UText(
                                         title,
                                         style: const TextStyle(
                                           fontFamily: 'Inter',
@@ -236,7 +237,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                                         ),
                                       ),
                                       const SizedBox(height: 2),
-                                      Text(
+                                      UText(
                                         subtitle,
                                         style: const TextStyle(
                                           fontFamily: 'Inter',
@@ -259,7 +260,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                                       ),
                                       borderRadius: BorderRadius.circular(999),
                                     ),
-                                    child: const Text(
+                                    child: const UText(
                                       'SELECTED',
                                       style: TextStyle(
                                         fontFamily: 'Inter',
@@ -362,7 +363,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                           onTap: () => Navigator.of(context).pop(),
                           child: const Padding(
                             padding: EdgeInsets.symmetric(vertical: 10),
-                            child: Text(
+                            child: UText(
                               'Cancel',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -373,7 +374,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                             ),
                           ),
                         ),
-                        const Text(
+                        const UText(
                           'Profile Photo',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -388,7 +389,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                           onTap: _saveAndClose,
                           child: const Padding(
                             padding: EdgeInsets.symmetric(vertical: 10),
-                            child: Text(
+                            child: UText(
                               'Save',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -580,7 +581,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                                 children: [
                                   Row(
                                     children: [
-                                      const Text(
+                                      const UText(
                                         'PREVIEW',
                                         style: TextStyle(
                                           fontFamily: 'Inter',
@@ -597,7 +598,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                                             _isCircularCrop = !_isCircularCrop;
                                           });
                                         },
-                                        child: Text(
+                                        child: UText(
                                           _isCircularCrop
                                               ? '${_zoom.toStringAsFixed(1)}× · Circle Guide'
                                               : '${_zoom.toStringAsFixed(1)}× · Square Guide',
@@ -634,7 +635,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                                             ),
                                           ),
                                           const SizedBox(height: 8),
-                                          const Text(
+                                          const UText(
                                             'Profile',
                                             style: TextStyle(
                                               fontFamily: 'Inter',
@@ -672,7 +673,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                                             ),
                                           ),
                                           const SizedBox(height: 8),
-                                          const Text(
+                                          const UText(
                                             'Trainer Badge',
                                             style: TextStyle(
                                               fontFamily: 'Inter',
@@ -726,7 +727,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
+                          child: const UText(
                             'Choose Another Photo',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -751,7 +752,7 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
+                          child: const UText(
                             'Save Profile Photo',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -795,7 +796,7 @@ class _EditorToolButton extends StatelessWidget {
         children: [
           SizedBox(width: 26, height: 26, child: Center(child: icon)),
           const SizedBox(height: 5),
-          Text(
+          UText(
             label,
             style: const TextStyle(
               fontFamily: 'Inter',

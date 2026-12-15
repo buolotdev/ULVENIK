@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import 'ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
@@ -13,7 +14,8 @@ class AppSnackbar {
     String? title,
     Duration duration = const Duration(seconds: 3),
   }) {
-    final overlay = Overlay.of(context);
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null) return;
     final entry = _SnackbarOverlayEntry(
       message: message,
       title: title,
@@ -43,7 +45,12 @@ class _SnackbarOverlayEntry {
         title: title,
         type: type,
         duration: duration,
-        onDismiss: () => overlayEntry.remove(),
+        onDismiss: () {
+          if (overlayEntry.mounted) {
+            overlayEntry.remove();
+          }
+          overlayEntry.dispose();
+        },
       ),
     );
   }
@@ -101,17 +108,20 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
   }
 
   bool _dismissed = false;
+  bool _disposed = false;
 
   void _dismiss() async {
-    if (!mounted || _dismissed) return;
+    if (!mounted || _dismissed || _disposed) return;
     _dismissed = true;
     await _controller.animateBack(0,
         duration: const Duration(milliseconds: 180), curve: Curves.easeIn);
+    if (!mounted || _disposed) return;
     widget.onDismiss();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _dismissTimer?.cancel();
     _controller.dispose();
     super.dispose();
@@ -127,7 +137,7 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
   }
 
   Color get _darkColor {
-    return Colors.black.withOpacity(0.15); // Dynamically darkens any base color
+    return Colors.black.withValues(alpha: 0.15); // Dynamically darkens any base color
   }
 
   IconData get _icon {
@@ -170,7 +180,7 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.3),
+                          color: Colors.black.withValues(alpha: 0.3),
                           blurRadius: 16,
                           offset: const Offset(0, 8),
                         ),
@@ -229,7 +239,7 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
                               children: [
                                 if (widget.title != null) ...[
                                   Text(
-                                    widget.title!,
+                                    context.tr(widget.title!),
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 18,
@@ -240,9 +250,9 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
                                   const SizedBox(height: 6),
                                 ],
                                 Text(
-                                  widget.message,
+                                  context.tr(widget.message),
                                   style: TextStyle(
-                                    color: Colors.white.withOpacity(0.9),
+                                    color: Colors.white.withValues(alpha: 0.9),
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
                                     height: 1.4,

@@ -4,6 +4,7 @@ import '../data/trainer_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../l10n/app_strings.dart';
 
 /// Trainer Access for one client: what this trainer can do with that client's
 /// records. Edits are staged and saved once; leaving with changes asks first.
@@ -77,11 +78,11 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.cardsCarbon,
-        title: Text('Discard changes?', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
-        content: Text('You have unsaved access changes.', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+        title: UText('Discard changes?', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
+        content: UText('You have unsaved access changes.', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep Editing')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Discard Changes')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const UText('Keep Editing')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const UText('Discard Changes')),
         ],
       ),
     );
@@ -111,7 +112,7 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
                   side: BorderSide(color: AppColors.cardBorder),
                   minimumSize: const Size(0, 52),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: const Text('Discard Changes'),
+              child: const UText('Discard Changes'),
             ),
           ),
           const SizedBox(width: 10),
@@ -127,7 +128,7 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('Save Changes', style: TextStyle(fontWeight: FontWeight.w600)),
+                child: const UText('Save Changes', style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
           ),
@@ -137,15 +138,15 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
           children: [
             HealthCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('$me → ${client?.name ?? 'Client'}',
+                UText('$me → ${client?.name ?? 'Client'}',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   client == null || client.dogs.isEmpty ? 'No dogs added yet' : 'Dogs included: ${client.dogs.join(', ')}',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   'This sets what you can do with records for this client. It applies to records you create. Your client’s own records need their approval.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4),
                 ),
@@ -161,7 +162,7 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
               },
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               switch (_preset) {
                 'Read Only' => 'You can view records but not add or change them.',
                 'Training & Homework' => 'You can view records, add and edit sessions and assign homework.',
@@ -183,8 +184,8 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
                   child: ExpansionTile(
                     iconColor: AppColors.secondaryTextStoneGrey,
                     collapsedIconColor: AppColors.secondaryTextStoneGrey,
-                    title: Text(sec.key, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                    subtitle: Text(
+                    title: UText(sec.key, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                    subtitle: UText(
                       '${sec.value.where((i) => _draft.contains(i.$1)).length} of ${sec.value.length} allowed',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                     ),
@@ -192,10 +193,10 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
                       for (final it in sec.value)
                         SwitchListTile(
                           activeThumbColor: AppColors.primaryForestGreen,
-                          title: Text(it.$2, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+                          title: UText(it.$2, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
                           subtitle: it.$3 == null
                               ? null
-                              : Text(it.$3!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                              : UText(it.$3!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                           value: _draft.contains(it.$1),
                           onChanged: (v) => _toggle(it.$1, v),
                         ),
@@ -213,23 +214,23 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
                   border: Border.all(color: AppColors.cardBorder),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(o, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                  UText(o, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  Text('No access. Health records belong to the dog’s owner, who has to approve this. You can’t grant it to yourself.',
+                  UText('No access. Health records belong to the dog’s owner, who has to approve this. You can’t grant it to yourself.',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4)),
                 ]),
               ),
             const SectionLabel('Access history'),
             if (history.isEmpty)
-              Text('No changes yet.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+              UText('No changes yet.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
             for (final h in history.take(10))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: HealthCard(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(h.summary, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5)),
-                    Text('${h.actor} · ${fmtDate(h.at)} ${fmtTime(h.at)}',
+                    UText(h.summary, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5)),
+                    UText('${h.actor} · ${fmtDate(h.at)} ${fmtTime(h.at)}',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                   ]),
                 ),

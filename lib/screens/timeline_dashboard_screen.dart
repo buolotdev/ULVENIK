@@ -15,6 +15,7 @@ import 'timeline_favourites_screen.dart';
 import 'timeline_archive_screen.dart';
 import 'timeline_settings_screen.dart';
 import 'timeline_insights_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Timeline Event Model for Timeline Dashboard
 enum DashboardCategory { training, health, sc, competition, goal, media }
@@ -433,7 +434,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'TIMELINE FILTERS',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -456,7 +457,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                               tempMediaOnly = false;
                             });
                           },
-                          child: Text('Reset All',
+                          child: UText('Reset All',
                               style: TextStyle(color: _mint, fontSize: 13)),
                         ),
                       ],
@@ -464,7 +465,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     const SizedBox(height: 12),
 
                     // Categories
-                    Text('EVENT CATEGORIES',
+                    UText('EVENT CATEGORIES',
                         style: TextStyle(
                             color: _offWhite,
                             fontSize: 13,
@@ -564,7 +565,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     const SizedBox(height: 16),
 
                     // Date Period
-                    Text('DATE PERIOD',
+                    UText('DATE PERIOD',
                         style: TextStyle(
                             color: _offWhite,
                             fontSize: 13,
@@ -575,7 +576,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       children: ['All Time', 'Today', 'Yesterday', 'This Week'].map((d) {
                         final isSel = tempDateRange == d;
                         return ChoiceChip(
-                          label: Text(d),
+                          label: UText(d),
                           selected: isSel,
                           selectedColor: _forest,
                           backgroundColor: _surfaceContainer,
@@ -607,7 +608,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                               children: [
                                 Icon(Icons.photo_outlined, color: _mint, size: 18),
                                 SizedBox(width: 8),
-                                Text('With Photos or Attachments Only',
+                                UText('With Photos or Attachments Only',
                                     style: TextStyle(color: _offWhite, fontSize: 13)),
                               ],
                             ),
@@ -659,7 +660,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                           });
                           Navigator.pop(ctx);
                         },
-                        child: Text(
+                        child: UText(
                           'Apply Filters ($matchCount Events)',
                           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                         ),
@@ -701,7 +702,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           children: [
             UlvenikIcon.fromMaterial(icon, color: isSelected ? const Color(0xFFAAE9D0) : color, size: 14),
             const SizedBox(width: 6),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: isSelected ? const Color(0xFFAAE9D0) : _offWhite,
@@ -742,7 +743,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               const SizedBox(height: 16),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
+                child: UText(
                   'SELECT DOG TIMELINE DASHBOARD',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -758,12 +759,12 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                   radius: 18,
                   backgroundImage: appImageProvider(_atlasAvatarUrl),
                 ),
-                title: Text('Atlas',
+                title: UText('Atlas',
                     style: TextStyle(
                         color: _offWhite,
                         fontWeight: FontWeight.w700,
                         fontSize: 15)),
-                subtitle: Text('Belgian Malinois · 3 yrs (847 Events — Populated State)',
+                subtitle: UText('Belgian Malinois · 3 yrs (847 Events — Populated State)',
                     style: TextStyle(color: _stoneGrey, fontSize: 12)),
                 trailing: _selectedDog == 'Atlas'
                     ? Icon(Icons.check, color: _mint, size: 20)
@@ -777,16 +778,16 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 leading: CircleAvatar(
                   radius: 18,
                   backgroundColor: _forest,
-                  child: Text('N',
+                  child: UText('N',
                       style: TextStyle(
                           color: _mint, fontWeight: FontWeight.w700)),
                 ),
-                title: Text('Nova',
+                title: UText('Nova',
                     style: TextStyle(
                         color: _offWhite,
                         fontWeight: FontWeight.w700,
                         fontSize: 15)),
-                subtitle: Text('German Shepherd Puppy · 6 mos (0 Events — Empty State)',
+                subtitle: UText('German Shepherd Puppy · 6 mos (0 Events — Empty State)',
                     style: TextStyle(color: _stoneGrey, fontSize: 12)),
                 trailing: _selectedDog == 'Nova'
                     ? Icon(Icons.check, color: _mint, size: 20)
@@ -844,7 +845,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         item.categoryLabel,
                         style: TextStyle(
                           color: item.categoryColor,
@@ -853,7 +854,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                           letterSpacing: 0.6,
                         ),
                       ),
-                      Text(
+                      UText(
                         item.title,
                         style: TextStyle(
                           color: _offWhite,
@@ -870,7 +871,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     color: _surfaceVariant,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(
+                  child: UText(
                     item.timeLabel,
                     style: TextStyle(color: _stoneGrey, fontSize: 11),
                   ),
@@ -883,7 +884,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   Icon(Icons.location_on, color: _stoneGrey, size: 16),
                   const SizedBox(width: 6),
-                  Text(
+                  UText(
                     item.location!,
                     style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
@@ -892,7 +893,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               const SizedBox(height: 10),
             ],
             if (item.subtitle != null) ...[
-              Text(
+              UText(
                 item.subtitle!,
                 style: TextStyle(color: _stoneGrey, fontSize: 13, height: 1.4),
               ),
@@ -924,7 +925,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                             borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text(
+                      child: const UText(
                         'Close',
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       ),
@@ -964,7 +965,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       },
                       child: const FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(
+                        child: UText(
                           'View Event Details',
                           maxLines: 1,
                           style: TextStyle(
@@ -1025,7 +1026,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'QUICK RECORD EVENT',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -1054,10 +1055,10 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       ),
                       child: UlvenikIcon(UlvenikIcons.exercises, color: _alpineBlue),
                     ),
-                    title: Text('Training Session',
+                    title: UText('Training Session',
                         style: TextStyle(
                             color: _offWhite, fontWeight: FontWeight.w600, fontSize: 15)),
-                    subtitle: Text('Launch interactive session recorder with skills & drills',
+                    subtitle: UText('Launch interactive session recorder with skills & drills',
                         style: TextStyle(color: _stoneGrey, fontSize: 12)),
                     trailing: UlvenikIcon(UlvenikIcons.details, color: _alpineBlue, size: 14),
                     onTap: () {
@@ -1087,10 +1088,10 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       ),
                       child: Icon(Icons.scale, color: _error),
                     ),
-                    title: Text('Health & Weight Record',
+                    title: UText('Health & Weight Record',
                         style: TextStyle(
                             color: _offWhite, fontWeight: FontWeight.w600, fontSize: 15)),
-                    subtitle: Text('Open Weight & Body Condition Tracker dashboard',
+                    subtitle: UText('Open Weight & Body Condition Tracker dashboard',
                         style: TextStyle(color: _stoneGrey, fontSize: 12)),
                     trailing: UlvenikIcon(UlvenikIcons.details, color: _error, size: 14),
                     onTap: () {
@@ -1117,10 +1118,10 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       ),
                       child: const Icon(Icons.local_fire_department, color: _tertiary),
                     ),
-                    title: Text('Strength & Conditioning',
+                    title: UText('Strength & Conditioning',
                         style: TextStyle(
                             color: _offWhite, fontWeight: FontWeight.w600, fontSize: 15)),
-                    subtitle: Text('Resistance, treadmill, sprint intervals & recovery hub',
+                    subtitle: UText('Resistance, treadmill, sprint intervals & recovery hub',
                         style: TextStyle(color: _stoneGrey, fontSize: 12)),
                     trailing: const UlvenikIcon(UlvenikIcons.details, color: _tertiary, size: 14),
                     onTap: () {
@@ -1136,7 +1137,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                   Divider(color: AppColors.cardBorder, height: 24),
 
                   // Direct Inline Quick Event Logger
-                  Text(
+                  UText(
                     'OR LOG DIRECTLY TO THIS TIMELINE',
                     style: TextStyle(
                       color: _mint,
@@ -1162,7 +1163,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                         decoration: TextDecoration.none,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Enter custom event title...',
+                        hintText: AppStrings.tr('Enter custom event title...'),
                         hintStyle: TextStyle(
                           color: _stoneGrey,
                           fontSize: 13,
@@ -1200,7 +1201,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                         DashboardCategory.media => 'Media',
                       };
                       return ChoiceChip(
-                        label: Text(label),
+                        label: UText(label),
                         selected: isSel,
                         selectedColor: _forest,
                         backgroundColor: _surfaceContainer,
@@ -1229,7 +1230,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                             borderRadius: BorderRadius.circular(8)),
                       ),
                       icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-                      label: const Text('Add Event to Feed',
+                      label: const UText('Add Event to Feed',
                           style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                       onPressed: () {
                         final title = customTitleCtrl.text.trim().isEmpty
@@ -1329,7 +1330,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           ),
           onChanged: (val) => setState(() => _searchQuery = val.trim()),
           decoration: InputDecoration(
-            hintText: 'Search events by name, location...',
+            hintText: AppStrings.tr('Search events by name, location...'),
             hintStyle: TextStyle(
               color: _stoneGrey,
               fontSize: 13,
@@ -1357,7 +1358,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               color: _hasCustomFilters ? _mint : _stoneGrey,
               size: 22,
             ),
-            tooltip: 'Filter Timeline',
+            tooltip: AppStrings.tr('Filter Timeline'),
             onPressed: _showFilterBottomSheet,
           ),
         ],
@@ -1397,7 +1398,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  UText(
                     _selectedDog,
                     style: TextStyle(
                       color: _offWhite,
@@ -1407,7 +1408,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                Text(
+                UText(
                   'Timeline',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1424,7 +1425,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
       actions: [
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 22),
-          tooltip: 'Search Events',
+          tooltip: AppStrings.tr('Search Events'),
           onPressed: () {
             Navigator.push(
               context,
@@ -1457,12 +1458,12 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 ),
             ],
           ),
-          tooltip: 'Filter Timeline',
+          tooltip: AppStrings.tr('Filter Timeline'),
           onPressed: _openTimelineFiltersScreen,
         ),
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.calendar, color: _stoneGrey, size: 22),
-          tooltip: 'Timeline Calendar',
+          tooltip: AppStrings.tr('Timeline Calendar'),
           onPressed: () {
             Navigator.push(
               context,
@@ -1474,7 +1475,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
         ),
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.progress, color: _stoneGrey, size: 22),
-          tooltip: 'Timeline Statistics',
+          tooltip: AppStrings.tr('Timeline Statistics'),
           onPressed: () {
             Navigator.push(
               context,
@@ -1563,7 +1564,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   Icon(Icons.favorite, color: Color(0xFFB8920A), size: 18),
                   SizedBox(width: 8),
-                  Text('Timeline Favourites',
+                  UText('Timeline Favourites',
                       style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w600)),
                 ],
               ),
@@ -1574,7 +1575,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   Icon(Icons.archive_outlined, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Timeline Archive',
+                  UText('Timeline Archive',
                       style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w600)),
                 ],
               ),
@@ -1585,7 +1586,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   Icon(Icons.settings_outlined, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Timeline Settings',
+                  UText('Timeline Settings',
                       style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w600)),
                 ],
               ),
@@ -1596,7 +1597,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   Icon(Icons.lightbulb_outline, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Timeline Insights',
+                  UText('Timeline Insights',
                       style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w600)),
                 ],
               ),
@@ -1607,7 +1608,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Timeline Statistics',
+                  UText('Timeline Statistics',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -1618,7 +1619,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.calendar, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Timeline Calendar',
+                  UText('Timeline Calendar',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -1629,7 +1630,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.search, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Timeline Search',
+                  UText('Timeline Search',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -1640,7 +1641,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   Icon(Icons.tune, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Timeline Filters',
+                  UText('Timeline Filters',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -1651,7 +1652,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.scheduledTraining, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Timeline Event Details',
+                  UText('Timeline Event Details',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -1666,7 +1667,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     _isEmptyState
                         ? 'Switch to Populated State'
                         : 'Switch to Empty State',
@@ -1685,7 +1686,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     _showAnimatedGraph ? 'Hide Trend Chart' : 'Show Trend Chart',
                     style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
@@ -1698,7 +1699,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Switch Dog', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Switch Dog', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -1708,7 +1709,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.add, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('Quick Record Event', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Quick Record Event', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -1768,14 +1769,14 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   Icon(Icons.filter_alt_off, color: _stoneGrey, size: 36),
                   const SizedBox(height: 10),
-                  Text(
+                  UText(
                     'No events found matching "$_selectedFilter"',
                     style: TextStyle(color: _stoneGrey, fontSize: 14),
                   ),
                   const SizedBox(height: 10),
                   TextButton(
                     onPressed: () => _selectQuickFilter('All'),
-                    child: Text('Reset All Filters',
+                    child: UText('Reset All Filters',
                         style: TextStyle(color: _mint)),
                   ),
                 ],
@@ -1818,7 +1819,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _selectedDog,
                           style: TextStyle(
                             color: _offWhite,
@@ -1829,7 +1830,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           'Belgian Malinois · 3 yrs',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1966,7 +1967,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            UText(
               value,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1977,7 +1978,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -2014,7 +2015,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 16),
                   SizedBox(width: 8),
-                  Text(
+                  UText(
                     'ACTIVITY TREND',
                     style: TextStyle(
                       color: _mint,
@@ -2027,7 +2028,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               ),
               IconButton(
                 icon: Icon(Icons.refresh, color: _stoneGrey, size: 16),
-                tooltip: 'Replay Animation',
+                tooltip: AppStrings.tr('Replay Animation'),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 onPressed: () {
@@ -2120,7 +2121,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                             const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
                             final i = val.toInt();
                             if (i >= 0 && i < days.length) {
-                              return Text(
+                              return UText(
                                 days[i],
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -2221,7 +2222,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               ),
             ),
           ),
-          child: Text(
+          child: UText(
             metric,
             style: TextStyle(
               color: isSel ? _offWhite : _stoneGrey,
@@ -2261,7 +2262,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               ),
               onChanged: (val) => setState(() => _searchQuery = val.trim()),
               decoration: InputDecoration(
-                hintText: 'Search timeline events...',
+                hintText: AppStrings.tr('Search timeline events...'),
                 hintStyle: TextStyle(
                   color: _stoneGrey,
                   fontSize: 13,
@@ -2293,7 +2294,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
           const SizedBox(width: 4),
           // Dedicated Tune Button with direct hit testing
           Tooltip(
-            message: 'Filter Timeline',
+                            message: AppStrings.tr('Filter Timeline'),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
@@ -2384,7 +2385,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                       ),
                       const SizedBox(width: 6),
                     ],
-                    Text(
+                    UText(
                       label,
                       style: TextStyle(
                         color: isSel ? const Color(0xFFAAE9D0) : _stoneGrey,
@@ -2445,7 +2446,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
+                  UText(
                     dateTitle,
                     style: TextStyle(
                       color: _stoneGrey,
@@ -2535,7 +2536,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
+                            UText(
                               item.categoryLabel,
                               style: TextStyle(
                                 color: item.categoryColor,
@@ -2555,7 +2556,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                               color: _surfaceVariant,
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: Text(
+                            child: UText(
                               item.timeLabel,
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -2577,7 +2578,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   item.title,
                                   style: TextStyle(
                                     color: _offWhite,
@@ -2588,7 +2589,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                                 ),
                                 if (item.subtitle != null) ...[
                                   const SizedBox(height: 4),
-                                  Text(
+                                  UText(
                                     item.subtitle!,
                                     style: TextStyle(
                                       color: _stoneGrey,
@@ -2612,7 +2613,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                         ],
                       ),
                     ] else ...[
-                      Text(
+                      UText(
                         item.title,
                         style: TextStyle(
                           color: _offWhite,
@@ -2627,7 +2628,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                           children: [
                             Icon(Icons.location_on, color: _stoneGrey, size: 13),
                             const SizedBox(width: 3),
-                            Text(
+                            UText(
                               item.location!,
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -2651,7 +2652,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 item.subtitle ?? '',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -2669,7 +2670,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                                   color: _mint.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: Text(
+                                child: UText(
                                   item.statusBadge!,
                                   style: TextStyle(
                                     color: _mint,
@@ -2716,7 +2717,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'Recent Activity',
               style: TextStyle(
                 color: _offWhite,
@@ -2728,7 +2729,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               onTap: _showFilterBottomSheet,
               child: Row(
                 children: [
-                  Text(
+                  UText(
                     'All Types',
                     style: TextStyle(color: _stoneGrey, fontSize: 13),
                   ),
@@ -2773,7 +2774,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               const SizedBox(height: 24),
 
               // Empty State Headline
-              Text(
+              UText(
                 'No Timeline Events Yet',
                 style: TextStyle(
                   color: _offWhite,
@@ -2783,7 +2784,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 "Every journey starts somewhere. Record a training session, health check, or milestone to build your dog's story.",
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -2813,7 +2814,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     children: [
                       UlvenikIcon(UlvenikIcons.add, size: 18),
                       SizedBox(width: 8),
-                      Text(
+                      UText(
                         'Add First Record',
                         style: TextStyle(
                           fontSize: 15,
@@ -2838,7 +2839,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                   ),
                 ),
                 icon: Icon(Icons.sync, size: 16, color: _mint),
-                label: const Text('Load Atlas Populated Timeline'),
+                label: const UText('Load Atlas Populated Timeline'),
                 onPressed: () => _selectDog('Atlas'),
               ),
             ],
@@ -2869,7 +2870,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               Icon(Icons.check, color: _mint, size: 15),
               const SizedBox(width: 6),
             ],
-            Text(
+            UText(
               dogName,
               style: TextStyle(
                 color: isSelected ? _offWhite : _stoneGrey,
@@ -2927,7 +2928,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
               size: 22,
             ),
             const SizedBox(height: 2),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: isActive ? _mint : _stoneGrey,

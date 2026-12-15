@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import 'record_session_screen.dart';
 import 'sc_archive_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Equipment Model representing gear used in training sessions.
 class EquipmentItem {
@@ -326,7 +327,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'SORT EQUIPMENT',
               style: TextStyle(
                 color: _stoneGrey,
@@ -346,7 +347,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: UlvenikIcon.fromMaterial(opt['icon'] as IconData, color: isSel ? _mint : _stoneGrey),
-                title: Text(
+                title: UText(
                   opt['label'] as String,
                   style: TextStyle(
                     color: isSel ? _mint : _offWhite,
@@ -404,7 +405,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'FILTER BY CATEGORY',
               style: TextStyle(
                 color: _stoneGrey,
@@ -433,7 +434,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                           ? Border.all(color: _mint)
                           : _hairlineBorder,
                     ),
-                    child: Text(
+                    child: UText(
                       cat,
                       style: TextStyle(
                         color: isSelected ? _offWhite : _stoneGrey,
@@ -499,7 +500,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             item.name,
                             style: TextStyle(
                               color: _offWhite,
@@ -509,7 +510,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                           ),
                           if (item.subtitle != null) ...[
                             const SizedBox(height: 2),
-                            Text(
+                            UText(
                               item.subtitle!,
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -526,7 +527,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                               color: _surfaceHigh,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Text(
+                            child: UText(
                               item.category,
                               style: TextStyle(
                                 color: _mint,
@@ -568,7 +569,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     children: [
                       Column(
                         children: [
-                          Text(
+                          UText(
                             'TOTAL USED',
                             style: TextStyle(
                               color: _stoneGrey,
@@ -578,7 +579,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          UText(
                             '${item.usedCount} times',
                             style: TextStyle(
                               color: _offWhite,
@@ -595,7 +596,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                       ),
                       Column(
                         children: [
-                          Text(
+                          UText(
                             'LAST USED',
                             style: TextStyle(
                               color: _stoneGrey,
@@ -605,7 +606,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          UText(
                             item.lastUsed,
                             style: TextStyle(
                               color: _mint,
@@ -624,7 +625,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   children: [
                     Icon(Icons.sync_alt, size: 12, color: _mint.withValues(alpha: 0.8)),
                     const SizedBox(width: 5),
-                    Text(
+                    UText(
                       'Shared across Training, S&C and Sport sessions',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -637,7 +638,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                 const SizedBox(height: 16),
 
                 if (item.notes != null) ...[
-                  Text(
+                  UText(
                     'SPECIFICATIONS & NOTES',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -647,7 +648,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     item.notes!,
                     style: TextStyle(
                       color: _stoneGrey,
@@ -674,7 +675,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                           Navigator.pop(ctx);
                           _showEditEquipmentDialog(item);
                         },
-                        child: Text('Edit Details', style: TextStyle(color: _offWhite)),
+                        child: UText('Edit Details', style: TextStyle(color: _offWhite)),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -703,7 +704,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                           children: [
                             UlvenikIcon(UlvenikIcons.play, size: 16),
                             SizedBox(width: 4),
-                            Text('Use in Session', style: TextStyle(fontWeight: FontWeight.w600)),
+                            UText('Use in Session', style: TextStyle(fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ),
@@ -757,7 +758,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'ADD NEW EQUIPMENT',
                     style: TextStyle(
                       color: _offWhite,
@@ -768,7 +769,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   const SizedBox(height: 16),
 
                   // Equipment Name Field
-                  Text(
+                  UText(
                     'Equipment Name *',
                     style: TextStyle(color: _stoneGrey, fontSize: 12),
                   ),
@@ -779,7 +780,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: _obsidian,
-                      hintText: 'e.g. Weighted Pulling Harness',
+                      hintText: AppStrings.tr('e.g. Weighted Pulling Harness'),
                       hintStyle: TextStyle(color: _stoneGrey),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -799,7 +800,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   const SizedBox(height: 14),
 
                   // Subtitle / Brief Description
-                  Text(
+                  UText(
                     'Short Description / Model',
                     style: TextStyle(color: _stoneGrey, fontSize: 12),
                   ),
@@ -810,7 +811,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: _obsidian,
-                      hintText: 'e.g. 5kg professional conditioning vest',
+                      hintText: AppStrings.tr('e.g. 5kg professional conditioning vest'),
                       hintStyle: TextStyle(color: _stoneGrey),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -830,7 +831,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   const SizedBox(height: 14),
 
                   // Category Picker
-                  Text(
+                  UText(
                     'Category',
                     style: TextStyle(color: _stoneGrey, fontSize: 12),
                   ),
@@ -859,7 +860,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                         ].map((cat) {
                           return DropdownMenuItem(
                             value: cat,
-                            child: Text(cat),
+                            child: UText(cat),
                           );
                         }).toList(),
                         onChanged: (val) {
@@ -873,7 +874,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   const SizedBox(height: 14),
 
                   // Notes / Specs
-                  Text(
+                  UText(
                     'Detailed Specifications (Optional)',
                     style: TextStyle(color: _stoneGrey, fontSize: 12),
                   ),
@@ -885,7 +886,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: _obsidian,
-                      hintText: 'Material, dimensions, weight capacity, maintenance...',
+                      hintText: AppStrings.tr('Material, dimensions, weight capacity, maintenance...'),
                       hintStyle: TextStyle(color: _stoneGrey),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -916,7 +917,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                           setSheetState(() => isFavorite = val ?? false);
                         },
                       ),
-                      Text(
+                      UText(
                         'Mark as favorite gear',
                         style: TextStyle(color: _offWhite, fontSize: 13),
                       ),
@@ -978,7 +979,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text('Save Equipment', style: TextStyle(fontWeight: FontWeight.w600)),
+                      child: const UText('Save Equipment', style: TextStyle(fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],
@@ -1024,7 +1025,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'EDIT EQUIPMENT',
               style: TextStyle(
                 color: _offWhite,
@@ -1039,7 +1040,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: _obsidian,
-                labelText: 'Name',
+                labelText: AppStrings.tr('Name'),
                 labelStyle: TextStyle(color: _stoneGrey),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: _hairlineSide),
               ),
@@ -1051,7 +1052,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: _obsidian,
-                labelText: 'Subtitle',
+                labelText: AppStrings.tr('Subtitle'),
                 labelStyle: TextStyle(color: _stoneGrey),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: _hairlineSide),
               ),
@@ -1064,7 +1065,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: _obsidian,
-                labelText: 'Specifications & Notes',
+                labelText: AppStrings.tr('Specifications & Notes'),
                 labelStyle: TextStyle(color: _stoneGrey),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: _hairlineSide),
               ),
@@ -1090,7 +1091,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                         type: SnackbarType.info,
                       );
                     },
-                    child: const Text('Delete'),
+                    child: const UText('Delete'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1113,7 +1114,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                         type: SnackbarType.success,
                       );
                     },
-                    child: const Text('Save Changes'),
+                    child: const UText('Save Changes'),
                   ),
                 ),
               ],
@@ -1143,7 +1144,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
         ),
         title: GestureDetector(
           onDoubleTap: _toggleState,
-          child: Text(
+          child: UText(
             'Equipment',
             style: TextStyle(
               color: _offWhite,
@@ -1196,7 +1197,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                       size: 18,
                     ),
                     const SizedBox(width: 10),
-                    Text(
+                    UText(
                       _isEmpty ? 'Switch to Populated State' : 'Switch to Empty State',
                       style: TextStyle(color: _offWhite, fontSize: 13),
                     ),
@@ -1209,7 +1210,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.add, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Add New Equipment', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Add New Equipment', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1219,7 +1220,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.sort, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Sort Equipment', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Sort Equipment', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1229,7 +1230,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   children: [
                     Icon(Icons.filter_list, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Filter by Category', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Filter by Category', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1239,7 +1240,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   children: [
                     Icon(Icons.file_download, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Export Inventory', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Export Inventory', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1249,7 +1250,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   children: [
                     Icon(Icons.inventory_2_outlined, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('View Archive', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
+                    UText('View Archive', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -1312,7 +1313,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
         style: TextStyle(color: _offWhite, fontSize: 14),
         cursorColor: _mint,
         decoration: InputDecoration(
-          hintText: 'Search equipment...',
+          hintText: AppStrings.tr('Search equipment...'),
           hintStyle: TextStyle(color: _stoneGrey, fontSize: 14),
           prefixIcon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 20),
           suffixIcon: _searchQuery.isNotEmpty
@@ -1355,7 +1356,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        UText(
                           'EQUIPMENT',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1372,7 +1373,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                             borderRadius: BorderRadius.circular(9999),
                             border: _hairlineBorder,
                           ),
-                          child: Text(
+                          child: UText(
                             '$count',
                             style: TextStyle(
                               color: _offWhite,
@@ -1405,7 +1406,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                               children: [
                                 UlvenikIcon(UlvenikIcons.sort, color: _stoneGrey, size: 15),
                                 const SizedBox(width: 4),
-                                Text(
+                                UText(
                                   _currentSort,
                                   style: TextStyle(
                                     color: _stoneGrey,
@@ -1451,7 +1452,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                                   size: 15,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
+                                UText(
                                   isFiltered ? 'Filtered' : 'Filter',
                                   style: TextStyle(
                                     color: isFiltered ? _offWhite : _stoneGrey,
@@ -1486,7 +1487,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    UText(
                       'Filter: $_selectedCategory',
                       style: TextStyle(
                         color: _mint,
@@ -1531,7 +1532,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               ),
               child: Row(
                 children: [
-                  Text(
+                  UText(
                     'All Types',
                     style: TextStyle(
                       color: _mint,
@@ -1554,7 +1555,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                 borderRadius: BorderRadius.circular(9999),
                 border: _hairlineBorder,
               ),
-              child: Text(
+              child: UText(
                 'Active',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1567,7 +1568,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
         ),
 
         // 0 items
-        Text(
+        UText(
           '0 items',
           style: TextStyle(
             color: _stoneGrey,
@@ -1593,12 +1594,12 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
           children: [
             Icon(Icons.search_off, color: _stoneGrey, size: 48),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No equipment found',
               style: TextStyle(color: _offWhite, fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               'No gear matches "$_searchQuery"',
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
@@ -1657,7 +1658,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     item.name,
                     style: TextStyle(
                       color: _offWhite,
@@ -1669,7 +1670,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                   ),
                   if (item.subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       item.subtitle!,
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1681,7 +1682,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
                     ),
                   ],
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     'Used ${item.usedCount} ${item.usedCount == 1 ? "time" : "times"} · Last used ${item.lastUsed}',
                     style: const TextStyle(
                       color: _outline,
@@ -1752,7 +1753,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
         const SizedBox(height: 28),
 
         // Title
-        Text(
+        UText(
           'No Equipment Yet',
           style: TextStyle(
             color: _offWhite,
@@ -1767,7 +1768,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
         // Description
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+          child: UText(
             'Create your first equipment item to start building your Equipment Library and keep track of what you use across your dog’s training.',
             style: TextStyle(
               color: _stoneGrey,
@@ -1798,7 +1799,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
               children: [
                 UlvenikIcon(UlvenikIcons.add, size: 18, color: _offWhite),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Create Equipment',
                   style: TextStyle(
                     fontSize: 14,

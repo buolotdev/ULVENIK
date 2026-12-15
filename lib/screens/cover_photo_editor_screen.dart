@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 
 /// Saved framing for a wide cover photo, stored relative to the frame size
 /// so it renders the same at any width. The original photo is untouched.
@@ -89,16 +90,16 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
         surfaceTintColor: Colors.transparent,
         leading: TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+          child: UText('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
         ),
         leadingWidth: 90,
         centerTitle: true,
-        title: Text('Edit Cover Photo',
+        title: UText('Edit Cover Photo',
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, _current),
-            child: Text('Save',
+            child: UText('Save',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(width: 8),
@@ -107,7 +108,7 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
-          Text('Drag to reposition. Pinch to zoom.',
+          UText('Drag to reposition. Pinch to zoom.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
           const SizedBox(height: 12),
           AspectRatio(
@@ -141,7 +142,7 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
             }),
           ),
           const SizedBox(height: 24),
-          Text('Preview', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w600)),
+          UText('Preview', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
@@ -166,7 +167,7 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
                 Positioned(
                   left: 16,
                   bottom: 12,
-                  child: Text(widget.dogName,
+                  child: UText(widget.dogName,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
                 ),
               ]),
@@ -176,7 +177,7 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
           OutlinedButton.icon(
             onPressed: () => setState(() => _controller.value = Matrix4.identity()),
             icon: UlvenikIcon(UlvenikIcons.edit, size: 18, color: AppColors.primaryTextOffWhite),
-            label: const Text('Reset framing'),
+            label: const UText('Reset framing'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primaryTextOffWhite,
               side: BorderSide(color: AppColors.cardBorder),
@@ -185,7 +186,7 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             'Your original photo is kept. Choosing a different photo will be added with photo-library access.',
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4),
           ),

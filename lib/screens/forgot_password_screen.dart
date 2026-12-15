@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../services/api_client.dart';
 import '../widgets/custom_snackbar.dart';
 import 'create_password_screen.dart';
+import '../l10n/app_strings.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -51,7 +53,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     _animController.forward();
   }
 
-  void _handleSendReset() {
+  bool _isSending = false;
+
+  Future<void> _handleSendReset() async {
+    if (_isSending) return;
     final email = _emailController.text.trim();
 
     if (email.isEmpty) {
@@ -62,7 +67,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       return;
     }
 
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w\-.+]+@([\w-]+\.)+[\w-]{2,}$');
     if (!emailRegex.hasMatch(email)) {
       AppSnackbar.show(context,
           title: 'Invalid Email',
@@ -71,20 +76,42 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       return;
     }
 
-    // TODO: Call password reset service
-    AppSnackbar.show(context,
-        title: 'Reset Link Sent',
-        message: 'Check your inbox for a reset link sent to $email.',
-        type: SnackbarType.success);
+    FocusScope.of(context).unfocus();
+    setState(() => _isSending = true);
+    try {
+      await UlvenikApiClient.instance.post(
+        '/auth/forgot-password',
+        authenticated: false,
+        body: {'email': email},
+      );
+      if (!mounted) return;
+      AppSnackbar.show(context,
+          title: 'Reset Link Sent',
+          message: 'Check your inbox for a reset link sent to $email.',
+          type: SnackbarType.success);
 
-    Future.delayed(const Duration(milliseconds: 1200), () {
+      await Future.delayed(const Duration(milliseconds: 900));
       if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const CreatePasswordScreen(),
         ),
       );
-    });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppSnackbar.show(context,
+          title: e.isNetworkError ? 'Server Unreachable' : 'Reset Failed',
+          message: e.message,
+          type: SnackbarType.error);
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackbar.show(context,
+          title: 'Reset Failed',
+          message: 'Unable to send reset link right now. Please try again.',
+          type: SnackbarType.error);
+    } finally {
+      if (mounted) setState(() => _isSending = false);
+    }
   }
 
   @override
@@ -162,7 +189,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                       1,
                       Column(
                         children: [
-                          Text(
+                          UText(
                             'Forgot Your Password?',
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.displaySmall?.copyWith(
@@ -173,7 +200,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                             ),
                           ),
                           const SizedBox(height: 12),
-                          Text(
+                          UText(
                             "Enter the email address linked to your Ulvenik account and we'll send you a secure password reset link.",
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -201,7 +228,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
+                            UText(
                               'Email Address',
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -218,7 +245,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                 fontSize: 15,
                               ),
                               decoration: InputDecoration(
-                                hintText: 'Enter your email address',
+                                hintText: AppStrings.tr('Enter your email address'),
                                 hintStyle: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey.withOpacity(0.5),
                                   fontSize: 15,
@@ -250,7 +277,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                 ),
                                 elevation: 0,
                               ),
-                              child: const Text(
+                              child: const UText(
                                 'Send Reset Link',
                                 style: TextStyle(
                                   fontSize: 16,

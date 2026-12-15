@@ -5,6 +5,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 
+import '../l10n/app_strings.dart';
 enum _WidgetPreviewKind {
   recentActivity,
   recordingStreak,
@@ -376,7 +377,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
         icon: UlvenikIcon(UlvenikIcons.back, color: _stoneGrey, size: 22),
         onPressed: () => Navigator.maybePop(context),
       ),
-      title: Text(
+      title: UText(
         'Timeline Widgets',
         style: TextStyle(
           color: _offWhite,
@@ -415,7 +416,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
           itemBuilder: (_) => [
             PopupMenuItem(
               value: 'toggle_empty',
-              child: Text(
+              child: UText(
                 _isEmptyState
                     ? 'Switch to Populated Gallery'
                     : 'Switch to Empty State',
@@ -424,42 +425,42 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
             ),
             PopupMenuItem(
               value: 'edit_layout',
-              child: Text(
+              child: UText(
                 'Edit Home Dashboard Slots',
                 style: TextStyle(color: _offWhite, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'size_ALL',
-              child: Text(
+              child: UText(
                 'Filter Size: Show All (S / M / L)',
                 style: TextStyle(color: _offWhite, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'size_S',
-              child: Text(
+              child: UText(
                 'Filter Size: Small Only',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'size_M',
-              child: Text(
+              child: UText(
                 'Filter Size: Medium Only',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'size_L',
-              child: Text(
+              child: UText(
                 'Filter Size: Large Only',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
             ),
             const PopupMenuItem(
               value: 'reset',
-              child: Text(
+              child: UText(
                 'Reset Default Layout',
                 style: TextStyle(color: _mint, fontSize: 13),
               ),
@@ -508,7 +509,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                   const Icon(Icons.aspect_ratio, color: _mint, size: 15),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'Showing ${_fullSizeName(_sizeFilterTab)} ($_sizeFilterTab) widgets',
                       style: TextStyle(
                         color: _offWhite,
@@ -519,7 +520,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                   ),
                   GestureDetector(
                     onTap: () => setState(() => _sizeFilterTab = 'ALL'),
-                    child: const Text(
+                    child: const UText(
                       'Show All',
                       style: TextStyle(
                         color: _mint,
@@ -558,7 +559,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             secKey,
                             style: TextStyle(
                               color: _stoneGrey,
@@ -568,7 +569,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                               fontFamily: 'Inter',
                             ),
                           ),
-                          Text(
+                          UText(
                             sections[s].$2,
                             style: TextStyle(
                               color: _stoneGrey,
@@ -609,7 +610,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
               Icon(Icons.grid_view_outlined,
                   color: _stoneGrey, size: 17),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 'Home Dashboard',
                 style: TextStyle(
                   color: _offWhite,
@@ -627,7 +628,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: _cardBorder),
                 ),
-                child: Text(
+                child: UText(
                   '${active.length} Widgets Active',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -639,7 +640,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
               const Spacer(),
               GestureDetector(
                 onTap: _showEditDashboardLayoutSheet,
-                child: const Text(
+                child: const UText(
                   'Edit Layout',
                   style: TextStyle(
                     color: _emeraldText,
@@ -664,7 +665,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                 ? Padding(
                     padding: EdgeInsets.symmetric(vertical: 14),
                     child: Center(
-                      child: Text(
+                      child: UText(
                         'No active widgets — tap "+ Add" on any card below',
                         style: TextStyle(color: _stoneGrey, fontSize: 12),
                       ),
@@ -720,7 +721,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Flexible(
-                  child: Text(
+                  child: UText(
                     item.shortDashboardName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -743,7 +744,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
               ],
             ),
             if (item.previewKind == _WidgetPreviewKind.recordingStreak)
-              const Text(
+              const UText(
                 '12d',
                 style: TextStyle(
                   color: _emeraldText,
@@ -789,7 +790,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                   ),
                 ],
               ),
-            Text(
+            UText(
               _fullSizeName(item.selectedSize),
               style: TextStyle(
                 color: _stoneGrey,
@@ -869,7 +870,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                             color: item.badgeColor.withValues(alpha: 0.35),
                           ),
                         ),
-                        child: Text(
+                        child: UText(
                           item.badgeLabel,
                           style: TextStyle(
                             color: item.badgeColor,
@@ -899,7 +900,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         item.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -941,7 +942,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                                   ),
                                 ),
                                 alignment: Alignment.center,
-                                child: Text(
+                                child: UText(
                                   sz,
                                   style: TextStyle(
                                     color: item.selectedSize == sz
@@ -991,7 +992,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                                   children: [
                                     Icon(Icons.check, size: 13),
                                     SizedBox(width: 5),
-                                    Text(
+                                    UText(
                                       'Added',
                                       style: TextStyle(
                                         fontSize: 12,
@@ -1030,7 +1031,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                                   children: [
                                     UlvenikIcon(UlvenikIcons.add, size: 15),
                                     SizedBox(width: 4),
-                                    Text(
+                                    UText(
                                       'Add',
                                       style: TextStyle(
                                         fontSize: 12,
@@ -1097,7 +1098,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
           children: [
             Icon(Icons.local_fire_department_outlined,
                 color: _sageOlive, size: 15),
-            Text(
+            UText(
               '${(days * p).round()}',
               style: TextStyle(
                 color: item.accentOverride,
@@ -1106,7 +1107,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                 height: 1.1,
               ),
             ),
-            Text(
+            UText(
               'DAYS',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1123,7 +1124,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            UText(
               'TODAY',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1146,7 +1147,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                     ),
                   ),
                   TextSpan(
-                    text: ' sessions',
+                    text: AppStrings.tr(' sessions'),
                     style: TextStyle(color: _stoneGrey, fontSize: 11),
                   ),
                 ],
@@ -1187,14 +1188,14 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                   children: [
                     Icon(Icons.circle, color: _alpineBlue, size: 6),
                     SizedBox(width: 5),
-                    Text(
+                    UText(
                       'Recall Drill',
                       style: TextStyle(color: _stoneGrey, fontSize: 9.5),
                     ),
                   ],
                 ),
                 SizedBox(height: 4),
-                Text(
+                UText(
                   '42m • Riverside',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1245,11 +1246,11 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'Distribution',
                   style: TextStyle(color: _stoneGrey, fontSize: 9.5),
                 ),
-                Text(
+                UText(
                   '100%',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1286,12 +1287,12 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
               children: [
                 Icon(Icons.circle, color: _alpineBlue, size: 5),
                 SizedBox(width: 4),
-                Text('Train',
+                UText('Train',
                     style: TextStyle(color: _stoneGrey, fontSize: 8.5)),
                 SizedBox(width: 8),
                 Icon(Icons.circle, color: _bronze, size: 5),
                 SizedBox(width: 4),
-                Text('S&C', style: TextStyle(color: _stoneGrey, fontSize: 8.5)),
+                UText('S&C', style: TextStyle(color: _stoneGrey, fontSize: 8.5)),
               ],
             ),
           ],
@@ -1320,7 +1321,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       bars[i].$1,
                       style: TextStyle(
                         color: _selectedMonthBarIndex == i
@@ -1386,7 +1387,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                         color: _healthRed, size: 11),
                     const SizedBox(width: 5),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1421,7 +1422,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                     ),
                   ),
                   TextSpan(
-                    text: 'kg',
+                    text: AppStrings.tr('kg'),
                     style: TextStyle(
                       color: _offWhite,
                       fontSize: 12,
@@ -1432,7 +1433,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
               ),
             ),
             const SizedBox(height: 3),
-            Text(
+            UText(
               'LATEST WEIGHT',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1465,7 +1466,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                 color: item.accentOverride,
               ),
               child: Center(
-                child: Text(
+                child: UText(
                   '7/10',
                   style: TextStyle(
                     color: _offWhite,
@@ -1529,9 +1530,9 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label,
+            UText(label,
                 style: TextStyle(color: _stoneGrey, fontSize: 8.5)),
-            Text(pct,
+            UText(pct,
                 style: TextStyle(
                     color: _stoneGrey,
                     fontSize: 8.5,
@@ -1607,7 +1608,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
               ),
             ),
             const SizedBox(height: 24),
-            Text(
+            UText(
               'No Timeline Widgets Added',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1618,7 +1619,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
               ),
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               'Choose widgets to personalise your\nTimeline dashboard.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1650,7 +1651,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.add, size: 18),
                     SizedBox(width: 8),
-                    Text(
+                    UText(
                       'Add Widget',
                       style: TextStyle(
                         fontSize: 15,
@@ -1713,7 +1714,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           sel.title.replaceAll('\n', ' '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1733,7 +1734,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                           borderRadius: BorderRadius.circular(5),
                           border: Border.all(color: _cardBorder),
                         ),
-                        child: Text(
+                        child: UText(
                           'Selected',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1743,7 +1744,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      UText(
                         'Tap to configure',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -1779,7 +1780,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                       size: 17,
                     ),
                     const SizedBox(width: 6),
-                    Text(
+                    UText(
                       'Reset Layout',
                       style: TextStyle(
                         color: _isEmptyState
@@ -1807,7 +1808,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.add, color: _emeraldText, size: 17),
                     SizedBox(width: 5),
-                    Text(
+                    UText(
                       'Add Widget',
                       style: TextStyle(
                         color: _emeraldText,
@@ -1858,7 +1859,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Configure ${item.title.replaceAll('\n', ' ')}',
                     style: TextStyle(
                       color: _offWhite,
@@ -1880,7 +1881,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                     child: _buildMiniWidgetCanvas(item, 1.0),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'WIDGET SIZE FAMILY',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1914,7 +1915,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                                 border: Border.all(color: _cardBorder),
                               ),
                               alignment: Alignment.center,
-                              child: Text(
+                              child: UText(
                                 sz.$2,
                                 style: TextStyle(
                                   color: item.selectedSize == sz.$1
@@ -1930,7 +1931,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'DOG DATA SOURCE',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1945,7 +1946,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                     children: [
                       for (final dog in ['All Dogs', 'Murphy', 'Freya'])
                         ChoiceChip(
-                          label: Text(dog),
+                          label: UText(dog),
                           selected: item.dogFilter == dog,
                           onSelected: (_) {
                             setModalState(() => item.dogFilter = dog);
@@ -1964,7 +1965,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                   ),
                   if (item.section == 'GOALS') ...[
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'GOAL PROGRESS SOURCE',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1974,7 +1975,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       'Goal progress is calculated from objective recorded sessions/milestones or entered manually by you.',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1992,7 +1993,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                           'Manual Progress Entry',
                         ])
                           ChoiceChip(
-                            label: Text(src),
+                            label: UText(src),
                             selected: item.goalProgressSource == src,
                             onSelected: (_) {
                               setModalState(() => item.goalProgressSource = src);
@@ -2012,7 +2013,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                     ),
                   ],
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'ACCENT THEME',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -2070,7 +2071,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         item.isAdded
                             ? 'Save Widget Configuration'
                             : 'Pin to Home Dashboard',
@@ -2105,7 +2106,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'Edit Home Dashboard Slots',
                     style: TextStyle(
                       color: _offWhite,
@@ -2114,7 +2115,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     '${active.length} active widget slots pinned to Home Dashboard',
                     style: TextStyle(color: _stoneGrey, fontSize: 12.5),
                   ),
@@ -2124,14 +2125,14 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.drag_indicator,
                           color: _stoneGrey, size: 19),
-                      title: Text(
+                      title: UText(
                         w.title.replaceAll('\n', ' '),
                         style: TextStyle(
                             color: _offWhite,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600),
                       ),
-                      subtitle: Text(
+                      subtitle: UText(
                         '${_fullSizeName(w.selectedSize)} · ${w.dogFilter}',
                         style:
                             TextStyle(color: _stoneGrey, fontSize: 11.5),
@@ -2158,7 +2159,7 @@ class _TimelineWidgetsScreenState extends State<TimelineWidgetsScreen>
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
+                      child: const UText(
                         'Done',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
@@ -2188,7 +2189,7 @@ class _MiniStatPair extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           value,
           style: const TextStyle(
             color: Color(0xFFF5F6F2),
@@ -2196,7 +2197,7 @@ class _MiniStatPair extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        Text(
+        UText(
           label,
           style: const TextStyle(
             color: Color(0xFFA7B0AB),

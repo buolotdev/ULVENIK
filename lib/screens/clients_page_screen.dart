@@ -8,6 +8,7 @@ import 'client_notes_screen.dart';
 import 'client_profile_screen.dart';
 import 'edit_client_screen.dart';
 import 'trainer_dashboard_screen.dart';
+import '../l10n/app_strings.dart';
 
 class ClientsPageScreen extends StatefulWidget {
   const ClientsPageScreen({super.key});
@@ -52,14 +53,14 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
     'Most Dogs',
   ];
 
-  final Set<String> _selectedChips = {'ACTIVE CLIENTS', 'HOMEWORK DUE'};
-  final Set<String> _favouriteClientIds = {'c_emma', 'c_oliver'};
-  final Set<String> _homeworkDueClientIds = {'c_james', 'c_sarah', 'c_nina_paused'};
-  final Set<String> _sessionTodayClientIds = {'c_emma', 'c_james'};
+  final Set<String> _selectedChips = {'ACTIVE CLIENTS'};
+  final Set<String> _favouriteClientIds = {};
+  final Set<String> _homeworkDueClientIds = {};
+  final Set<String> _sessionTodayClientIds = {};
 
   String _sortBy = 'Recently Active';
   bool _showArchived = false;
-  String? _openSwipeClientId = 'c_james';
+  String? _openSwipeClientId;
 
   @override
   void dispose() {
@@ -114,7 +115,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
               borderRadius: BorderRadius.circular(16),
               side: BorderSide(color: _border),
             ),
-            title: Text(
+            title: UText(
               'Archive ${client.fullName}?',
               style: TextStyle(
                 color: _textPrimary,
@@ -123,7 +124,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                 fontFamily: 'Inter',
               ),
             ),
-            content: Text(
+            content: UText(
               'Are you sure you want to archive ${client.fullName}? Their profile, dogs and session history will be moved to archived clients and can be restored at any time.',
               style: TextStyle(
                 color: _textSecondary,
@@ -135,7 +136,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: Text(
+                child: UText(
                   'Cancel',
                   style: TextStyle(color: _textSecondary, fontFamily: 'Inter'),
                 ),
@@ -150,7 +151,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: const Text(
+                child: const UText(
                   'Archive Client',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
@@ -300,7 +301,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter Clients',
                           style: TextStyle(
                             color: _textPrimary,
@@ -317,7 +318,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                             });
                             setModalState(() {});
                           },
-                          child: Text(
+                          child: UText(
                             'Reset All',
                             style: TextStyle(
                               color: _mint,
@@ -342,7 +343,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                           side: BorderSide(
                             color: active ? _forest : _border,
                           ),
-                          label: Text(
+                          label: UText(
                             chip,
                             style: TextStyle(
                               color: active ? _mint : _textSecondary,
@@ -368,7 +369,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Include Archived Clients',
                         style: TextStyle(
                           color: _textPrimary,
@@ -376,7 +377,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      subtitle: Text(
+                      subtitle: UText(
                         'Show former or archived client profiles in directory',
                         style: TextStyle(color: _textSecondary, fontSize: 12),
                       ),
@@ -400,7 +401,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: const UText(
                           'Apply Filters',
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
@@ -442,7 +443,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Sort Clients By',
                   style: TextStyle(
                     color: _textPrimary,
@@ -460,7 +461,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                       setState(() => _sortBy = option);
                       Navigator.pop(ctx);
                     },
-                    title: Text(
+                    title: UText(
                       option,
                       style: TextStyle(
                         color: selected ? _mint : _textPrimary,
@@ -510,7 +511,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                 ListTile(
                   leading: Icon(Icons.visibility_outlined,
                       color: _textPrimary),
-                  title: Text(
+                  title: UText(
                     'View ${client.fullName}',
                     style: TextStyle(color: _textPrimary),
                   ),
@@ -521,7 +522,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                 ),
                 ListTile(
                   leading: UlvenikIcon(UlvenikIcons.edit, color: _mint),
-                  title: Text(
+                  title: UText(
                     'Edit Client Details',
                     style: TextStyle(color: _textPrimary),
                   ),
@@ -535,7 +536,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                     isFav ? Icons.star_rounded : Icons.star_border_rounded,
                     color: _gold,
                   ),
-                  title: Text(
+                  title: UText(
                     isFav ? 'Remove from Favourites' : 'Mark as Favourite',
                     style: TextStyle(color: _textPrimary),
                   ),
@@ -553,7 +554,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                 ListTile(
                   leading: Icon(Icons.sticky_note_2_outlined,
                       color: _textSecondary),
-                  title: Text(
+                  title: UText(
                     'Open Client Notes',
                     style: TextStyle(color: _textPrimary),
                   ),
@@ -569,7 +570,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                 ListTile(
                   leading: const Icon(Icons.archive_outlined,
                       color: _terracotta),
-                  title: Text(
+                  title: UText(
                     client.status == 'Archived'
                         ? 'Restore Client'
                         : 'Archive Client',
@@ -665,7 +666,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
             visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: UlvenikIcon(UlvenikIcons.back,
@@ -677,7 +678,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
             child: Center(
               child: Padding(
                 padding: EdgeInsets.only(left: 28),
-                child: Text(
+                child: UText(
                   'Clients',
                   style: TextStyle(
                     color: _textPrimary,
@@ -691,7 +692,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Search clients',
+            tooltip: AppStrings.tr('Search clients'),
             visualDensity: VisualDensity.compact,
             onPressed: () => _searchFocusNode.requestFocus(),
             icon: UlvenikIcon(UlvenikIcons.search,
@@ -700,7 +701,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Filter clients',
+            tooltip: AppStrings.tr('Filter clients'),
             visualDensity: VisualDensity.compact,
             onPressed: _showFilterBottomSheet,
             icon: Stack(
@@ -723,7 +724,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                         color: _forest,
                         shape: BoxShape.circle,
                       ),
-                      child: Text(
+                      child: UText(
                         '$badgeCount',
                         style: TextStyle(
                           color: _textPrimary,
@@ -738,7 +739,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Sort clients',
+            tooltip: AppStrings.tr('Sort clients'),
             visualDensity: VisualDensity.compact,
             onPressed: _showSortBottomSheet,
             icon: UlvenikIcon(UlvenikIcons.sort,
@@ -747,7 +748,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Add Client',
+            tooltip: AppStrings.tr('Add Client'),
             visualDensity: VisualDensity.compact,
             onPressed: _openAddClient,
             icon: UlvenikIcon(UlvenikIcons.add,
@@ -786,7 +787,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                 isDense: true,
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(vertical: 10),
-                hintText: 'Search clients, dogs or email...',
+                hintText: AppStrings.tr('Search clients, dogs or email...'),
                 hintStyle: TextStyle(
                   color: _textSecondary,
                   fontSize: 14,
@@ -849,7 +850,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  UText(
                     chip,
                     style: TextStyle(
                       color: active ? _mint : _textSecondary,
@@ -880,7 +881,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          child: Text(
+          child: UText(
             '$count ${count == 1 ? 'Client' : 'Clients'}',
             style: TextStyle(
               color: _textSecondary,
@@ -904,7 +905,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
               ),
               children: [
                 TextSpan(
-                  text: 'Sorted by: ',
+                  text: AppStrings.tr('Sorted by: '),
                   style: TextStyle(color: _textSecondary),
                 ),
                 TextSpan(
@@ -1011,7 +1012,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: fg, size: 19),
             const SizedBox(height: 6),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: fg,
@@ -1094,7 +1095,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                                 color: _textSecondary,
                                 size: 22,
                               )
-                            : Text(
+                            : UText(
                                 client.initials,
                                 style: TextStyle(
                                   color: _mint,
@@ -1130,7 +1131,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         client.fullName,
                         style: TextStyle(
                           color: _textPrimary,
@@ -1149,7 +1150,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                           ),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               dogSummary,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1193,7 +1194,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: isInactive
-                      ? Text(
+                      ? UText(
                           'No upcoming session',
                           style: TextStyle(
                             color: _textSecondary,
@@ -1211,7 +1212,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                             ),
                             children: [
                               TextSpan(
-                                text: 'Next Session · ',
+                                text: AppStrings.tr('Next Session · '),
                                 style: TextStyle(color: _textSecondary),
                               ),
                               TextSpan(
@@ -1235,7 +1236,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   size: 14,
                 ),
                 const SizedBox(width: 8),
-                Text(
+                UText(
                   'Last Active · ${client.lastActivityLabel}',
                   style: TextStyle(
                     color: _textSecondary,
@@ -1293,7 +1294,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: _forest.withValues(alpha: 0.7)),
         ),
-        child: Text(
+        child: UText(
           'ACTIVE',
           style: TextStyle(
             color: _mint,
@@ -1313,7 +1314,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: _border),
       ),
-      child: Text(
+      child: UText(
         upper == 'PAUSED' ? 'INACTIVE' : upper,
         style: TextStyle(
           color: _textSecondary,
@@ -1346,7 +1347,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          Text(
+          UText(
             'SESSION TODAY',
             style: TextStyle(
               color: _alpineBlue,
@@ -1369,7 +1370,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: _terracotta.withValues(alpha: 0.65)),
       ),
-      child: Text(
+      child: UText(
         'HOMEWORK DUE',
         style: TextStyle(
           color: AppColors.destructiveText,
@@ -1387,7 +1388,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          child: Text(
+          child: UText(
             'DIRECTORY REFERENCE (EMPTY STATE)',
             style: TextStyle(
               color: _textSecondary,
@@ -1401,7 +1402,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
+        UText(
           'SPEC PREVIEW',
           style: TextStyle(
             color: _sageIcon,
@@ -1451,7 +1452,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text(
+                UText(
                   isSpecReference ? 'No Clients Yet' : 'No Matching Clients',
                   style: TextStyle(
                     color: _textPrimary,
@@ -1461,7 +1462,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   isSpecReference
                       ? 'Add your first client to start managing their dogs, sessions, goals and progress.'
                       : 'No clients match your current search or filter chips. Add a new client or reset filters.',
@@ -1489,7 +1490,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                     ),
                   ),
                   icon: const Icon(Icons.person_add_alt_1_outlined, size: 17),
-                  label: const Text(
+                  label: const UText(
                     'Add Client',
                     style: TextStyle(
                       fontSize: 13.5,

@@ -10,6 +10,7 @@ import 'health_settings_screen.dart';
 
 
 
+import '../l10n/app_strings.dart';
 class DogImportProfile {
 
   final String name;
@@ -382,7 +383,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               const SizedBox(height: 16),
 
-              Text(
+              UText(
 
                 'Select Canine Athlete',
 
@@ -476,7 +477,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                                 children: [
 
-                                  Text(
+                                  UText(
 
                                     dog.name,
 
@@ -508,7 +509,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                                       ),
 
-                                      child: Text(
+                                      child: UText(
 
                                         'NO BACKUP',
 
@@ -524,7 +525,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                               ),
 
-                              Text(
+                              UText(
 
                                 '${dog.breed}, ${dog.age}',
 
@@ -630,7 +631,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   SizedBox(width: 10),
 
-                  Text(
+                  UText(
 
                     'Import Health Records',
 
@@ -652,7 +653,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               const SizedBox(height: 6),
 
-              Text(
+              UText(
 
                 'Supported file formats: .CSV (Spreadsheets), .JSON (Data exports), and .ULV encrypted backup archives.',
 
@@ -778,7 +779,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                 children: [
 
-                  Text(
+                  UText(
 
                     title,
 
@@ -794,7 +795,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   ),
 
-                  Text(
+                  UText(
 
                     desc,
 
@@ -858,7 +859,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               const SizedBox(height: 20),
 
-              Text(
+              UText(
 
                 'Parsing $filename...',
 
@@ -868,7 +869,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               const SizedBox(height: 6),
 
-              Text(
+              UText(
 
                 'Validating cryptographic integrity & dog profile compatibility...',
 
@@ -922,7 +923,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               Expanded(
 
-                child: Text('Successfully imported $recordsAdded records into ${_dog.name}\'s profile!'),
+                child: UText('Successfully imported $recordsAdded records into ${_dog.name}\'s profile!'),
 
               ),
 
@@ -1024,7 +1025,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                 children: [
 
-                  Text(
+                  UText(
 
                     'Export ${_dog.name}\'s Records',
 
@@ -1052,7 +1053,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                     ),
 
-                    child: Text(
+                    child: UText(
 
                       _selectedFormat,
 
@@ -1092,9 +1093,9 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                       children: [
 
-                        Text('Total Selected Records:', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                        UText('Total Selected Records:', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
 
-                        Text('$count entries', style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
+                        UText('$count entries', style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
 
                       ],
 
@@ -1108,9 +1109,9 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                       children: [
 
-                        Text('Estimated File Size:', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                        UText('Estimated File Size:', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
 
-                        Text(
+                        UText(
 
                           _selectedFormat == 'PDF' ? '${(estimatedKb / 1024).toStringAsFixed(2)} MB' : '$estimatedKb KB',
 
@@ -1130,9 +1131,9 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                       children: [
 
-                        Text('Target Standard:', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                        UText('Target Standard:', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
 
-                        Text('Scandinavian Canine Health Std', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12)),
+                        UText('Scandinavian Canine Health Std', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12)),
 
                       ],
 
@@ -1156,7 +1157,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   icon: const Icon(Icons.download, size: 18),
 
-                  label: Text('Download $_selectedFormat File'),
+                  label: UText('Download $_selectedFormat File'),
 
                   style: ElevatedButton.styleFrom(
 
@@ -1180,7 +1181,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                         behavior: SnackBarBehavior.floating,
 
-                        content: Text('Generated ${_dog.name}_Health_Export.$_selectedFormat successfully!'),
+                        content: UText('Generated ${_dog.name}_Health_Export.$_selectedFormat successfully!'),
 
                       ),
 
@@ -1236,7 +1237,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               const SizedBox(height: 20),
 
-              Text(
+              UText(
 
                 'Creating Encrypted Backup...',
 
@@ -1246,7 +1247,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               const SizedBox(height: 6),
 
-              Text(
+              UText(
 
                 'Compacting records & medical telemetry for ${_dog.name}...',
 
@@ -1296,7 +1297,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
           behavior: SnackBarBehavior.floating,
 
-          content: Text('Backup archive created and safely encrypted!'),
+          content: UText('Backup archive created and safely encrypted!'),
 
         ),
 
@@ -1370,7 +1371,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               const SizedBox(height: 16),
 
-              Text(
+              UText(
 
                 'Restore Backup Archive',
 
@@ -1388,7 +1389,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               const SizedBox(height: 6),
 
-              Text(
+              UText(
 
                 'Select a verified cryptographic snapshot to restore state:',
 
@@ -1492,7 +1493,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               children: [
 
-                Text(
+                UText(
 
                   title,
 
@@ -1508,7 +1509,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                 ),
 
-                Text(
+                UText(
 
                   '$size • $date',
 
@@ -1538,7 +1539,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             ),
 
-            child: const Text('Restore', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            child: const UText('Restore', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
 
           ),
 
@@ -1574,13 +1575,13 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             SizedBox(width: 10),
 
-            Text('Restore Backup', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w700)),
+            UText('Restore Backup', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w700)),
 
           ],
 
         ),
 
-        content: Text(
+        content: UText(
 
           'Restoring this backup ($label) will replace $dogName\'s current health records with the data saved in this backup file.\n\nAny records added or modified since this backup was created will be permanently overwritten.\n\nAre you sure you want to proceed with restoring this backup?',
 
@@ -1594,7 +1595,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             onPressed: () => Navigator.pop(diagCtx),
 
-            child: Text('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
 
           ),
 
@@ -1610,7 +1611,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   backgroundColor: _forest,
 
-                  content: Text('Restore completed successfully! Health records refreshed.'),
+                  content: UText('Restore completed successfully! Health records refreshed.'),
 
                 ),
 
@@ -1626,7 +1627,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             ),
 
-            child: const Text('Restore Data'),
+            child: const UText('Restore Data'),
 
           ),
 
@@ -1660,13 +1661,13 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             SizedBox(width: 10),
 
-            Text('Ulvenik Zero-Knowledge Backup', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16)),
+            UText('Ulvenik Zero-Knowledge Backup', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16)),
 
           ],
 
         ),
 
-        content: Text(
+        content: UText(
 
           'Your canine records, vet discharge notes, surgical histories, and biometric charts are encrypted locally on your device with AES-256 before any backup is generated.\n\nOnly your device holds the private keys, ensuring complete privacy from third parties while allowing seamless exports to certified veterinary clinics.',
 
@@ -1680,7 +1681,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             onPressed: () => Navigator.pop(ctx),
 
-            child: const Text('Understood', style: TextStyle(color: _mint, fontWeight: FontWeight.w600)),
+            child: const UText('Understood', style: TextStyle(color: _mint, fontWeight: FontWeight.w600)),
 
           ),
 
@@ -1772,7 +1773,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
       ),
 
-      title: Text(
+      title: UText(
 
         'IMPORT & EXPORT',
 
@@ -1794,7 +1795,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
         IconButton(
 
-          tooltip: 'Toggle empty / populated state',
+          tooltip: AppStrings.tr('Toggle empty / populated state'),
 
           icon: UlvenikIcon.fromMaterial(
 
@@ -1822,7 +1823,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
         IconButton(
 
-          tooltip: 'Health Settings',
+          tooltip: AppStrings.tr('Health Settings'),
 
           icon: Icon(Icons.settings_outlined, color: AppColors.secondaryTextStoneGrey),
 
@@ -1922,7 +1923,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   children: [
 
-                    Text(
+                    UText(
 
                       _dog.name,
 
@@ -1940,7 +1941,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                     const SizedBox(height: 2),
 
-                    Text(
+                    UText(
 
                       _isEmpty ? 'Selected Profile' : '${_dog.breed}, ${_dog.age}',
 
@@ -2228,7 +2229,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
       padding: const EdgeInsets.only(left: 4),
 
-      child: Text(
+      child: UText(
 
         title,
 
@@ -2312,7 +2313,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
           const SizedBox(height: 14),
 
-          Text(
+          UText(
 
             title,
 
@@ -2336,7 +2337,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               text: TextSpan(
 
-                text: 'Last backup: ',
+                text: AppStrings.tr('Last backup: '),
 
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12, fontFamily: 'Inter'),
 
@@ -2344,7 +2345,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   TextSpan(
 
-                    text: '3 days ago',
+                    text: AppStrings.tr('3 days ago'),
 
                     style: TextStyle(color: _mint, fontWeight: FontWeight.w600),
 
@@ -2358,7 +2359,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
           else
 
-            Text(
+            UText(
 
               subtitle,
 
@@ -2396,7 +2397,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                     ),
 
-                    child: Text(
+                    child: UText(
 
                       buttonLabel,
 
@@ -2422,7 +2423,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                     ),
 
-                    child: Text(
+                    child: UText(
 
                       buttonLabel,
 
@@ -2484,7 +2485,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   children: [
 
-                    Text(
+                    UText(
 
                       'HISTORICAL ARCHIVE GROWTH',
 
@@ -2508,7 +2509,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                     SizedBox(height: 2),
 
-                    Text(
+                    UText(
 
                       '2.4 MB · 124 Synchronized Records',
 
@@ -2558,7 +2559,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                     SizedBox(width: 4),
 
-                    Text(
+                    UText(
 
                       'AES-256',
 
@@ -2626,7 +2627,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                                 TextSpan(
 
-                                  text: '${point.sizeMb} MB (${point.recordCount} records)',
+                                  text: AppStrings.tr('${point.sizeMb} MB (${point.recordCount} records)'),
 
                                   style: TextStyle(
 
@@ -2706,7 +2707,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                           interval: 0.5,
 
-                          getTitlesWidget: (val, meta) => Text(
+                          getTitlesWidget: (val, meta) => UText(
 
                             '${val.toStringAsFixed(1)}M',
 
@@ -2738,7 +2739,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                               padding: const EdgeInsets.only(top: 6),
 
-                              child: Text(
+                              child: UText(
 
                                 _backupHistory[idx].monthLabel,
 
@@ -2882,7 +2883,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             label: 'Last Backup',
 
-            valueWidget: Text(
+            valueWidget: UText(
 
               _lastBackupDate,
 
@@ -2904,7 +2905,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             label: 'Backup Size',
 
-            valueWidget: Text(
+            valueWidget: UText(
 
               '${_backupSizeMb.toStringAsFixed(1)} MB',
 
@@ -2926,7 +2927,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             label: 'Encryption',
 
-            valueWidget: const Text(
+            valueWidget: const UText(
 
               'Enabled',
 
@@ -2971,7 +2972,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
                 UlvenikIcon.fromMaterial(icon, color: AppColors.secondaryTextStoneGrey, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     label,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -3062,7 +3063,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                         SizedBox(height: 8),
 
-                        Text(
+                        UText(
 
                           'Create Backup',
 
@@ -3072,7 +3073,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                         SizedBox(height: 2),
 
-                        Text(
+                        UText(
 
                           'No backup created',
 
@@ -3120,7 +3121,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                       const SizedBox(height: 8),
 
-                      Text(
+                      UText(
 
                         'Restore Backup',
 
@@ -3130,7 +3131,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                       const SizedBox(height: 2),
 
-                      Text(
+                      UText(
 
                         'No backups available',
 
@@ -3160,7 +3161,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                         ),
 
-                        child: Text(
+                        child: UText(
 
                           'Restore',
 
@@ -3230,7 +3231,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                 children: [
 
-                  Text('Encryption', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                  UText('Encryption', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
 
                   Row(
 
@@ -3240,7 +3241,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                       const SizedBox(width: 4),
 
-                      Text('Enabled', style: TextStyle(color: _mint.withValues(alpha: 0.9), fontSize: 13, fontWeight: FontWeight.w500)),
+                      UText('Enabled', style: TextStyle(color: _mint.withValues(alpha: 0.9), fontSize: 13, fontWeight: FontWeight.w500)),
 
                     ],
 
@@ -3290,7 +3291,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
         const SizedBox(height: 18),
 
-        Text(
+        UText(
 
           'No Backup Available',
 
@@ -3314,7 +3315,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
           padding: const EdgeInsets.symmetric(horizontal: 20),
 
-          child: Text(
+          child: UText(
 
             'Create a backup of ${_dog.name}\'s health history to ensure important data is never lost.',
 
@@ -3378,7 +3379,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               child: Center(
 
-                child: Text(
+                child: UText(
 
                   'Create Backup',
 
@@ -3412,7 +3413,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
             onPressed: _showLearnBackupsDialog,
 
-            child: const Text(
+            child: const UText(
 
               'Learn about backups',
 
@@ -3442,7 +3443,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               onTap: _toggleSelectAllExport,
 
-              child: Text(
+              child: UText(
 
                 _allExportSelected ? 'Deselect All' : 'Select All',
 
@@ -3660,7 +3661,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   ),
 
-                  child: Text(
+                  child: UText(
 
                     'PDF',
 
@@ -3712,7 +3713,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
                   ),
 
-                  child: Text(
+                  child: UText(
 
                     'CSV',
 
@@ -3794,7 +3795,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               child: Center(
 
-                child: Text(
+                child: UText(
 
                   'Export Health Records',
 
@@ -3836,9 +3837,9 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
       children: [
 
-        Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+        UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
 
-        Text(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+        UText(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
 
       ],
 
@@ -3878,7 +3879,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
               const SizedBox(width: 12),
 
-              Text(
+              UText(
 
                 title,
 
@@ -3994,7 +3995,7 @@ class _ImportExportScreenState extends State<ImportExportScreen>
 
           const SizedBox(height: 2),
 
-          Text(
+          UText(
 
             label,
 

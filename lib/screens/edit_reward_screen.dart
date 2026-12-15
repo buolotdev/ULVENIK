@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import 'rewards_management_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Opens the Edit Reward modal bottom sheet above any bottom navigation bar.
 Future<void> showEditRewardSheet(
@@ -155,7 +156,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: AppColors.cardBorder),
           ),
-          title: Text(
+          title: UText(
             'Delete Reward?',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -164,7 +165,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
               color: AppColors.primaryTextOffWhite,
             ),
           ),
-          content: Text(
+          content: UText(
             'Are you sure you want to permanently delete "${_targetReward.name}"? This action cannot be undone.',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -176,7 +177,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -195,7 +196,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                 ),
               ),
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text(
+              child: const UText(
                 'Delete Reward',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -265,7 +266,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Edit Reward',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -291,7 +292,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Rewards are personal to $dogName.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -303,7 +304,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                 const SizedBox(height: 24),
 
                 // REWARD NAME
-                Text(
+                UText(
                   'REWARD NAME',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -329,7 +330,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                   ),
                   cursorColor: AppColors.primaryForestGreen,
                   decoration: InputDecoration(
-                    hintText: 'Enter reward name',
+                    hintText: AppStrings.tr('Enter reward name'),
                     hintStyle: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 16,
@@ -355,7 +356,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                 const SizedBox(height: 24),
 
                 // REWARD TYPE
-                Text(
+                UText(
                   'REWARD TYPE',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -366,7 +367,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Select from your types or create a new one.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -429,7 +430,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                               color: AppColors.primaryTextOffWhite,
                             ),
                             decoration: InputDecoration(
-                              hintText: 'New type name...',
+                              hintText: AppStrings.tr('New type name...'),
                               hintStyle: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 13,
@@ -452,7 +453,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                               color: AppColors.primaryForestGreen,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text(
+                            child: UText(
                               'Add',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -471,7 +472,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                 const SizedBox(height: 24),
 
                 // DESCRIPTION
-                Text(
+                UText(
                   'DESCRIPTION',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -482,7 +483,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Optional. Enter your own notes about this reward.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -504,7 +505,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                   ),
                   cursorColor: AppColors.primaryForestGreen,
                   decoration: InputDecoration(
-                    hintText: 'Add any personal notes about this reward (optional)...',
+                    hintText: AppStrings.tr('Add any personal notes about this reward (optional)...'),
                     hintStyle: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 14.5,
@@ -543,7 +544,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text(
+                    child: const UText(
                       'Save Changes',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -568,7 +569,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       'Cancel',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -598,7 +599,7 @@ class _EditRewardSheetState extends State<EditRewardSheet> {
                             color: AppColors.errorDestructive,
                           ),
                           SizedBox(width: 6),
-                          Text(
+                          UText(
                             'Delete Reward',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -654,7 +655,7 @@ class _EditRewardTypePill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -702,7 +703,7 @@ class _EditDashedNewTypePill extends StatelessWidget {
                 color: AppColors.primaryForestGreen,
               ),
               SizedBox(width: 4),
-              Text(
+              UText(
                 'New Type',
                 style: TextStyle(
                   fontFamily: 'Inter',

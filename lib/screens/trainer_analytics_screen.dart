@@ -4,6 +4,8 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import 'trainer_dashboard_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Trainer Pack Business Analytics Screen.
 /// Uses strictly "Session" terminology throughout (Sessions This Week,
@@ -50,53 +52,37 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
     String peakDay,
     List<double> dailyBars,
   }) get _metrics {
-    return switch (_selectedTimeframe) {
-      'THIS MONTH' => (
-          activeClients: '12',
-          clientDogs: '21',
-          sessionsCount: '32',
-          sessionsLabel: 'SESSIONS THIS MONTH',
-          activeGoals: '31',
-          homeworkCompletion: '84%',
-          sessionsRecorded: '54',
-          activityHeadline: '32 Sessions',
-          activityDelta: '↑ +12% vs last mo',
-          activitySublabel: 'THIS MONTH',
-          averagePerDay: 'Average 1.6 sessions/day',
-          peakDay: 'PEAK: WED',
-          dailyBars: [3.5, 5.0, 8.5, 6.0, 7.2, 3.4, 2.2],
-        ),
-      'LAST 90 DAYS' => (
-          activeClients: '14',
-          clientDogs: '24',
-          sessionsCount: '94',
-          sessionsLabel: 'SESSIONS (90 DAYS)',
-          activeGoals: '31',
-          homeworkCompletion: '86%',
-          sessionsRecorded: '158',
-          activityHeadline: '94 Sessions',
-          activityDelta: '↑ +18% vs prior 90d',
-          activitySublabel: 'LAST 90 DAYS',
-          averagePerDay: 'Average 1.5 sessions/day',
-          peakDay: 'PEAK: WED',
-          dailyBars: [4.0, 5.5, 9.0, 6.5, 7.5, 4.0, 2.5],
-        ),
-      _ => (
-          activeClients: '12',
-          clientDogs: '21',
-          sessionsCount: '8',
-          sessionsLabel: 'SESSIONS THIS WEEK',
-          activeGoals: '31',
-          homeworkCompletion: '82%',
-          sessionsRecorded: '14',
-          activityHeadline: '32 Sessions',
-          activityDelta: '↑ +12% vs last mo',
-          activitySublabel: 'THIS MONTH',
-          averagePerDay: 'Average 1.6 sessions/day',
-          peakDay: 'PEAK: WED',
-          dailyBars: [3.0, 4.5, 8.2, 5.6, 6.8, 3.0, 1.8],
-        ),
+    final clients = TrainerPackStore.clientsNotifier.value;
+    final activeClients = clients.where((c) => c.status == 'Active').length;
+    final clientDogs = clients
+        .where((c) => c.status == 'Active')
+        .fold<int>(0, (s, c) => s + c.dogs.length);
+    final totalSessions = clients.fold<int>(0, (s, c) => s + c.lessonsCompleted);
+    final label = switch (_selectedTimeframe) {
+      'THIS MONTH' => 'SESSIONS THIS MONTH',
+      'LAST 90 DAYS' => 'SESSIONS (90 DAYS)',
+      _ => 'SESSIONS THIS WEEK',
     };
+    final sub = switch (_selectedTimeframe) {
+      'THIS MONTH' => 'THIS MONTH',
+      'LAST 90 DAYS' => 'LAST 90 DAYS',
+      _ => 'THIS WEEK',
+    };
+    return (
+      activeClients: '$activeClients',
+      clientDogs: '$clientDogs',
+      sessionsCount: '$totalSessions',
+      sessionsLabel: label,
+      activeGoals: '0',
+      homeworkCompletion: '0%',
+      sessionsRecorded: '$totalSessions',
+      activityHeadline: '$totalSessions Sessions',
+      activityDelta: totalSessions == 0 ? 'No sessions yet' : 'Live workspace data',
+      activitySublabel: sub,
+      averagePerDay: 'Average ${(totalSessions / 7).toStringAsFixed(1)} sessions/day',
+      peakDay: totalSessions == 0 ? 'PEAK: —' : 'PEAK: MON',
+      dailyBars: const [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    );
   }
 
   void _shareAnalytics() {
@@ -134,7 +120,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                   ),
                 ),
                 SizedBox(height: 16),
-                Text(
+                UText(
                   'Analytics Timeframe',
                   style: TextStyle(
                     color: _offWhite,
@@ -152,7 +138,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                       setState(() => _selectedTimeframe = tf);
                       Navigator.pop(ctx);
                     },
-                    title: Text(
+                    title: UText(
                       tf,
                       style: TextStyle(
                         color: selected ? _mint : _offWhite,
@@ -237,7 +223,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
             visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: UlvenikIcon(UlvenikIcons.back,
@@ -248,7 +234,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           Expanded(
             child: Padding(
               padding: EdgeInsets.only(left: 36),
-              child: Text(
+              child: UText(
                 'Analytics',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -262,7 +248,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Export Analytics',
+            tooltip: AppStrings.tr('Export Analytics'),
             visualDensity: VisualDensity.compact,
             onPressed: _shareAnalytics,
             icon: Icon(Icons.ios_share_rounded,
@@ -271,7 +257,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Filter Timeframe',
+            tooltip: AppStrings.tr('Filter Timeframe'),
             visualDensity: VisualDensity.compact,
             onPressed: _showFilterSheet,
             icon: Icon(Icons.tune_rounded,
@@ -307,7 +293,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                     color: isSel ? _forest : _cardBorder,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   tf,
                   style: TextStyle(
                     color: isSel ? _mint : _stoneGrey,
@@ -326,7 +312,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
   }
 
   Widget _buildSectionTitle(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: _stoneGrey,
@@ -426,7 +412,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: valueColor,
@@ -437,7 +423,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _stoneGrey,
@@ -483,7 +469,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   m.activityHeadline,
                   style: TextStyle(
                     color: _offWhite,
@@ -496,7 +482,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 m.activityDelta,
                 style: TextStyle(
                   color: _mint,
@@ -508,7 +494,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
             ],
           ),
           const SizedBox(height: 3),
-          Text(
+          UText(
             m.activitySublabel,
             style: TextStyle(
               color: _stoneGrey,
@@ -547,7 +533,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                           final isPeak = idx == 2;
                           return Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: Text(
+                            child: UText(
                               days[idx],
                               style: TextStyle(
                                 color: isPeak ? _offWhite : _stoneGrey,
@@ -599,7 +585,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   m.averagePerDay,
                   style: TextStyle(
                     color: _stoneGrey,
@@ -618,7 +604,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                   color: AppColors.surfaceElevated,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(
+                child: UText(
                   m.peakDay,
                   style: TextStyle(
                     color: _offWhite,
@@ -649,7 +635,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'Completion Rate',
                 style: TextStyle(
                   color: _offWhite,
@@ -658,8 +644,8 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                   fontFamily: 'Inter',
                 ),
               ),
-              Text(
-                '82%',
+              UText(
+                '0%',
                 style: TextStyle(
                   color: _mint,
                   fontSize: 18,
@@ -673,7 +659,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: 0.82,
+              value: 0.0,
               backgroundColor: AppColors.surfaceElevated,
               valueColor: AlwaysStoppedAnimation<Color>(_forest),
               minHeight: 7,
@@ -685,8 +671,8 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
               Icon(Icons.circle, color: _mintAccent, size: 7),
               SizedBox(width: 7),
               Expanded(
-                child: Text(
-                  '11 completed',
+                child: UText(
+                  '0 completed',
                   style: TextStyle(
                     color: _stoneGrey,
                     fontSize: 12,
@@ -697,8 +683,8 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
               Icon(Icons.circle, color: _alpineBlue, size: 7),
               SizedBox(width: 7),
               Expanded(
-                child: Text(
-                  '2 awaiting review',
+                child: UText(
+                  '0 awaiting review',
                   style: TextStyle(
                     color: _stoneGrey,
                     fontSize: 12,
@@ -714,8 +700,8 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
               Icon(Icons.circle, color: AppColors.destructiveText, size: 7),
               SizedBox(width: 7),
               Expanded(
-                child: Text(
-                  '1 overdue',
+                child: UText(
+                  '0 overdue',
                   style: TextStyle(
                     color: _stoneGrey,
                     fontSize: 12,
@@ -726,8 +712,8 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
               Icon(Icons.circle, color: _stoneGrey, size: 7),
               SizedBox(width: 7),
               Expanded(
-                child: Text(
-                  '14 total assigned',
+                child: UText(
+                  '0 total assigned',
                   style: TextStyle(
                     color: _stoneGrey,
                     fontSize: 12,
@@ -741,14 +727,19 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Avg completion pace',
-                style: TextStyle(
-                  color: _stoneGrey,
-                  fontSize: 12,
-                  fontFamily: 'Inter',
+              Expanded(
+                child: UText(
+                  'Avg completion pace',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _stoneGrey,
+                    fontSize: 12,
+                    fontFamily: 'Inter',
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -764,8 +755,8 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                       size: 12,
                     ),
                     const SizedBox(width: 5),
-                    Text(
-                      '4.2 days',
+                    UText(
+                      '—',
                       style: TextStyle(
                         color: _alpineBlue,
                         fontSize: 11,
@@ -796,11 +787,11 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           IntrinsicHeight(
             child: Row(
               children: [
-                Expanded(child: _buildGoalSummaryCol('31', 'ACTIVE')),
+                Expanded(child: _buildGoalSummaryCol('0', 'ACTIVE')),
                 VerticalDivider(color: _cardBorder, width: 1),
-                Expanded(child: _buildGoalSummaryCol('18', 'COMPLETED')),
+                Expanded(child: _buildGoalSummaryCol('0', 'COMPLETED')),
                 VerticalDivider(color: _cardBorder, width: 1),
-                Expanded(child: _buildGoalSummaryCol('5.2w', 'AVG TIME')),
+                Expanded(child: _buildGoalSummaryCol('—', 'AVG TIME')),
               ],
             ),
           ),
@@ -828,12 +819,14 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 10,
+            runSpacing: 6,
             children: [
-              _GoalLegendDot(color: _forest, label: 'OBEDIENCE 40%'),
-              _GoalLegendDot(color: _sageLight, label: 'SOCIAL 35%'),
-              _GoalLegendDot(color: _alpineBlue, label: 'HEALTH 25%'),
+              _GoalLegendDot(color: _forest, label: 'OBEDIENCE 0%'),
+              _GoalLegendDot(color: _sageLight, label: 'SOCIAL 0%'),
+              _GoalLegendDot(color: _alpineBlue, label: 'HEALTH 0%'),
             ],
           ),
         ],
@@ -844,7 +837,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
   Widget _buildGoalSummaryCol(String value, String label) {
     return Column(
       children: [
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: _offWhite,
@@ -854,7 +847,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
           ),
         ),
         const SizedBox(height: 3),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _stoneGrey,
@@ -879,7 +872,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             '30-Day Activity & Submissions',
             style: TextStyle(
               color: _offWhite,
@@ -928,7 +921,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                         if (idx >= 0 && idx < weeks.length && v == idx) {
                           return Padding(
                             padding: const EdgeInsets.only(top: 8),
-                            child: Text(
+                            child: UText(
                               weeks[idx],
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -954,10 +947,10 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                       color: _forest.withValues(alpha: 0.14),
                     ),
                     spots: const [
-                      FlSpot(0, 2.2),
-                      FlSpot(1, 5.4),
-                      FlSpot(2, 6.2),
-                      FlSpot(3, 8.6),
+                      FlSpot(0, 0),
+                      FlSpot(1, 0),
+                      FlSpot(2, 0),
+                      FlSpot(3, 0),
                     ],
                   ),
                   LineChartBarData(
@@ -967,10 +960,10 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                     dashArray: [4, 4],
                     dotData: const FlDotData(show: false),
                     spots: const [
-                      FlSpot(0, 1.4),
-                      FlSpot(1, 3.6),
-                      FlSpot(2, 4.5),
-                      FlSpot(3, 6.8),
+                      FlSpot(0, 0),
+                      FlSpot(1, 0),
+                      FlSpot(2, 0),
+                      FlSpot(3, 0),
                     ],
                   ),
                 ],
@@ -987,7 +980,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                 children: [
                   Icon(Icons.horizontal_rule_rounded, color: _forest, size: 16),
                   const SizedBox(width: 5),
-                  Text(
+                  UText(
                     'Training Activity',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1002,7 +995,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
                 children: [
                   UlvenikIcon(UlvenikIcons.more, color: _alpineBlue, size: 16),
                   const SizedBox(width: 5),
-                  Text(
+                  UText(
                     'Homework Submissions',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1040,7 +1033,7 @@ class _GoalLegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,

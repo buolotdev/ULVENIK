@@ -14,6 +14,7 @@ import 'timeline_screen.dart';
 import 'trainer_dashboard_screen.dart';
 import 'trainer_report_screen.dart';
 import 'video_viewer_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _DogGoalItem {
   final String id;
@@ -143,9 +144,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
     }
 
     final nameCtrl = TextEditingController(text: dog.name);
-    final breedCtrl = TextEditingController(
-      text: dog.id == 'd_murphy' ? 'Golden Retriever' : dog.breed,
-    );
+    final breedCtrl = TextEditingController(text: dog.breed);
     final weightCtrl = TextEditingController(text: _weightOverride);
     final dobCtrl = TextEditingController(text: _dobLabel);
 
@@ -179,7 +178,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Edit ${dog.name}\'s Profile',
                 style: TextStyle(
                   color: _textPrimary,
@@ -250,7 +249,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
+                  child: const UText(
                     'Save Dog Changes',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
@@ -399,7 +398,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                 child: Row(
                   children: [
                     IconButton(
-                      tooltip: 'Back',
+                      tooltip: AppStrings.tr('Back'),
                       onPressed: () => Navigator.of(context).maybePop(),
                       icon: UlvenikIcon(UlvenikIcons.back,
                         color: _textPrimary,
@@ -407,7 +406,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       ),
                     ),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         dog.name,
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -419,7 +418,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       ),
                     ),
                     IconButton(
-                      tooltip: 'More Options',
+                      tooltip: AppStrings.tr('More Options'),
                       onPressed: () => _showTopContextualSheet(client, dog),
                       icon: UlvenikIcon(UlvenikIcons.overflowMenu,
                         color: _textPrimary,
@@ -442,7 +441,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         dog.name,
                         style: TextStyle(
                           color: _textPrimary,
@@ -476,7 +475,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                             size: 12,
                           ),
                           const SizedBox(width: 5),
-                          Text(
+                          UText(
                             _selectedAccessLevel,
                             style: TextStyle(
                               color: _textSecondary,
@@ -492,7 +491,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   '$displayBreed · $displayAge · $displaySex',
                   style: TextStyle(
                     color: _textSecondary,
@@ -510,7 +509,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       ),
                     );
                   },
-                  child: Text(
+                  child: UText(
                     'Owner: ${client.fullName}',
                     style: TextStyle(
                       color: _sage,
@@ -564,7 +563,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
               ),
             ),
             icon: const UlvenikIcon(UlvenikIcons.play, size: 21),
-            label: const Text(
+            label: const UText(
               'Start Training Session',
               style: TextStyle(
                 fontSize: 14.5,
@@ -601,7 +600,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
               color: _greenAccent,
               size: 17,
             ),
-            label: const Text(
+            label: const UText(
               'Start S&C Session',
               style: TextStyle(
                 fontSize: 14.5,
@@ -616,7 +615,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
   }
 
   Widget _buildSectionHeader(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _textSecondary,
@@ -636,7 +635,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'OVERVIEW',
               style: TextStyle(
                 color: _greenAccent,
@@ -646,7 +645,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                 fontFamily: 'Inter',
               ),
             ),
-            Text(
+            UText(
               'TRAINER VIEW',
               style: TextStyle(
                 color: _sage,
@@ -714,7 +713,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Training Streak',
                   style: TextStyle(
                     color: _textSecondary,
@@ -723,7 +722,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   '12 Days Active \u{1F525}',
                   style: TextStyle(
                     color: _greenAccent,
@@ -743,7 +742,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             'Training Streak',
                             style: TextStyle(
                               color: _textSecondary,
@@ -752,7 +751,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                             ),
                           ),
                           SizedBox(height: 4),
-                          Text(
+                          UText(
                             '12 Days Active \u{1F525}',
                             style: TextStyle(
                               color: _greenAccent,
@@ -778,7 +777,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _textSecondary,
@@ -787,7 +786,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: _textPrimary,
@@ -873,7 +872,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
           children: [
             UlvenikIcon.fromMaterial(icon, color: _sage, size: 17),
             const SizedBox(height: 10),
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _textPrimary,
@@ -883,7 +882,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1025,7 +1024,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                           children: [
                             UlvenikIcon.fromMaterial(item.$1, color: _sage, size: 20),
                             const SizedBox(height: 7),
-                            Text(
+                            UText(
                               item.$2,
                               style: TextStyle(
                                 color: _textPrimary,
@@ -1114,7 +1113,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             item.$3,
                             style: TextStyle(
                               color: _textPrimary,
@@ -1124,7 +1123,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Text(
+                          UText(
                             item.$4,
                             style: TextStyle(
                               color: _textSecondary,
@@ -1156,7 +1155,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   'View All Activity',
                   style: TextStyle(
                     color: _textSecondary,
@@ -1211,7 +1210,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: UText(
                             goal.title,
                             style: TextStyle(
                               color: _textPrimary,
@@ -1273,7 +1272,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         '$pctInt% complete',
                         style: TextStyle(
                           color: _textSecondary,
@@ -1281,7 +1280,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                           fontFamily: 'Inter',
                         ),
                       ),
-                      Text(
+                      UText(
                         goal.dueDate,
                         style: TextStyle(
                           color: _textSecondary,
@@ -1307,7 +1306,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   'View All Goals',
                   style: TextStyle(
                     color: _textSecondary,
@@ -1372,7 +1371,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   'View All Videos',
                   style: TextStyle(
                     color: _textSecondary,
@@ -1439,7 +1438,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       const Positioned(
                         left: 8,
                         top: 8,
-                        child: Text(
+                        child: UText(
                           'RECALL DRILL!',
                           style: TextStyle(
                             color: Colors.white,
@@ -1478,7 +1477,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                           color: Colors.black.withValues(alpha: 0.72),
                           borderRadius: BorderRadius.circular(5),
                         ),
-                        child: Text(
+                        child: UText(
                           durationLabel,
                           style: const TextStyle(
                             color: Colors.white,
@@ -1496,7 +1495,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1508,7 +1507,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       subtitle,
                       style: TextStyle(
                         color: _textSecondary,
@@ -1583,7 +1582,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  UText(
                                     'Health & Safety',
                                     style: TextStyle(
                                       color: _textPrimary,
@@ -1592,7 +1591,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                                       fontFamily: 'Inter',
                                     ),
                                   ),
-                                  Text(
+                                  UText(
                                     'Client Dog Reference · Care & Training',
                                     style: TextStyle(
                                       color: _textSecondary.withValues(alpha: 0.85),
@@ -1606,7 +1605,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                           ),
                           IconButton(
                             icon: UlvenikIcon(UlvenikIcons.edit, color: _mintBright),
-                            tooltip: 'Edit Safety Information',
+                            tooltip: AppStrings.tr('Edit Safety Information'),
                             onPressed: () {
                               Navigator.pop(ctx);
                               _openEditHealthSafetySheet();
@@ -1631,7 +1630,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 'Recorded strictly for trainer reference while the dog is in your care. Client dogs do not use the handler\'s full veterinary medical system.',
                                 style: TextStyle(
                                   color: _textSecondary.withValues(alpha: 0.9),
@@ -1702,7 +1701,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                             _openEditHealthSafetySheet();
                           },
                           icon: UlvenikIcon(UlvenikIcons.edit, color: _mintBright, size: 18),
-                          label: Text(
+                          label: UText(
                             'Edit Health & Safety Notes',
                             style: TextStyle(
                               color: _mintBright,
@@ -1755,7 +1754,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Edit Health & Safety Info',
                       style: TextStyle(
                         color: _textPrimary,
@@ -1811,7 +1810,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                         type: SnackbarType.success,
                       );
                     },
-                    child: const Text(
+                    child: const UText(
                       'Save Health & Safety Info',
                       style: TextStyle(
                         fontSize: 15,
@@ -1837,7 +1836,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _textSecondary,
@@ -1898,7 +1897,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             children: [
               UlvenikIcon.fromMaterial(icon, color: iconColor, size: 16),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 title,
                 style: TextStyle(
                   color: iconColor,
@@ -1910,7 +1909,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             ],
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             content.isEmpty ? 'None recorded' : content,
             style: TextStyle(
               color: _textPrimary,
@@ -1932,7 +1931,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _buildSectionHeader('HEALTH SUMMARY'),
-            Text(
+            UText(
               'SHARED BY ${client.firstName.toUpperCase()}',
               style: TextStyle(
                 color: _sage,
@@ -1992,7 +1991,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   'View Shared Health Information',
                   style: TextStyle(
                     color: _textSecondary,
@@ -2025,7 +2024,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
         UlvenikIcon.fromMaterial(icon, color: _sage, size: 16),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
+          child: UText(
             label,
             style: TextStyle(
               color: _textSecondary,
@@ -2034,7 +2033,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             ),
           ),
         ),
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: valueColor,
@@ -2071,7 +2070,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'Access Level',
                       style: TextStyle(
                         color: _textPrimary,
@@ -2081,7 +2080,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                       ),
                     ),
                   ),
-                  Text(
+                  UText(
                     'Granted by ${client.firstName}',
                     style: TextStyle(
                       color: _sage,
@@ -2114,7 +2113,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                           color: active ? _forest : _border,
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         lvl,
                         style: TextStyle(
                           color: active ? _greenAccent : _textSecondary,
@@ -2129,7 +2128,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                 }).toList(),
               ),
               const SizedBox(height: 14),
-              Text(
+              UText(
                 'Editing is enabled by the dog owner. Changes to permissions must be configured from the owner\'s account.',
                 style: TextStyle(
                   color: _textSecondary,
@@ -2160,7 +2159,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         _accessPermissionSummary(client),
                         style: TextStyle(
                           color: _textSecondary,
@@ -2192,7 +2191,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   'View Detailed Permissions',
                   style: TextStyle(
                     color: _textSecondary,
@@ -2322,7 +2321,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             UlvenikIcon.fromMaterial(icon, color: ic, size: 18),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
+              child: UText(
                 label,
                 style: TextStyle(
                   color: fg,
@@ -2358,7 +2357,7 @@ class _HeroTagChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppColors.cardBorder),
       ),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           color: AppColors.secondaryTextStoneGrey,

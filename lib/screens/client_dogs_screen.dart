@@ -5,6 +5,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'client_dog_profile_screen.dart';
 import 'trainer_dashboard_screen.dart';
+import '../l10n/app_strings.dart';
 
 class ClientDogsScreen extends StatefulWidget {
   final String? clientId;
@@ -75,7 +76,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Add Client Dog',
                 style: TextStyle(
                   color: _textPrimary,
@@ -89,7 +90,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                 controller: nameCtrl,
                 style: TextStyle(color: _textPrimary, fontSize: 13.5),
                 decoration: InputDecoration(
-                  labelText: 'Dog Name',
+                  labelText: AppStrings.tr('Dog Name'),
                   labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
                   filled: true,
                   fillColor: AppColors.surfaceElevated,
@@ -104,7 +105,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                 controller: breedCtrl,
                 style: TextStyle(color: _textPrimary, fontSize: 13.5),
                 decoration: InputDecoration(
-                  labelText: 'Breed',
+                  labelText: AppStrings.tr('Breed'),
                   labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
                   filled: true,
                   fillColor: AppColors.surfaceElevated,
@@ -119,7 +120,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                 controller: ageCtrl,
                 style: TextStyle(color: _textPrimary, fontSize: 13.5),
                 decoration: InputDecoration(
-                  labelText: 'Age / Life Stage',
+                  labelText: AppStrings.tr('Age / Life Stage'),
                   labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
                   filled: true,
                   fillColor: AppColors.surfaceElevated,
@@ -166,7 +167,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Add Dog'),
+                  child: const UText('Add Dog'),
                 ),
               ),
             ],
@@ -202,27 +203,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
             final client = TrainerPackStore.findClient(widget.clientId);
             final titleName = '${client.firstName}\'s Dogs';
 
-            // Curated dogs for client matching spec
-            final dogs = client.dogs.isNotEmpty
-                ? client.dogs
-                : [
-                    const TrainerClientDog(
-                      id: 'd_murphy',
-                      name: 'Murphy',
-                      breed: 'Golden Retriever',
-                      ageLabel: '3 Years',
-                      focusArea: 'IGP',
-                      activeGoals: 2,
-                    ),
-                    const TrainerClientDog(
-                      id: 'd_bella',
-                      name: 'Bella',
-                      breed: 'Border Collie',
-                      ageLabel: '5 Years',
-                      focusArea: 'Agility',
-                      activeGoals: 1,
-                    ),
-                  ];
+            final dogs = client.dogs;
 
             return Column(
               children: [
@@ -264,7 +245,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
             visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: UlvenikIcon(UlvenikIcons.back,
@@ -273,7 +254,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -286,7 +267,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Add Dog',
+            tooltip: AppStrings.tr('Add Dog'),
             visualDensity: VisualDensity.compact,
             onPressed: () => _showAddDogSheet(client),
             icon: UlvenikIcon(UlvenikIcons.add,
@@ -303,7 +284,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        UText(
           '$count ${count == 1 ? 'Dog' : 'Dogs'}',
           style: TextStyle(
             color: _textSecondary,
@@ -312,7 +293,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
             fontFamily: 'Inter',
           ),
         ),
-        Text(
+        UText(
           'ACTIVE IN WORKSPACE',
           style: TextStyle(
             color: _textSecondary,
@@ -366,7 +347,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       dog.name,
                       style: TextStyle(
                         color: _textPrimary,
@@ -394,7 +375,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                             ),
                           ),
                           const SizedBox(width: 5),
-                          Text(
+                          UText(
                             ageText,
                             style: TextStyle(
                               color: _textSecondary,
@@ -410,7 +391,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Text(
+                    UText(
                       dog.breed,
                       style: TextStyle(
                         color: _textSecondary,
@@ -427,7 +408,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: _forest.withValues(alpha: 0.4)),
                         ),
-                        child: Text(
+                        child: UText(
                           'IGP',
                           style: TextStyle(
                             color: _mintBright,
@@ -450,7 +431,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                       children: [
                         Icon(Icons.flash_on_rounded, color: _greenAccent, size: 14),
                         const SizedBox(width: 5),
-                        Text(
+                        UText(
                           streakText,
                           style: TextStyle(
                             color: _textPrimary,
@@ -461,13 +442,13 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                         ),
                       ],
                     ),
-                    Text('•', style: TextStyle(color: _textSecondary, fontSize: 12)),
+                    UText('•', style: TextStyle(color: _textSecondary, fontSize: 12)),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         UlvenikIcon(UlvenikIcons.trainingTime, color: _sage, size: 13),
                         const SizedBox(width: 4),
-                        Text(
+                        UText(
                           lastActivity,
                           style: TextStyle(
                             color: _textSecondary,
@@ -477,13 +458,13 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                         ),
                       ],
                     ),
-                    Text('•', style: TextStyle(color: _textSecondary, fontSize: 12)),
+                    UText('•', style: TextStyle(color: _textSecondary, fontSize: 12)),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.flag_outlined, color: _sage, size: 13),
                         const SizedBox(width: 4),
-                        Text(
+                        UText(
                           goalsText,
                           style: TextStyle(
                             color: _textSecondary,
@@ -510,7 +491,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'SHARED WITH OWNER',
                           style: TextStyle(
                             color: _textSecondary,
@@ -556,7 +537,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: UText(
               'Homework overdue — Murphy',
               style: TextStyle(
                 color: _textPrimary,
@@ -566,7 +547,7 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
               ),
             ),
           ),
-          Text(
+          UText(
             'Check →',
             style: TextStyle(
               color: _mintBright,

@@ -5,6 +5,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'session_details_screen.dart';
 import 'vet_visits_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Event Variant (Batch 6 - Lines 174 & 175)
 enum TimelineEventVariant { training, health }
@@ -134,7 +135,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                   color: Colors.black54,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
+                child: UText(
                   title,
                   style: TextStyle(color: _offWhite, fontSize: 12),
                 ),
@@ -214,7 +215,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       ),
       title: GestureDetector(
         onDoubleTap: _toggleVariant,
-        child: Text(
+        child: UText(
           'Timeline Event Details',
           style: TextStyle(
             color: _offWhite,
@@ -253,7 +254,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     _variant == TimelineEventVariant.training
                         ? 'Switch to Health Record Variant'
                         : 'Switch to Training Session Variant',
@@ -272,7 +273,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     _showGraph ? 'Hide Trend Chart' : 'Show Trend Chart',
                     style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
@@ -289,7 +290,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     _isStarFavorite ? 'Remove from Favorites' : 'Mark as Favorite',
                     style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
@@ -302,7 +303,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                 children: [
                   Icon(Icons.open_in_new, color: _mint, size: 18),
                   SizedBox(width: 8),
-                  Text('View Original Record',
+                  UText('View Original Record',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -369,7 +370,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                         width: 1,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       isTraining ? 'TRAINING' : 'HEALTH',
                       style: TextStyle(
                         color: isTraining ? _alpineBlue : _error,
@@ -396,7 +397,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                         width: 1,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       'COMPLETED',
                       style: TextStyle(
                         color: isTraining ? _mint : _stoneGrey,
@@ -415,7 +416,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: AppColors.cardBorder, width: 1),
                       ),
-                      child: Text(
+                      child: UText(
                         '45 MIN',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -445,7 +446,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
           const SizedBox(height: 16),
 
           // Title
-          Text(
+          UText(
             isTraining
                 ? 'Obedience — Heel Work & Recall'
                 : 'Vet Visit — Annual Health Check',
@@ -464,7 +465,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
             children: [
               UlvenikIcon(UlvenikIcons.calendar, color: _secondary, size: 15),
               const SizedBox(width: 6),
-              Text(
+              UText(
                 isTraining ? 'Aug 21, 2024' : 'Wed 20 Aug',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
@@ -473,7 +474,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
               const SizedBox(width: 10),
               UlvenikIcon(UlvenikIcons.trainingTime, color: _secondary, size: 15),
               const SizedBox(width: 6),
-              Text(
+              UText(
                 isTraining ? '07:30 AM' : '09:30 AM',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
@@ -485,7 +486,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
             children: [
               UlvenikIcon(UlvenikIcons.dogs, color: _secondary, size: 15),
               const SizedBox(width: 6),
-              Text(
+              UText(
                 isTraining ? 'Fenrir' : 'Atlas',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
@@ -500,7 +501,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                   message: isTraining ? 'Location: Riverside Park' : 'Location: Barkcroft Veterinary',
                   type: SnackbarType.info,
                 ),
-                child: Text(
+                child: UText(
                   isTraining ? 'Riverside Park' : 'Barkcroft Veterinary',
                   style: TextStyle(
                     color: _secondary,
@@ -536,7 +537,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
           children: [
             Icon(Icons.open_in_new, size: 18),
             SizedBox(width: 8),
-            Text(
+            UText(
               'View Original Record',
               style: TextStyle(
                 fontSize: 14,
@@ -593,7 +594,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       children: [
         Padding(
           padding: EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
+          child: UText(
             'SUMMARY',
             style: TextStyle(
               color: _stoneGrey,
@@ -611,7 +612,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.cardBorder, width: 1),
           ),
-          child: Text(
+          child: UText(
             summaryText,
             style: TextStyle(
               color: _stoneGrey,
@@ -652,7 +653,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                     size: 16,
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     isTraining ? 'SESSION TELEMETRY' : 'HEALTH TREND',
                     style: TextStyle(
                       color: _mint,
@@ -665,7 +666,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
               ),
               IconButton(
                 icon: Icon(Icons.refresh, color: _stoneGrey, size: 16),
-                tooltip: 'Replay Telemetry',
+                tooltip: AppStrings.tr('Replay Telemetry'),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 onPressed: () {
@@ -706,7 +707,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                           ),
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         m,
                         style: TextStyle(
                           color: isSel ? _offWhite : _stoneGrey,
@@ -806,7 +807,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                                 ? ['0m', '9m', '18m', '27m', '36m', '45m']
                                 : ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
                             if (i >= 0 && i < intervals.length) {
-                              return Text(
+                              return UText(
                                 intervals[i],
                                 style: TextStyle(color: _stoneGrey, fontSize: 10),
                               );
@@ -940,7 +941,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                   children: [
                     UlvenikIcon.fromMaterial(item['icon'] as IconData, color: _secondary, size: 18),
                     const SizedBox(width: 10),
-                    Text(
+                    UText(
                       item['label'] as String,
                       style: TextStyle(
                         color: _stoneGrey,
@@ -958,7 +959,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                       children: (item['multi'] as List<String>).map((ex) {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 2),
-                          child: Text(
+                          child: UText(
                             ex,
                             textAlign: TextAlign.right,
                             style: TextStyle(
@@ -973,7 +974,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                   )
                 else
                   Expanded(
-                    child: Text(
+                    child: UText(
                       item['value'] as String,
                       textAlign: TextAlign.right,
                       style: TextStyle(
@@ -1004,7 +1005,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
+          child: UText(
             title,
             style: TextStyle(
               color: _stoneGrey,
@@ -1029,7 +1030,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
               ),
             ),
             padding: const EdgeInsets.only(left: 12),
-            child: Text(
+            child: UText(
               notes,
               style: TextStyle(
                 color: _stoneGrey,
@@ -1055,7 +1056,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
           children: [
             Padding(
               padding: EdgeInsets.only(left: 4),
-              child: Text(
+              child: UText(
                 'ATTACHMENTS',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1072,7 +1073,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: AppColors.cardBorder, width: 1),
               ),
-              child: Text(
+              child: UText(
                 '2 FILES',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1132,7 +1133,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      UText(
                         isTraining ? 'training_21aug.jpg' : 'exam_record.jpg',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1193,7 +1194,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                                   color: Colors.black87,
                                   borderRadius: BorderRadius.circular(3),
                                 ),
-                                child: Text(
+                                child: UText(
                                   '1:24',
                                   style: TextStyle(
                                     color: _offWhite,
@@ -1207,7 +1208,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      UText(
                         isTraining ? 'recall_drill.mp4' : 'vaccine_cert.mp4',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1253,7 +1254,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       children: [
         Padding(
           padding: EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
+          child: UText(
             'RELATED CONTEXT',
             style: TextStyle(
               color: _stoneGrey,
@@ -1294,7 +1295,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                     ),
                     child: UlvenikIcon.fromMaterial(it['icon'] as IconData, color: it['color'] as Color, size: 16),
                   ),
-                  title: Text(
+                  title: UText(
                     it['title'] as String,
                     style: TextStyle(
                       color: _offWhite,
@@ -1302,7 +1303,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  subtitle: Text(
+                  subtitle: UText(
                     it['sub'] as String,
                     style: TextStyle(color: _stoneGrey, fontSize: 11),
                   ),
@@ -1329,7 +1330,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       ),
       child: Column(
         children: [
-          Text(
+          UText(
             'TIMELINE NAVIGATION',
             style: TextStyle(
               color: _stoneGrey,
@@ -1363,14 +1364,14 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                         children: [
                           UlvenikIcon(UlvenikIcons.back, color: _secondary, size: 14),
                           SizedBox(width: 4),
-                          Text(
+                          UText(
                             'Previous Event',
                             style: TextStyle(color: _stoneGrey, fontSize: 11),
                           ),
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         isTraining ? 'Weight Recorded' : 'Sprint Drills',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1416,7 +1417,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Text(
+                          UText(
                             'Next Event',
                             style: TextStyle(color: _stoneGrey, fontSize: 11),
                           ),
@@ -1425,7 +1426,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         isTraining ? 'Goal Completed' : 'Obedience Heel Work',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1491,7 +1492,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
               size: 22,
             ),
             const SizedBox(height: 2),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: isActive ? _mint : _stoneGrey,

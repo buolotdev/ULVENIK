@@ -9,6 +9,7 @@ import 'health_records_screen.dart';
 
 
 
+import '../l10n/app_strings.dart';
 class ArchivedRecord {
 
   final String id;
@@ -639,7 +640,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   Expanded(
 
-                    child: Text(
+                    child: UText(
 
                       'Restore to Active Records?',
 
@@ -683,7 +684,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   children: [
 
-                    Text(
+                    UText(
 
                       record.title,
 
@@ -693,7 +694,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                     const SizedBox(height: 4),
 
-                    Text(
+                    UText(
 
                       '${record.category} • Archived on ${record.dateArchived} • ${record.sizeMb} MB',
 
@@ -709,7 +710,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
               const SizedBox(height: 14),
 
-              Text(
+              UText(
 
                 'This record will be moved back into its relevant active Health section (${record.category}) rather than duplicated, and will reappear in your dog\'s active health records.',
 
@@ -739,7 +740,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                       ),
 
-                      child: Text('Cancel', style: TextStyle(color: _muted, fontSize: 13)),
+                      child: UText('Cancel', style: TextStyle(color: _muted, fontSize: 13)),
 
                     ),
 
@@ -821,7 +822,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                                     Expanded(
 
-                                      child: Text(
+                                      child: UText(
 
                                         'Restored "${record.title}"',
 
@@ -873,7 +874,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                             child: Center(
 
-                              child: Text(
+                              child: UText(
 
                                 'Confirm Restore',
 
@@ -981,7 +982,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                     ),
 
-                    child: Text(
+                    child: UText(
 
                       record.category.toUpperCase(),
 
@@ -1003,7 +1004,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   const Spacer(),
 
-                  Text(
+                  UText(
 
                     'Archived ${record.dateArchived}',
 
@@ -1017,7 +1018,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
               const SizedBox(height: 12),
 
-              Text(
+              UText(
 
                 record.title,
 
@@ -1035,7 +1036,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
               const SizedBox(height: 6),
 
-              Text(
+              UText(
 
                 record.clinicOrDoctor,
 
@@ -1067,11 +1068,11 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   children: [
 
-                    Text('ARCHIVED CLINICAL NOTES', style: TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+                    UText('ARCHIVED CLINICAL NOTES', style: TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
 
                     const SizedBox(height: 6),
 
-                    Text(
+                    UText(
 
                       record.notes,
 
@@ -1101,7 +1102,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                       const SizedBox(width: 4),
 
-                      Text(
+                      UText(
 
                         record.attachmentsCount > 0
 
@@ -1117,7 +1118,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   ),
 
-                  Text(
+                  UText(
 
                     'Size: ${record.sizeMb} MB',
 
@@ -1147,7 +1148,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   icon: const Icon(Icons.settings_backup_restore, size: 18),
 
-                  label: const Text('Restore to Active Health Records'),
+                  label: const UText('Restore to Active Health Records'),
 
                   style: ElevatedButton.styleFrom(
 
@@ -1229,7 +1230,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
               const SizedBox(height: 16),
 
-              Text(
+              UText(
 
                 'Select Canine Athlete',
 
@@ -1277,7 +1278,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                     ),
 
-                    title: Text(
+                    title: UText(
 
                       dog.name,
 
@@ -1291,7 +1292,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                     ),
 
-                    subtitle: Text(
+                    subtitle: UText(
 
                       '${dog.breed} • ${dog.age}',
 
@@ -1319,7 +1320,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                                 ),
 
-                                child: Text('No Archive', style: TextStyle(color: _muted, fontSize: 10)),
+                                child: UText('No Archive', style: TextStyle(color: _muted, fontSize: 10)),
 
                               )),
 
@@ -1445,7 +1446,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   const SizedBox(height: 16),
 
-                  Text(
+                  UText(
 
                     'Archive Filter & Sort',
 
@@ -1455,7 +1456,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   const SizedBox(height: 16),
 
-                  Text('SORT ORDER', style: TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+                  UText('SORT ORDER', style: TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
 
                   const SizedBox(height: 8),
 
@@ -1471,7 +1472,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                         child: ChoiceChip(
 
-                          label: Text(s),
+                          label: UText(s),
 
                           selected: sel,
 
@@ -1507,7 +1508,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   const SizedBox(height: 18),
 
-                  Text('CATEGORIES', style: TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+                  UText('CATEGORIES', style: TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
 
                   const SizedBox(height: 8),
 
@@ -1523,7 +1524,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                       return FilterChip(
 
-                        label: Text(cat),
+                        label: UText(cat),
 
                         selected: isSelected,
 
@@ -1605,7 +1606,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                           },
 
-                          child: Text('Reset All', style: TextStyle(color: _muted)),
+                          child: UText('Reset All', style: TextStyle(color: _muted)),
 
                         ),
 
@@ -1629,7 +1630,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                           ),
 
-                          child: const Text('Apply'),
+                          child: const UText('Apply'),
 
                         ),
 
@@ -1679,7 +1680,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
         ),
 
-        title: Text(
+        title: UText(
 
           'Health Archive',
 
@@ -1703,7 +1704,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
           IconButton(
 
-            tooltip: 'Search Records',
+            tooltip: AppStrings.tr('Search Records'),
 
             icon: UlvenikIcon(UlvenikIcons.search, color: _sage),
 
@@ -1715,7 +1716,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   const SnackBar(
 
-                    content: Text('No archived records available to search.'),
+                    content: UText('No archived records available to search.'),
 
                     duration: Duration(seconds: 2),
 
@@ -1731,7 +1732,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
           IconButton(
 
-            tooltip: 'Filter & Sort',
+            tooltip: AppStrings.tr('Filter & Sort'),
 
             icon: Icon(Icons.tune, color: _sage),
 
@@ -1989,7 +1990,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                 children: [
 
-                  Text(
+                  UText(
 
                     _currentDog.name,
 
@@ -2007,7 +2008,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   const SizedBox(height: 2),
 
-                  Text(
+                  UText(
 
                     '${_currentDog.breed} • ${_currentDog.age}',
 
@@ -2198,7 +2199,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
           children: [
 
-            Text(
+            UText(
 
               'ARCHIVED RECORDS (${filtered.length})',
 
@@ -2224,7 +2225,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                 children: [
 
-                  Text(
+                  UText(
 
                     'Sort: $_selectedSort',
 
@@ -2284,7 +2285,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                 const SizedBox(height: 12),
 
-                Text(
+                UText(
 
                   'No Records Match Filters',
 
@@ -2294,7 +2295,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                 const SizedBox(height: 6),
 
-                Text(
+                UText(
 
                   'Try clearing active filters or searching a different term.',
 
@@ -2330,7 +2331,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   ),
 
-                  child: const Text('Clear All Filters', style: TextStyle(fontSize: 12)),
+                  child: const UText('Clear All Filters', style: TextStyle(fontSize: 12)),
 
                 ),
 
@@ -2383,7 +2384,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 label,
                 style: TextStyle(
                   color: _muted,
@@ -2395,7 +2396,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
-              Text(
+              UText(
                 value,
                 style: TextStyle(
                   color: _offWhite,
@@ -2456,7 +2457,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   children: [
 
-                    Text(
+                    UText(
 
                       'ARCHIVE RETENTION & GROWTH',
 
@@ -2480,7 +2481,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                     const SizedBox(height: 2),
 
-                    Text(
+                    UText(
 
                       _chartMetric == 'Records'
 
@@ -2692,7 +2693,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                           interval: isRecords ? 10 : 5.0,
 
-                          getTitlesWidget: (val, meta) => Text(
+                          getTitlesWidget: (val, meta) => UText(
 
                             isRecords ? '${val.toInt()}' : '${val.toInt()}M',
 
@@ -2724,7 +2725,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                               padding: const EdgeInsets.only(top: 6),
 
-                              child: Text(
+                              child: UText(
 
                                 _monthlyPoints[idx].month,
 
@@ -2870,7 +2871,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
         ),
 
-        child: Text(
+        child: UText(
 
           metric,
 
@@ -2924,7 +2925,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
         decoration: InputDecoration(
 
-          hintText: 'Search archived records...',
+          hintText: AppStrings.tr('Search archived records...'),
 
           hintStyle: TextStyle(color: _muted, fontSize: 13),
 
@@ -3004,7 +3005,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   children: [
 
-                    Text(
+                    UText(
 
                       cat,
 
@@ -3072,7 +3073,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   SizedBox(width: 4),
 
-                  Text(
+                  UText(
 
                     'Add Filter',
 
@@ -3172,7 +3173,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 record.category.toUpperCase(),
                                 style: TextStyle(
                                   color: record.categoryColor,
@@ -3186,7 +3187,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
                             ),
                             const SizedBox(width: 8),
 
-                            Text(
+                            UText(
 
                               'Archived ${record.dateArchived}',
 
@@ -3206,7 +3207,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                         const SizedBox(height: 4),
 
-                        Text(
+                        UText(
 
                           record.title,
 
@@ -3244,7 +3245,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                             const SizedBox(width: 4),
 
-                            Text(
+                            UText(
 
                               record.attachmentsCount > 0
 
@@ -3324,7 +3325,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                           SizedBox(width: 6),
 
-                          Text(
+                          UText(
 
                             'Restore',
 
@@ -3404,7 +3405,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
               SizedBox(width: 10),
 
-              Text(
+              UText(
 
                 'Search archived records...',
 
@@ -3450,7 +3451,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
         const SizedBox(height: 18),
 
-        Text(
+        UText(
 
           'No Archived Records',
 
@@ -3474,7 +3475,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
           padding: EdgeInsets.symmetric(horizontal: 24),
 
-          child: Text(
+          child: UText(
 
             'Health records you archive will appear here and remain part of your dog’s health history.',
 
@@ -3574,7 +3575,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
                   children: [
 
-                    Text(
+                    UText(
 
                       'Back to Health Records',
 
@@ -3708,7 +3709,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen>
 
             const SizedBox(height: 4),
 
-            Text(
+            UText(
 
               label,
 

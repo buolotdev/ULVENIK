@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 void _go(BuildContext c, Widget w) => Navigator.push(c, MaterialPageRoute(builder: (_) => w));
 
@@ -29,12 +30,12 @@ Future<void> _pickImage(BuildContext context, {required bool cover}) async {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(
           leading: Icon(Icons.photo_camera_outlined, color: AppColors.primaryTextOffWhite),
-          title: Text('Take Photo', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+          title: UText('Take Photo', style: TextStyle(color: AppColors.primaryTextOffWhite)),
           onTap: () => Navigator.pop(ctx, ImageSource.camera),
         ),
         ListTile(
           leading: Icon(Icons.photo_library_outlined, color: AppColors.primaryTextOffWhite),
-          title: Text('Choose from Library', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+          title: UText('Choose from Library', style: TextStyle(color: AppColors.primaryTextOffWhite)),
           onTap: () => Navigator.pop(ctx, ImageSource.gallery),
         ),
       ]),
@@ -80,16 +81,16 @@ class TrainerProfileScreen extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Expanded(
-                    child: Text(title,
+                    child: UText(title,
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
                   ),
                   TextButton(
                     onPressed: onAdd,
-                    child: Text(addLabel, style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
+                    child: UText(addLabel, style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                   ),
                 ]),
                 if (rows.isEmpty && empty != null)
-                  Text(empty, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+                  UText(empty, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                 ...rows,
               ]),
             );
@@ -98,7 +99,7 @@ class TrainerProfileScreen extends StatelessWidget {
           title: 'Trainer Profile',
           actions: [
             IconButton(
-              tooltip: 'Edit Trainer Profile',
+              tooltip: AppStrings.tr('Edit Trainer Profile'),
               icon: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
               onPressed: () => _go(context, const EditTrainerProfileScreen()),
             ),
@@ -123,7 +124,7 @@ class TrainerProfileScreen extends StatelessWidget {
                   child: TextButton(
                     onPressed: () => _pickImage(context, cover: true),
                     style: TextButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 10)),
-                    child: const Text('Change cover', style: TextStyle(fontSize: 12.5)),
+                    child: const UText('Change cover', style: TextStyle(fontSize: 12.5)),
                   ),
                 ),
               ]),
@@ -144,21 +145,21 @@ class TrainerProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text('Business photo', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                  child: UText('Business photo', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                 ),
               ]),
               const SizedBox(height: 12),
-              Text(p.businessName.isEmpty ? 'Add your business name' : p.businessName,
+              UText(p.businessName.isEmpty ? 'Add your business name' : p.businessName,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
               if (name.isNotEmpty)
-                Text(name, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
+                UText(name, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
               const SizedBox(height: 14),
               Row(children: [
                 Expanded(
                   child: HealthCard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Active clients', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-                      Text('${clients.length}',
+                      UText('Active clients', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      UText('${clients.length}',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
                     ]),
                   ),
@@ -167,8 +168,8 @@ class TrainerProfileScreen extends StatelessWidget {
                 Expanded(
                   child: HealthCard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Client dogs', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-                      Text('$dogs',
+                      UText('Client dogs', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      UText('$dogs',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
                     ]),
                   ),
@@ -176,14 +177,14 @@ class TrainerProfileScreen extends StatelessWidget {
               ]),
               const SizedBox(height: 22),
               section('Bio', p.bio.isEmpty ? 'Add Bio' : 'Edit Bio', () => _go(context, const EditBioScreen()),
-                  [if (p.bio.isNotEmpty) Text(p.bio, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, height: 1.45))],
+                  [if (p.bio.isNotEmpty) UText(p.bio, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, height: 1.45))],
                   empty: 'No bio yet.'),
               section('Expertise', 'Edit Expertise', () => _go(context, const EditExpertiseScreen()), [
                 if (p.expertise.isNotEmpty)
                   Wrap(spacing: 8, runSpacing: 6, children: [
                     for (final e in p.expertise)
                       Chip(
-                        label: Text(e, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                        label: UText(e, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
                         backgroundColor: AppColors.cardsCarbon,
                         side: BorderSide(color: AppColors.cardBorder),
                       ),
@@ -194,7 +195,7 @@ class TrainerProfileScreen extends StatelessWidget {
                   if (r.$2.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('${r.$1}: ${r.$2}', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+                      child: UText('${r.$1}: ${r.$2}', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
                     ),
               ], empty: 'No contact details yet.'),
               section('Qualifications', 'Add Qualification', () => _go(context, const QualificationFormScreen()), [
@@ -204,11 +205,11 @@ class TrainerProfileScreen extends StatelessWidget {
                     child: HealthCard(
                       onTap: () => _go(context, QualificationFormScreen(index: i)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(p.qualifications[i]['title'] ?? '',
+                        UText(p.qualifications[i]['title'] ?? '',
                             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                         if ((p.qualifications[i]['org'] ?? '').isNotEmpty)
-                          Text(p.qualifications[i]['org']!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                        Text(
+                          UText(p.qualifications[i]['org']!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                        UText(
                           [
                             if ((p.qualifications[i]['awarded'] ?? '').isNotEmpty) 'Awarded ${p.qualifications[i]['awarded']}',
                             if (p.qualifications[i]['expires'] == 'none') 'Does not expire'
@@ -227,11 +228,11 @@ class TrainerProfileScreen extends StatelessWidget {
                     child: HealthCard(
                       onTap: () => _go(context, ServiceFormScreen(index: i)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(p.services[i]['name'] ?? '',
+                        UText(p.services[i]['name'] ?? '',
                             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                         if ((p.services[i]['description'] ?? '').isNotEmpty)
-                          Text(p.services[i]['description']!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                        Text(
+                          UText(p.services[i]['description']!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                        UText(
                           [
                             if ((p.services[i]['duration'] ?? '').isNotEmpty) '${p.services[i]['duration']} min',
                             if (p.services[i]['enquiry'] == 'yes') 'Price on enquiry'
@@ -244,7 +245,7 @@ class TrainerProfileScreen extends StatelessWidget {
                     ),
                   ),
               ], empty: 'No services added yet.'),
-              Text('What you add here is for you and your clients. It isn’t a public directory listing.',
+              UText('What you add here is for you and your clients. It isn’t a public directory listing.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4)),
             ],
           ),
@@ -286,10 +287,10 @@ class _FormShellState extends State<_FormShell> {
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: AppColors.cardsCarbon,
-            title: Text('Discard changes?', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
+            title: UText('Discard changes?', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep Editing')),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Discard Changes')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const UText('Keep Editing')),
+              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const UText('Discard Changes')),
             ],
           ),
         );
@@ -407,14 +408,14 @@ class _EditExpertiseScreenState extends State<EditExpertiseScreen> {
                 _input.clear();
                 refresh();
               },
-              child: Text('Add', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
+              child: UText('Add', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
             ),
           ]),
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 6, children: [
             for (final t in _tags)
               InputChip(
-                label: Text(t, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                label: UText(t, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
                 backgroundColor: AppColors.cardsCarbon,
                 side: BorderSide(color: AppColors.cardBorder),
                 deleteIconColor: AppColors.secondaryTextStoneGrey,
@@ -537,7 +538,7 @@ class _EditTrainerProfileScreenState extends State<EditTrainerProfileScreen> {
           _tf(_name, AppSettings.instance.displayName.isEmpty ? 'Enter your professional name' : AppSettings.instance.displayName),
           Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text('Leave blank to use the name from My Profile.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+            child: UText('Leave blank to use the name from My Profile.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
           ),
           const FieldLabel('Bio'),
           _tf(_bio, 'Tell clients about you and how you train', lines: 4),
@@ -619,7 +620,7 @@ class _QualificationFormScreenState extends State<QualificationFormScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: AppColors.primaryForestGreen,
-            title: Text('Does not expire', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            title: UText('Does not expire', style: TextStyle(color: AppColors.primaryTextOffWhite)),
             value: _noExpiry,
             onChanged: (v) {
               _noExpiry = v;
@@ -636,7 +637,7 @@ class _QualificationFormScreenState extends State<QualificationFormScreen> {
                 await _persist(context);
                 if (context.mounted) Navigator.pop(context);
               },
-              child: Text('Remove Qualification', style: TextStyle(color: AppColors.destructiveText)),
+              child: UText('Remove Qualification', style: TextStyle(color: AppColors.destructiveText)),
             ),
         ]),
       );
@@ -712,7 +713,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: AppColors.primaryForestGreen,
-            title: Text('Price on enquiry', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            title: UText('Price on enquiry', style: TextStyle(color: AppColors.primaryTextOffWhite)),
             value: _enquiry,
             onChanged: (v) {
               _enquiry = v;
@@ -745,7 +746,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                 await _persist(context);
                 if (context.mounted) Navigator.pop(context);
               },
-              child: Text('Remove Service', style: TextStyle(color: AppColors.destructiveText)),
+              child: UText('Remove Service', style: TextStyle(color: AppColors.destructiveText)),
             ),
         ]),
       );

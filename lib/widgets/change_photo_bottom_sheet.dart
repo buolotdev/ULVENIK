@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'ulvenik_icon.dart';
 import '../screens/image_editor_screen.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 
 enum ChangePhotoSheetAction {
   takePhoto,
@@ -159,7 +160,7 @@ class ChangePhotoBottomSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              Text(
+              UText(
                 'Profile Photo',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -171,7 +172,7 @@ class ChangePhotoBottomSheet extends StatelessWidget {
               const SizedBox(height: 18),
               _buildAvatarPreview(),
               const SizedBox(height: 12),
-              Text(
+              UText(
                 hasActivePhoto ? 'CURRENT ACTIVE' : 'NO PHOTO SET',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -255,7 +256,7 @@ class ChangePhotoBottomSheet extends StatelessWidget {
                       ),
                     )
                   : Center(
-                      child: Text(
+                      child: UText(
                         initials,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -308,7 +309,7 @@ class ChangePhotoBottomSheet extends StatelessWidget {
               UlvenikIcon.fromMaterial(icon, size: 20, color: iconColor),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(
+                child: UText(
                   label,
                   style: TextStyle(
                     fontFamily: 'Inter',

@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'contact_support_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum _RestorePhase { idle, scanning, completed }
 
@@ -131,11 +132,11 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
             Expanded(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 36, 16, 28),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                 child: Column(
                   children: [
                     _buildHeroHeader(),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 12),
                     _buildInfoCard(),
                     if (_phase == _RestorePhase.completed) ...[
                       const SizedBox(height: 16),
@@ -181,7 +182,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: UText(
               'Restore Purchases',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -224,8 +225,8 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
           animation: _spinController,
           builder: (context, _) {
             return SizedBox(
-              width: 72,
-              height: 60,
+              width: 60,
+              height: 48,
               child: CustomPaint(
                 painter: _CloudReceiptRestorePainter(
                   rotationAngle: _phase == _RestorePhase.scanning
@@ -237,8 +238,8 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
             );
           },
         ),
-        const SizedBox(height: 24),
-        Text(
+        const SizedBox(height: 10),
+        UText(
           title,
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -249,8 +250,8 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
             letterSpacing: -0.3,
           ),
         ),
-        const SizedBox(height: 10),
-        Text(
+        const SizedBox(height: 6),
+        UText(
           subtitle,
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -266,9 +267,123 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
   }
 
   Widget _buildInfoCard() {
+    final entitlementsSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        UText(
+          _phase == _RestorePhase.completed
+              ? 'RESTORED ENTITLEMENTS'
+              : 'ITEMS THAT CAN BE RESTORED',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: _stoneGrey,
+            letterSpacing: 1.1,
+          ),
+        ),
+        const SizedBox(height: 12),
+        for (int i = 0; i < _entitlements.length; i++) ...[
+          if (i > 0) const SizedBox(height: 12),
+          _buildEntitlementRow(i, _entitlements[i]),
+        ],
+      ],
+    );
+
+    final platformSection = GestureDetector(
+      onTap: _openPlatformPickerSheet,
+      behavior: HitTestBehavior.opaque,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UText(
+                'PURCHASE PLATFORM',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: _stoneGrey,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const SizedBox(height: 6),
+              UText(
+                _platform,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: _offWhite,
+                ),
+              ),
+            ],
+          ),
+          if (_phase != _RestorePhase.scanning)
+            Icon(Icons.unfold_more_rounded,
+              size: 18,
+              color: _stoneGrey.withValues(alpha: 0.6),
+            ),
+        ],
+      ),
+    );
+
+    final whatThisDoesSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        UText(
+          'WHAT THIS DOES',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: _stoneGrey,
+            letterSpacing: 1.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        UText(
+          'Checks your $_platform account for an existing Ulvenik membership. You will not be charged.',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            color: _stoneGrey,
+            height: 1.45,
+          ),
+        ),
+        if (_phase == _RestorePhase.scanning) ...[
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: _scanProgress),
+              duration: const Duration(milliseconds: 320),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) {
+                return LinearProgressIndicator(
+                  value: value,
+                  minHeight: 5,
+                  backgroundColor: AppColors.cardBorder,
+                  valueColor: AlwaysStoppedAnimation<Color>(_forest),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final divider = Padding(
+      padding: EdgeInsets.symmetric(vertical: 10),
+      child: Divider(height: 1, thickness: 1, color: _cardBorder),
+    );
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _carbon,
         borderRadius: BorderRadius.circular(18),
@@ -276,112 +391,21 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'WHAT THIS DOES',
-            style: TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: _stoneGrey,
-              letterSpacing: 1.1,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Checks your $_platform account for an existing Ulvenik membership. You will not be charged.',
-            style: TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: _stoneGrey,
-              height: 1.45,
-            ),
-          ),
-          if (_phase != _RestorePhase.idle) ...[
-            const SizedBox(height: 14),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: _scanProgress),
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) {
-                  return LinearProgressIndicator(
-                    value: value,
-                    minHeight: 5,
-                    backgroundColor: AppColors.cardBorder,
-                    valueColor: AlwaysStoppedAnimation<Color>(_forest),
-                  );
-                },
-              ),
-            ),
-          ],
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 18),
-            child: Divider(height: 1, thickness: 1, color: _cardBorder),
-          ),
-          GestureDetector(
-            onTap: _openPlatformPickerSheet,
-            behavior: HitTestBehavior.opaque,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'PURCHASE PLATFORM',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: _stoneGrey,
-                        letterSpacing: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      _platform,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: _offWhite,
-                      ),
-                    ),
-                  ],
-                ),
-                if (_phase != _RestorePhase.scanning)
-                  Icon(Icons.unfold_more_rounded,
-                    size: 18,
-                    color: _stoneGrey.withValues(alpha: 0.6),
-                  ),
+        children: _phase == _RestorePhase.completed
+            ? [
+                entitlementsSection,
+                divider,
+                platformSection,
+                divider,
+                whatThisDoesSection,
+              ]
+            : [
+                whatThisDoesSection,
+                divider,
+                platformSection,
+                divider,
+                entitlementsSection,
               ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 18),
-            child: Divider(height: 1, thickness: 1, color: _cardBorder),
-          ),
-          Text(
-            _phase == _RestorePhase.completed
-                ? 'RESTORED ENTITLEMENTS'
-                : 'ITEMS THAT CAN BE RESTORED',
-            style: TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: _stoneGrey,
-              letterSpacing: 1.1,
-            ),
-          ),
-          const SizedBox(height: 12),
-          for (int i = 0; i < _entitlements.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
-            _buildEntitlementRow(i, _entitlements[i]),
-          ],
-        ],
       ),
     );
   }
@@ -404,7 +428,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -415,7 +439,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                 ),
                 if (isVerified) ...[
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     item.detailAfterRestore,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -437,7 +461,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                   color: _forest.withValues(alpha: 0.38),
                 ),
               ),
-              child: Text(
+              child: UText(
                 'RESTORED',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -470,7 +494,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
             Icon(Icons.support_agent_rounded, color: _sageMint, size: 19),
             SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: UText(
                 'Still missing an add-on Pack? Troubleshoot or contact Billing Support',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -492,7 +516,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: BoxDecoration(
         color: _obsidian,
         border: Border(
@@ -530,7 +554,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                     ),
                     const SizedBox(width: 10),
                   ],
-                  Text(
+                  UText(
                     isScanning
                         ? 'Scanning $_platform...'
                         : _phase == _RestorePhase.completed
@@ -547,12 +571,12 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           GestureDetector(
             onTap: _openSupportTroubleshootSheet,
             behavior: HitTestBehavior.opaque,
-            child: Text(
-              "You won't be charged. Expired subscriptions cannot be\nrestored.",
+            child: UText(
+              "You won't be charged. Expired subscriptions cannot be restored.",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -597,7 +621,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Select Purchase Platform',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -614,7 +638,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                 ])
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
+                    title: UText(
                       p,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -675,7 +699,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -685,7 +709,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   '${item.detailAfterRestore} · $_platform',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -705,7 +729,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'Token: ${item.receiptToken}',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -771,7 +795,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Purchase Recovery Help',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -781,7 +805,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   '• Confirm you are signed into the same Apple ID used during purchase.\n'
                   '• Family Sharing add-on Packs must be restored from the primary organizer account.\n'
                   '• Expired trials or refunded packs cannot be restored automatically.',
@@ -809,7 +833,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                           Navigator.of(sheetCtx).pop();
                           _startRestoreScan();
                         },
-                        child: const Text(
+                        child: const UText(
                           'Retry Scan',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -838,7 +862,7 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
                             ),
                           );
                         },
-                        child: const Text(
+                        child: const UText(
                           'Contact Support',
                           style: TextStyle(
                             fontFamily: 'Inter',

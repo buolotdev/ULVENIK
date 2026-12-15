@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'contact_support_screen.dart';
+import '../l10n/app_strings.dart';
 
 class PrivacyPolicyScreen extends StatefulWidget {
   const PrivacyPolicyScreen({super.key});
@@ -115,7 +116,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Data Protection & Privacy Enquiries',
                     style: TextStyle(
                       color: _offWhite,
@@ -125,7 +126,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     'support@ulvenik.com',
                     style: TextStyle(
                       color: _mint,
@@ -160,7 +161,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                             ),
                           ),
                           icon: const Icon(Icons.copy_rounded, size: 16),
-                          label: const Text('Copy Email'),
+                          label: const UText('Copy Email'),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -186,7 +187,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                           icon: const Icon(Icons.chat_bubble_outline_rounded,
                             size: 16,
                           ),
-                          label: const Text('Contact Team'),
+                          label: const UText('Contact Team'),
                         ),
                       ),
                     ],
@@ -279,7 +280,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                         splashRadius: 20,
                       ),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'Privacy Policy',
                           style: TextStyle(
                             color: _offWhite,
@@ -291,7 +292,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Search Privacy Policy',
+                        tooltip: AppStrings.tr('Search Privacy Policy'),
                         onPressed: () {
                           setState(() {
                             _searchVisible = !_searchVisible;
@@ -352,7 +353,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(vertical: 11),
                   prefixIcon: UlvenikIcon(UlvenikIcons.search, color: _mint, size: 18),
-                  hintText: 'Search clauses (e.g. encryption, erasure, TLS)...',
+                  hintText: AppStrings.tr('Search clauses (e.g. encryption, erasure, TLS)...'),
                   hintStyle: TextStyle(
                     color: _stoneGrey,
                     fontSize: 13.5,
@@ -366,7 +367,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           // LAST UPDATED
           Row(
             children: [
-              Text(
+              UText(
                 'LAST UPDATED',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -378,13 +379,13 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
+                child: UText(
                   '•',
                   style: TextStyle(color: _stoneGrey, fontSize: 12),
                 ),
               ),
               Expanded(
-                child: Text(
+                child: UText(
                   '1 September 2026',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -404,7 +405,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           ),
 
           const SizedBox(height: 18),
-          Text(
+          UText(
             'CONTENTS',
             style: TextStyle(
               color: _stoneGrey,
@@ -441,7 +442,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Table of Contents',
                             style: TextStyle(
                               color: _offWhite,
@@ -478,7 +479,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           // 1. Introduction
           if (showIntro) ...[
             const SizedBox(height: 28),
-            Text(
+            UText(
               'Introduction',
               key: _introKey,
               style: TextStyle(
@@ -489,7 +490,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'Welcome to Ulvenik. We are committed to protecting your privacy and ensuring the integrity and confidentiality of your personal information, as well as the specialized tracking records you log for your dogs.',
               style: TextStyle(
                 color: _offWhite,
@@ -499,7 +500,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'This Privacy Policy outlines the specific types of data collected through the Ulvenik mobile application, how your records are securely processed, and the measures we maintain to protect your sovereignty over your training journey.',
               style: TextStyle(
                 color: _offWhite,
@@ -513,7 +514,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           // 2. Information We Collect
           if (showCollect) ...[
             const SizedBox(height: 32),
-            Text(
+            UText(
               'Information We Collect',
               key: _collectKey,
               style: TextStyle(
@@ -524,7 +525,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'To provide an accurate, high-fidelity sports tracking and veterinary management environment, Ulvenik gathers specific categories of user-provided information:',
               style: TextStyle(
                 color: _offWhite,
@@ -558,7 +559,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           // 3. How We Use Your Information
           if (showUse) ...[
             const SizedBox(height: 32),
-            Text(
+            UText(
               'How We Use Your Information',
               key: _useKey,
               style: TextStyle(
@@ -569,7 +570,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'We utilize the collected telemetry strictly to serve your training system and deliver private, data-dense insights:',
               style: TextStyle(
                 color: _offWhite,
@@ -603,7 +604,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           // 4. Data Storage & Security
           if (showSecurity) ...[
             const SizedBox(height: 32),
-            Text(
+            UText(
               'Data Storage & Security',
               key: _securityKey,
               style: TextStyle(
@@ -614,7 +615,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'All local database records are encrypted on-device. When cloud synchronization is enabled, records are transmitted via TLS 1.3 encryption and stored in compliant, hardened data centers. We never sell, monetize, or lease your training logs or veterinary archives to third-party data brokers.',
               style: TextStyle(
                 color: _offWhite,
@@ -624,7 +625,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'Offline-first architecture ensures that your data remains fully accessible even in remote field or forest locations without network availability.',
               style: TextStyle(
                 color: _stoneGrey,
@@ -639,7 +640,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           // 5. Your Rights
           if (showRights) ...[
             const SizedBox(height: 32),
-            Text(
+            UText(
               'Your Rights',
               key: _rightsKey,
               style: TextStyle(
@@ -659,12 +660,11 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                   fontFamily: 'Inter',
                 ),
                 children: [
-                  const TextSpan(
-                    text:
-                        'You maintain full ownership of your data. You may export your entire dog journal, request complete account erasure, or update your information at any time directly through the app settings, or by contacting our data protection officer at ',
+                  TextSpan(
+                    text: AppStrings.tr('You maintain full ownership of your data. You may export your entire dog journal, request complete account erasure, or update your information at any time directly through the app settings, or by contacting our data protection officer at '),
                   ),
                   TextSpan(
-                    text: 'support@ulvenik.com',
+                    text: AppStrings.tr('support@ulvenik.com'),
                     recognizer: _dpoEmailTapRecognizer,
                     style: TextStyle(
                       color: _forestLink,
@@ -691,7 +691,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: _cardBorder),
               ),
-              child: Text(
+              child: UText(
                 'No clauses matched your search term. Clear the search bar above to view all sections.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -706,7 +706,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
 
           // QUESTIONS?
           const SizedBox(height: 34),
-          Text(
+          UText(
             'QUESTIONS?',
             key: _questionsKey,
             style: TextStyle(
@@ -728,7 +728,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Questions about this Privacy Policy?',
                   style: TextStyle(
                     color: _offWhite,
@@ -738,7 +738,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   'If you have any questions regarding how Ulvenik collects or processes your information, please contact our support team.',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -761,7 +761,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                         ),
                         SizedBox(width: 12),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Support Email',
                             style: TextStyle(
                               color: _offWhite,
@@ -771,7 +771,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                             ),
                           ),
                         ),
-                        Text(
+                        UText(
                           'support@ulvenik.com',
                           style: TextStyle(
                             color: _forestLink,
@@ -813,7 +813,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                         ),
                         SizedBox(width: 12),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Official Website',
                             style: TextStyle(
                               color: _offWhite,
@@ -823,7 +823,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                             ),
                           ),
                         ),
-                        Text(
+                        UText(
                           'ulvenik.com',
                           style: TextStyle(
                             color: _forestLink,
@@ -861,7 +861,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
         child: Row(
           children: [
             Expanded(
-              child: Text(
+              child: UText(
                 label,
                 style: TextStyle(
                   color: _stoneGrey,
@@ -893,7 +893,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: UText(
               text,
               style: TextStyle(
                 color: _offWhite,
@@ -917,7 +917,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
         children: [
           SizedBox(
             width: 22,
-            child: Text(
+            child: UText(
               '$number.',
               style: TextStyle(
                 color: _stoneGrey,
@@ -929,7 +929,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               text,
               style: TextStyle(
                 color: _offWhite,

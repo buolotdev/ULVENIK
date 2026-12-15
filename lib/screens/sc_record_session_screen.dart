@@ -13,6 +13,7 @@ import 'media_links.dart';
 import 'sc_activity_form_screen.dart';
 import 'session_templates_new.dart';
 import 'sc_session_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 String scDefaultName(DateTime d) => 'S&C Session · ${fmtDate(d)}';
 
@@ -146,7 +147,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.75),
               child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-                Text('Select Activities',
+                UText('Select Activities',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 for (final a in all)
@@ -155,7 +156,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
                     controlAffinity: ListTileControlAffinity.leading,
                     activeColor: AppColors.primaryForestGreen,
                     checkColor: AppColors.primaryTextOffWhite,
-                    title: Text(a.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                    title: UText(a.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
                     value: draft.contains(a.id),
                     onChanged: (v) => setSheet(() => v == true ? draft.add(a.id) : draft.remove(a.id)),
                   ),
@@ -266,7 +267,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 6),
-        child: Text(m.label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+        child: UText(m.label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
       ),
       TextField(
         controller: e.ctrls[m],
@@ -299,9 +300,9 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
           if ((widget.planNote ?? '').trim().isNotEmpty) ...[
             HealthCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Session plan', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                UText('Session plan', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                 const SizedBox(height: 4),
-                Text(widget.planNote!, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, height: 1.4)),
+                UText(widget.planNote!, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, height: 1.4)),
               ]),
             ),
             const SizedBox(height: 6),
@@ -320,7 +321,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
             onTap: _pickTime,
             child: InputDecorator(
               decoration: healthDecoration('Select time'),
-              child: Text(fmtTime(_at),
+              child: UText(fmtTime(_at),
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
             ),
           ),
@@ -342,7 +343,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
                 side: BorderSide(color: AppColors.cardBorder),
                 minimumSize: const Size(0, 50),
               ),
-              child: Text(_timer != null ? 'Stop  $timerText' : 'Start Timer'),
+              child: UText(_timer != null ? 'Stop  $timerText' : 'Start Timer'),
             ),
           ]),
           const SizedBox(height: 22),
@@ -350,13 +351,13 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
           if (_entries.isEmpty)
             Padding(
               padding: EdgeInsets.only(bottom: 10),
-              child: Text('Choose the activities you did in this session.',
+              child: UText('Choose the activities you did in this session.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
             ),
           for (final e in _entries) ...[
             HealthCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(e.name,
+                UText(e.name,
                     style: TextStyle(
                         color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                 for (final m in SCMeasure.values)
@@ -364,7 +365,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
                 if (e.ctrls.isEmpty)
                   Padding(
                     padding: EdgeInsets.only(top: 4),
-                    child: Text('No measurements set for this activity.',
+                    child: UText('No measurements set for this activity.',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                   ),
               ]),
@@ -374,7 +375,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
           OutlinedButton.icon(
             onPressed: _pickActivities,
             icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-            label: Text(_entries.isEmpty ? 'Add Activities' : 'Change Activities'),
+            label: UText(_entries.isEmpty ? 'Add Activities' : 'Change Activities'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primaryTextOffWhite,
               side: BorderSide(color: AppColors.cardBorder),
@@ -384,7 +385,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+              child: UText(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
           const SizedBox(height: 22),
           SessionItemsField(kind: SessionItemKind.rewards, selected: _rewards, onChanged: (v) => setState(() => _rewards = v)),
@@ -404,7 +405,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
             child: OutlinedButton.icon(
               onPressed: _addMedia,
               icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-              label: const Text('Add Photos or Videos'),
+              label: const UText('Add Photos or Videos'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryTextOffWhite,
                 side: BorderSide(color: AppColors.cardBorder),
@@ -418,7 +419,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
               child: Wrap(spacing: 8, runSpacing: 6, children: [
                 for (final n in _media)
                   InputChip(
-                    label: Text(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                    label: UText(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.cardsCarbon,
                     side: BorderSide(color: AppColors.cardBorder),
                     deleteIconColor: AppColors.secondaryTextStoneGrey,

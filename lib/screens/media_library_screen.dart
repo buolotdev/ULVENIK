@@ -11,6 +11,7 @@ import 'media_upload_manager_screen.dart';
 import 'photo_viewer_screen.dart';
 import 'storage_manager_screen.dart';
 import 'video_viewer_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum MediaItemKind { photo, video, document }
 
@@ -416,7 +417,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Media Library Tools',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -426,7 +427,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Manage uploads, collections, favourites, and device storage',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -522,7 +523,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       title,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -532,7 +533,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       subtitle,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -588,7 +589,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter & Sort Media',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -606,7 +607,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                             });
                             setState(() {});
                           },
-                          child: Text(
+                          child: UText(
                             'Reset',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -619,7 +620,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    UText(
                       'DOG WORKSPACE',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -654,7 +655,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                                 color: selected ? _forest : _cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               dog,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -670,7 +671,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                       }).toList(),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'SORT ORDER',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -705,7 +706,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                                 color: selected ? _forest : _cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               s,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -724,7 +725,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Starred / Favourites Only',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -776,7 +777,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -786,7 +787,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   '${item.dogName} · ${item.categoryTag} · ${item.dateLabel} · ${item.sizeMb.toStringAsFixed(1)} MB',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -803,7 +804,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                         : Icons.favorite_border_rounded,
                     color: _favGold,
                   ),
-                  title: Text(
+                  title: UText(
                     item.isFavourite
                         ? 'Remove from Favourites'
                         : 'Add to Favourites',
@@ -823,7 +824,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   leading: Icon(Icons.collections_bookmark_outlined,
                     color: _stoneGrey,
                   ),
-                  title: Text(
+                  title: UText(
                     'Add to Collection',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -841,7 +842,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   leading: Icon(Icons.delete_outline_rounded,
                     color: AppColors.errorDestructive,
                   ),
-                  title: Text(
+                  title: UText(
                     'Delete Media',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -897,7 +898,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              UText(
                                 'MEDIA LIBRARY',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -916,7 +917,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                                       _onlyFavourites = false;
                                     });
                                   },
-                                  child: Text(
+                                  child: UText(
                                     '$_selectedDogFilter${_onlyFavourites ? ' · ★' : ''} · Clear',
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -953,7 +954,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                                 color: _stoneGrey.withValues(alpha: 0.5),
                               ),
                               SizedBox(height: 12),
-                              Text(
+                              UText(
                                 'No matching media items',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -963,7 +964,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                                 ),
                               ),
                               SizedBox(height: 6),
-                              Text(
+                              UText(
                                 'Adjust your category tab or active workspace filter.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -1022,11 +1023,11 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
               size: 26,
             ),
             splashRadius: 20,
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           SizedBox(width: 2),
           Expanded(
-            child: Text(
+            child: UText(
               'Media Library',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1044,7 +1045,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
               size: 21,
             ),
             splashRadius: 20,
-            tooltip: 'Search Media',
+            tooltip: AppStrings.tr('Search Media'),
           ),
           IconButton(
             onPressed: _showLibraryToolsSheet,
@@ -1053,7 +1054,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
               size: 21,
             ),
             splashRadius: 20,
-            tooltip: 'Library Tools',
+            tooltip: AppStrings.tr('Library Tools'),
           ),
           Stack(
             clipBehavior: Clip.none,
@@ -1065,7 +1066,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   size: 21,
                 ),
                 splashRadius: 20,
-                tooltip: 'Filter & Sort',
+                tooltip: AppStrings.tr('Filter & Sort'),
               ),
               if (hasActiveFilters)
                 Positioned(
@@ -1170,7 +1171,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                   children: [
                     UlvenikIcon.fromMaterial(entry.$1, color: AppColors.accentMint, size: 15),
                     SizedBox(width: 6),
-                    Text(
+                    UText(
                       entry.$2,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1209,7 +1210,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          UText(
             value,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1220,7 +1221,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
           ),
           SizedBox(height: 4),
-          Text(
+          UText(
             label,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1252,7 +1253,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   tabs[i],
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1314,7 +1315,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                       size: 28,
                     ),
                     SizedBox(height: 4),
-                    Text(
+                    UText(
                       item.docTypeLabel ?? 'PDF',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1331,7 +1332,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
                 left: 8,
                 right: 8,
                 bottom: 7,
-                child: Text(
+                child: UText(
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1444,7 +1445,7 @@ class _MediaLibraryScreenState extends State<MediaLibraryScreen> {
         color: Colors.black.withValues(alpha: 0.58),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           fontFamily: 'Inter',

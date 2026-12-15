@@ -5,6 +5,7 @@ import '../widgets/health_ui.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
 
+import '../l10n/app_strings.dart';
 class HealthTrendPoint {
   final String monthLabel;
   final double weightKg;
@@ -423,7 +424,7 @@ class _HealthReportsTimelineScreenState
         icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      title: Text('Health History',
+      title: UText('Health History',
           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
       centerTitle: false,
       actions: [
@@ -450,7 +451,7 @@ class _HealthReportsTimelineScreenState
           onPressed: _showShareSheet,
         ),
         IconButton(
-          tooltip: 'Toggle empty / populated',
+          tooltip: AppStrings.tr('Toggle empty / populated'),
           icon: UlvenikIcon.fromMaterial(_isEmpty ? Icons.toggle_off_outlined : Icons.toggle_on,
               color: _isEmpty ? AppColors.secondaryTextStoneGrey : _mint, size: 26),
           onPressed: () {
@@ -473,7 +474,7 @@ class _HealthReportsTimelineScreenState
         children: [
           _dogCard(),
           SizedBox(height: 24),
-          Text('OVERVIEW',
+          UText('OVERVIEW',
               style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
                   fontSize: 11,
@@ -541,10 +542,10 @@ class _HealthReportsTimelineScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_dog.name,
+                UText(_dog.name,
                     style: TextStyle(
                         color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-                Text('${_dog.breed} · ${_dog.age}',
+                UText('${_dog.breed} · ${_dog.age}',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
               ],
             ),
@@ -580,7 +581,7 @@ class _HealthReportsTimelineScreenState
             SizedBox(height: 10),
             value,
             SizedBox(height: 2),
-            Text(label,
+            UText(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
@@ -597,7 +598,7 @@ class _HealthReportsTimelineScreenState
       tween: IntTween(begin: 0, end: target),
       duration: const Duration(milliseconds: 900),
       curve: Curves.easeOutCubic,
-      builder: (c, v, w) => Text('$v',
+      builder: (c, v, w) => UText('$v',
           style: TextStyle(color: color, fontSize: 22, fontWeight: FontWeight.w600)),
     );
   }
@@ -636,7 +637,7 @@ class _HealthReportsTimelineScreenState
       _overviewTile(
         icon: Icons.event,
         iconColor: AppColors.secondaryTextStoneGrey,
-        value: Text(vet == null ? '—' : _fmt(vet.date, year: false),
+        value: UText(vet == null ? '—' : _fmt(vet.date, year: false),
             style: TextStyle(
                 color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
         label: 'Last Vet Visit',
@@ -651,7 +652,7 @@ class _HealthReportsTimelineScreenState
               color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w600),
           children: [
             TextSpan(
-                text: ' kg',
+                text: AppStrings.tr(' kg'),
                 style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
           ],
         )),
@@ -705,7 +706,7 @@ class _HealthReportsTimelineScreenState
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'HEALTH TREND & WEIGHT',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -755,7 +756,7 @@ class _HealthReportsTimelineScreenState
                     children: [
                       Row(
                         children: [
-                          Text(
+                          UText(
                             '${activePoint.monthLabel} 2024',
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -770,7 +771,7 @@ class _HealthReportsTimelineScreenState
                               color: (isWeight ? _forest : const Color(0xFF5D8FAF)).withValues(alpha: 0.25),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: Text(
+                            child: UText(
                               isWeight ? '${fmtKg(toPrefWeight(activePoint.weightKg))} ${prefWeightUnit()}' : '${activePoint.eventCount} Events',
                               style: TextStyle(
                                 color: isWeight ? _mint : const Color(0xFF5D8FAF),
@@ -782,7 +783,7 @@ class _HealthReportsTimelineScreenState
                         ],
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         activePoint.note,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -816,7 +817,7 @@ class _HealthReportsTimelineScreenState
                       children: [
                         Icon(Icons.filter_alt_outlined, size: 13, color: _mint),
                         SizedBox(width: 4),
-                        Text(
+                        UText(
                           'View',
                           style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w600),
                         ),
@@ -856,11 +857,11 @@ class _HealthReportsTimelineScreenState
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(isWeight ? '33k' : '5+',
+                          UText(isWeight ? '33k' : '5+',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
-                          Text(isWeight ? '29k' : '2.5',
+                          UText(isWeight ? '29k' : '2.5',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
-                          Text(isWeight ? '25k' : '0',
+                          UText(isWeight ? '25k' : '0',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
                         ],
                       ),
@@ -951,7 +952,7 @@ class _HealthReportsTimelineScreenState
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: trendList.map((pt) {
                           final isSel = pt == activePoint;
-                          return Text(
+                          return UText(
                             pt.monthLabel,
                             style: TextStyle(
                               color: isSel ? _mint : AppColors.secondaryTextStoneGrey,
@@ -1005,7 +1006,7 @@ class _HealthReportsTimelineScreenState
           color: sel ? _forest : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             color: sel ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
@@ -1038,7 +1039,7 @@ class _HealthReportsTimelineScreenState
             color: sel ? _mint.withValues(alpha: 0.6) : AppColors.cardBorder,
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             color: sel ? _mint : AppColors.secondaryTextStoneGrey,
@@ -1074,7 +1075,7 @@ class _HealthReportsTimelineScreenState
                 border: Border.all(color: _forest),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(label, style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w500)),
+                UText(label, style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w500)),
                 const SizedBox(width: 4),
                 Icon(Icons.close, size: 16, color: _mint),
               ]),
@@ -1105,7 +1106,7 @@ class _HealthReportsTimelineScreenState
               border: Border.all(color: AppColors.cardBorder),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('Add Filter',
+              UText('Add Filter',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500)),
               SizedBox(width: 4),
               UlvenikIcon(UlvenikIcons.add, size: 16, color: AppColors.secondaryTextStoneGrey),
@@ -1133,7 +1134,7 @@ class _HealthReportsTimelineScreenState
             focusNode: _searchFocus,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
             decoration: InputDecoration(
-              hintText: 'Search health history...',
+              hintText: AppStrings.tr('Search health history...'),
               hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
@@ -1164,7 +1165,7 @@ class _HealthReportsTimelineScreenState
         border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(children: [
-        Text('No records match these filters.',
+        UText('No records match these filters.',
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
         const SizedBox(height: 8),
         TextButton(
@@ -1177,7 +1178,7 @@ class _HealthReportsTimelineScreenState
             });
             _replay();
           },
-          child: Text('Clear filters', style: TextStyle(color: _mint)),
+          child: UText('Clear filters', style: TextStyle(color: _mint)),
         ),
       ]),
     );
@@ -1238,7 +1239,7 @@ class _HealthReportsTimelineScreenState
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
-      child: Text(s.toUpperCase(),
+      child: UText(s.toUpperCase(),
           style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
     );
   }
@@ -1272,11 +1273,11 @@ class _HealthReportsTimelineScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(e.title,
+                        UText(e.title,
                             style: TextStyle(
                                 color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
                         const SizedBox(height: 2),
-                        Text('${e.type.label} · ${_fmt(e.date)}',
+                        UText('${e.type.label} · ${_fmt(e.date)}',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                       ],
                     ),
@@ -1317,7 +1318,7 @@ class _HealthReportsTimelineScreenState
         child: Row(
           mainAxisAlignment: arrow ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
           children: [
-            Text(label,
+            UText(label,
                 style: TextStyle(
                     color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
             if (arrow) UlvenikIcon(UlvenikIcons.details, size: 18, color: AppColors.primaryTextOffWhite),
@@ -1349,13 +1350,13 @@ class _HealthReportsTimelineScreenState
             ),
           ),
           const SizedBox(height: 24),
-          Text('No Health History Yet',
+          UText('No Health History Yet',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
+            child: UText(
               "Health History builds automatically from records created across ${_dog.name}'s Health areas (Weight, Body Condition, Medications, Vaccinations, Vet Visits, Injuries, Rehabilitation, Supplements and other Health records).",
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.5),
@@ -1381,7 +1382,7 @@ class _HealthReportsTimelineScreenState
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(t,
+            child: UText(t,
                 style: TextStyle(
                     color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
           ),
@@ -1402,7 +1403,7 @@ class _HealthReportsTimelineScreenState
             borderRadius: BorderRadius.circular(6),
             border: Border.all(color: sel ? _forest : AppColors.cardBorder),
           ),
-          child: Text(label,
+          child: UText(label,
               style: TextStyle(
                   color: sel ? Colors.white : AppColors.secondaryTextStoneGrey,
                   fontSize: 12,
@@ -1414,7 +1415,7 @@ class _HealthReportsTimelineScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
+        UText(label,
             style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
         const SizedBox(height: 6),
@@ -1521,21 +1522,21 @@ class _HealthReportsTimelineScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _header(ctx, e.title),
-                  Text('${e.type.label} · ${_fmt(e.date)}',
+                  UText('${e.type.label} · ${_fmt(e.date)}',
                       style: TextStyle(color: _mint, fontSize: 13)),
                   if (e.status != null) ...[
                     const SizedBox(height: 12),
                     _statusBadge(e.status!),
                   ],
                   const SizedBox(height: 16),
-                  Text('DETAILS',
+                  UText('DETAILS',
                       style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.5)),
                   const SizedBox(height: 4),
-                  Text(e.detail.isEmpty ? 'No additional details.' : e.detail,
+                  UText(e.detail.isEmpty ? 'No additional details.' : e.detail,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, height: 1.4)),
                   const SizedBox(height: 24),
                   Row(children: [
@@ -1554,7 +1555,7 @@ class _HealthReportsTimelineScreenState
                           });
                           _replay();
                         },
-                        child: const Text('Delete', style: TextStyle(color: Color(0xFFFFB4AB))),
+                        child: const UText('Delete', style: TextStyle(color: Color(0xFFFFB4AB))),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1574,7 +1575,7 @@ class _HealthReportsTimelineScreenState
                             setState(() => e.status = 'Completed');
                           }
                         },
-                        child: Text(
+                        child: UText(
                           e.status == 'Active' && e.type == EntryType.condition
                               ? 'Mark Resolved'
                               : e.status == 'Active' && e.type == EntryType.medication
@@ -1605,7 +1606,7 @@ class _HealthReportsTimelineScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _header(ctx, 'Filter Timeline'),
-                  Text('RECORD CATEGORY',
+                  UText('RECORD CATEGORY',
                       style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
                           fontSize: 10,
@@ -1624,7 +1625,7 @@ class _HealthReportsTimelineScreenState
                     }).toList(),
                   ),
                   const SizedBox(height: 16),
-                  Text('YEAR',
+                  UText('YEAR',
                       style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
                           fontSize: 10,
@@ -1669,7 +1670,7 @@ class _HealthReportsTimelineScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _header(ctx, 'Share Health Report'),
-                  Text("Export ${_dog.name}'s timeline (${_visible.length} records shown).",
+                  UText("Export ${_dog.name}'s timeline (${_visible.length} records shown).",
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                   const SizedBox(height: 14),
                   Wrap(
@@ -1698,7 +1699,7 @@ class _HealthReportsTimelineScreenState
                               UlvenikIcon(UlvenikIcons.completed, color: _mint),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: Text('$format ready to share.',
+                                child: UText('$format ready to share.',
                                     style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w500)),
                               ),
                             ]),
@@ -1749,10 +1750,10 @@ class _HealthReportsTimelineScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(d.name,
+                              UText(d.name,
                                   style: TextStyle(
                                       color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
-                              Text('${d.breed} · ${d.age}',
+                              UText('${d.breed} · ${d.age}',
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                             ],
                           ),

@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 /// Add / Edit Activity: name (required), description, and optional
 /// measurements with user-selected units. No categories, icons or favourites.
@@ -76,7 +77,7 @@ class _SCActivityFormScreenState extends State<SCActivityFormScreen> {
             decoration: healthDecoration('Describe this activity...'),
           ),
           const FieldLabel('Measurements'),
-          Text('Choose what you want to record for this activity. All are optional.',
+          UText('Choose what you want to record for this activity. All are optional.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
           const SizedBox(height: 10),
           for (final m in SCMeasure.values) ...[
@@ -88,7 +89,7 @@ class _SCActivityFormScreenState extends State<SCActivityFormScreen> {
                   controlAffinity: ListTileControlAffinity.leading,
                   activeColor: AppColors.primaryForestGreen,
                   checkColor: AppColors.primaryTextOffWhite,
-                  title: Text(m.label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+                  title: UText(m.label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
                   value: _measures.contains(m),
                   onChanged: (v) => setState(() => v == true ? _measures.add(m) : _measures.remove(m)),
                 ),
@@ -96,7 +97,7 @@ class _SCActivityFormScreenState extends State<SCActivityFormScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 0, 0, 12),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Unit',
+                      UText('Unit',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                       const SizedBox(height: 6),
                       ChoiceRow(

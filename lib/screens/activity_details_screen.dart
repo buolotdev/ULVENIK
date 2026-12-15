@@ -15,6 +15,7 @@ import 'session_templates_screen.dart';
 import 'export_screen.dart';
 import 'sc_archive_screen.dart';
 import '../widgets/custom_snackbar.dart';
+import '../l10n/app_strings.dart';
 
 class ActivityRecordedSession {
   final String id;
@@ -228,7 +229,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'Edit Activity Details',
               style: TextStyle(
                 color: _offWhite,
@@ -241,7 +242,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
               controller: nameCtrl,
               style: TextStyle(color: _offWhite, fontSize: 14),
               decoration: InputDecoration(
-                labelText: 'Activity Name',
+                labelText: AppStrings.tr('Activity Name'),
                 labelStyle: TextStyle(color: _muted),
                 filled: true,
                 fillColor: _surfaceHigh,
@@ -256,7 +257,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
               controller: descCtrl,
               style: TextStyle(color: _offWhite, fontSize: 14),
               decoration: InputDecoration(
-                labelText: 'Description',
+                labelText: AppStrings.tr('Description'),
                 labelStyle: TextStyle(color: _muted),
                 filled: true,
                 fillColor: _surfaceHigh,
@@ -286,7 +287,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                   });
                   Navigator.pop(ctx);
                 },
-                child: const Text('Update Activity',
+                child: const UText('Update Activity',
                     style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
@@ -308,7 +309,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
           icon: UlvenikIcon(UlvenikIcons.back, color: _sage),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text(
+        title: UText(
           _isEmpty ? 'ULVENIK' : _act.name,
           style: TextStyle(
             color: _offWhite,
@@ -406,54 +407,54 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
             itemBuilder: (ctx) => [
               PopupMenuItem(
                 value: 'toggle',
-                child: Text(
+                child: UText(
                   _isEmpty ? 'View Populated State' : 'View Empty State',
                   style: TextStyle(color: _offWhite, fontSize: 13),
                 ),
               ),
               PopupMenuItem(
                 value: 'archive',
-                child: Text('View Archive',
+                child: UText('View Archive',
                     style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
               PopupMenuItem(
                 value: 'export',
-                child: Text('Export Training Data',
+                child: UText('Export Training Data',
                     style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
               PopupMenuItem(
                 value: 'templates',
-                child: Text('Session Templates',
+                child: UText('Session Templates',
                     style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
               PopupMenuItem(
                 value: 'equipment',
-                child: Text('Equipment Inventory',
+                child: UText('Equipment Inventory',
                     style: TextStyle(color: _offWhite, fontSize: 13)),
               ),
               PopupMenuItem(
                 value: 'insights',
-                child: Text('Activity Insights',
+                child: UText('Activity Insights',
                     style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
               PopupMenuItem(
                 value: 'goals',
-                child: Text('Activity Goals',
+                child: UText('Activity Goals',
                     style: TextStyle(color: _offWhite, fontSize: 13)),
               ),
               PopupMenuItem(
                 value: 'stats',
-                child: Text('Activity Statistics',
+                child: UText('Activity Statistics',
                     style: TextStyle(color: _offWhite, fontSize: 13)),
               ),
               PopupMenuItem(
                 value: 'record',
-                child: Text('Record Session',
+                child: UText('Record Session',
                     style: TextStyle(color: _offWhite, fontSize: 13)),
               ),
               PopupMenuItem(
                 value: 'edit',
-                child: Text('Edit Activity',
+                child: UText('Edit Activity',
                     style: TextStyle(color: _offWhite, fontSize: 13)),
               ),
             ],
@@ -534,7 +535,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
+                          child: UText(
                             _act.name,
                             style: TextStyle(
                               color: _offWhite,
@@ -545,7 +546,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                           ),
                         ),
                         if (!_isEmpty)
-                          Text(
+                          UText(
                             '12 Jan 2026',
                             style: TextStyle(
                               color: _muted,
@@ -555,7 +556,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       _act.description,
                       style: TextStyle(
                         color: _muted,
@@ -566,7 +567,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                     ),
                     if (_isEmpty) ...[
                       const SizedBox(height: 6),
-                      Text(
+                      UText(
                         'Created 12 Jan 2026',
                         style: TextStyle(
                           color: _muted,
@@ -585,7 +586,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
 
           // Sub-meta indicators
           if (_isEmpty)
-            Text(
+            UText(
               '0 Sessions',
               style: TextStyle(
                 color: _muted,
@@ -599,7 +600,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
+                UText(
                   '${_act.sessionCount} Sessions',
                   style: TextStyle(
                     color: _offWhite,
@@ -607,8 +608,8 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text('•', style: TextStyle(color: _muted)),
-                Text(
+                UText('•', style: TextStyle(color: _muted)),
+                UText(
                   'Last: ${_act.lastTrained}',
                   style: TextStyle(
                     color: _muted,
@@ -629,7 +630,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'QUICK STATISTICS',
           style: TextStyle(
             color: _muted,
@@ -678,7 +679,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _muted,
@@ -686,7 +687,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: isHighlight ? _mint : _offWhite,
@@ -727,7 +728,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'SESSION DURATION PROGRESSION',
                       style: TextStyle(
                         color: _muted,
@@ -737,7 +738,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       'Recent Trend',
                       style: TextStyle(
                         color: _offWhite,
@@ -759,7 +760,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                   children: [
                     Icon(Icons.touch_app, color: _mint, size: 14),
                     SizedBox(width: 4),
-                    Text(
+                    UText(
                       'Interactive',
                       style: TextStyle(
                         color: _mint,
@@ -807,7 +808,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                           interval: 60,
                           getTitlesWidget: (val, meta) {
                             if (val == 0) return const SizedBox.shrink();
-                            return Text(
+                            return UText(
                               '${val.toInt()}m',
                               style: TextStyle(color: _muted, fontSize: 10),
                             );
@@ -825,7 +826,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                             if (idx >= 0 && idx < dates.length) {
                               return Padding(
                                 padding: const EdgeInsets.only(top: 6),
-                                child: Text(
+                                child: UText(
                                   dates[idx],
                                   style: TextStyle(color: _muted, fontSize: 10),
                                 ),
@@ -854,7 +855,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                               TextStyle(color: _mint, fontWeight: FontWeight.w700),
                               children: [
                                 TextSpan(
-                                  text: 'Swim Training',
+                                  text: AppStrings.tr('Swim Training'),
                                   style: TextStyle(color: _offWhite, fontSize: 11),
                                 ),
                               ],
@@ -915,7 +916,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'RECENT SESSIONS',
               style: TextStyle(
                 color: _muted,
@@ -935,7 +936,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
               },
               child: Row(
                 children: [
-                  Text(
+                  UText(
                     'View All',
                     style: TextStyle(
                       color: _mint,
@@ -1035,7 +1036,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: UText(
                                     '${sess.date} • ${sess.duration}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1052,7 +1053,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                               ],
                             ),
                             const SizedBox(height: 3),
-                            Text(
+                            UText(
                               sess.notes,
                               style: TextStyle(
                                 color: _muted,
@@ -1071,7 +1072,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                                     size: 13,
                                   ),
                                   const SizedBox(width: 4),
-                                  Text(
+                                  UText(
                                     '${sess.photoCount} Photo${sess.photoCount > 1 ? 's' : ''}',
                                     style: TextStyle(
                                       color: _sage,
@@ -1120,7 +1121,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
             ),
           ),
           const SizedBox(height: 20),
-          Text(
+          UText(
             'No Sessions Recorded',
             style: TextStyle(
               color: _offWhite,
@@ -1130,7 +1131,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 10),
-          Text(
+          UText(
             "This activity hasn’t been used yet. Record your first session to start building its training history.",
             style: TextStyle(
               color: _muted,
@@ -1153,7 +1154,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                 ),
               ),
               icon: const UlvenikIcon(UlvenikIcons.play, size: 20),
-              label: const Text(
+              label: const UText(
                 'Record First Session',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
               ),
@@ -1168,7 +1169,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  UText(
                     'Edit Activity',
                     style: TextStyle(
                       color: _mint,

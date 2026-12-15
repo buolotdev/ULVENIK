@@ -3,6 +3,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _DateFormatChoice {
   final String id;
@@ -254,7 +255,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
           ),
           const SizedBox(width: 2),
           Expanded(
-            child: Text(
+            child: UText(
               'Date & Time Format',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -269,7 +270,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-              child: Text(
+              child: UText(
                 'Save',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -290,7 +291,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
   Widget _buildSectionLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -325,7 +326,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   _selectedDate.currentCardDate,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -336,7 +337,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text(
+                UText(
                   _sampleClockSingle,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -346,7 +347,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   _weekStartSummary,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -384,7 +385,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'Use Regional Format',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -394,7 +395,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
                     ),
                   ),
                   SizedBox(height: 3),
-                  Text(
+                  UText(
                     'Follows date and time conventions for your selected country',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -530,7 +531,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           title,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -541,7 +542,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
                         ),
                       ),
                       if (trailingText != null)
-                        Text(
+                        UText(
                           trailingText,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -603,7 +604,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
           ),
           const SizedBox(height: 18),
           Center(
-            child: Text(
+            child: UText(
               'Historical records remain unchanged. Only how they\nare displayed will change.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -627,7 +628,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           overline,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -638,7 +639,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
+        UText(
           primaryText,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -648,7 +649,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           secondaryText,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -686,7 +687,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          child: const Text(
+          child: const UText(
             'Save Date & Time Format',
             style: TextStyle(
               fontFamily: 'Inter',

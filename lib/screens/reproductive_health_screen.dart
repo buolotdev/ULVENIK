@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'health_log_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Reproductive Health: five internal areas (not five extra Health cards).
 /// Female dogs see cycles / mating / pregnancy / whelping; male dogs see
@@ -47,11 +48,11 @@ class ReproductiveHealthScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(a.$1.tabTitle,
+                      UText(a.$1.tabTitle,
                           style: TextStyle(
                               color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '${store.logs(dogName, a.$1.area).length} ${store.logs(dogName, a.$1.area).length == 1 ? 'record' : 'records'}',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
                       ),

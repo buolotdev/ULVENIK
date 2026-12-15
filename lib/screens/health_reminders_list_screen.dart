@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 String reminderWhen(HealthReminder r) => fmtDate(r.due) + (r.hasTime ? ' · ${fmtTime(r.due)}' : '');
 
@@ -40,14 +41,14 @@ class HealthRemindersListScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(r.title,
+                      UText(r.title,
                           style: TextStyle(
                               color: muted ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               decoration: r.completed ? TextDecoration.lineThrough : null)),
                       const SizedBox(height: 2),
-                      Text('${r.type.label} · ${reminderWhen(r)}${r.repeat == 'None' ? '' : ' · ${r.repeat}'}',
+                      UText('${r.type.label} · ${reminderWhen(r)}${r.repeat == 'None' ? '' : ' · ${r.repeat}'}',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     ]),
                   ),
@@ -84,7 +85,7 @@ class HealthRemindersListScreen extends StatelessWidget {
                     if (up.isEmpty)
                       Padding(
                         padding: EdgeInsets.only(bottom: 14),
-                        child: Text('Nothing upcoming.',
+                        child: UText('Nothing upcoming.',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                       ),
                     for (final r in up) tile(r),
@@ -200,10 +201,10 @@ class _HealthReminderFormState extends State<HealthReminderForm> {
             itemBuilder: (_) => [
               PopupMenuItem(
                   value: 'done',
-                  child: Text(widget.entry!.completed ? 'Mark as Upcoming' : 'Mark as Completed',
+                  child: UText(widget.entry!.completed ? 'Mark as Upcoming' : 'Mark as Completed',
                       style: TextStyle(color: AppColors.primaryTextOffWhite))),
               PopupMenuItem(
-                  value: 'delete', child: Text('Delete Reminder', style: TextStyle(color: AppColors.destructiveText))),
+                  value: 'delete', child: UText('Delete Reminder', style: TextStyle(color: AppColors.destructiveText))),
             ],
           ),
       ],
@@ -245,7 +246,7 @@ class _HealthReminderFormState extends State<HealthReminderForm> {
               decoration: healthDecoration('Select time'),
               child: Row(children: [
                 Expanded(
-                  child: Text(_time == null ? 'Select time' : _time!.format(context),
+                  child: UText(_time == null ? 'Select time' : _time!.format(context),
                       style: TextStyle(
                           color: _time == null ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
                           fontSize: 14.5)),
@@ -282,9 +283,9 @@ class _HealthReminderFormState extends State<HealthReminderForm> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: AppColors.primaryForestGreen,
-            title: Text('Notifications',
+            title: UText('Notifications',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
-            subtitle: Text('Device alerts need notification permission and are optional.',
+            subtitle: UText('Device alerts need notification permission and are optional.',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             value: _notifyOn,
             onChanged: (v) => setState(() => _notifyOn = v),

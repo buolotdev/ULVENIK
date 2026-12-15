@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/timeline_store.dart';
+import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
@@ -14,11 +15,6 @@ import 'timeline_common.dart';
 import 'timeline_lists_screens.dart';
 import 'timeline_milestone_screens.dart';
 import 'training_screen.dart' show openNewTrainingSession;
-
-const _monthLong = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
 
 class _TlFilters {
   Set<String> categories = {}; // empty = All Categories
@@ -99,15 +95,15 @@ class _TimelineScreenState extends State<TimelineScreen> {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
             child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-              Text('Filter Timeline',
+              Text(ctx.tr('Filter Timeline'),
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text('Scope: ${_dog == kAllDogs ? 'All Dogs' : _dog}',
+              Text(ctx.tr('Scope: ${_dog == kAllDogs ? 'All Dogs' : _dog}'),
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
               const FieldLabelPlain('Categories'),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 ChoiceChip(
-                  label: const Text('All Categories'),
+                  label: Text(ctx.tr('All Categories')),
                   selected: draft.categories.isEmpty,
                   onSelected: (_) => setSheet(() => draft.categories.clear()),
                   showCheckmark: false,
@@ -120,7 +116,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 ),
                 for (final c in kTimelineCategories)
                   FilterChip(
-                    label: Text(c),
+                    label: Text(ctx.tr(c)),
                     selected: draft.categories.contains(c),
                     onSelected: (v) => setSheet(() => v ? draft.categories.add(c) : draft.categories.remove(c)),
                     showCheckmark: false,
@@ -143,13 +139,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     side: BorderSide(color: AppColors.cardBorder),
                     alignment: Alignment.centerLeft,
                     minimumSize: const Size(double.infinity, 46)),
-                child: Text(draft.period.label),
+                child: Text(ctx.tr(draft.period.label)),
               ),
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeThumbColor: AppColors.primaryForestGreen,
-                title: Text('With Photos or Videos Only', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: Text(ctx.tr('With Photos or Videos Only'), style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 value: draft.mediaOnly,
                 onChanged: (v) => setSheet(() => draft.mediaOnly = v),
               ),
@@ -166,7 +162,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         foregroundColor: AppColors.primaryTextOffWhite,
                         side: BorderSide(color: AppColors.cardBorder),
                         minimumSize: const Size(0, 50)),
-                    child: const Text('Reset Filters'),
+                    child: Text(ctx.tr('Reset Filters')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -183,21 +179,25 @@ class _TimelineScreenState extends State<TimelineScreen> {
   Future<void> _addRecord() async {
     final type = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppColors.cardsCarbon,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Add Record',
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-            for (final t in ['Training Session', 'S&C Session', 'Health Record', 'Milestone', 'Competition'])
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(t, style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                onTap: () => Navigator.pop(ctx, t),
-              ),
-          ]),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(ctx.tr('Add Record'),
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+              for (final t in ['Training Session', 'S&C Session', 'Health Record', 'Milestone', 'Competition'])
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(ctx.tr(t), style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  onTap: () => Navigator.pop(ctx, t),
+                ),
+            ]),
+          ),
         ),
       ),
     );
@@ -228,7 +228,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
         builder: (ctx) {
           Widget item(String label, Widget Function() screen) => ListTile(
-                title: Text(label, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: Text(ctx.tr(label), style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _go(screen());
@@ -258,9 +258,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final n = DateTime.now();
     final today = DateTime(n.year, n.month, n.day);
     final day = DateTime(d.year, d.month, d.day);
-    if (day == today) return 'Today';
-    if (day == today.subtract(const Duration(days: 1))) return 'Yesterday';
-    return '${_monthLong[d.month - 1]} ${d.year}';
+    if (day == today) return context.tr('Today');
+    if (day == today.subtract(const Duration(days: 1))) return context.tr('Yesterday');
+    return '${AppStrings.monthLong(d.month, context)} ${d.year}';
   }
 
   @override
@@ -288,13 +288,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
       body = Padding(
         padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 8),
         child: Column(children: [
-          Text('No Matching Events',
+          Text(context.tr('No Matching Events'),
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
-          Text(
+          UText(
             onlyQuery
-                ? 'Try another search term or clear your search.'
-                : 'No events match your current filters${q.isEmpty ? '' : ' and search'}.',
+                ? context.tr('Try another search term or clear your search.')
+                : context.tr('No events match your current filters${q.isEmpty ? '' : ' and search'}.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5),
           ),
@@ -302,13 +302,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
           if (q.isNotEmpty)
             TextButton(
               onPressed: _search.clear,
-              child: Text('Clear Search',
+              child: Text(context.tr('Clear Search'),
                   style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
             ),
           if (_filters.active)
             TextButton(
               onPressed: () => setState(() => _filters = _TlFilters()),
-              child: Text('Clear Filters',
+              child: Text(context.tr('Clear Filters'),
                   style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
             ),
         ]),
@@ -326,14 +326,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 favouriteHeart(e),
                 PopupMenuButton<String>(
                   color: AppColors.cardsCarbon,
-                  tooltip: 'More',
+                  tooltip: context.tr('More'),
                   icon: UlvenikIcon(UlvenikIcons.more, size: 20, color: AppColors.secondaryTextStoneGrey),
                   onSelected: (_) {
                     _store.archive(e);
                     AppSnackbar.show(context, message: 'Event archived', type: SnackbarType.success);
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'archive', child: Text('Archive Event', style: TextStyle(color: AppColors.primaryTextOffWhite))),
+                    PopupMenuItem(value: 'archive', child: Text(context.tr('Archive Event'), style: TextStyle(color: AppColors.primaryTextOffWhite))),
                   ],
                 ),
               ]),
@@ -349,16 +349,16 @@ class _TimelineScreenState extends State<TimelineScreen> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: Text('Timeline',
+        title: Text(context.tr('Timeline'),
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
         actions: [
           IconButton(
-            tooltip: 'Add Record',
+            tooltip: context.tr('Add Record'),
             icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryForestGreen),
             onPressed: _addRecord,
           ),
           IconButton(
-            tooltip: 'More',
+            tooltip: context.tr('More'),
             icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
             onPressed: _menu,
           ),
@@ -370,7 +370,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
           TimelineDogHeader(dog: _dog, onSwitch: _switchDog),
           const SizedBox(height: 14),
           Row(children: [
-            Expanded(child: searchField(_search, 'Search events...')),
+            Expanded(child: searchField(_search, context.tr('Search events...'))),
             const SizedBox(width: 10),
             SizedBox(
               height: 48,
@@ -378,7 +378,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               child: Badge(
                 isLabelVisible: _filters.active,
                 backgroundColor: AppColors.primaryForestGreen,
-                label: Text('${_filters.categories.length + (_filters.period.kind != 'Lifetime' ? 1 : 0) + (_filters.mediaOnly ? 1 : 0)}'),
+                label: UText('${_filters.categories.length + (_filters.period.kind != 'Lifetime' ? 1 : 0) + (_filters.mediaOnly ? 1 : 0)}'),
                 child: OutlinedButton(
                   onPressed: _openFilters,
                   style: OutlinedButton.styleFrom(
@@ -397,7 +397,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
           Row(children: [
             if (_filters.active)
               Expanded(
-                child: Text(
+                child: UText(
                   [
                     if (_filters.categories.isNotEmpty) _filters.categories.join(', '),
                     if (_filters.period.kind != 'Lifetime') _filters.period.label,
@@ -417,7 +417,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 duration: const Duration(milliseconds: 250),
                 child: UlvenikIcon(UlvenikIcons.sort, size: 16, color: AppColors.secondaryTextStoneGrey),
               ),
-              label: Text(_newest ? 'Newest First' : 'Oldest First',
+              label: UText(_newest ? context.tr('Newest First') : context.tr('Oldest First'),
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
             ),
           ]),
@@ -435,7 +435,7 @@ class FieldLabelPlain extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 18, bottom: 8),
-        child: Text(text,
+        child: Text(context.tr(text),
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, fontWeight: FontWeight.w600)),
       );
 }

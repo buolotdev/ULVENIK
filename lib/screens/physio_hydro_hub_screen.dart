@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
 
+import '../l10n/app_strings.dart';
 enum RehabType {
   all('All'),
   physiotherapy('Physiotherapy'),
@@ -342,9 +343,9 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
       leading: IconButton(
         icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey, size: 22),
         onPressed: () => Navigator.of(context).maybePop(),
-        tooltip: 'Back',
+        tooltip: AppStrings.tr('Back'),
       ),
-      title: Text(
+      title: UText(
         'Rehabilitation',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -358,7 +359,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
         // Search quick trigger
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.search, color: AppColors.primaryTextOffWhite, size: 20),
-          tooltip: 'Search Sessions',
+          tooltip: AppStrings.tr('Search Sessions'),
           onPressed: () {
             if (_isEmpty) {
               _toggleEmptyState(false);
@@ -369,7 +370,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
         // Filter options sheet
         IconButton(
           icon: Icon(Icons.filter_list, color: AppColors.primaryTextOffWhite, size: 20),
-          tooltip: 'Filter Options',
+          tooltip: AppStrings.tr('Filter Options'),
           onPressed: _showFilterOptionsModal,
         ),
         // Empty / Populated Toggle (Interactive testing switcher)
@@ -385,7 +386,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
         // Add Session
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite, size: 22),
-          tooltip: 'Record Session',
+          tooltip: AppStrings.tr('Record Session'),
           onPressed: _showAddSessionModal,
         ),
         const SizedBox(width: 4),
@@ -482,7 +483,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _activeDog.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -490,7 +491,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Text(
+                  UText(
                     _activeDog.breed,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -526,7 +527,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   child: _buildSummaryBox(
                     label: 'SESSIONS',
                     icon: Icons.calendar_month_outlined,
-                    valueWidget: Text(
+                    valueWidget: UText(
                       '$_totalSessionsCount',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -543,7 +544,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   child: _buildSummaryBox(
                     label: 'PHYSIO',
                     icon: Icons.fitness_center_outlined,
-                    valueWidget: Text(
+                    valueWidget: UText(
                       '$_totalPhysioCount',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -560,7 +561,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   child: _buildSummaryBox(
                     label: 'HYDRO',
                     icon: Icons.pool_outlined,
-                    valueWidget: Text(
+                    valueWidget: UText(
                       '$_totalHydroCount',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -582,7 +583,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   child: _buildSummaryBox(
                     label: 'LAST SESSION',
                     icon: Icons.event_outlined,
-                    valueWidget: Text(
+                    valueWidget: UText(
                       '14 Aug',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -598,7 +599,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   child: _buildSummaryBox(
                     label: 'NEXT APPT',
                     icon: Icons.event_available_outlined,
-                    valueWidget: Text(
+                    valueWidget: UText(
                       _nextApptDate,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -618,7 +619,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(
+                        UText(
                           '$_avgDurationMin',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -627,7 +628,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                           ),
                         ),
                         const SizedBox(width: 3),
-                        Text(
+                        UText(
                           'min',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -671,7 +672,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     label,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -715,7 +716,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'Sessions Over Time',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -735,7 +736,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                 borderRadius: BorderRadius.circular(4),
                 child: Row(
                   children: [
-                    Text(
+                    UText(
                       'Last 6 Months',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -771,7 +772,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
+                UText(
                   '${activePoint.month}: ',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -779,7 +780,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text(
+                UText(
                   '${activePoint.sessionCount} Sessions',
                   style: const TextStyle(
                     color: Color(0xFF95D3BB),
@@ -789,7 +790,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     activePoint.milestone,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -828,9 +829,9 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('6', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
-                          Text('3', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
-                          Text('0', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
+                          UText('6', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
+                          UText('3', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
+                          UText('0', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
                         ],
                       ),
                     ),
@@ -867,7 +868,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                                     final isSelected = index == _selectedChartPointIndex;
                                     return Padding(
                                       padding: const EdgeInsets.only(top: 6),
-                                      child: Text(
+                                      child: UText(
                                         _trendPoints[index].month,
                                         style: TextStyle(
                                           color: isSelected ? const Color(0xFF95D3BB) : AppColors.secondaryTextStoneGrey,
@@ -986,7 +987,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                         : Colors.white.withValues(alpha: 0.08),
                   ),
                 ),
-                child: Text(
+                child: UText(
                   tab,
                   style: TextStyle(
                     color: isSelected
@@ -1028,7 +1029,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                 fontSize: 14,
               ),
               decoration: InputDecoration(
-                hintText: 'Search therapist, clinic, exercises...',
+                hintText: AppStrings.tr('Search therapist, clinic, exercises...'),
                 hintStyle: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
                   fontSize: 13,
@@ -1075,7 +1076,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
+              child: UText(
                 'Recent Sessions',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -1087,7 +1088,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               ),
             ),
             const SizedBox(width: 8),
-            Text(
+            UText(
               '${list.length} sessions',
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -1109,7 +1110,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               children: [
                 Icon(Icons.search_off, size: 36, color: AppColors.secondaryTextStoneGrey),
                 const SizedBox(height: 12),
-                Text(
+                UText(
                   'No matching sessions found',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -1118,7 +1119,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'Try adjusting your search query or modality filters.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -1135,7 +1136,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                       _selectedFilterTab = 'All';
                     });
                   },
-                  child: const Text('Reset Filters', style: TextStyle(color: Color(0xFF95D3BB))),
+                  child: const UText('Reset Filters', style: TextStyle(color: Color(0xFF95D3BB))),
                 ),
               ],
             ),
@@ -1204,7 +1205,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                           UlvenikIcon.fromMaterial(typeIcon, size: 16, color: iconColor),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               session.title,
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -1216,7 +1217,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         '${session.therapist} • ${session.clinic}',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1226,7 +1227,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                     ],
                   ),
                 ),
-                Text(
+                UText(
                   '${session.durationMinutes} min',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -1250,7 +1251,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.health, size: 13, color: AppColors.errorDestructive),
                   const SizedBox(width: 6),
-                  Text(
+                  UText(
                     session.conditionTag,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1273,7 +1274,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Outcome',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1281,7 +1282,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Text(
+                  UText(
                     session.trendStatus,
                     style: TextStyle(
                       color: isImproving
@@ -1324,7 +1325,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
           children: const [
             UlvenikIcon(UlvenikIcons.add, color: Color(0xFFAAE9D0), size: 20),
             SizedBox(width: 8),
-            Text(
+            UText(
               'Record Session',
               style: TextStyle(
                 color: Color(0xFFAAE9D0),
@@ -1366,7 +1367,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         _activeDog.name,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1375,7 +1376,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '${_activeDog.breed} · ${_activeDog.age}',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1410,7 +1411,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
           const SizedBox(height: 24),
 
           // Title
-          Text(
+          UText(
             'No Rehabilitation Sessions',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1424,7 +1425,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
           // Subtitle
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
+            child: UText(
               'Record and track your dog’s rehabilitation sessions throughout their recovery.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1519,7 +1520,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'Add Rehab Session',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -1536,7 +1537,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                       const SizedBox(height: 16),
 
                       // Modality Type Selector
-                      Text(
+                      UText(
                         'MODALITY',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1556,7 +1557,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                         ].map((type) {
                           final isSel = selectedType == type;
                           return ChoiceChip(
-                            label: Text(type.label),
+                            label: UText(type.label),
                             selected: isSel,
                             selectedColor: const Color(0xFF2F5D50),
                             backgroundColor: AppColors.backgroundObsidian,
@@ -1612,7 +1613,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'RECOVERY PROGRESS',
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1621,7 +1622,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                               letterSpacing: 0.5,
                             ),
                           ),
-                          Text(
+                          UText(
                             '${(recoveryValue * 100).toInt()}%',
                             style: const TextStyle(
                               color: Color(0xFF95D3BB),
@@ -1651,7 +1652,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                       const SizedBox(height: 12),
 
                       // Trend Status Picker
-                      Text(
+                      UText(
                         'TREND STATUS',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1667,7 +1668,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                           return Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: ChoiceChip(
-                              label: Text(trend),
+                              label: UText(trend),
                               selected: isSel,
                               selectedColor: const Color(0xFF2F5D50),
                               backgroundColor: AppColors.backgroundObsidian,
@@ -1735,7 +1736,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                           alignment: Alignment.center,
-                          child: const Text(
+                          child: const UText(
                             'Save Session',
                             style: TextStyle(
                               color: Color(0xFFAAE9D0),
@@ -1766,7 +1767,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -1824,7 +1825,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           session.title,
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1839,7 +1840,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                       ),
                     ],
                   ),
-                  Text(
+                  UText(
                     '${session.therapist} • ${session.clinic}',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                   ),
@@ -1875,11 +1876,11 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
+                            UText(
                               'Recovery Progress Score',
                               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
                             ),
-                            Text(
+                            UText(
                               '${(session.recoveryProgress * 100).toInt()}%',
                               style: const TextStyle(color: Color(0xFF95D3BB), fontSize: 14, fontWeight: FontWeight.w700),
                             ),
@@ -1902,7 +1903,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
 
                   // Exercises
                   if (session.exercises.isNotEmpty) ...[
-                    Text(
+                    UText(
                       'EXERCISES PERFORMED',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5),
                     ),
@@ -1917,7 +1918,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                                 child: UlvenikIcon(UlvenikIcons.completed, size: 14, color: Color(0xFF95D3BB)),
                               ),
                               Expanded(
-                                child: Text(ex, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                                child: UText(ex, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
                               ),
                             ],
                           ),
@@ -1926,12 +1927,12 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   ],
 
                   // Notes
-                  Text(
+                  UText(
                     'CLINICAL NOTES',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     session.notes,
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4),
                   ),
@@ -1954,7 +1955,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                               if (_sessions.isEmpty) _isEmpty = true;
                             });
                           },
-                          child: Text('Delete Session', style: TextStyle(color: AppColors.errorDestructive, fontSize: 13)),
+                          child: UText('Delete Session', style: TextStyle(color: AppColors.errorDestructive, fontSize: 13)),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1966,7 +1967,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           onPressed: () => Navigator.pop(ctx),
-                          child: const Text('Close', style: TextStyle(color: Color(0xFFAAE9D0), fontSize: 13)),
+                          child: const UText('Close', style: TextStyle(color: Color(0xFFAAE9D0), fontSize: 13)),
                         ),
                       ),
                     ],
@@ -1993,7 +1994,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
         children: [
           UlvenikIcon.fromMaterial(icon, size: 13, color: const Color(0xFF95D3BB)),
           const SizedBox(width: 6),
-          Text(text, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 11, fontWeight: FontWeight.w500)),
+          UText(text, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 11, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -2015,7 +2016,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Select Dog Profile',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
@@ -2051,8 +2052,8 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(dog.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
-                                Text('${dog.breed} · ${dog.age}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                                UText(dog.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
+                                UText('${dog.breed} · ${dog.age}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                               ],
                             ),
                           ),
@@ -2090,7 +2091,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Filter by Modality',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
@@ -2099,7 +2100,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
                   final isSelected = tab == _selectedFilterTab;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(tab, style: TextStyle(color: isSelected ? const Color(0xFF95D3BB) : AppColors.primaryTextOffWhite, fontSize: 14)),
+                    title: UText(tab, style: TextStyle(color: isSelected ? const Color(0xFF95D3BB) : AppColors.primaryTextOffWhite, fontSize: 14)),
                     trailing: isSelected ? const Icon(Icons.check, color: Color(0xFF95D3BB)) : null,
                     onTap: () {
                       setState(() => _selectedFilterTab = tab);

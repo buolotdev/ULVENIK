@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'export_my_data_screen.dart';
 import 'login_screen.dart';
 import 'subscription_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _DeletedCategoryItem {
   final String label;
@@ -291,7 +294,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             item.label,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -301,7 +304,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UText(
                             'Current workspace volume: ${item.summaryCount}',
                             style: const TextStyle(
                               fontFamily: 'Inter',
@@ -316,7 +319,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   item.impactDetail,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -346,7 +349,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             ),
                           );
                         },
-                        child: const Text(
+                        child: const UText(
                           'Export This Data First',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -369,7 +372,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(sheetCtx).pop(),
-                        child: const Text(
+                        child: const UText(
                           'Got It',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -407,7 +410,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               children: [
                 _buildSheetHandle(),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   item.label,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -427,7 +430,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: _cardBorder),
                   ),
-                  child: Text(
+                  child: UText(
                     'Retention window: ${item.retentionWindow}',
                     style: const TextStyle(
                       fontFamily: 'Inter',
@@ -438,7 +441,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   item.legalBasis,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -460,7 +463,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       ),
                     ),
                     onPressed: () => Navigator.of(sheetCtx).pop(),
-                    child: const Text(
+                    child: const UText(
                       'Close',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -496,7 +499,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               children: [
                 _buildSheetHandle(),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Reason for Deleting Account',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -506,7 +509,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Optional feedback helps us improve Ulvenik for working dog handlers.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -549,7 +552,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 reason,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -593,7 +596,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               children: [
                 _buildSheetHandle(),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Sign Out Instead?',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -603,7 +606,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'Signing out keeps all 6 dog profiles, training sessions, health records, and encrypted cloud backups safely intact for whenever you return.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -632,7 +635,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                         (route) => false,
                       );
                     },
-                    child: const Text(
+                    child: const UText(
                       'Sign Out Safely',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -655,7 +658,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       ),
                     ),
                     onPressed: () => Navigator.of(sheetCtx).pop(),
-                    child: const Text(
+                    child: const UText(
                       'Stay on This Page',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -751,7 +754,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 'Final Permanent Deletion Check',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -761,7 +764,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                                 ),
                               ),
                               SizedBox(height: 4),
-                              Text(
+                              UText(
                                 'All 15 data categories—including 6 dog profiles, 2,418 sessions, and 1.84 GB of media—will be irreversibly destroyed.',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -777,7 +780,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'TYPE "DELETE" TO CONFIRM',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -801,7 +804,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     ),
                     onChanged: (_) => setModalState(() {}),
                     decoration: InputDecoration(
-                      hintText: 'DELETE',
+                      hintText: AppStrings.tr('DELETE'),
                       hintStyle: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 15,
@@ -855,23 +858,51 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           ? null
                           : () async {
                               setModalState(() => isDeleting = true);
-                              await Future<void>.delayed(
-                                const Duration(milliseconds: 850),
-                              );
-                              if (!mounted) return;
-                              if (sheetCtx.mounted) {
-                                Navigator.of(sheetCtx).pop();
+                              try {
+                                await UlvenikApiClient.instance.post(
+                                  '/users/me/delete-request',
+                                  body: {
+                                    'password': _passwordController.text,
+                                    'confirmPermanentDeletion': true,
+                                  },
+                                );
+                                await AuthSessionStore.instance.clearSession();
+                                if (!mounted) return;
+                                if (sheetCtx.mounted) {
+                                  Navigator.of(sheetCtx).pop();
+                                }
+                                setState(() {
+                                  _accountScheduledForDeletion = true;
+                                });
+                                AppSnackbar.show(
+                                  context,
+                                  title: 'Account Deletion Queued',
+                                  message:
+                                      'Permanent erasure initiated (30-day retention window). Confirmation sent to your email.',
+                                  type: SnackbarType.error,
+                                );
+                              } on ApiException catch (e) {
+                                if (!mounted) return;
+                                setModalState(() => isDeleting = false);
+                                AppSnackbar.show(
+                                  context,
+                                  title: e.isNetworkError
+                                      ? 'Server Unreachable'
+                                      : 'Deletion Request Failed',
+                                  message: e.message,
+                                  type: SnackbarType.error,
+                                );
+                              } catch (_) {
+                                if (!mounted) return;
+                                setModalState(() => isDeleting = false);
+                                AppSnackbar.show(
+                                  context,
+                                  title: 'Deletion Request Failed',
+                                  message:
+                                      'Could not submit deletion request. Please verify your password and try again.',
+                                  type: SnackbarType.error,
+                                );
                               }
-                              setState(() {
-                                _accountScheduledForDeletion = true;
-                              });
-                              AppSnackbar.show(
-                                context,
-                                title: 'Account Deletion Queued',
-                                message:
-                                    'Permanent erasure initiated. Confirmation receipt sent to your email.',
-                                type: SnackbarType.error,
-                              );
                             },
                       child: isDeleting
                           ? SizedBox(
@@ -884,7 +915,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                                 ),
                               ),
                             )
-                          : const Text(
+                          : const UText(
                               'Permanently Delete My Account',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -901,7 +932,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       onPressed: isDeleting
                           ? null
                           : () => Navigator.of(sheetCtx).pop(),
-                      child: Text(
+                      child: UText(
                         'Cancel & Keep My Account',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -978,7 +1009,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             vertical: 8,
                           ),
                         ),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1022,7 +1053,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           ),
           const SizedBox(width: 2),
           Expanded(
-            child: Text(
+            child: UText(
               'Delete Account',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1057,7 +1088,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               ),
               SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: UText(
                   'Deletion Request Active',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1070,7 +1101,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             'Reason logged: $_selectedReason. Your Ulvenik workspace is queued for permanent wipe. You can abort right now before sign-out.',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1102,7 +1133,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       type: SnackbarType.success,
                     );
                   },
-                  child: const Text(
+                  child: const UText(
                     'Abort Deletion',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1130,7 +1161,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       (route) => false,
                     );
                   },
-                  child: const Text(
+                  child: const UText(
                     'Finish & Exit',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1180,7 +1211,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                         ),
                         SizedBox(width: 10),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Delete Your Ulvenik Account',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1194,7 +1225,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Text(
+                    UText(
                       'Deleting your account is permanent. Once completed, your account and all associated data cannot be recovered.',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1217,7 +1248,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   Widget _buildSectionLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -1286,7 +1317,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           ),
           const SizedBox(width: 9),
           Expanded(
-            child: Text(
+            child: UText(
               item.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1327,7 +1358,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       _retainedItems[i].label,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1344,7 +1375,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           const SizedBox(height: 16),
           Container(height: 1, color: _cardBorder),
           const SizedBox(height: 14),
-          Text(
+          UText(
             'These records are retained only where required by law and are not used as part of your Ulvenik account after deletion.',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1369,7 +1400,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'Consider these options first',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1379,7 +1410,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          UText(
             'If you only want to stop using Ulvenik, consider cancelling your subscription or signing out instead.',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1451,7 +1482,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 UlvenikIcon.fromMaterial(icon, size: 17, color: textColor),
                 const SizedBox(width: 8),
               ],
-              Text(
+              UText(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1507,7 +1538,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _biometricVerified
                               ? 'Confirmed with Face ID / Touch ID'
                               : 'Confirm with Face ID / Touch ID',
@@ -1519,7 +1550,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Text(
+                        UText(
                           _biometricVerified
                               ? 'Biometric identity verified · Tap to reset'
                               : 'Or enter your password below',
@@ -1552,7 +1583,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'PASSWORD',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1575,7 +1606,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   decoration: InputDecoration(
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    hintText: 'Enter your current password',
+                    hintText: AppStrings.tr('Enter your current password'),
                     hintStyle: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 15,
@@ -1643,7 +1674,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'REASON FOR LEAVING (OPTIONAL)',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1654,7 +1685,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       _selectedReason,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1736,7 +1767,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1771,7 +1802,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 : _destructive.withValues(alpha: 0.2),
           ),
         ),
-        child: Text(
+        child: UText(
           'Delete My Account',
           style: TextStyle(
             fontFamily: 'Inter',

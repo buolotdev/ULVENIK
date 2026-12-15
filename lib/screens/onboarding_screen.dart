@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../theme/app_colors.dart';
 import 'welcome_screen.dart';
+import '../l10n/app_strings.dart';
 
 class OnboardingData {
   final String title;
@@ -175,7 +176,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                   foregroundColor: const Color(0xFFF5F6F2),
                                   minimumSize: const Size(48, 44),
                                 ),
-                                child: const Text(
+                                child: const UText(
                                   'Skip',
                                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
                                 ),
@@ -200,7 +201,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 pages[i].title,
                                 style: TextStyle(
                                   color: const Color(0xFFF5F6F2),
@@ -211,7 +212,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                 ),
                               ),
                               const SizedBox(height: 14),
-                              Text(
+                              UText(
                                 pages[i].body,
                                 style: TextStyle(
                                   color: const Color(0xFFF5F6F2).withValues(alpha: 0.85),
@@ -238,7 +239,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           elevation: 0,
                         ),
-                        child: Text(
+                        child: UText(
                           _isLast ? 'Get started' : 'Continue',
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                         ),

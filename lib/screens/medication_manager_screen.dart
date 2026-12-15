@@ -3,6 +3,7 @@ import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
+import '../l10n/app_strings.dart';
 enum MedicationStatus { active, paused, completed, expired }
 
 class MedicationItem {
@@ -222,7 +223,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
               autofocus: true,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16),
               decoration: InputDecoration(
-                hintText: 'Search medications...',
+                hintText: AppStrings.tr('Search medications...'),
                 hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 15),
                 border: InputBorder.none,
               ),
@@ -230,7 +231,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                 setState(() => _searchQuery = val.trim());
               },
             )
-          : Text(
+          : UText(
               'Medication Manager',
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -260,7 +261,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
         ),
         // Filter & Sort modal
         IconButton(
-          tooltip: 'Filters & Preferences',
+          tooltip: AppStrings.tr('Filters & Preferences'),
           icon: Icon(Icons.filter_list, color: AppColors.secondaryTextStoneGrey, size: 24),
           onPressed: _showFilterPreferencesModal,
         ),
@@ -278,7 +279,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
         ),
         // Add button
         IconButton(
-          tooltip: 'Add Medication',
+          tooltip: AppStrings.tr('Add Medication'),
           icon: const UlvenikIcon(UlvenikIcons.add, color: Color(0xFF95D3BB), size: 26),
           onPressed: _showAddMedicationModal,
         ),
@@ -393,7 +394,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'MEDICATION OVERVIEW',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -429,7 +430,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       ),
       child: Column(
         children: [
-          Text(
+          UText(
             count,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -438,7 +439,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             label,
             textAlign: TextAlign.center,
             maxLines: 2,
@@ -470,7 +471,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        Text(
+        UText(
           'No Medications',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -481,7 +482,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+          child: UText(
             '${_activeDog.name}\'s medications will appear here. Add a medication to track dosages, schedules and reminders in one place.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -513,7 +514,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
               children: const [
                 UlvenikIcon(UlvenikIcons.health, color: Colors.white, size: 18),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Add Medication',
                   style: TextStyle(
                     color: Colors.white,
@@ -572,7 +573,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _activeDog.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -581,7 +582,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     '${_activeDog.breed} · ${_activeDog.age}',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -612,7 +613,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'MEDICATION OVERVIEW',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -677,7 +678,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       children: [
         UlvenikIcon.fromMaterial(icon, color: iconColor ?? AppColors.secondaryTextStoneGrey, size: 16),
         const SizedBox(height: 4),
-        Text(
+        UText(
           count,
           style: TextStyle(
             color: countColor ?? AppColors.primaryTextOffWhite,
@@ -688,7 +689,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
         const SizedBox(height: 2),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Text(
+          child: UText(
             label,
             textAlign: TextAlign.center,
             maxLines: 2,
@@ -751,7 +752,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'NEXT DOSE',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -761,7 +762,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '${med.name} ${med.dosage}',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -770,7 +771,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      const UText(
                         'Due in 2 hours · 08:00 AM',
                         style: TextStyle(
                           color: Color(0xFF95D3BB),
@@ -791,7 +792,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: AppColors.cardBorder),
                     ),
-                    child: Text(
+                    child: UText(
                       'Record Dose',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -841,7 +842,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   ),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
+                child: UText(
                   tab,
                   style: TextStyle(
                     color: isSelected ? const Color(0xFF95D3BB) : AppColors.secondaryTextStoneGrey,
@@ -861,7 +862,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
   // MEDICATION CARDS (ACTIVE, PAUSED, COMPLETED)
   // ==========================================
   Widget _buildSectionHeader(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: AppColors.secondaryTextStoneGrey,
@@ -903,7 +904,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         med.name,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -912,7 +913,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '${med.dosage} · ${med.form}',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -929,7 +930,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     border: Border.all(color: const Color(0xFF2F5D50).withValues(alpha: 0.4)),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
+                  child: const UText(
                     'ACTIVE',
                     style: TextStyle(
                       color: Color(0xFF95D3BB),
@@ -949,7 +950,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'FREQUENCY',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -959,7 +960,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         med.frequency,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -974,7 +975,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'NEXT DOSE',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -984,7 +985,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         med.nextDoseDisplay,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1010,7 +1011,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     children: const [
                       Icon(Icons.check, color: Color(0xFF95D3BB), size: 16),
                       SizedBox(width: 6),
-                      Text(
+                      UText(
                         'Record Dose',
                         style: TextStyle(
                           color: Color(0xFF95D3BB),
@@ -1028,7 +1029,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     children: [
                       Icon(Icons.block, color: AppColors.secondaryTextStoneGrey, size: 15),
                       SizedBox(width: 6),
-                      Text(
+                      UText(
                         'Skip Dose',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1077,7 +1078,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         med.name,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1086,7 +1087,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '${med.dosage} · ${med.form}',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1103,7 +1104,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     border: Border.all(color: AppColors.cardBorder),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Text(
+                  child: UText(
                     'PAUSED',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1132,7 +1133,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     children: [
                       UlvenikIcon(UlvenikIcons.play, color: AppColors.primaryTextOffWhite, size: 17),
                       SizedBox(width: 6),
-                      Text(
+                      UText(
                         'Resume',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1150,7 +1151,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     children: [
                       Icon(Icons.stop, color: AppColors.secondaryTextStoneGrey, size: 15),
                       SizedBox(width: 6),
-                      Text(
+                      UText(
                         'Stop Medication',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1197,7 +1198,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     med.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1206,7 +1207,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     med.nextDoseDisplay,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1223,7 +1224,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                 border: Border.all(color: AppColors.cardBorder),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: Text(
+              child: UText(
                 'COMPLETED',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1247,12 +1248,12 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
           children: [
             UlvenikIcon(UlvenikIcons.health, size: 36, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No $_selectedFilter medications',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               'Try changing your filter above to view other records.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
             ),
@@ -1304,7 +1305,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'Record Dose: ${med.name}',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1333,11 +1334,11 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               '${med.name} ${med.dosage}',
                               style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600),
                             ),
-                            Text(
+                            UText(
                               med.form,
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                             ),
@@ -1351,7 +1352,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'ADMINISTERED TIME',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1362,7 +1363,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                       TextButton.icon(
                         style: TextButton.styleFrom(foregroundColor: const Color(0xFF95D3BB)),
                         icon: const UlvenikIcon(UlvenikIcons.trainingTime, size: 16),
-                        label: Text(selectedTime.format(context)),
+                        label: UText(selectedTime.format(context)),
                         onPressed: () async {
                           final picked = await showTimePicker(
                             context: context,
@@ -1380,7 +1381,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     controller: noteController,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'Notes (optional, e.g. given with dinner)',
+                      hintText: AppStrings.tr('Notes (optional, e.g. given with dinner)'),
                       hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                       filled: true,
                       fillColor: AppColors.cardsCarbon,
@@ -1402,7 +1403,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         });
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Confirm Dose', style: TextStyle(color: Colors.white, fontSize: 15)),
+                      child: const UText('Confirm Dose', style: TextStyle(color: Colors.white, fontSize: 15)),
                     ),
                   ),
                 ],
@@ -1437,7 +1438,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'Skip Dose: ${med.name}',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1452,7 +1453,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'REASON FOR SKIPPING',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1485,7 +1486,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                               size: 18,
                             ),
                             const SizedBox(width: 12),
-                            Text(
+                            UText(
                               r,
                               style: TextStyle(
                                 color: isSelected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
@@ -1512,22 +1513,22 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                           builder: (confirmCtx) => AlertDialog(
                             backgroundColor: AppColors.cardsCarbon,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            title: Text(
+                            title: UText(
                               'Skip Dose?',
                               style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w700),
                             ),
-                            content: Text(
+                            content: UText(
                               'Are you sure you want to record this dose of ${med.name} as skipped ($selectedReason)?',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(confirmCtx, false),
-                                child: Text('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+                                child: UText('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(confirmCtx, true),
-                                child: const Text(
+                                child: const UText(
                                   'Skip Dose',
                                   style: TextStyle(color: Color(0xFFFFB4AB), fontWeight: FontWeight.w600),
                                 ),
@@ -1544,7 +1545,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                           }
                         }
                       },
-                      child: const Text('Confirm Skip', style: TextStyle(color: Colors.white, fontSize: 14)),
+                      child: const UText('Confirm Skip', style: TextStyle(color: Colors.white, fontSize: 14)),
                     ),
                   ),
                 ],
@@ -1589,7 +1590,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Add Medication for ${_activeDog.name}',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1608,7 +1609,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                       controller: nameCtrl,
                       style: TextStyle(color: AppColors.primaryTextOffWhite),
                       decoration: InputDecoration(
-                        labelText: 'Medication Name',
+                        labelText: AppStrings.tr('Medication Name'),
                         labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
                         fillColor: AppColors.cardsCarbon,
@@ -1620,7 +1621,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                       controller: dosageCtrl,
                       style: TextStyle(color: AppColors.primaryTextOffWhite),
                       decoration: InputDecoration(
-                        labelText: 'Dosage (e.g. 20mg, 1 tablet, 2ml)',
+                        labelText: AppStrings.tr('Dosage (e.g. 20mg, 1 tablet, 2ml)'),
                         labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
                         fillColor: AppColors.cardsCarbon,
@@ -1629,7 +1630,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     ),
                     const SizedBox(height: 12),
                     // Form selector
-                    Text('FORM', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
+                    UText('FORM', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -1639,7 +1640,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                           return Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ChoiceChip(
-                              label: Text(f),
+                              label: UText(f),
                               selected: isSel,
                               selectedColor: const Color(0xFF2F5D50),
                               backgroundColor: AppColors.cardsCarbon,
@@ -1652,7 +1653,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     ),
                     const SizedBox(height: 12),
                     // Frequency
-                    Text('FREQUENCY', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
+                    UText('FREQUENCY', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -1662,7 +1663,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                           return Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ChoiceChip(
-                              label: Text(fq),
+                              label: UText(fq),
                               selected: isSel,
                               selectedColor: const Color(0xFF2F5D50),
                               backgroundColor: AppColors.cardsCarbon,
@@ -1678,7 +1679,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                       controller: notesCtrl,
                       style: TextStyle(color: AppColors.primaryTextOffWhite),
                       decoration: InputDecoration(
-                        labelText: 'Instructions / Notes',
+                        labelText: AppStrings.tr('Instructions / Notes'),
                         labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
                         fillColor: AppColors.cardsCarbon,
@@ -1713,7 +1714,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                           });
                           Navigator.pop(ctx);
                         },
-                        child: const Text('Save Medication', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+                        child: const UText('Save Medication', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ],
@@ -1744,7 +1745,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     med.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1794,7 +1795,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text('Delete'),
+                      label: const UText('Delete'),
                       onPressed: () {
                         setState(() {
                           _medications.removeWhere((m) => m.id == med.id);
@@ -1814,7 +1815,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         icon: const Icon(Icons.pause, size: 18, color: Colors.white),
-                        label: const Text('Pause', style: TextStyle(color: Colors.white)),
+                        label: const UText('Pause', style: TextStyle(color: Colors.white)),
                         onPressed: () {
                           setState(() {
                             med.status = MedicationStatus.paused;
@@ -1833,7 +1834,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         icon: const UlvenikIcon(UlvenikIcons.play, size: 18, color: Colors.white),
-                        label: const Text('Resume', style: TextStyle(color: Colors.white)),
+                        label: const UText('Resume', style: TextStyle(color: Colors.white)),
                         onPressed: () {
                           setState(() {
                             med.status = MedicationStatus.active;
@@ -1856,8 +1857,8 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
-        Text(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w600)),
+        UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+        UText(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -1880,7 +1881,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Select Dog',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1939,7 +1940,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   dog.name,
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -1947,7 +1948,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   '${dog.breed} · ${dog.age}',
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -1990,7 +1991,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Medication Preferences',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -2005,7 +2006,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              Text('DISPLAY VIEW', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
+              UText('DISPLAY VIEW', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -2023,7 +2024,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                           border: Border.all(color: !_isEmpty ? const Color(0xFF2F5D50) : AppColors.cardBorder),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
+                        child: UText(
                           'Populated State',
                           style: TextStyle(color: !_isEmpty ? const Color(0xFF95D3BB) : AppColors.secondaryTextStoneGrey),
                         ),
@@ -2045,7 +2046,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                           border: Border.all(color: _isEmpty ? const Color(0xFF2F5D50) : AppColors.cardBorder),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
+                        child: UText(
                           'Empty State',
                           style: TextStyle(color: _isEmpty ? const Color(0xFF95D3BB) : AppColors.secondaryTextStoneGrey),
                         ),
@@ -2064,7 +2065,7 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Apply', style: TextStyle(color: Colors.white)),
+                  child: const UText('Apply', style: TextStyle(color: Colors.white)),
                 ),
               ),
             ],
@@ -2081,22 +2082,22 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.cardsCarbon,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text(
+        title: UText(
           'Stop Medication?',
           style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w700),
         ),
-        content: Text(
+        content: UText(
           'Are you sure you want to stop ${med.name}? This will mark its status as discontinued and remove it from upcoming doses.',
           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
+            child: const UText(
               'Stop Medication',
               style: TextStyle(color: Color(0xFFFFB4AB), fontWeight: FontWeight.w600),
             ),

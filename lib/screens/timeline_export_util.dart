@@ -10,6 +10,7 @@ import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../l10n/app_strings.dart';
 
 String csvCell(String v) {
   final needs = v.contains(',') || v.contains('"') || v.contains('\n') || v.contains('\r');
@@ -112,11 +113,11 @@ Future<void> runExport(
     barrierDismissible: false,
     builder: (ctx) => AlertDialog(
       backgroundColor: AppColors.cardsCarbon,
-      title: Text('Preparing Your Export', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
+      title: UText('Preparing Your Export', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
       content: Row(children: [
         SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryForestGreen)),
         const SizedBox(width: 14),
-        Expanded(child: Text(preparing, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5))),
+        Expanded(child: UText(preparing, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5))),
       ]),
       actions: [
         TextButton(
@@ -124,7 +125,7 @@ Future<void> runExport(
             cancelled = true;
             Navigator.pop(ctx);
           },
-          child: const Text('Cancel Export'),
+          child: const UText('Cancel Export'),
         ),
       ],
     ),
@@ -139,10 +140,10 @@ Future<void> runExport(
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: AppColors.cardsCarbon,
-          title: Text('Couldn’t Create Export', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
-          content: Text('Please try again. Your selected events and export settings have been kept.',
+          title: UText('Couldn’t Create Export', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
+          content: UText('Please try again. Your selected events and export settings have been kept.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const UText('OK'))],
         ),
       );
     }
@@ -155,8 +156,8 @@ Future<void> runExport(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: AppColors.cardsCarbon,
-      title: Text('Export Ready', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
-      content: Text(fileName, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+      title: UText('Export Ready', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
+      content: UText(fileName, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
       actions: [
         TextButton(
           onPressed: () async {
@@ -165,7 +166,7 @@ Future<void> runExport(
               AppSnackbar.show(ctx, message: 'File saved', type: SnackbarType.success);
             }
           },
-          child: const Text('Save File'),
+          child: const UText('Save File'),
         ),
         TextButton(
           onPressed: () async {
@@ -178,9 +179,9 @@ Future<void> runExport(
               if (ctx.mounted) AppSnackbar.show(ctx, message: 'Couldn’t open sharing.', type: SnackbarType.error);
             }
           },
-          child: const Text('Share File'),
+          child: const UText('Share File'),
         ),
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const UText('Done')),
       ],
     ),
   );

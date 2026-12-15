@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/app_settings.dart';
+import '../l10n/app_strings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -51,7 +52,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
       nativeTitle: 'English (United States)',
       englishSubtitle: 'English · United States',
       interfaceLabel: 'Interface language · English (US)',
-      sampleNavPreview: 'Home · Dogs · Training · Timeline · Favorites',
+      sampleNavPreview: 'Home · Dogs · Training · Timeline · More',
     ),
     _LanguageOption(
       code: 'de',
@@ -87,11 +88,14 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
   void initState() {
     super.initState();
     final saved = AppSettings.instance.language;
+    final resolved = AppSettings.instance.resolvedLanguageCode;
     if (saved == 'Use device language') {
       _useDeviceLanguage = true;
       _appliedUseDeviceLanguage = true;
+      _currentLanguageCode = resolved;
+      _selectedLanguageCode = resolved;
     } else {
-      final match = _languages.where((l) => l.nativeTitle == saved).firstOrNull;
+      final match = _languages.where((l) => l.nativeTitle == saved || l.code == resolved).firstOrNull;
       if (match != null) {
         _currentLanguageCode = match.code;
         _selectedLanguageCode = match.code;
@@ -133,7 +137,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
     setState(() {
       _useDeviceLanguage = value;
       if (value) {
-        _selectedLanguageCode = 'en_GB';
+        _selectedLanguageCode = AppSettings.resolveLanguageCode('Use device language');
       }
     });
   }
@@ -141,13 +145,13 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
   void _selectLanguage(String code) {
     setState(() {
       _selectedLanguageCode = code;
-      if (code != 'en_GB' && _useDeviceLanguage) {
+      if (_useDeviceLanguage) {
         _useDeviceLanguage = false;
       }
     });
   }
 
-  void _applyLanguage() {
+  Future<void> _applyLanguage() async {
     if (!_hasPendingChanges) {
       AppSnackbar.show(
         context,
@@ -158,19 +162,43 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
       return;
     }
 
+    final targetTitle = _currentLanguageCode;
+    final chosenOption = _selectedLanguage;
+    await AppSettings.instance.setLanguage(
+      _useDeviceLanguage ? 'Use device language' : chosenOption.nativeTitle,
+    );
+    if (!mounted) return;
+    final activeCode = AppSettings.instance.resolvedLanguageCode;
     setState(() {
-      _currentLanguageCode = _selectedLanguageCode;
       _appliedUseDeviceLanguage = _useDeviceLanguage;
+      _currentLanguageCode = activeCode;
+      _selectedLanguageCode = activeCode;
     });
-    AppSettings.instance.setLanguage(_appliedUseDeviceLanguage ? 'Use device language' : _currentLanguage.nativeTitle);
+    if (targetTitle == _currentLanguageCode && !_hasPendingChanges) {
+      // No-op; state already updated
+    }
+
+    final msg = _appliedUseDeviceLanguage
+        ? switch (activeCode) {
+            'de' => 'Folgt jetzt der Gerätesprache (${_currentLanguage.nativeTitle}).',
+            'es' => 'Siguiendo el idioma del dispositivo (${_currentLanguage.nativeTitle}).',
+            'fr' => 'Suit désormais la langue de l’appareil (${_currentLanguage.nativeTitle}).',
+            'sv' => 'Följer nu enhetens språk (${_currentLanguage.nativeTitle}).',
+            _ => 'Following device language (${_currentLanguage.nativeTitle}).',
+          }
+        : switch (activeCode) {
+            'de' => 'Oberfläche auf ${_currentLanguage.nativeTitle} umgestellt.',
+            'es' => 'Interfaz cambiada a ${_currentLanguage.nativeTitle}.',
+            'fr' => 'Interface passée en ${_currentLanguage.nativeTitle}.',
+            'sv' => 'Gränssnittet ändrat till ${_currentLanguage.nativeTitle}.',
+            _ => 'Interface switched to ${_currentLanguage.nativeTitle}.',
+          };
 
     AppSnackbar.show(
       context,
-      title: 'Language Saved',
-      message: _appliedUseDeviceLanguage
-          ? 'Will follow this device\'s language once translations are added. The interface stays in English for now.'
-          : 'Saved ${_currentLanguage.nativeTitle} as your preference. Ulvenik isn\'t translated yet, so the interface stays in English in this build.',
-      type: SnackbarType.info,
+      title: 'Language Updated',
+      message: msg,
+      type: SnackbarType.success,
     );
   }
 
@@ -216,7 +244,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'Upcoming Languages',
+                  sheetCtx.tr('Upcoming Languages'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 18,
@@ -226,7 +254,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tap any language below to receive a notification as soon as its pack launches.',
+                  sheetCtx.tr('Tap any language below to receive a notification as soon as its pack launches.'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 13,
@@ -337,7 +365,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
           const SizedBox(width: 2),
           Expanded(
             child: Text(
-              'Language',
+              context.tr('Language'),
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 18,
@@ -352,7 +380,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
               child: Text(
-                'Apply',
+                context.tr('Apply'),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 15,
@@ -373,7 +401,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
       child: Text(
-        text,
+        context.tr(text),
         style: TextStyle(
           fontFamily: 'Inter',
           fontSize: 11,
@@ -452,7 +480,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
                   ),
                 ),
                 child: Text(
-                  'CURRENT',
+                  context.tr('CURRENT'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 10,
@@ -480,7 +508,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Preview · ${selected.nativeTitle}',
+                    context.tr('Preview · ${selected.nativeTitle}'),
                     style: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 12,
@@ -528,7 +556,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Use Device Language',
+                    context.tr('Use Device Language'),
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 15,
@@ -538,7 +566,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
                   ),
                   SizedBox(height: 3),
                   Text(
-                    'Ulvenik follows your device language setting',
+                    context.tr('Ulvenik follows your device language setting'),
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 12.5,
@@ -595,7 +623,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                hintText: 'Search languages',
+                hintText: context.tr('Search languages'),
                 hintStyle: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 14.5,
@@ -668,7 +696,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                   child: Text(
-                    'More languages coming soon',
+                    context.tr('More languages coming soon'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -780,9 +808,9 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
-                'Apply Language',
-                style: TextStyle(
+              child: Text(
+                context.tr('Apply Language'),
+                style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -792,7 +820,7 @@ class _LanguageSettingsScreenState extends State<LanguageSettingsScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'User-created content will not be translated.',
+            context.tr('User-created content will not be translated.'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'Inter',

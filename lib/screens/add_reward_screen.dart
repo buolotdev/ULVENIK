@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import 'rewards_management_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Opens the Add Reward modal bottom sheet above any bottom navigation bar.
 Future<RewardItemModel?> showAddRewardSheet(BuildContext context) {
@@ -187,7 +188,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Add Reward',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -213,7 +214,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Rewards are personal to $dogName.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -225,7 +226,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                 const SizedBox(height: 26),
 
                 // REWARD NAME
-                Text(
+                UText(
                   'REWARD NAME',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -251,7 +252,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                   ),
                   cursorColor: AppColors.primaryForestGreen,
                   decoration: InputDecoration(
-                    hintText: 'e.g. Freeze-Dried Liver',
+                    hintText: AppStrings.tr('e.g. Freeze-Dried Liver'),
                     hintStyle: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 15.5,
@@ -279,7 +280,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                 const SizedBox(height: 26),
 
                 // REWARD TYPE
-                Text(
+                UText(
                   'REWARD TYPE',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -290,7 +291,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Select from your types or create a new one.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -354,7 +355,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                               color: AppColors.primaryTextOffWhite,
                             ),
                             decoration: InputDecoration(
-                              hintText: 'New type name (e.g. Scent Pad)',
+                              hintText: AppStrings.tr('New type name (e.g. Scent Pad)'),
                               hintStyle: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 13,
@@ -377,7 +378,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                               color: AppColors.primaryForestGreen,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text(
+                            child: UText(
                               'Add',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -396,7 +397,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                 const SizedBox(height: 26),
 
                 // DESCRIPTION
-                Text(
+                UText(
                   'DESCRIPTION',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -407,7 +408,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Optional. Enter your own notes about this reward.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -428,7 +429,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                   ),
                   cursorColor: AppColors.primaryForestGreen,
                   decoration: InputDecoration(
-                    hintText: 'Add any personal notes about this reward (optional)...',
+                    hintText: AppStrings.tr('Add any personal notes about this reward (optional)...'),
                     hintStyle: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 14.5,
@@ -468,7 +469,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text(
+                    child: const UText(
                       'Save Reward',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -493,7 +494,7 @@ class _AddRewardSheetState extends State<AddRewardSheet> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       'Cancel',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -580,7 +581,7 @@ class _RewardTypePill extends StatelessWidget {
                   : AppColors.secondaryTextStoneGrey,
             ),
             const SizedBox(width: 7),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -620,7 +621,7 @@ class _DashedNewTypePill extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 9.5),
-          child: Text(
+          child: UText(
             '+ New Type',
             style: TextStyle(
               fontFamily: 'Inter',

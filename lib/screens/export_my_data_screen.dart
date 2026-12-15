@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
+import '../services/api_client.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 enum _ExportFormat { zip, pdf, csv, json }
 
@@ -273,6 +275,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
   double _exportProgress = 0.0;
   String _exportStepLabel = '';
   bool _archiveDownloaded = false;
+  String? _lastExportJobId;
 
   @override
   void initState() {
@@ -401,6 +404,86 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
     }
   }
 
+  List<String> _selectedApiCategories() {
+    final out = <String>{};
+    for (final id in _selectedOptionIds) {
+      switch (id) {
+        case 'acc_profile':
+          out.add('account');
+          break;
+        case 'acc_cal':
+          out.add('calendar_reminders');
+          break;
+        case 'acc_skills':
+          out.add('custom_skills');
+          break;
+        case 'acc_exercises':
+          out.add('custom_exercises');
+          break;
+        case 'acc_equipment':
+          out.add('equipment');
+          break;
+        case 'acc_rewards':
+          out.add('rewards');
+          break;
+        case 'dogs_profiles':
+        case 'dogs_pedigree':
+          out.add('dog_profiles');
+          break;
+        case 'dogs_titles':
+          out.add('dog_profiles');
+          break;
+        case 'trn_records':
+          out.add('training');
+          break;
+        case 'trn_sc':
+          out.add('sc');
+          break;
+        case 'trn_goals':
+          out.add('goals');
+          break;
+        case 'trn_stats':
+          out.add('stats');
+          break;
+        case 'hlth_records':
+          out.addAll(['health', 'vet', 'injuries', 'allergies']);
+          break;
+        case 'hlth_meds':
+          out.add('medications');
+          break;
+        case 'hlth_vax':
+          out.addAll(['vaccinations', 'weight']);
+          break;
+        case 'med_photos':
+          out.add('photos');
+          break;
+        case 'med_videos':
+          out.add('videos');
+          break;
+        case 'med_docs':
+          out.add('documents');
+          break;
+        case 'med_timeline':
+          out.addAll(['timeline', 'notes']);
+          break;
+        case 'pack_trainer':
+          out.add('trainer_data');
+          break;
+        case 'pack_sport':
+          out.add('competitions');
+          break;
+      }
+    }
+    if (out.isEmpty) out.add('account');
+    return out.toList();
+  }
+
+  String get _apiMediaQuality => switch (_mediaQuality) {
+        _MediaQuality.original => 'ORIGINAL',
+        _MediaQuality.optimised => 'OPTIMISED',
+        _MediaQuality.exclude => 'EXCLUDE',
+      };
+
   Future<void> _startExportGeneration() async {
     if (_exportStage == _ExportStage.preparing) return;
 
@@ -415,59 +498,109 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
     }
 
     if (_protectWithPassword &&
-        _archivePasswordController.text.trim().length < 6) {
+        _archivePasswordController.text.trim().length < 8) {
       AppSnackbar.show(
         context,
         title: 'Archive Password Too Short',
         message:
-            'Enter at least 6 characters to encrypt your export archive, or turn off Protect with Password.',
+            'Enter at least 8 characters to encrypt your export archive, or turn off Protect with Password.',
         type: SnackbarType.warning,
       );
       return;
     }
 
-    final steps = <(double, String)>[
-      (0.22, 'Indexing selected dog workspaces & training logs...'),
-      (0.54, 'Packaging health records, custom skills & pack data...'),
-      (0.82, 'Compressing $_formatDisplayLabel & verifying integrity...'),
-      (
-        0.96,
-        _protectWithPassword
-            ? 'Applying AES-256 password encryption...'
-            : 'Signing 48-hour secure download token...'
-      ),
-    ];
-
     setState(() {
       _exportStage = _ExportStage.preparing;
-      _exportProgress = 0.08;
-      _exportStepLabel = steps.first.$2;
+      _exportProgress = 0.15;
+      _exportStepLabel = 'Submitting export request to ULVENIK servers...';
       _archiveDownloaded = false;
     });
 
-    for (final step in steps) {
-      await Future<void>.delayed(const Duration(milliseconds: 380));
+    try {
+      final now = DateTime.now().toUtc();
+      final body = <String, dynamic>{
+        'format': _exportFormat.name.toUpperCase(),
+        'categories': _selectedApiCategories(),
+        'mediaQuality': _apiMediaQuality,
+        if (_dateRangeMode == _DateRangeMode.customRange) ...{
+          'dateFrom': now
+              .subtract(Duration(days: _customRangeMonths * 30))
+              .toIso8601String(),
+          'dateTo': now.toIso8601String(),
+        },
+        if (_protectWithPassword)
+          'exportPassword': _archivePasswordController.text.trim(),
+      };
+
+      final job = await UlvenikApiClient.instance.post(
+        '/exports',
+        body: body,
+      ) as Map<String, dynamic>;
+
+      _lastExportJobId = job['id'] as String?;
       if (!mounted) return;
       setState(() {
-        _exportProgress = step.$1;
-        _exportStepLabel = step.$2;
+        _exportProgress = 0.65;
+        _exportStepLabel = _protectWithPassword
+            ? 'Applying AES-256 password encryption on server...'
+            : 'Packaging $_formatDisplayLabel archive on server...';
       });
+
+      // Poll export status briefly if worker is running
+      var isReady = '${job['status'] ?? ''}'.toUpperCase() == 'READY';
+      for (var attempt = 0; attempt < 4 && !isReady; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        if (!mounted) return;
+        try {
+          final listRes = await UlvenikApiClient.instance.get('/exports')
+              as Map<String, dynamic>;
+          final items = (listRes['items'] as List? ?? []).whereType<Map>();
+          final match = items.where((m) => m['id'] == _lastExportJobId).firstOrNull;
+          if (match != null && '${match['status'] ?? ''}'.toUpperCase() == 'READY') {
+            isReady = true;
+          }
+        } catch (_) {}
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _exportStage = _ExportStage.ready;
+        _exportProgress = 1.0;
+      });
+
+      AppSnackbar.show(
+        context,
+        title: isReady ? 'Export Archive Ready' : 'Export Request Queued',
+        message: isReady
+            ? 'Prepared $_formatDisplayLabel · Secure download link ready.'
+            : 'Your $_formatDisplayLabel export has been queued on the server (Job ${_lastExportJobId?.substring(0, 8) ?? ''}).',
+        type: SnackbarType.success,
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _exportStage = _ExportStage.idle;
+        _exportProgress = 0.0;
+      });
+      AppSnackbar.show(
+        context,
+        title: e.isNetworkError ? 'Server Unreachable' : 'Export Failed',
+        message: e.message,
+        type: SnackbarType.error,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _exportStage = _ExportStage.idle;
+        _exportProgress = 0.0;
+      });
+      AppSnackbar.show(
+        context,
+        title: 'Export Failed',
+        message: 'Unable to create export job right now. Please try again.',
+        type: SnackbarType.error,
+      );
     }
-
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
-    setState(() {
-      _exportStage = _ExportStage.ready;
-      _exportProgress = 1.0;
-    });
-
-    AppSnackbar.show(
-      context,
-      title: 'Export Archive Ready',
-      message:
-          'Prepared ${_formatSize(_totalEstimatedMb)} $_formatDisplayLabel · Valid for 48 hours.',
-      type: SnackbarType.success,
-    );
   }
 
   @override
@@ -525,7 +658,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                     Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 18),
-                        child: Text(
+                        child: UText(
                           'Export files are prepared securely and links expire after 48 hours.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -570,7 +703,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: UText(
               'Export My Data',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -605,7 +738,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
               ),
               SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: UText(
                   'Export Your Data',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -621,7 +754,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
           SizedBox(height: 12),
           Padding(
             padding: EdgeInsets.only(left: 33),
-            child: Text(
+            child: UText(
               'Generate a downloadable copy of your Ulvenik account information. This export is for your personal records and is prepared securely.',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -667,7 +800,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                   color: _allSelected ? _forest : _stoneGrey,
                 ),
                 const SizedBox(width: 6),
-                Text(
+                UText(
                   _allSelected ? 'Deselect All' : 'Select All',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -732,7 +865,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                         Row(
                           children: [
                             Flexible(
-                              child: Text(
+                              child: UText(
                                 group.title,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -755,7 +888,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                                   color: _forest.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Text(
+                                child: UText(
                                   '$selectedInGroup/${group.options.length}',
                                   style: const TextStyle(
                                     fontFamily: 'Inter',
@@ -770,7 +903,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                         ),
                         if (!isExpanded) ...[
                           const SizedBox(height: 3),
-                          Text(
+                          UText(
                             group.collapsedSubtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -835,7 +968,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
         child: Row(
           children: [
             Expanded(
-              child: Text(
+              child: UText(
                 option.label,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -948,7 +1081,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -958,7 +1091,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1056,7 +1189,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1066,7 +1199,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1100,7 +1233,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'Estimated export size: ${_formatSize(totalMb)}',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1113,7 +1246,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 '${_selectedOptionIds.length} of $_totalOptionCount scopes',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1169,7 +1302,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                       ),
                     ),
                     const SizedBox(width: 5),
-                    Text(
+                    UText(
                       '${seg.group.title} ${_formatSize(seg.mb)}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1214,7 +1347,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'All Data',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1224,7 +1357,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                           ),
                         ),
                         SizedBox(height: 3),
-                        Text(
+                        UText(
                           'Export everything in your account',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1255,7 +1388,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'Custom Date Range',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1281,7 +1414,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'SELECT EXPORT WINDOW',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1320,7 +1453,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                               color: active ? _forest : _cardBorder,
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             'Last $months months',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1366,7 +1499,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Protect with Password',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1376,7 +1509,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                         ),
                       ),
                       SizedBox(height: 4),
-                      Text(
+                      UText(
                         'Encrypts your export. Ulvenik does not store this password.',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1414,7 +1547,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'ARCHIVE ENCRYPTION PASSWORD',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1434,7 +1567,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                       color: _offWhite,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Create password (min. 6 characters)',
+                      hintText: AppStrings.tr('Create password (min. 6 characters)'),
                       hintStyle: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 13.5,
@@ -1507,7 +1640,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     'Preparing Secure Export...',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1517,7 +1650,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                     ),
                   ),
                 ),
-                Text(
+                UText(
                   '$pct%',
                   style: const TextStyle(
                     fontFamily: 'Inter',
@@ -1539,7 +1672,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               _exportStepLabel,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1583,7 +1716,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Archive Ready to Download',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1593,7 +1726,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '$fileName · ${_formatSize(totalMb)}',
                         style: const TextStyle(
                           fontFamily: 'Inter',
@@ -1615,7 +1748,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: _cardBorder),
                     ),
-                    child: const Text(
+                    child: const UText(
                       'AES-256',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1655,7 +1788,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                       : Icons.download_rounded,
                   size: 19,
                 ),
-                label: Text(
+                label: UText(
                   _archiveDownloaded ? 'Downloaded · Save Copy Again' : 'Download Archive',
                   style: const TextStyle(
                     fontFamily: 'Inter',
@@ -1693,7 +1826,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                       );
                     },
                     icon: const Icon(Icons.link_rounded, size: 17),
-                    label: const Text(
+                    label: const UText(
                       'Copy 48h Link',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1716,7 +1849,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
                     ),
                     onPressed: _startExportGeneration,
                     icon: const Icon(Icons.refresh_rounded, size: 17),
-                    label: const Text(
+                    label: const UText(
                       'Rebuild Export',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1746,7 +1879,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
           ),
         ),
         onPressed: _startExportGeneration,
-        child: const Text(
+        child: const UText(
           'Generate Export',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1795,7 +1928,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
   Widget _buildSectionLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           fontFamily: 'Inter',

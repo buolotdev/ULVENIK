@@ -5,6 +5,7 @@ import '../widgets/animated_progress_bar.dart';
 import '../theme/app_colors.dart';
 import 'create_goal_screen.dart';
 import 'goal_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Goals (Dogs & Goals handover, section 05).
 ///
@@ -120,14 +121,14 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
           icon: UlvenikIcon(UlvenikIcons.back, size: 22, color: AppColors.primaryTextOffWhite),
           onPressed: () => Navigator.maybePop(context),
         ),
         centerTitle: true,
         title: GestureDetector(
           onDoubleTap: () => setState(() => _hasData = !_hasData), // demo toggle
-          child: Text('Goals',
+          child: UText('Goals',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
         ),
       ),
@@ -140,7 +141,7 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Create Goal',
+        tooltip: AppStrings.tr('Create Goal'),
         backgroundColor: AppColors.primaryForestGreen,
         onPressed: _openCreate,
         child: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite),
@@ -176,7 +177,7 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
           onChanged: (v) => setState(() => _query = v),
           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
           decoration: InputDecoration(
-            hintText: 'Search goals',
+            hintText: AppStrings.tr('Search goals'),
             hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14),
             filled: true,
             fillColor: AppColors.cardsCarbon,
@@ -198,14 +199,14 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
         height: 40,
         child: Row(children: [
           Expanded(
-            child: Text(_listHeading,
+            child: UText(_listHeading,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
           ),
           if (_filter != null)
             TextButton(
               onPressed: () => setState(() => _filter = null),
               style: TextButton.styleFrom(foregroundColor: AppColors.primaryTextOffWhite.withValues(alpha: 0.85)),
-              child: const Text('View All', style: TextStyle(fontWeight: FontWeight.w500)),
+              child: const UText('View All', style: TextStyle(fontWeight: FontWeight.w500)),
             ),
         ]),
       ),
@@ -213,7 +214,7 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
       if (goals.isEmpty)
         Padding(
           padding: EdgeInsets.symmetric(vertical: 32),
-          child: Text('No goals match.',
+          child: UText('No goals match.',
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
         )
       else
@@ -240,11 +241,11 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
         ),
       ),
       const SizedBox(height: 20),
-      Text('Set your first goal',
+      UText('Set your first goal',
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 20, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
-      Text(
+      UText(
         'Create goals for training, S&C and health, and track your progress over time.',
         textAlign: TextAlign.center,
         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.4),
@@ -260,7 +261,7 @@ class _GoalsListScreenState extends State<GoalsListScreen> {
             elevation: 0,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
-          child: const Text('Create Goal', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          child: const UText('Create Goal', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
         ),
       ),
     ];
@@ -318,12 +319,12 @@ class _DogSelectorCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(dog.name,
+                UText(dog.name,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
-                Text(dog.breed, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                UText(dog.breed, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               ]),
             ),
-            Text('Switch Dog',
+            UText('Switch Dog',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
             const SizedBox(width: 4),
             Icon(Icons.expand_more, color: AppColors.secondaryTextStoneGrey, size: 20),
@@ -346,15 +347,15 @@ class DogPickerSheet extends StatelessWidget {
     Widget tile(DogInfo d) => ListTile(
           contentPadding: EdgeInsets.zero,
           leading: DogSquarePhoto(dog: d, size: 40),
-          title: Text(d.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
-          subtitle: Text('${d.breed} · ${d.isClient ? 'Client Dog' : 'My Dog'}',
+          title: UText(d.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
+          subtitle: UText('${d.breed} · ${d.isClient ? 'Client Dog' : 'My Dog'}',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
           trailing: d.name == selected ? Icon(Icons.check, color: AppColors.primaryForestGreen) : null,
           onTap: () => onSelected(d),
         );
     Widget label(String t) => Padding(
           padding: const EdgeInsets.only(top: 12, bottom: 4),
-          child: Text(t, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w600)),
+          child: UText(t, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w600)),
         );
     return SafeArea(
       child: ConstrainedBox(
@@ -370,7 +371,7 @@ class DogPickerSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text('Select Dog',
+            UText('Select Dog',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             label('My Dogs'),
             for (final d in SampleData.myDogs) tile(d),
@@ -410,10 +411,10 @@ class _SummaryCard extends StatelessWidget {
               border: Border.all(color: selected ? AppColors.primaryForestGreen : AppColors.cardBorder, width: selected ? 1.5 : 1),
             ),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('$count',
+              UText('$count',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text(label,
+              UText(label,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
             ]),
@@ -456,10 +457,10 @@ class _GoalCard extends StatelessWidget {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(goal.title,
+                  UText(goal.title,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  Text(meta,
+                  UText(meta,
                       style: TextStyle(
                         color: overdue ? AppColors.destructiveText : AppColors.secondaryTextStoneGrey,
                         fontSize: 12.5,
@@ -475,10 +476,10 @@ class _GoalCard extends StatelessWidget {
               const SizedBox(height: 14),
               Row(children: [
                 Expanded(
-                  child: Text('${_fmt(goal.current)} / ${_fmt(goal.targetValue!)} ${goal.targetUnit}',
+                  child: UText('${_fmt(goal.current)} / ${_fmt(goal.targetValue!)} ${goal.targetUnit}',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                 ),
-                Text('${(goal.progress! * 100).round()}%',
+                UText('${(goal.progress! * 100).round()}%',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               ]),
               const SizedBox(height: 8),
@@ -490,7 +491,7 @@ class _GoalCard extends StatelessWidget {
               ),
             ] else if (!completed) ...[
               const SizedBox(height: 10),
-              Text('Open-ended goal · no numerical target',
+              UText('Open-ended goal · no numerical target',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             ],
           ]),

@@ -6,6 +6,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'sport_pack_overview_screen.dart';
 
+import '../l10n/app_strings.dart';
 class AddCompetitionScreen extends StatefulWidget {
   const AddCompetitionScreen({super.key});
 
@@ -374,7 +375,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: Text(
+                child: UText(
                   'Create Competition',
                   style: TextStyle(
                     fontSize: 15,
@@ -457,7 +458,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(
                   color: _stone,
@@ -468,7 +469,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
               ),
             ),
           ),
-          Text(
+          UText(
             'Add Competition',
             style: TextStyle(
               color: _offWhite,
@@ -502,7 +503,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
           ),
           const SizedBox(width: 9),
           Expanded(
-            child: Text(
+            child: UText(
               _validationError!,
               style: TextStyle(
                 color: _offWhite,
@@ -523,7 +524,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                 _validationError = null;
               });
             },
-            child: Text(
+            child: UText(
               'Quick Fill',
               style: TextStyle(
                 color: _mint,
@@ -541,7 +542,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
   Widget _buildSectionTitle(String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           color: _stone,
@@ -772,7 +773,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                       size: 13,
                     ),
                     const SizedBox(width: 4),
-                    Text(
+                    UText(
                       _weatherAutoDetect ? 'Auto-detect' : 'Manual',
                       style: TextStyle(
                         color: _weatherAutoDetect ? _mutedHint : _mint,
@@ -795,7 +796,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                   bottom: BorderSide(color: _underlineColor, width: 1),
                 ),
               ),
-              child: Text(
+              child: UText(
                 _computedAutoWeather,
                 style: TextStyle(
                   color: _selectedDate != null ? _offWhite : _mutedHint,
@@ -810,7 +811,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
               hint: 'e.g. 15°C · Light Breeze · Dry Turf',
             ),
           const SizedBox(height: 8),
-          const Text(
+          const UText(
             'Captured automatically when available',
             style: TextStyle(
               color: _mutedHint,
@@ -912,7 +913,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
         child: Row(
           children: [
             Expanded(
-              child: Text(
+              child: UText(
                 valueText ?? placeholder,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -960,7 +961,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                   ),
                   children: [
                     TextSpan(
-                      text: '  ($_selectedDogBreed)',
+                      text: AppStrings.tr('  ($_selectedDogBreed)'),
                       style: TextStyle(
                         color: _stone,
                         fontSize: 12.8,
@@ -1031,7 +1032,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                               : _border,
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         st,
                         style: TextStyle(
                           color: active
@@ -1050,7 +1051,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
+          const UText(
             'Upcoming updates automatically by date · Completed, Withdrawn and Cancelled reflect user records',
             style: TextStyle(
               color: _mutedHint,
@@ -1084,7 +1085,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
             hint: 'e.g. Trial, Championship, Fun Match',
           ),
           const SizedBox(height: 10),
-          const Text(
+          const UText(
             'Enter any competition type — Trial, Championship, Club Competition, Qualification Event, etc.',
             style: TextStyle(
               color: _mutedHint,
@@ -1122,7 +1123,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                   ),
                   const SizedBox(width: 9),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'Link Goals',
                       style: TextStyle(
                         color: _offWhite,
@@ -1157,7 +1158,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                 ),
                 child: _linkedGoals.isEmpty
                     ? const Center(
-                        child: Text(
+                        child: UText(
                           'No goals linked yet',
                           style: TextStyle(
                             color: _mutedHint,
@@ -1214,7 +1215,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Add Equipment',
                           style: TextStyle(
                             color: _offWhite,
@@ -1224,7 +1225,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                           ),
                         ),
                         SizedBox(height: 2),
-                        Text(
+                        UText(
                           'Select from your Equipment Library',
                           style: TextStyle(
                             color: _mutedHint,
@@ -1260,7 +1261,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                 ),
                 child: _selectedEquipment.isEmpty
                     ? const Center(
-                        child: Text(
+                        child: UText(
                           'No equipment selected',
                           style: TextStyle(
                             color: _mutedHint,
@@ -1370,7 +1371,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
               children: [
                 UlvenikIcon.fromMaterial(icon, color: _stone, size: 17),
                 const SizedBox(width: 11),
-                Text(
+                UText(
                   title,
                   style: TextStyle(
                     color: _offWhite,
@@ -1381,7 +1382,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     formats,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1402,7 +1403,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                       color: _forest.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text(
+                    child: UText(
                       '${items.length}',
                       style: TextStyle(
                         color: _mint,
@@ -1469,8 +1470,8 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
               height: 1.45,
               fontFamily: 'Inter',
             ),
-            decoration: const InputDecoration(
-              hintText: 'Competition notes, comments,\nobservations...',
+            decoration: InputDecoration(
+              hintText: AppStrings.tr('Competition notes, comments,\nobservations...'),
               hintStyle: TextStyle(
                 color: _mutedHint,
                 fontSize: 14,
@@ -1484,7 +1485,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
           ),
           Container(height: 1, color: _underlineColor),
           const SizedBox(height: 8),
-          Text(
+          UText(
             '$notesCount / 2000',
             style: const TextStyle(
               color: _mutedHint,
@@ -1516,7 +1517,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: UText(
                   'Competition Reminder',
                   style: TextStyle(
                     color: _offWhite,
@@ -1561,7 +1562,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                         color: sel ? _mint.withValues(alpha: 0.65) : _border,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       opt,
                       style: TextStyle(
                         color: sel ? _mint : _stone,
@@ -1595,7 +1596,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: Text(
+            child: UText(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1667,7 +1668,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Select Competing Dog',
                   style: TextStyle(
                     color: _offWhite,
@@ -1710,7 +1711,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 '${pair.$1} (${pair.$2})',
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1771,7 +1772,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   title,
                   style: TextStyle(
                     color: _offWhite,
@@ -1812,7 +1813,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
+                                  UText(
                                     opt,
                                     style: TextStyle(
                                       color: _offWhite,
@@ -1892,7 +1893,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       title,
                       style: TextStyle(
                         color: _offWhite,
@@ -1943,7 +1944,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                                 ),
                                 const SizedBox(width: 11),
                                 Expanded(
-                                  child: Text(
+                                  child: UText(
                                     item,
                                     style: TextStyle(
                                       color: _offWhite,
@@ -1971,7 +1972,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: const UText(
                           'Done',
                           style: TextStyle(
                             fontSize: 14.5,
@@ -2022,7 +2023,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Attach Competition $category',
                   style: TextStyle(
                     color: _offWhite,
@@ -2068,7 +2069,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 file,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -2077,7 +2078,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
                                 ),
                               ),
                             ),
-                            Text(
+                            UText(
                               already ? 'Added' : 'Attach',
                               style: TextStyle(
                                 color: already ? _stone : _mint,

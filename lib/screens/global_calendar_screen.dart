@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
+import '../data/goals_store.dart';
+import '../data/health_store.dart';
+import '../data/sc_store.dart';
+import '../data/sport_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
+import 'training_screen.dart';
 
 enum _CalendarViewTab { month, week, day, year, agenda }
 
@@ -128,7 +135,17 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
     'Sun',
   ];
 
-  final List<String> _dogs = ['Murphy', 'Monty', 'Minnie'];
+  final List<String> _extraDogs = [];
+  List<String> get _dogs {
+    final names = <String>[for (final d in DogsStore.instance.all) d.name];
+    for (final extra in _extraDogs) {
+      if (!names.any((n) => n.toLowerCase() == extra.toLowerCase())) {
+        names.add(extra);
+      }
+    }
+    return names;
+  }
+
   String _selectedDogFilter = 'All Dogs';
   _EventCategory? _selectedCategoryFilter; // null == All Categories
   _CalendarViewTab _activeTab = _CalendarViewTab.month;
@@ -138,15 +155,17 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
 
   late DateTime _displayedMonth;
   late DateTime _selectedDate;
-  late List<_CalendarEventItem> _events;
+  final List<_CalendarEventItem> _customEvents = [];
+  final Set<String> _hiddenLiveIds = {};
+  final Map<String, bool> _completedOverrides = {};
   int _nextEventId = 100;
 
   @override
   void initState() {
     super.initState();
-    _displayedMonth = DateTime(2026, 9, 1);
-    _selectedDate = DateTime(2026, 9, 16);
-    _events = _buildSeededEvents();
+    final now = DateTime.now();
+    _displayedMonth = DateTime(now.year, now.month, 1);
+    _selectedDate = DateTime(now.year, now.month, now.day);
     _searchController.addListener(() {
       if (mounted) setState(() {});
     });
@@ -158,304 +177,190 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
     super.dispose();
   }
 
-  List<_CalendarEventItem> _buildSeededEvents() {
-    return [
-      // Exact Figma Sept 16 selected-date events
-      _CalendarEventItem(
-        id: 'ev_1',
-        date: DateTime(2026, 9, 16),
-        title: 'Morning Obedience Session',
-        dogName: 'Murphy',
-        timeOrDue: '09:00',
-        detailOrLocation: '45 min',
-        category: _EventCategory.training,
-      ),
-      _CalendarEventItem(
-        id: 'ev_2',
-        date: DateTime(2026, 9, 16),
-        title: 'Vet Check-Up',
-        dogName: 'Murphy',
-        timeOrDue: '14:30',
-        detailOrLocation: 'Riverside Vets',
-        category: _EventCategory.health,
-      ),
-      _CalendarEventItem(
-        id: 'ev_3',
-        date: DateTime(2026, 9, 16),
-        title: 'Complete Recall Goal',
-        dogName: 'Murphy',
-        timeOrDue: 'Due today',
-        detailOrLocation: '',
-        category: _EventCategory.goal,
-        isPlannedBadge: true,
-      ),
+  bool get _hasAnyCompetition => DogsStore.instance.all.any(
+        (d) => SportStore.instance.competitions(d.name).any((c) => !c.archived),
+      );
 
-      // Exact Figma UPCOMING events
-      _CalendarEventItem(
-        id: 'ev_4',
-        date: DateTime(2026, 9, 19),
-        title: 'Hydrotherapy Session',
-        dogName: 'Murphy',
-        timeOrDue: '11:00',
-        detailOrLocation: 'Nordic Canine Rehab',
-        category: _EventCategory.physio,
-      ),
-      if (widget.hasSportPack)
-        _CalendarEventItem(
-          id: 'ev_5',
-          date: DateTime(2026, 9, 21),
-          title: 'Competition – IGP Trial',
-          dogName: 'Murphy',
-          timeOrDue: '08:30',
-          detailOrLocation: 'Regional Working Trial',
-          category: _EventCategory.competition,
-          isPlannedBadge: true,
-        ),
-      _CalendarEventItem(
-        id: 'ev_6',
-        date: DateTime(2026, 9, 23),
-        title: 'Vaccination Due',
-        dogName: 'Monty',
-        timeOrDue: '10:15',
-        detailOrLocation: 'Annual Booster · Riverside Vets',
-        category: _EventCategory.health,
-      ),
-      _CalendarEventItem(
-        id: 'ev_7',
-        date: DateTime(2026, 9, 25),
-        title: 'Weekly Weight Check',
-        dogName: 'Minnie',
-        timeOrDue: '18:00',
-        detailOrLocation: 'Home Scale Log',
-        category: _EventCategory.goal,
-      ),
+  static String _hhmm(DateTime d) =>
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 
-      // Additional September 2026 calendar dot events matching Figma month grid
-      _CalendarEventItem(
-        id: 'ev_8',
-        date: DateTime(2026, 9, 1),
-        title: 'Heelwork & Impulse Drill',
-        dogName: 'Murphy',
-        timeOrDue: '08:30',
-        detailOrLocation: '35 min',
-        category: _EventCategory.training,
-        isCompleted: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_9',
-        date: DateTime(2026, 9, 3),
-        title: 'Underwater Treadmill',
-        dogName: 'Monty',
-        timeOrDue: '13:00',
-        detailOrLocation: '30 min',
-        category: _EventCategory.physio,
-        isCompleted: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_10',
-        date: DateTime(2026, 9, 3),
-        title: 'Scent Article Check',
-        dogName: 'Murphy',
-        timeOrDue: 'Due 17:00',
-        detailOrLocation: 'Field Marker',
-        category: _EventCategory.goal,
-        isCompleted: true,
-      ),
-      if (widget.hasSportPack)
+  List<_CalendarEventItem> get _events {
+    final items = <_CalendarEventItem>[];
+    final seenIds = <String>{};
+    final dogs = DogsStore.instance.all;
+
+    for (final s in TrainingSessionStore.sessionsNotifier.value) {
+      if (s.status == SessionStatus.draft) continue;
+      final id = 'tr:${s.id}';
+      if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+      final done = _completedOverrides[id] ?? (s.status == SessionStatus.completed);
+      items.add(
         _CalendarEventItem(
-          id: 'ev_11',
-          date: DateTime(2026, 9, 5),
-          title: 'Club Mock Trial',
-          dogName: 'Murphy',
-          timeOrDue: '09:30',
-          detailOrLocation: 'IGP Phase B',
-          category: _EventCategory.competition,
-          isCompleted: true,
+          id: id,
+          date: DateTime(s.date.year, s.date.month, s.date.day),
+          title: s.title,
+          dogName: s.dogName,
+          timeOrDue:
+              '${s.startTime.hour.toString().padLeft(2, '0')}:${s.startTime.minute.toString().padLeft(2, '0')}',
+          detailOrLocation: s.duration ?? s.location,
+          category: _EventCategory.training,
+          isCompleted: done,
         ),
-      _CalendarEventItem(
-        id: 'ev_12',
-        date: DateTime(2026, 9, 7),
-        title: 'Tracking Line Session',
-        dogName: 'Monty',
-        timeOrDue: '07:45',
-        detailOrLocation: '50 min',
-        category: _EventCategory.training,
-        isCompleted: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_13',
-        date: DateTime(2026, 9, 9),
-        title: 'Mobility & Core Balance',
-        dogName: 'Minnie',
-        timeOrDue: '16:00',
-        detailOrLocation: '25 min',
-        category: _EventCategory.physio,
-        isCompleted: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_14',
-        date: DateTime(2026, 9, 10),
-        title: 'Flea & Tick Prevention',
-        dogName: 'Minnie',
-        timeOrDue: '09:00',
-        detailOrLocation: 'Monthly Dose',
-        category: _EventCategory.health,
-        isCompleted: true,
-      ),
-      if (widget.hasSportPack)
-        _CalendarEventItem(
-          id: 'ev_15',
-          date: DateTime(2026, 9, 12),
-          title: 'Gundog Steadiness Field Day',
-          dogName: 'Murphy',
-          timeOrDue: '09:00',
-          detailOrLocation: '90 min',
-          category: _EventCategory.competition,
-          isCompleted: true,
-        ),
-      _CalendarEventItem(
-        id: 'ev_16',
-        date: DateTime(2026, 9, 12),
-        title: 'Agility Weave Poles',
-        dogName: 'Minnie',
-        timeOrDue: '11:30',
-        detailOrLocation: '40 min',
-        category: _EventCategory.training,
-        isCompleted: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_17',
-        date: DateTime(2026, 9, 12),
-        title: 'Post-Trial Cooldown Flush',
-        dogName: 'Murphy',
-        timeOrDue: '14:00',
-        detailOrLocation: '20 min',
-        category: _EventCategory.physio,
-        isCompleted: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_18',
-        date: DateTime(2026, 9, 12),
-        title: 'Dental Tartar Inspection',
-        dogName: 'Monty',
-        timeOrDue: '18:30',
-        detailOrLocation: 'Home Check',
-        category: _EventCategory.health,
-        isCompleted: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_19',
-        date: DateTime(2026, 9, 14),
-        title: 'Distance Control Milestone',
-        dogName: 'Murphy',
-        timeOrDue: 'Due 19:00',
-        detailOrLocation: '15m Sit-Down',
-        category: _EventCategory.goal,
-        isCompleted: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_20',
-        date: DateTime(2026, 9, 15),
-        title: 'Retrieve Dumbbell Hold',
-        dogName: 'Murphy',
-        timeOrDue: '08:15',
-        detailOrLocation: '30 min',
-        category: _EventCategory.training,
-        isCompleted: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_21',
-        date: DateTime(2026, 9, 18),
-        title: 'Log Weekly Conditioning',
-        dogName: 'Monty',
-        timeOrDue: 'Due 20:00',
-        detailOrLocation: 'S&C Block 3',
-        category: _EventCategory.goal,
-        isPlannedBadge: true,
-      ),
-      _CalendarEventItem(
-        id: 'ev_22',
-        date: DateTime(2026, 9, 22),
-        title: 'Urban Distraction Walk',
-        dogName: 'Minnie',
-        timeOrDue: '17:00',
-        detailOrLocation: '40 min',
-        category: _EventCategory.training,
-      ),
-      _CalendarEventItem(
-        id: 'ev_23',
-        date: DateTime(2026, 9, 26),
-        title: 'Protection Bark & Hold',
-        dogName: 'Murphy',
-        timeOrDue: '10:00',
-        detailOrLocation: '45 min',
-        category: _EventCategory.training,
-      ),
-      if (widget.hasSportPack)
-        _CalendarEventItem(
-          id: 'ev_24',
-          date: DateTime(2026, 9, 26),
-          title: 'Autumn Club Qualifier',
-          dogName: 'Monty',
-          timeOrDue: '13:30',
-          detailOrLocation: 'North Field',
-          category: _EventCategory.competition,
-          isPlannedBadge: true,
-        ),
-      _CalendarEventItem(
-        id: 'ev_25',
-        date: DateTime(2026, 9, 28),
-        title: 'End-of-Month Goal Review',
-        dogName: 'Murphy',
-        timeOrDue: '19:00',
-        detailOrLocation: 'Q3 Targets',
-        category: _EventCategory.goal,
-      ),
-      _CalendarEventItem(
-        id: 'ev_26',
-        date: DateTime(2026, 9, 30),
-        title: 'Night Scent Discrimination',
-        dogName: 'Murphy',
-        timeOrDue: '19:30',
-        detailOrLocation: '35 min',
-        category: _EventCategory.training,
-      ),
-      _CalendarEventItem(
-        id: 'ev_27',
-        date: DateTime(2026, 9, 30),
-        title: 'Laser & Physio Assessment',
-        dogName: 'Minnie',
-        timeOrDue: '15:00',
-        detailOrLocation: 'Nordic Canine Rehab',
-        category: _EventCategory.physio,
-      ),
-      // October & August sample events for month navigation
-      _CalendarEventItem(
-        id: 'ev_28',
-        date: DateTime(2026, 8, 28),
-        title: 'Late Summer Trail Pack Walk',
-        dogName: 'Murphy',
-        timeOrDue: '08:00',
-        detailOrLocation: '60 min',
-        category: _EventCategory.training,
-        isCompleted: true,
-      ),
-      if (widget.hasSportPack)
-        _CalendarEventItem(
-          id: 'ev_29',
-          date: DateTime(2026, 10, 4),
-          title: 'Autumn Championship Entry',
-          dogName: 'Murphy',
-          timeOrDue: '09:00',
-          detailOrLocation: 'National Stadium',
-          category: _EventCategory.competition,
-          isPlannedBadge: true,
-        ),
-    ];
+      );
+    }
+
+    for (final dog in dogs) {
+      for (final sc in SCStore.instance.sessions(dog.name)) {
+        final id = 'sc:${sc.id}';
+        if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+        final done = _completedOverrides[id] ?? true;
+        items.add(
+          _CalendarEventItem(
+            id: id,
+            date: DateTime(sc.at.year, sc.at.month, sc.at.day),
+            title: sc.name.isEmpty ? 'S&C Session' : sc.name,
+            dogName: dog.name,
+            timeOrDue: _hhmm(sc.at),
+            detailOrLocation: sc.durationMinutes != null && sc.durationMinutes! > 0
+                ? 'S&C · ${sc.durationMinutes} min'
+                : 'Strength & Conditioning',
+            category: _EventCategory.physio,
+            isCompleted: done,
+          ),
+        );
+      }
+
+      for (final sp in SportStore.instance.sessions(dog.name)) {
+        final id = 'sp:${sp.id}';
+        if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+        final done = _completedOverrides[id] ?? true;
+        items.add(
+          _CalendarEventItem(
+            id: id,
+            date: DateTime(sp.at.year, sp.at.month, sp.at.day),
+            title: sp.name.isEmpty ? 'Sport Session' : sp.name,
+            dogName: dog.name,
+            timeOrDue: _hhmm(sp.at),
+            detailOrLocation: sp.durationMinutes != null && sp.durationMinutes! > 0
+                ? 'Sport · ${sp.durationMinutes} min'
+                : 'Sport Training',
+            category: _EventCategory.training,
+            isCompleted: done,
+          ),
+        );
+      }
+
+      for (final c in SportStore.instance.competitions(dog.name)) {
+        if (c.archived) continue;
+        final id = 'cmp:${c.id}';
+        if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+        final done = _completedOverrides[id] ?? (c.status == 'Completed');
+        items.add(
+          _CalendarEventItem(
+            id: id,
+            date: DateTime(c.date.year, c.date.month, c.date.day),
+            title: c.name,
+            dogName: dog.name,
+            timeOrDue: c.sportName.isNotEmpty ? c.sportName : 'Event',
+            detailOrLocation: c.location.isNotEmpty ? c.location : c.status,
+            category: _EventCategory.competition,
+            isPlannedBadge: !done && c.status == 'Upcoming',
+            isCompleted: done,
+          ),
+        );
+      }
+
+      for (final r in HealthStore.instance.reminders(dog.name)) {
+        final id = 'rem:${dog.name}:${r.id}';
+        if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+        items.add(
+          _CalendarEventItem(
+            id: id,
+            date: DateTime(r.due.year, r.due.month, r.due.day),
+            title: r.title,
+            dogName: dog.name,
+            timeOrDue: r.hasTime ? _hhmm(r.due) : 'Reminder',
+            detailOrLocation: r.type.label,
+            category: _EventCategory.health,
+            isPlannedBadge: !r.completed,
+            isCompleted: r.completed,
+          ),
+        );
+      }
+
+      for (final log in HealthStore.instance.allLogs(dog.name)) {
+        final id = 'hlog:${log.id}';
+        if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+        final done = _completedOverrides[id] ?? true;
+        items.add(
+          _CalendarEventItem(
+            id: id,
+            date: DateTime(log.date.year, log.date.month, log.date.day),
+            title: log.title,
+            dogName: dog.name,
+            timeOrDue: _hhmm(log.date),
+            detailOrLocation: log.area,
+            category: _EventCategory.health,
+            isCompleted: done,
+          ),
+        );
+      }
+
+      for (final w in HealthStore.instance.weights(dog.name)) {
+        final id = 'wt:${w.id}';
+        if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+        items.add(
+          _CalendarEventItem(
+            id: id,
+            date: DateTime(w.date.year, w.date.month, w.date.day),
+            title: 'Weight · ${w.value} ${w.unit}',
+            dogName: dog.name,
+            timeOrDue: w.time ?? 'Logged',
+            detailOrLocation: w.notes.isNotEmpty ? w.notes : 'Weight Check',
+            category: _EventCategory.health,
+            isCompleted: true,
+          ),
+        );
+      }
+
+      for (final g in GoalsStore.instance.goalsFor(dog.name)) {
+        if (g.archived || g.dueDate == null) continue;
+        final id = 'goal:${g.id}';
+        if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+        final due = g.dueDate!;
+        final done = _completedOverrides[id] ?? (g.status == GoalStatus.completed);
+        items.add(
+          _CalendarEventItem(
+            id: id,
+            date: DateTime(due.year, due.month, due.day),
+            title: g.title,
+            dogName: dog.name,
+            timeOrDue: 'Goal Due',
+            detailOrLocation: g.category,
+            category: _EventCategory.goal,
+            isPlannedBadge: !done,
+            isCompleted: done,
+          ),
+        );
+      }
+    }
+
+    items.addAll(_customEvents);
+    items.sort((a, b) {
+      final d = a.date.compareTo(b.date);
+      if (d != 0) return d;
+      return a.timeOrDue.compareTo(b.timeOrDue);
+    });
+    return items;
   }
 
   List<_EventCategory> get _availableCategories => _EventCategory.values
-      .where((cat) => widget.hasSportPack || cat != _EventCategory.competition)
+      .where(
+        (cat) =>
+            widget.hasSportPack ||
+            _hasAnyCompetition ||
+            cat != _EventCategory.competition,
+      )
       .toList();
 
   bool _isSameDay(DateTime a, DateTime b) =>
@@ -507,7 +412,9 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
   }
 
   bool _matchesActiveFilters(_CalendarEventItem item) {
-    if (!widget.hasSportPack && item.category == _EventCategory.competition) {
+    if (!widget.hasSportPack &&
+        !_hasAnyCompetition &&
+        item.category == _EventCategory.competition) {
       return false;
     }
     if (_selectedDogFilter != 'All Dogs' && item.dogName != _selectedDogFilter) {
@@ -561,9 +468,10 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
   }
 
   void _jumpToToday() {
+    final now = DateTime.now();
     setState(() {
-      _displayedMonth = DateTime(2026, 9, 1);
-      _selectedDate = DateTime(2026, 9, 16);
+      _displayedMonth = DateTime(now.year, now.month, 1);
+      _selectedDate = DateTime(now.year, now.month, now.day);
     });
   }
 
@@ -571,22 +479,11 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       '${_monthNames[d.month - 1]} ${d.year}';
 
   String _formatSelectedDayHeading(DateTime d) {
-    // Preserve exact Figma display on anchor date Sept 16 if desired, or real weekday
-    if (d.year == 2026 && d.month == 9 && d.day == 16) {
-      return 'Tuesday, 16 September';
-    }
     final wd = _weekdayFull[d.weekday - 1];
     return '$wd, ${d.day} ${_monthNames[d.month - 1]}';
   }
 
   String _formatUpcomingDate(DateTime d) {
-    // Match exact Figma short labels on seeded upcoming dates
-    if (d.year == 2026 && d.month == 9) {
-      if (d.day == 19) return 'Thu 19 Sep';
-      if (d.day == 21) return 'Sat 21 Sep';
-      if (d.day == 23) return 'Mon 23 Sep';
-      if (d.day == 25) return 'Wed 25 Sep';
-    }
     final wd = _shortWeekdays[d.weekday - 1];
     return '$wd ${d.day} ${_shortMonths[d.month - 1]}';
   }
@@ -615,7 +512,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
             children: [
               _buildSheetHandle(),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Add Dog to Calendar Filter',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -625,7 +522,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              UText(
                 'Add another dog workspace pill to filter schedules quickly.',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -643,7 +540,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                   color: _offWhite,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Dog name (e.g. Freya)',
+                  hintText: AppStrings.tr('Dog name (e.g. Freya)'),
                   hintStyle: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 14,
@@ -682,8 +579,8 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                     final name = ctrl.text.trim();
                     if (name.isEmpty) return;
                     setState(() {
-                      if (!_dogs.contains(name)) {
-                        _dogs.add(name);
+                      if (!_dogs.any((n) => n.toLowerCase() == name.toLowerCase())) {
+                        _extraDogs.add(name);
                       }
                       _selectedDogFilter = name;
                     });
@@ -695,7 +592,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       type: SnackbarType.success,
                     );
                   },
-                  child: const Text(
+                  child: const UText(
                     'Add Dog Filter',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -735,7 +632,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter Calendar Events',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -752,7 +649,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                             });
                             setModalState(() {});
                           },
-                          child: Text(
+                          child: UText(
                             'Reset All',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -765,7 +662,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    UText(
                       'CATEGORY',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -816,7 +713,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(sheetCtx).pop(),
-                        child: const Text(
+                        child: const UText(
                           'Apply Filters',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -865,7 +762,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
               ),
             ),
             const SizedBox(width: 7),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -919,7 +816,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             item.title,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -929,7 +826,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Text(
+                          UText(
                             '${item.dogName} · ${_formatUpcomingDate(item.date)} · ${item.timeOrDue}',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -952,7 +849,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: _cardBorder),
                     ),
-                    child: Text(
+                    child: UText(
                       'Details: ${item.detailOrLocation}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -979,7 +876,19 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                         ),
                         onPressed: () {
                           setState(() {
-                            _events.removeWhere((e) => e.id == item.id);
+                            if (item.id.startsWith('rem:')) {
+                              final rest = item.id.substring(4);
+                              final idx = rest.lastIndexOf(':');
+                              if (idx > 0) {
+                                final dName = rest.substring(0, idx);
+                                final rId = rest.substring(idx + 1);
+                                HealthStore.instance.deleteReminder(dName, rId);
+                              }
+                            } else if (item.id.startsWith('ev_')) {
+                              _customEvents.removeWhere((e) => e.id == item.id);
+                            } else {
+                              _hiddenLiveIds.add(item.id);
+                            }
                           });
                           Navigator.of(sheetCtx).pop();
                           AppSnackbar.show(
@@ -990,7 +899,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                           );
                         },
                         icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                        label: const Text(
+                        label: const UText(
                           'Delete',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1013,18 +922,40 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                           ),
                         ),
                         onPressed: () {
-                          final idx =
-                              _events.indexWhere((e) => e.id == item.id);
-                          if (idx != -1) {
-                            final nextCompleted = !item.isCompleted;
-                            setState(() {
-                              _events[idx] = item.copyWith(
-                                isCompleted: nextCompleted,
-                                isPlannedBadge:
-                                    nextCompleted ? false : item.isPlannedBadge,
-                              );
-                            });
-                          }
+                          final nextCompleted = !item.isCompleted;
+                          setState(() {
+                            if (item.id.startsWith('rem:')) {
+                              final rest = item.id.substring(4);
+                              final idx = rest.lastIndexOf(':');
+                              if (idx > 0) {
+                                final dName = rest.substring(0, idx);
+                                final rId = rest.substring(idx + 1);
+                                final existing = HealthStore.instance
+                                    .reminders(dName)
+                                    .where((r) => r.id == rId)
+                                    .firstOrNull;
+                                if (existing != null) {
+                                  existing.completed = nextCompleted;
+                                  existing.recordVersion += 1;
+                                  HealthStore.instance
+                                      .saveReminder(dName, existing);
+                                }
+                              }
+                            } else if (item.id.startsWith('ev_')) {
+                              final idx = _customEvents
+                                  .indexWhere((e) => e.id == item.id);
+                              if (idx != -1) {
+                                _customEvents[idx] = item.copyWith(
+                                  isCompleted: nextCompleted,
+                                  isPlannedBadge: nextCompleted
+                                      ? false
+                                      : item.isPlannedBadge,
+                                );
+                              }
+                            } else {
+                              _completedOverrides[item.id] = nextCompleted;
+                            }
+                          });
                           Navigator.of(sheetCtx).pop();
                           AppSnackbar.show(
                             context,
@@ -1041,7 +972,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                               : Icons.check_circle_outline_rounded,
                           size: 18,
                         ),
-                        label: Text(
+                        label: UText(
                           item.isCompleted ? 'Mark Planned' : 'Complete',
                           style: const TextStyle(
                             fontFamily: 'Inter',
@@ -1063,9 +994,10 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
 
   void _openAddEventSheet({_EventCategory initialCategory = _EventCategory.training}) {
     _EventCategory chosenCat = initialCategory;
-    String chosenDog = _selectedDogFilter == 'All Dogs'
-        ? _dogs.first
-        : _selectedDogFilter;
+    final availableDogs = _dogs.isNotEmpty ? _dogs : const ['My Dog'];
+    String chosenDog = _selectedDogFilter != 'All Dogs'
+        ? _selectedDogFilter
+        : availableDogs.first;
     String chosenTime = '09:00';
     final titleCtrl = TextEditingController();
     final detailCtrl = TextEditingController();
@@ -1122,7 +1054,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                   children: [
                     _buildSheetHandle(),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Add Event · ${_selectedDate.day} ${_shortMonths[_selectedDate.month - 1]} ${_selectedDate.year}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1132,7 +1064,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       'EVENT TYPE',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1178,7 +1110,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                                       color: color,
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(
+                                    UText(
                                       _categoryLabel(cat),
                                       style: TextStyle(
                                         fontFamily: 'Inter',
@@ -1198,7 +1130,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       'DOG WORKSPACE',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1211,7 +1143,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
-                      children: _dogs.map((dog) {
+                      children: availableDogs.map((dog) {
                         final selected = chosenDog == dog;
                         return GestureDetector(
                           onTap: () => setModalState(() => chosenDog = dog),
@@ -1229,7 +1161,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                                 color: selected ? _forest : _cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               dog,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -1245,7 +1177,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       }).toList(),
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       'EVENT TITLE',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1264,7 +1196,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                         color: _offWhite,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Enter session, check-up, or reminder title',
+                        hintText: AppStrings.tr('Enter session, check-up, or reminder title'),
                         hintStyle: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 13.5,
@@ -1310,7 +1242,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(color: _cardBorder),
                               ),
-                              child: Text(
+                              child: UText(
                                 preset,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -1330,7 +1262,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 'TIME',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -1364,7 +1296,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                                           color: active ? _forest : _cardBorder,
                                         ),
                                       ),
-                                      child: Text(
+                                      child: UText(
                                         t,
                                         style: TextStyle(
                                           fontFamily: 'Inter',
@@ -1394,7 +1326,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       ),
                       decoration: InputDecoration(
                         hintText:
-                            'Duration or location (optional, e.g. 45 min)',
+                            AppStrings.tr('Duration or location (optional, e.g. 45 min)'),
                         hintStyle: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 13,
@@ -1445,22 +1377,52 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                               : detailCtrl.text.trim();
 
                           _nextEventId++;
-                          final created = _CalendarEventItem(
-                            id: 'ev_$_nextEventId',
-                            date: _selectedDate,
-                            title: finalTitle,
-                            dogName: chosenDog,
-                            timeOrDue: chosenCat == _EventCategory.goal
-                                ? 'Due $chosenTime'
-                                : chosenTime,
-                            detailOrLocation: finalDetail,
-                            category: chosenCat,
-                            isPlannedBadge: chosenCat == _EventCategory.goal ||
-                                chosenCat == _EventCategory.competition,
-                          );
+                          final parts = chosenTime.split(':');
+                          final hh = int.tryParse(parts.first) ?? 9;
+                          final mm = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
+                          final matchedDog = DogsStore.instance.all
+                              .where((d) =>
+                                  d.name.toLowerCase() == chosenDog.toLowerCase())
+                              .firstOrNull;
+
+                          if (chosenCat == _EventCategory.health && matchedDog != null) {
+                            HealthStore.instance.saveReminder(
+                              matchedDog.name,
+                              HealthReminder(
+                                id: HealthStore.instance.newId(),
+                                title: finalTitle,
+                                due: DateTime(
+                                  _selectedDate.year,
+                                  _selectedDate.month,
+                                  _selectedDate.day,
+                                  hh,
+                                  mm,
+                                ),
+                                hasTime: true,
+                                type: ReminderType.other,
+                                notes: finalDetail,
+                              ),
+                            );
+                          } else {
+                            final created = _CalendarEventItem(
+                              id: 'ev_$_nextEventId',
+                              date: _selectedDate,
+                              title: finalTitle,
+                              dogName: chosenDog,
+                              timeOrDue: chosenCat == _EventCategory.goal
+                                  ? 'Due $chosenTime'
+                                  : chosenTime,
+                              detailOrLocation: finalDetail,
+                              category: chosenCat,
+                              isPlannedBadge: chosenCat == _EventCategory.goal ||
+                                  chosenCat == _EventCategory.competition,
+                            );
+                            setState(() {
+                              _customEvents.add(created);
+                            });
+                          }
 
                           setState(() {
-                            _events.add(created);
                             if (_selectedDogFilter != 'All Dogs' &&
                                 _selectedDogFilter != chosenDog) {
                               _selectedDogFilter = 'All Dogs';
@@ -1480,7 +1442,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                             type: SnackbarType.success,
                           );
                         },
-                        child: const Text(
+                        child: const UText(
                           'Save to Calendar',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1502,9 +1464,6 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dayEvents = _eventsForDate(_selectedDate);
-    final upcoming = _upcomingEvents;
-
     return Scaffold(
       backgroundColor: _obsidian,
       bottomNavigationBar: const UlvenikBottomNav(
@@ -1520,55 +1479,69 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       ),
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            _buildTopBar(),
-            if (_searchVisible) _buildSearchFieldBar(),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.only(bottom: 96),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildForestHeroBanner(),
-                    _buildDogFilterStrip(),
-                    _buildMonthNavigationRow(),
-                    _buildViewModeTabsRow(),
-                    _buildCategoryFilterPillsBar(),
-                    const SizedBox(height: 10),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildActiveCalendarView(),
-                          const SizedBox(height: 20),
-                          _buildSelectedDayAgendaCard(dayEvents),
-                          const SizedBox(height: 24),
-                          Padding(
-                            padding: EdgeInsets.only(left: 2),
-                            child: Text(
-                              'UPCOMING',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.2,
-                                color: _stoneGrey,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            DogsStore.instance,
+            TrainingSessionStore.sessionsNotifier,
+            SCStore.instance,
+            SportStore.instance,
+            HealthStore.instance,
+            GoalsStore.instance,
+          ]),
+          builder: (context, _) {
+            final dayEvents = _eventsForDate(_selectedDate);
+            final upcoming = _upcomingEvents;
+            return Column(
+              children: [
+                _buildTopBar(),
+                if (_searchVisible) _buildSearchFieldBar(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.only(bottom: 96),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildForestHeroBanner(),
+                        _buildDogFilterStrip(),
+                        _buildMonthNavigationRow(),
+                        _buildViewModeTabsRow(),
+                        _buildCategoryFilterPillsBar(),
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildActiveCalendarView(),
+                              const SizedBox(height: 20),
+                              _buildSelectedDayAgendaCard(dayEvents),
+                              const SizedBox(height: 24),
+                              Padding(
+                                padding: EdgeInsets.only(left: 2),
+                                child: UText(
+                                  'UPCOMING',
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.2,
+                                    color: _stoneGrey,
+                                  ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 10),
+                              _buildUpcomingListCard(upcoming),
+                            ],
                           ),
-                          const SizedBox(height: 10),
-                          _buildUpcomingListCard(upcoming),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
@@ -1599,7 +1572,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: UText(
               'Calendar',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1670,15 +1643,23 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         ),
         decoration: InputDecoration(
           isDense: true,
-          hintText: 'Search sessions, vet visits, trials or dogs...',
+          hintText: AppStrings.tr('Search sessions, vet visits, trials or dogs...'),
           hintStyle: TextStyle(
             fontFamily: 'Inter',
             fontSize: 13.5,
             color: _stoneGrey.withValues(alpha: 0.65),
           ),
-          prefixIcon: UlvenikIcon(UlvenikIcons.search,
-            size: 18,
-            color: _stoneGrey,
+          prefixIcon: Padding(
+            padding: const EdgeInsets.all(12),
+            child: UlvenikIcon(
+              UlvenikIcons.search,
+              size: 18,
+              color: _stoneGrey,
+            ),
+          ),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 42,
+            minHeight: 42,
           ),
           filled: true,
           fillColor: _carbon,
@@ -1704,8 +1685,13 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
   }
 
   Widget _buildForestHeroBanner() {
-    final heroTitle =
-        _selectedDogFilter == 'All Dogs' ? 'Murphy' : _selectedDogFilter;
+    final selectedDog = _selectedDogFilter == 'All Dogs'
+        ? null
+        : DogsStore.instance.dogNamed(_selectedDogFilter);
+    final heroTitle = _selectedDogFilter == 'All Dogs'
+        ? 'All Dogs'
+        : _selectedDogFilter;
+    final dogPhoto = selectedDog?.photoProvider;
 
     return SizedBox(
       height: 118,
@@ -1740,7 +1726,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         heroTitle,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1751,7 +1737,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         _formatMonthYear(_displayedMonth),
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1768,17 +1754,27 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                   child: SizedBox(
                     width: 44,
                     height: 44,
-                    child: Image.asset(
-                      'assets/images/calendar_dog_thumb.jpg',
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        color: _carbon,
-                        child: UlvenikIcon(UlvenikIcons.dogs,
-                          color: _mint,
-                          size: 20,
-                        ),
-                      ),
-                    ),
+                    child: dogPhoto != null
+                        ? Image(
+                            image: dogPhoto,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: _carbon,
+                              child: UlvenikIcon(
+                                UlvenikIcons.dogs,
+                                color: _mint,
+                                size: 20,
+                              ),
+                            ),
+                          )
+                        : Container(
+                            color: _carbon,
+                            child: UlvenikIcon(
+                              UlvenikIcons.dogs,
+                              color: _mint,
+                              size: 20,
+                            ),
+                          ),
                   ),
                 ),
               ],
@@ -1850,7 +1846,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                 : AppColors.cardBorder,
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1887,7 +1883,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           ),
           Expanded(
             child: Center(
-              child: Text(
+              child: UText(
                 _formatMonthYear(_displayedMonth),
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1904,7 +1900,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Text(
+              child: UText(
                 'Today',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1964,7 +1960,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                     horizontal: 10,
                     vertical: 12,
                   ),
-                  child: Text(
+                  child: UText(
                     entry.$2,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -2052,7 +2048,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
               ),
             ),
             const SizedBox(width: 6),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -2107,7 +2103,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                 .map(
                   (h) => Expanded(
                     child: Center(
-                      child: Text(
+                      child: UText(
                         h,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -2162,9 +2158,10 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         });
       },
       behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        height: 48,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 50),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
@@ -2181,7 +2178,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       ),
                     )
                   : null,
-              child: Text(
+              child: UText(
                 '${cellDate.day}',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2214,11 +2211,12 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                   ],
                   if (cellEvents.length > 3) ...[
                     const SizedBox(width: 3),
-                    Text(
+                    UText(
                       '+${cellEvents.length - 2}',
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 8.5,
+                        height: 1.0,
                         fontWeight: FontWeight.w600,
                         color: _stoneGrey,
                       ),
@@ -2252,7 +2250,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'Week of ${monday.day} ${_shortMonths[monday.month - 1]}',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2261,7 +2259,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                   color: _offWhite,
                 ),
               ),
-              Text(
+              UText(
                 '${counts.fold<int>(0, (a, b) => a + b)} scheduled items',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2282,7 +2280,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                     behavior: HitTestBehavior.opaque,
                     child: Column(
                       children: [
-                        Text(
+                        UText(
                           '${counts[i]}',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -2305,7 +2303,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        UText(
                           _shortWeekdays[i].toUpperCase(),
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -2317,7 +2315,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           '${weekDates[i].day}',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -2362,7 +2360,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           ),
           Column(
             children: [
-              Text(
+              UText(
                 'FOCUSED DAY SCHEDULE',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2373,7 +2371,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 _formatSelectedDayHeading(_selectedDate),
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2453,7 +2451,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  UText(
                     _shortMonths[idx],
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -2463,7 +2461,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     '$count events',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -2501,7 +2499,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             '${_formatMonthYear(_displayedMonth)} Master Agenda (${monthItems.length})',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -2512,7 +2510,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           ),
           const SizedBox(height: 12),
           if (monthItems.isEmpty)
-            Text(
+            UText(
               'No events match your current filters this month.',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -2548,7 +2546,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   _formatSelectedDayHeading(_selectedDate),
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -2559,7 +2557,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                   ),
                 ),
               ),
-              Text(
+              UText(
                 countLabel,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2579,7 +2577,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                 color: _innerCard,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
+              child: UText(
                 'No sessions, vet visits, or goals scheduled on this day yet. Use a quick action below to schedule one.',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2681,7 +2679,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                             Row(
                               children: [
                                 Flexible(
-                                  child: Text(
+                                  child: UText(
                                     item.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -2708,7 +2706,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                               ],
                             ),
                             const SizedBox(height: 3),
-                            Text(
+                            UText(
                               subtitleParts.join(' · '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -2746,7 +2744,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -2769,7 +2767,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: _cardBorder),
         ),
-        child: Text(
+        child: UText(
           'No upcoming events after the selected date match your filters.',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -2842,7 +2840,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                     Row(
                       children: [
                         Flexible(
-                          child: Text(
+                          child: UText(
                             item.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -2864,7 +2862,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                       ],
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       '${_formatUpcomingDate(item.date)} · ${item.dogName}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -2895,7 +2893,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
             : AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           fontFamily: 'Inter',

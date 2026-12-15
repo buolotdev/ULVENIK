@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'sc_settings_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum ArchiveCategory { activity, template }
 
@@ -169,7 +170,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
             Icon(Icons.unarchive_outlined, color: _mint, size: 24),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: UText(
                 'Restore Item?',
                 style: TextStyle(
                   color: _offWhite,
@@ -180,14 +181,14 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
             ),
           ],
         ),
-        content: Text(
+        content: UText(
           'Are you sure you want to restore "${item.title}"?\n\nThe item will be returned to its relevant active section in $sectionName.',
           style: TextStyle(color: _stoneGrey, fontSize: 13, height: 1.45),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -206,13 +207,13 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
               ScaffoldMessenger.of(context).clearSnackBars();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('"${item.title}" restored to active $sectionName.'),
+                  content: UText('"${item.title}" restored to active $sectionName.'),
                   backgroundColor: _forest,
                   duration: const Duration(seconds: 2),
                 ),
               );
             },
-            child: const Text('Restore', style: TextStyle(fontWeight: FontWeight.w600)),
+            child: const UText('Restore', style: TextStyle(fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -230,21 +231,21 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
             Icon(Icons.warning_amber_rounded, color: _errorRed, size: 24),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: UText(
                 'Delete Permanently?',
                 style: TextStyle(color: _offWhite, fontSize: 17, fontWeight: FontWeight.w700),
               ),
             ),
           ],
         ),
-        content: Text(
+        content: UText(
           'Are you sure you want to permanently delete "${item.title}"?\n\nThis will remove historical links to ${item.linkedSessions} sessions and cannot be undone.',
           style: TextStyle(color: _stoneGrey, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -261,7 +262,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                 }
               });
             },
-            child: const Text('Delete Permanently', style: TextStyle(fontWeight: FontWeight.w600)),
+            child: const UText('Delete Permanently', style: TextStyle(fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -282,18 +283,18 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: _carbon,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
+        title: UText(
           'Empty Entire Archive?',
           style: TextStyle(color: _offWhite, fontSize: 17, fontWeight: FontWeight.w700),
         ),
-        content: Text(
+        content: UText(
           'This will permanently delete all archived activities and session templates.',
           style: TextStyle(color: _stoneGrey, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -307,7 +308,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                 _isEmptyState = true;
               });
             },
-            child: const Text('Empty Archive', style: TextStyle(fontWeight: FontWeight.w600)),
+            child: const UText('Empty Archive', style: TextStyle(fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -329,14 +330,14 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
         ),
         leading: IconButton(
           icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: GestureDetector(
           onDoubleTap: () {
             setState(() => _isEmptyState = !_isEmptyState);
           },
-          child: Text(
+          child: UText(
             'Archive',
             style: TextStyle(
               color: _mint,
@@ -364,7 +365,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
           ),
           PopupMenuButton<String>(
             icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey),
-            tooltip: 'Options',
+            tooltip: AppStrings.tr('Options'),
             color: _carbon,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             onSelected: (val) {
@@ -401,7 +402,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                       size: 18,
                     ),
                     const SizedBox(width: 10),
-                    Text(
+                    UText(
                       _isEmptyState ? 'View Populated State' : 'View Empty State',
                       style: TextStyle(color: _offWhite, fontSize: 13),
                     ),
@@ -415,7 +416,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                     children: [
                       Icon(Icons.unarchive_outlined, color: _mint, size: 18),
                       SizedBox(width: 10),
-                      Text('Restore All Items', style: TextStyle(color: _offWhite, fontSize: 13)),
+                      UText('Restore All Items', style: TextStyle(color: _offWhite, fontSize: 13)),
                     ],
                   ),
                 ),
@@ -425,7 +426,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                     children: [
                       Icon(Icons.delete_sweep_outlined, color: _errorRed, size: 18),
                       SizedBox(width: 10),
-                      Text('Empty Entire Archive', style: TextStyle(color: _errorRed, fontSize: 13)),
+                      UText('Empty Entire Archive', style: TextStyle(color: _errorRed, fontSize: 13)),
                     ],
                   ),
                 ),
@@ -436,7 +437,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                   children: [
                     Icon(Icons.restart_alt, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Reset Demo Data', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Reset Demo Data', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -446,7 +447,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                   children: [
                     Icon(Icons.settings_outlined, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('S & C Settings', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
+                    UText('S & C Settings', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -541,7 +542,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                   },
                 )
               : null,
-          hintText: 'Search archived items...',
+          hintText: AppStrings.tr('Search archived items...'),
           hintStyle: TextStyle(color: _stoneGrey, fontSize: 14),
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
@@ -582,7 +583,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                     Icon(Icons.inventory_2_outlined, color: _mint, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'ARCHIVE RETENTION IMPACT',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -597,14 +598,14 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 '$totalCount items preserved',
                 style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             'Historical logs and telemetry remain linked to session graphs.',
             style: TextStyle(color: _stoneGrey, fontSize: 12),
           ),
@@ -671,7 +672,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(
+                      UText(
                         '${d['label']} (${d['count']})',
                         style: TextStyle(
                           color: isSelected ? _mint : _offWhite,
@@ -717,7 +718,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                   child: Row(
                     children: [
                       Flexible(
-                        child: Text(
+                        child: UText(
                           title,
                           style: TextStyle(
                             color: _offWhite,
@@ -735,7 +736,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                           borderRadius: BorderRadius.circular(9999),
                           border: _hairlineBorder,
                         ),
-                        child: Text(
+                        child: UText(
                           countLabel,
                           style: TextStyle(
                             color: _stoneGrey,
@@ -821,7 +822,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       catHeader,
                       style: TextStyle(
                         color: _stoneGrey,
@@ -831,7 +832,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       item.title,
                       style: TextStyle(
                         color: _offWhite,
@@ -841,7 +842,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       '${item.archivedAgo} · ${item.lastUsedAgo} · Linked to ${item.linkedSessions} sessions',
                       style: TextStyle(
                         color: _muted,
@@ -878,7 +879,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   onPressed: () => _confirmDeletePermanently(item),
-                  child: Text(
+                  child: UText(
                     'Delete Permanently',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -901,7 +902,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 onPressed: () => _confirmRestore(item),
-                child: const Text(
+                child: const UText(
                   'Restore',
                   style: TextStyle(
                     fontSize: 13,
@@ -924,19 +925,19 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
           children: [
             Icon(Icons.search_off, color: _stoneGrey, size: 48),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No archived items found',
               style: TextStyle(color: _offWhite, fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               'No items matching "$_searchQuery"',
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
             const SizedBox(height: 16),
             TextButton(
               onPressed: () => _searchController.clear(),
-              child: Text('Clear Search', style: TextStyle(color: _mint)),
+              child: UText('Clear Search', style: TextStyle(color: _mint)),
             ),
           ],
         ),
@@ -977,7 +978,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
             const SizedBox(height: 28),
 
             // Title
-            Text(
+            UText(
               'Archive is Empty',
               style: TextStyle(
                 color: _offWhite,
@@ -990,7 +991,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
             // Subtitle
             SizedBox(
               width: 320,
-              child: Text(
+              child: UText(
                 'You don’t have any archived Strength & Conditioning items. Archived activities and session templates will appear here.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -1013,7 +1014,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               ),
               icon: const UlvenikIcon(UlvenikIcons.back, size: 18),
-              label: const Text(
+              label: const UText(
                 'Return to Dashboard',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
@@ -1027,7 +1028,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
             TextButton.icon(
               style: TextButton.styleFrom(foregroundColor: _mint),
               icon: const Icon(Icons.visibility, size: 16),
-              label: const Text(
+              label: const UText(
                 'View Populated State (Demo Data)',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
               ),

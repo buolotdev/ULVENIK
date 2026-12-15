@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'contact_support_screen.dart';
+import '../l10n/app_strings.dart';
 
 class TermsConditionsScreen extends StatefulWidget {
   const TermsConditionsScreen({super.key});
@@ -150,7 +151,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                           color: _forest.withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text(
+                        child: UText(
                           'REV 4.2',
                           style: TextStyle(
                             color: _mint,
@@ -170,7 +171,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                       ),
                     ],
                   ),
-                  Text(
+                  UText(
                     clause['title']!,
                     style: TextStyle(
                       color: _offWhite,
@@ -180,7 +181,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  UText(
                     clause['body']!,
                     style: TextStyle(
                       color: _offWhite,
@@ -228,7 +229,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Document Revision · REV 4.2',
                     style: TextStyle(
                       color: _offWhite,
@@ -238,7 +239,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     'Last Updated 15 September 2026 · Clarified offline data archive ownership, app store billing cancellation rights, and multi-canine team tiers.',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -278,7 +279,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                         ),
                       ),
                       icon: const Icon(Icons.copy_rounded, size: 17),
-                      label: const Text('Copy Terms Summary (REV 4.2)'),
+                      label: const UText('Copy Terms Summary (REV 4.2)'),
                     ),
                   ),
                 ],
@@ -317,7 +318,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Legal & Account Support',
                     style: TextStyle(
                       color: _offWhite,
@@ -327,7 +328,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     'support@ulvenik.com',
                     style: TextStyle(
                       color: _mint,
@@ -362,7 +363,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                             ),
                           ),
                           icon: const Icon(Icons.copy_rounded, size: 16),
-                          label: const Text('Copy Email'),
+                          label: const UText('Copy Email'),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -388,7 +389,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                           icon: const Icon(Icons.chat_bubble_outline_rounded,
                             size: 16,
                           ),
-                          label: const Text('Contact Team'),
+                          label: const UText('Contact Team'),
                         ),
                       ),
                     ],
@@ -502,7 +503,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                         splashRadius: 20,
                       ),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'Terms & Conditions',
                           style: TextStyle(
                             color: _offWhite,
@@ -514,7 +515,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Search Terms & Conditions',
+                        tooltip: AppStrings.tr('Search Terms & Conditions'),
                         onPressed: () {
                           setState(() {
                             _searchVisible = !_searchVisible;
@@ -575,7 +576,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(vertical: 11),
                   prefixIcon: UlvenikIcon(UlvenikIcons.search, color: _mint, size: 18),
-                  hintText: 'Search terms (e.g. billing, refunds, erasure)...',
+                  hintText: AppStrings.tr('Search terms (e.g. billing, refunds, erasure)...'),
                   hintStyle: TextStyle(
                     color: _stoneGrey,
                     fontSize: 13.5,
@@ -589,7 +590,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
           // LAST UPDATED + REV 4.2 Badge
           Row(
             children: [
-              Text(
+              UText(
                 'LAST UPDATED',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -601,7 +602,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: UText(
                   '15 September 2026',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -621,7 +622,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                     color: _forest.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(
+                  child: UText(
                     'REV 4.2',
                     style: TextStyle(
                       color: _mint,
@@ -637,7 +638,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
           ),
 
           const SizedBox(height: 18),
-          Text(
+          UText(
             'CONTENTS',
             style: TextStyle(
               color: _stoneGrey,
@@ -679,7 +680,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Table of Contents',
                             style: TextStyle(
                               color: _offWhite,
@@ -716,7 +717,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: UText(
                                     label,
                                     style: TextStyle(
                                       color: _stoneGrey,
@@ -745,7 +746,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
           // 1. Acceptance of Terms
           if (show1) ...[
             const SizedBox(height: 28),
-            Text(
+            UText(
               '1. Acceptance of Terms',
               key: _sec1Key,
               style: TextStyle(
@@ -756,7 +757,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'By accessing or using the Ulvenik application, website, and related services, you enter into a binding agreement and acknowledge full adherence to these Terms & Conditions. These terms govern your access to our dog training, strength & conditioning, health, goal-tracking, and Timeline record-keeping tools.',
               style: TextStyle(
                 color: _offWhite,
@@ -770,7 +771,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
           // 2. Use of the Platform
           if (show2) ...[
             const SizedBox(height: 30),
-            Text(
+            UText(
               '2. Use of the Platform',
               key: _sec2Key,
               style: TextStyle(
@@ -781,7 +782,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'Ulvenik provides dog owners, handlers, and trainers with structured tools for recording training sessions, strength & conditioning activities, health history, goals, and Timeline records. When using Ulvenik, you accept direct responsibility for adhering to the following standards:',
               style: TextStyle(
                 color: _offWhite,
@@ -811,7 +812,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
           // 3. User Accounts
           if (show3) ...[
             const SizedBox(height: 30),
-            Text(
+            UText(
               '3. User Accounts',
               key: _sec3Key,
               style: TextStyle(
@@ -822,7 +823,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'Account holders maintain sole authority over their recorded dog profiles, training sessions, and health logs. Users are responsible for all activity carried out under their account across connected devices.',
               style: TextStyle(
                 color: _offWhite,
@@ -836,7 +837,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
           // 4. Subscription & Billing
           if (show4) ...[
             const SizedBox(height: 30),
-            Text(
+            UText(
               '4. Subscription & Billing',
               key: _sec4Key,
               style: TextStyle(
@@ -847,7 +848,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'Ulvenik offers Core memberships and optional add-on packs (including Sport Pack, Trainer Pack, and Complete). All recurring subscriptions are governed by the following terms:',
               style: TextStyle(
                 color: _offWhite,
@@ -881,7 +882,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
           // 5. Termination
           if (show5) ...[
             const SizedBox(height: 30),
-            Text(
+            UText(
               '5. Termination',
               key: _sec5Key,
               style: TextStyle(
@@ -901,19 +902,18 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                   fontFamily: 'Inter',
                 ),
                 children: [
-                  const TextSpan(
-                    text:
-                        'Ulvenik reserves the right to suspend or terminate accounts that breach platform safety or acceptable use rules. Handlers may close accounts at any time by exporting their canine data archive and initiating account erasure via settings, or by contacting us directly: ',
+                  TextSpan(
+                    text: AppStrings.tr('Ulvenik reserves the right to suspend or terminate accounts that breach platform safety or acceptable use rules. Handlers may close accounts at any time by exporting their canine data archive and initiating account erasure via settings, or by contacting us directly: '),
                   ),
                   TextSpan(
-                    text: 'contact us at ',
+                    text: AppStrings.tr('contact us at '),
                     style: TextStyle(
                       color: _stoneGrey,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
                   TextSpan(
-                    text: 'support@ulvenik.com',
+                    text: AppStrings.tr('support@ulvenik.com'),
                     recognizer: _terminationEmailRecognizer,
                     style: TextStyle(
                       color: _mint,
@@ -936,7 +936,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: _cardBorder),
               ),
-              child: Text(
+              child: UText(
                 'No terms matched your search query. Clear the search bar above to view all clauses.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -951,7 +951,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
 
           // QUESTIONS?
           const SizedBox(height: 34),
-          Text(
+          UText(
             'QUESTIONS?',
             key: _questionsKey,
             style: TextStyle(
@@ -973,7 +973,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Questions about these Terms & Conditions?',
                   style: TextStyle(
                     color: _offWhite,
@@ -984,7 +984,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   'If you have any questions regarding the use of Ulvenik or these Terms & Conditions, please contact our support team.',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1007,7 +1007,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                         ),
                         SizedBox(width: 12),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Support Email',
                             style: TextStyle(
                               color: _offWhite,
@@ -1017,7 +1017,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                             ),
                           ),
                         ),
-                        Text(
+                        UText(
                           'support@ulvenik.com',
                           style: TextStyle(
                             color: _mint,
@@ -1059,7 +1059,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                         ),
                         SizedBox(width: 12),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Official Website',
                             style: TextStyle(
                               color: _offWhite,
@@ -1069,7 +1069,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                             ),
                           ),
                         ),
-                        Text(
+                        UText(
                           'ulvenik.com',
                           style: TextStyle(
                             color: _mint,
@@ -1109,7 +1109,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
+          child: UText(
             text,
             style: TextStyle(
               color: _offWhite,
@@ -1129,7 +1129,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
       children: [
         SizedBox(
           width: 26,
-          child: Text(
+          child: UText(
             '$number.',
             style: TextStyle(
               color: _stoneGrey,
@@ -1140,7 +1140,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
           ),
         ),
         Expanded(
-          child: Text(
+          child: UText(
             text,
             style: TextStyle(
               color: _offWhite,

@@ -7,6 +7,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'timeline_event_details_screen.dart';
 
+import '../l10n/app_strings.dart';
 class _MappedSessionItem {
   final String id;
   final String category;
@@ -783,7 +784,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
           Navigator.maybePop(context);
         },
       ),
-      title: Text(
+      title: UText(
         appBarTitle,
         style: TextStyle(
           color: _offWhite,
@@ -794,12 +795,12 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
       ),
       actions: [
         IconButton(
-          tooltip: 'Search Mapped Locations',
+          tooltip: AppStrings.tr('Search Mapped Locations'),
           icon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 21),
           onPressed: _showSearchLocationsSheet,
         ),
         IconButton(
-          tooltip: 'Filter Map Categories & Range',
+          tooltip: AppStrings.tr('Filter Map Categories & Range'),
           icon: Icon(Icons.tune, color: _stoneGrey, size: 20),
           onPressed: _showMapFilterSheet,
         ),
@@ -871,21 +872,21 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
           itemBuilder: (_) => [
             PopupMenuItem(
               value: 'default_state',
-              child: Text(
+              child: UText(
                 'Default Map Overview',
                 style: TextStyle(color: _offWhite, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'marker_state',
-              child: Text(
+              child: UText(
                 'Inspect Marker Selected (Riverside Trail)',
                 style: TextStyle(color: _offWhite, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'empty_state',
-              child: Text(
+              child: UText(
                 _isEmptyState
                     ? 'Switch to Populated Map'
                     : 'Switch to Empty State',
@@ -894,14 +895,14 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
             ),
             const PopupMenuItem(
               value: 'route_inspector',
-              child: Text(
+              child: UText(
                 'Open Elevation & Pace Route Profile',
                 style: TextStyle(color: _mint, fontSize: 13),
               ),
             ),
             PopupMenuItem(
               value: 'toggle_sport_pack',
-              child: Text(
+              child: UText(
                 _hasSportPack
                     ? 'Disable Sport Pack (Hide Competition)'
                     : 'Enable Sport Pack (Show Competition)',
@@ -910,7 +911,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
             ),
             PopupMenuItem(
               value: 'reset',
-              child: Text(
+              child: UText(
                 'Reset Map Layers & Filters',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
@@ -1047,7 +1048,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                             const Icon(Icons.filter_alt_outlined,
                                 color: _mint, size: 14),
                             const SizedBox(width: 6),
-                            Text(
+                            UText(
                               [
                                 if (_activeCategoryFilter != 'ALL')
                                   _activeCategoryFilter,
@@ -1084,14 +1085,14 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                         _buildRoundMapControl(
                           icon: Icons.layers_outlined,
                           isActive: _layerMode != _MapLayerMode.darkVector,
-                          tooltip: 'Cycle Map Layer',
+                          tooltip: AppStrings.tr('Cycle Map Layer'),
                           onTap: _cycleMapLayer,
                         ),
                         const SizedBox(height: 10),
                         _buildRoundMapControl(
                           icon: Icons.alt_route,
                           isActive: _showRouteTrails,
-                          tooltip: 'Toggle GPS Route Trails',
+                          tooltip: AppStrings.tr('Toggle GPS Route Trails'),
                           onTap: () {
                             setState(() => _showRouteTrails = !_showRouteTrails);
                             if (_showRouteTrails) {
@@ -1110,7 +1111,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                         _buildRoundMapControl(
                           icon: Icons.my_location,
                           isActive: false,
-                          tooltip: 'Recenter Map',
+                          tooltip: AppStrings.tr('Recenter Map'),
                           onTap: _recenterMap,
                         ),
                       ],
@@ -1166,7 +1167,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(
+                                  UText(
                                     'Riverside Trail Loop',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1178,7 +1179,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                     ),
                                   ),
                                   SizedBox(height: 3),
-                                  Text(
+                                  UText(
                                     '3 sessions mapped · 4.8 km',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1233,7 +1234,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            UText(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1246,7 +1247,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -1295,7 +1296,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                 ),
               ),
               alignment: Alignment.center,
-              child: Text(
+              child: UText(
                 '${pin.clusterCount}',
                 style: TextStyle(
                   color: _offWhite,
@@ -1327,7 +1328,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                   color: _forest,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(
+                child: UText(
                   pin.topBadge!,
                   style: TextStyle(
                     color: _offWhite,
@@ -1451,7 +1452,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(
+                      UText(
                         items[i].$1,
                         style: TextStyle(
                           color: _activeCategoryFilter == items[i].$1
@@ -1641,7 +1642,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                             children: [
                               Icon(Icons.circle, color: _mint, size: 6),
                               SizedBox(width: 6),
-                              Text(
+                              UText(
                                 'SELECTED',
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1676,7 +1677,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                           Icon(Icons.explore_outlined,
                               color: _sage, size: 13),
                           const SizedBox(width: 6),
-                          Text(
+                          UText(
                             selected.coordinates,
                             style: TextStyle(
                               color: _offWhite,
@@ -1785,7 +1786,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  UText(
                                     selected.name,
                                     style: TextStyle(
                                       color: _offWhite,
@@ -1795,7 +1796,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                     ),
                                   ),
                                   const SizedBox(height: 3),
-                                  Text(
+                                  UText(
                                     selected.venueSubtitle,
                                     style: TextStyle(
                                       color: _stoneGrey,
@@ -1883,7 +1884,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(
+                            UText(
                               'Recorded here:',
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -1905,7 +1906,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                     ),
                                   ),
                                   const SizedBox(width: 5),
-                                  Text(
+                                  UText(
                                     cat,
                                     style: TextStyle(
                                       color: _offWhite,
@@ -1925,7 +1926,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                 color: _stoneGrey, size: 14),
                             const SizedBox(width: 6),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 '$favCount favourite events at this location',
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -1963,7 +1964,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                     const UlvenikIcon(UlvenikIcons.progress,
                                         color: _mint, size: 13),
                                     const SizedBox(width: 4),
-                                    Text(
+                                    UText(
                                       _showInlineTelemetry
                                           ? 'Hide Profile'
                                           : 'Route Profile',
@@ -1992,7 +1993,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
+                            UText(
                               'RECENT FIELD SESSIONS',
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -2011,7 +2012,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                           : 'Chronological';
                                 });
                               },
-                              child: Text(
+                              child: UText(
                                 _sessionSortMode,
                                 style: TextStyle(
                                   color: _sage,
@@ -2051,7 +2052,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                       borderRadius: BorderRadius.circular(11),
                                     ),
                                   ),
-                                  child: const Text(
+                                  child: const UText(
                                     'View All Events Here',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -2090,7 +2091,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Flexible(
-                                        child: Text(
+                                        child: UText(
                                           'Open in Timeline',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -2160,7 +2161,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                 ),
                 const SizedBox(width: 5),
               ],
-              Text(
+              UText(
                 label,
                 style: TextStyle(
                   color: _offWhite,
@@ -2210,7 +2211,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: _offWhite,
@@ -2220,7 +2221,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _stoneGrey,
@@ -2299,7 +2300,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(
+                      UText(
                         session.category,
                         style: TextStyle(
                           color: _stoneGrey,
@@ -2312,7 +2313,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     session.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -2324,7 +2325,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     session.subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -2406,7 +2407,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
               const Icon(Icons.terrain, color: _mint, size: 15),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(
+                child: UText(
                   'GPS ROUTE TELEMETRY · ${pin.routeDistanceLabel}',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -2426,7 +2427,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 activeIdx != null
                     ? 'Split ${activeIdx + 1}/${values.length}: ${values[activeIdx].toStringAsFixed(1)} $unit'
                     : (_telemetryMetric == 'Elevation'
@@ -2442,7 +2443,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
               if (activeIdx != null)
                 GestureDetector(
                   onTap: () => setState(() => _scrubIndex = null),
-                  child: const Text(
+                  child: const UText(
                     'Reset',
                     style: TextStyle(
                       color: _mint,
@@ -2515,7 +2516,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
             color: selected ? _mint.withValues(alpha: 0.5) : _cardBorder,
           ),
         ),
-        child: Text(
+        child: UText(
           metric,
           style: TextStyle(
             color: selected ? _offWhite : _stoneGrey,
@@ -2561,7 +2562,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                   children: [
                     Icon(Icons.circle, color: _mint, size: 7),
                     SizedBox(width: 7),
-                    Text(
+                    UText(
                       'GPS ACTIVE • OFFLINE READY',
                       style: TextStyle(
                         color: _sage,
@@ -2582,7 +2583,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: _cardBorder),
                 ),
-                child: Text(
+                child: UText(
                   _emptyHeadings[_emptyHeadingIndex],
                   style: TextStyle(
                     color: _sage,
@@ -2686,7 +2687,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                             Icon(Icons.explore_outlined,
                                 color: _sage, size: 12),
                             SizedBox(width: 6),
-                            Text(
+                            UText(
                               "64°08'N 21°56'W",
                               style: TextStyle(
                                 color: _sage,
@@ -2700,7 +2701,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                         ),
                       ),
                       const SizedBox(height: 18),
-                      Text(
+                      UText(
                         'No Recorded Locations',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -2711,7 +2712,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Text(
+                      UText(
                         'Timeline events with location\ninformation will appear here\nautomatically.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -2738,7 +2739,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
+                              UText(
                                 'Go to Timeline',
                                 style: TextStyle(
                                   fontSize: 14.5,
@@ -2788,7 +2789,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     '500 m',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -2800,7 +2801,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                 ],
               ),
               const SizedBox(height: 6),
-              Text(
+              UText(
                 'WGS 84 • NORDIC SPORT GRID',
                 style: TextStyle(
                   color: _stoneGrey.withValues(alpha: 0.65),
@@ -2823,7 +2824,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
               _buildRoundMapControl(
                 icon: Icons.public,
                 isActive: false,
-                tooltip: 'Load Sample Mapped Sector',
+                tooltip: AppStrings.tr('Load Sample Mapped Sector'),
                 onTap: () {
                   setState(() => _isEmptyState = false);
                   AppSnackbar.show(
@@ -2837,7 +2838,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
               _buildRoundMapControl(
                 icon: Icons.explore_outlined,
                 isActive: false,
-                tooltip: 'Rotate Compass Bearing',
+                tooltip: AppStrings.tr('Rotate Compass Bearing'),
                 onTap: () {
                   setState(() {
                     _emptyHeadingIndex =
@@ -2898,7 +2899,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Search Mapped Locations',
                     style: TextStyle(
                       color: _offWhite,
@@ -2912,7 +2913,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     style: TextStyle(color: _offWhite, fontSize: 14),
                     onChanged: (v) => setModalState(() => query = v),
                     decoration: InputDecoration(
-                      hintText: 'Search trail, clinic, or arena...',
+                      hintText: AppStrings.tr('Search trail, clinic, or arena...'),
                       hintStyle:
                           TextStyle(color: _stoneGrey, fontSize: 13),
                       prefixIcon:
@@ -2952,7 +2953,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                             child: Icon(Icons.place_outlined,
                                 color: loc.pinColor, size: 18),
                           ),
-                          title: Text(
+                          title: UText(
                             loc.name,
                             style: TextStyle(
                               color: _offWhite,
@@ -2960,7 +2961,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          subtitle: Text(
+                          subtitle: UText(
                             '${loc.visits} visits · ${loc.venueSubtitle}',
                             style: TextStyle(
                                 color: _stoneGrey, fontSize: 12),
@@ -3019,7 +3020,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Filter Activity Map',
                     style: TextStyle(
                       color: _offWhite,
@@ -3028,7 +3029,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(
+                  UText(
                     'EVENT CATEGORY',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -3044,7 +3045,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     children: [
                       for (final cat in categories)
                         ChoiceChip(
-                          label: Text(cat),
+                          label: UText(cat),
                           selected: _activeCategoryFilter == cat,
                           onSelected: (_) {
                             setModalState(() => _activeCategoryFilter = cat);
@@ -3063,7 +3064,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'DATE WINDOW',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -3079,7 +3080,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     children: [
                       for (final r in ranges)
                         ChoiceChip(
-                          label: Text(r),
+                          label: UText(r),
                           selected: _dateRangeFilter == r,
                           onSelected: (_) {
                             setModalState(() => _dateRangeFilter = r);
@@ -3109,7 +3110,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
+                      child: const UText(
                         'Apply Map Filters',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
@@ -3179,7 +3180,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               pin.name,
                               style: TextStyle(
                                 color: _offWhite,
@@ -3187,7 +3188,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            Text(
+                            UText(
                               '${pin.sessions.length} sessions mapped · ${pin.routeDistanceLabel}',
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -3202,7 +3203,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                           Navigator.pop(ctx);
                           _selectPin(pin.id);
                         },
-                        child: const Text(
+                        child: const UText(
                           'Inspect Pin',
                           style: TextStyle(
                               color: _mint, fontWeight: FontWeight.w700),
@@ -3232,7 +3233,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: _cardBorder),
                             ),
-                            child: Text(
+                            child: UText(
                               m == 'Elevation'
                                   ? 'Elevation Profile (m)'
                                   : 'Speed / Pace (km/h)',
@@ -3250,7 +3251,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  UText(
                     _scrubIndex != null && _scrubIndex! < values.length
                         ? 'Waypoint ${_scrubIndex! + 1}/${values.length}: ${values[_scrubIndex!].toStringAsFixed(1)} $unit'
                         : 'Drag across chart to inspect waypoint telemetry',
@@ -3336,7 +3337,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'All Events at ${pin.name} (${pin.visits})',
                 style: TextStyle(
                   color: _offWhite,
@@ -3345,7 +3346,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 '${pin.firstVisit} – ${pin.lastVisit} · ${pin.venueSubtitle}',
                 style: TextStyle(color: _stoneGrey, fontSize: 12.5),
               ),

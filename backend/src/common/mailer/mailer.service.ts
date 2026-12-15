@@ -1,0 +1,107 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as nodemailer from 'nodemailer';
+
+@Injectable()
+export class MailerService {
+  private readonly logger = new Logger(MailerService.name);
+  private readonly transporter: nodemailer.Transporter;
+  private readonly fromAddress: string;
+
+  constructor(private readonly config: ConfigService) {
+    this.fromAddress = this.config.get<string>(
+      'SMTP_FROM',
+      'no-reply@ulvenik.local',
+    );
+    const user = this.config.get<string>('SMTP_USER', '');
+    const pass = this.config.get<string>('SMTP_PASSWORD', '');
+
+    this.transporter = nodemailer.createTransport({
+      host: this.config.get<string>('SMTP_HOST', 'localhost'),
+      port: this.config.get<number>('SMTP_PORT', 1025),
+      secure: false,
+      auth: user && pass ? { user, pass } : undefined,
+    });
+  }
+
+  async sendEmailVerification(email: string, rawToken: string): Promise<void> {
+    await this.sendSafe({
+      to: email,
+      subject: 'Verify your ULVENIK account email',
+      text: `Welcome to ULVENIK. Use this verification token within 24 hours: ${rawToken}`,
+      html: `<p>Welcome to <strong>ULVENIK</strong>.</p><p>Verify your email using this token (expires in 24 hours): <code>${rawToken}</code></p>`,
+    });
+  }
+
+  async sendPasswordReset(email: string, rawToken: string): Promise<void> {
+    await this.sendSafe({
+      to: email,
+      subject: 'Reset your ULVENIK password',
+      text: `You requested a password reset. Use this token within 1 hour: ${rawToken}. If you did not request this, you can safely ignore this email.`,
+      html: `<p>You requested a password reset for your <strong>ULVENIK</strong> account.</p><p>Reset token (expires in 1 hour): <code>${rawToken}</code></p>`,
+    });
+  }
+
+  async sendSupportTicket(params: {
+    ticketId: string;
+    type: string;
+    category?: string;
+    subject: string;
+    message: string;
+    steps?: string;
+    replyEmail?: string;
+    attachments?: string[];
+  }): Promise<void> {
+    const to = this.config.get<string>('SUPPORT_EMAIL', 'support@ulvenik.local');
+    const esc = (v: string) =>
+      v
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const lines = [
+      `Ticket: ${params.ticketId}`,
+      `Type: ${params.type}`,
+      ifLine('Category', params.category),
+      ifLine('Reply Email', params.replyEmail),
+      `Subject: ${params.subject}`,
+      '',
+      'Message:',
+      params.message,
+      ...(params.steps ? ['', 'Steps to reproduce:', params.steps] : []),
+      ...(params.attachments && params.attachments.length > 0
+        ? ['', `Attachments: ${params.attachments.join(', ')}`]
+        : []),
+    ].filter((line): line is string => line !== null);
+
+    await this.sendSafe({
+      to,
+      subject: `[ULVENIK ${params.ticketId}] (${params.type}) ${params.subject}`,
+      text: lines.join('\n'),
+      html: `<pre style="font-family:sans-serif;white-space:pre-wrap;">${esc(lines.join('\n'))}</pre>`,
+    });
+
+    function ifLine(label: string, value?: string): string | null {
+      return value && value.trim().length > 0 ? `${label}: ${value.trim()}` : null;
+    }
+  }
+
+  private async sendSafe(options: {
+    to: string;
+    subject: string;
+    text: string;
+    html: string;
+  }): Promise<void> {
+    try {
+      await this.transporter.sendMail({
+        from: this.fromAddress,
+        ...options,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Transactional email delivery skipped/failed (${options.subject}): ${error instanceof Error ? error.message : 'unknown'}`,
+      );
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 
 /// Optional handler-chosen session rating, shared by Training, S&C and Sport.
 ///
@@ -67,7 +68,7 @@ Future<void> showSessionRatingSheet(
                 ),
               ),
             ),
-            Text(
+            UText(
               'Session rating',
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -76,7 +77,7 @@ Future<void> showSessionRatingSheet(
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               'Optional. Choose how you felt the session went.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
             ),
@@ -84,7 +85,7 @@ Future<void> showSessionRatingSheet(
             for (final r in SessionRating.values)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(
+                title: UText(
                   r.label,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -92,7 +93,7 @@ Future<void> showSessionRatingSheet(
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                subtitle: Text(
+                subtitle: UText(
                   r.description,
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
                 ),
@@ -116,7 +117,7 @@ Future<void> showSessionRatingSheet(
                     foregroundColor: AppColors.secondaryTextStoneGrey,
                     padding: EdgeInsets.zero,
                   ),
-                  child: const Text('Clear rating'),
+                  child: const UText('Clear rating'),
                 ),
               ),
           ],
@@ -143,7 +144,7 @@ class SessionRatingBadge extends StatelessWidget {
         color: AppColors.primaryForestGreen.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(
+      child: UText(
         r.label,
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -200,10 +201,10 @@ class SessionRatingField extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
+                  UText(label,
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     value?.label ?? 'Not rated',
                     style: TextStyle(
                       color: value == null ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
@@ -214,7 +215,7 @@ class SessionRatingField extends StatelessWidget {
                   if (value != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(value!.description,
+                      child: UText(value!.description,
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                     ),
                 ],

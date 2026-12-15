@@ -1,4 +1,12 @@
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
+import '../data/goals_store.dart';
+import '../data/health_store.dart';
+import '../data/media_store.dart';
+import '../data/sc_store.dart';
+import '../data/sport_store.dart';
+import '../data/timeline_store.dart';
+import '../data/trainer_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -7,6 +15,8 @@ import 'dog_profile_screen.dart';
 import 'goal_details_screen.dart';
 import 'timeline_screen.dart';
 import 'trainer_clients_screens.dart';
+import 'training_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum _SearchScope {
   all,
@@ -32,7 +42,8 @@ class _GlobalSearchItem {
   final bool isMediaVideo;
   final bool isMediaPhoto;
   final bool isActiveBadge;
-  final bool inInitialFigmaSet;
+  final GoalInfo? goalRef;
+  final TimelineEvent? timelineRef;
 
   const _GlobalSearchItem({
     required this.id,
@@ -46,7 +57,8 @@ class _GlobalSearchItem {
     this.isMediaVideo = false,
     this.isMediaPhoto = false,
     this.isActiveBadge = false,
-    this.inInitialFigmaSet = false,
+    this.goalRef,
+    this.timelineRef,
   });
 }
 
@@ -61,247 +73,268 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   late final TextEditingController _searchController;
   final FocusNode _searchFocusNode = FocusNode();
 
-  // Matches exact Figma initial state: query "Recall" + removable chips "Murphy" & "Training"
-  String _query = 'Recall';
-  List<String> _activeFilterChips = ['Murphy', 'Training'];
+  String _query = '';
+  List<String> _activeFilterChips = [];
   _SearchScope _selectedScope = _SearchScope.all;
-  bool _isInitialFigmaPreset = true;
 
-  List<String> _recentSearches = [
-    'Recall',
-    'Murphy',
-    'IGP Regional Trial',
-    'Rabies Booster',
-    'Heelwork Foundations',
-    'Sarah Jenkins',
+  List<String> _recentSearches = [];
+
+  static const List<String> _shortMonths = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
 
-  static const List<_GlobalSearchItem> _allItems = [
-    // Exact 7 items from Figma Global Search frame
-    _GlobalSearchItem(
-      id: 'ts_1',
-      title: 'Recall Foundations',
-      subtitle: 'Murphy · 14 Sep 2026 · 45 min',
-      badge: 'TRAINING',
-      scope: _SearchScope.training,
-      dogName: 'Murphy',
-      summary:
-          'Long-line whistle recall drills across medium-distraction meadow ground. 14/15 immediate turn-backs.',
-      metricLine: 'Duration: 45 min · Rating: 5/5 · Success: 93%',
-      inInitialFigmaSet: true,
-    ),
-    _GlobalSearchItem(
-      id: 'ts_2',
-      title: 'Advanced Recall',
-      subtitle: 'Murphy · 8 Sep 2026 · 30 min',
-      badge: 'TRAINING',
-      scope: _SearchScope.training,
-      dogName: 'Murphy',
-      summary:
-          'Off-lead proofing past decoy scent articles and moving cyclists at Riverside Trail.',
-      metricLine: 'Duration: 30 min · Rating: 4/5 · Distance: 1.4 km',
-      inInitialFigmaSet: true,
-    ),
-    _GlobalSearchItem(
-      id: 'ts_3',
-      title: 'Recall & Retrieve',
-      subtitle: 'Monty · 1 Sep 2026 · 60 min',
-      badge: 'TRAINING',
-      scope: _SearchScope.training,
-      dogName: 'Monty',
-      summary:
-          'Combined blind water retrieve with mid-cast emergency stop and whistle recall.',
-      metricLine: 'Duration: 60 min · Rating: 5/5 · Reps: 12',
-      inInitialFigmaSet: true,
-    ),
-    _GlobalSearchItem(
-      id: 'gl_1',
-      title: 'Reliable Recall',
-      subtitle: 'Murphy · Active',
-      badge: 'ACTIVE',
-      scope: _SearchScope.goals,
-      dogName: 'Murphy',
-      summary:
-          'Achieve 20 consecutive zero-hesitation whistle recalls at 50m+ in high distraction.',
-      metricLine: 'Progress: 16 / 20 sessions (80%) · Priority: High',
-      isActiveBadge: true,
-      inInitialFigmaSet: true,
-    ),
-    _GlobalSearchItem(
-      id: 'gl_2',
-      title: 'Off-Lead Recall',
-      subtitle: 'Monty · Active',
-      badge: 'ACTIVE',
-      scope: _SearchScope.goals,
-      dogName: 'Monty',
-      summary:
-          'Maintain clean off-lead check-ins every 4 minutes during open moorland hikes.',
-      metricLine: 'Progress: 9 / 12 sessions (75%) · Priority: Medium',
-      isActiveBadge: true,
-      inInitialFigmaSet: true,
-    ),
-    _GlobalSearchItem(
-      id: 'md_1',
-      title: 'Recall Training Video',
-      subtitle: 'Murphy · 10 Sep 2026',
-      badge: 'VIDEO',
-      scope: _SearchScope.media,
-      dogName: 'Murphy',
-      summary:
-          '1080p 60fps clip capturing Murphy’s instant head-whip response on two-pip whistle cue.',
-      metricLine: '00:48 · 1080p HD · 34.2 MB · Riverside Trail',
-      isMediaVideo: true,
-      inInitialFigmaSet: true,
-    ),
-    _GlobalSearchItem(
-      id: 'md_2',
-      title: 'Recall Session Photo',
-      subtitle: 'Murphy · 10 Sep 2026',
-      badge: 'PHOTO',
-      scope: _SearchScope.media,
-      dogName: 'Murphy',
-      summary:
-          'Front-sit finish position photo after 60m long-field recall repetition.',
-      metricLine: '4032 × 3024 px · RAW+JPEG · 4.8 MB',
-      isMediaPhoto: true,
-      inInitialFigmaSet: true,
-    ),
+  static String _fmtDate(DateTime d) =>
+      '${d.day} ${_shortMonths[d.month - 1]} ${d.year}';
 
-    // Additional cross-module items across Dogs, Health, Timeline, Competitions, Clients & more
-    _GlobalSearchItem(
-      id: 'dg_1',
-      title: 'Murphy — Border Collie',
-      subtitle: 'Working Line · 3 yrs · Recall & IGP Track',
-      badge: 'DOG',
-      scope: _SearchScope.dogs,
-      dogName: 'Murphy',
-      summary:
-          'Primary sport dog workspace. Active in Obedience, Recall Proofing, and IGP Phase B/C.',
-      metricLine: 'Weight: 21.4 kg · 142 Logged Sessions · 3 Active Goals',
-    ),
-    _GlobalSearchItem(
-      id: 'dg_2',
-      title: 'Monty — Labrador Retriever',
-      subtitle: 'Field Trial Line · 4 yrs · Gundog & Retrieve',
-      badge: 'DOG',
-      scope: _SearchScope.dogs,
-      dogName: 'Monty',
-      summary:
-          'Gundog retrieve and off-lead steadiness profile with active conditioning plan.',
-      metricLine: 'Weight: 28.6 kg · 98 Logged Sessions · 2 Active Goals',
-    ),
-    _GlobalSearchItem(
-      id: 'dg_3',
-      title: 'Freya — Belgian Malinois',
-      subtitle: 'Sport & Protection · 2 yrs · IGP1 Prep',
-      badge: 'DOG',
-      scope: _SearchScope.dogs,
-      dogName: 'Freya',
-      summary:
-          'High-drive IGP prospect focused on focused heelwork, tracking corners, and bark-and-hold.',
-      metricLine: 'Weight: 24.8 kg · 86 Logged Sessions · 4 Active Goals',
-    ),
-    _GlobalSearchItem(
-      id: 'ts_4',
-      title: 'Heelwork Foundations & Left Turns',
-      subtitle: 'Freya · 12 Sep 2026 · 35 min',
-      badge: 'TRAINING',
-      scope: _SearchScope.training,
-      dogName: 'Freya',
-      summary:
-          'Precision shoulder alignment on tight 90° left turns and pace transitions.',
-      metricLine: 'Duration: 35 min · Rating: 5/5 · Focus Score: 96%',
-    ),
-    _GlobalSearchItem(
-      id: 'hl_1',
-      title: 'Annual Vet Check & Rabies Booster',
-      subtitle: 'Murphy · 28 Aug 2026 · Northwood Vet Clinic',
-      badge: 'HEALTH',
-      scope: _SearchScope.health,
-      dogName: 'Murphy',
-      summary:
-          'Full orthopedic & cardiac clearance ahead of autumn Recall and IGP trial season.',
-      metricLine: 'Weight: 21.4 kg · Heart Rate: 68 bpm · Cleared for Sport',
-    ),
-    _GlobalSearchItem(
-      id: 'hl_2',
-      title: 'Post-Recall Paw Pad Inspection',
-      subtitle: 'Monty · 3 Sep 2026 · Home Care',
-      badge: 'HEALTH',
-      scope: _SearchScope.health,
-      dogName: 'Monty',
-      summary:
-          'Routine pad check and balm application following gravel trail recall intervals.',
-      metricLine: 'Status: Resolved · Follow-up: None required',
-    ),
-    _GlobalSearchItem(
-      id: 'tl_1',
-      title: '100m Whistle Recall Milestone',
-      subtitle: 'Murphy · 11 Sep 2026 · Timeline Milestone',
-      badge: 'TIMELINE',
-      scope: _SearchScope.timeline,
-      dogName: 'Murphy',
-      summary:
-          'Personal best 6.8s split on 100m uphill recall logged to Global Timeline.',
-      metricLine: 'Pinned Milestone · GPS Verified · Box Hill Ridge',
-    ),
-    _GlobalSearchItem(
-      id: 'tl_2',
-      title: 'Autumn Conditioning Block Started',
-      subtitle: 'Freya · 4 Sep 2026 · Timeline Event',
-      badge: 'TIMELINE',
-      scope: _SearchScope.timeline,
-      dogName: 'Freya',
-      summary:
-          'Started 6-week aerobic & core balance progression for trial readiness.',
-      metricLine: '6-Week Cycle · 3x Weekly S&C',
-    ),
-    _GlobalSearchItem(
-      id: 'cp_1',
-      title: 'Nordic Obedience & Recall Cup',
-      subtitle: 'Murphy · 24 Oct 2026 · Class 2 Entry',
-      badge: 'COMPETITION',
-      scope: _SearchScope.competitions,
-      dogName: 'Murphy',
-      summary:
-          'Registered for Class 2 Obedience including recalls with mid-flight down-stay.',
-      metricLine: 'Venue: Surrey Arena · Entry Confirmed · Draw #14',
-      isActiveBadge: true,
-    ),
-    _GlobalSearchItem(
-      id: 'cp_2',
-      title: 'IGP Regional Trial — Autumn Qualifier',
-      subtitle: 'Freya · 15 Nov 2026 · IGP1',
-      badge: 'COMPETITION',
-      scope: _SearchScope.competitions,
-      dogName: 'Freya',
-      summary:
-          'Tracking (A), Obedience & Recall over Hurdle (B), and Protection (C) qualifier.',
-      metricLine: 'Target Score: 275 / 300 pts · Judge: H. Lindqvist',
-    ),
-    _GlobalSearchItem(
-      id: 'cl_1',
-      title: 'Sarah Jenkins — Recall Homework Plan',
-      subtitle: 'Client · Dog: Bella (Cocker Spaniel)',
-      badge: 'CLIENT',
-      scope: _SearchScope.clients,
-      dogName: 'Bella',
-      summary:
-          'Week 3 client homework package: 10m check-in games and high-value reward markers.',
-      metricLine: 'Trainer Pack · 4/5 Homework Sessions Completed',
-    ),
-    _GlobalSearchItem(
-      id: 'cl_2',
-      title: 'Marcus Thorne — Puppy Foundation Pack',
-      subtitle: 'Client · Dog: Atlas (GSD)',
-      badge: 'CLIENT',
-      scope: _SearchScope.clients,
-      dogName: 'Atlas',
-      summary:
-          '1-to-1 consultation notes, engagement markers, and loose-lead homework.',
-      metricLine: 'Trainer Pack · Next Session: Thu 17:30',
-    ),
-  ];
+  List<String> get _availableDogNames =>
+      [for (final d in DogsStore.instance.all) d.name];
+
+  List<_GlobalSearchItem> get _allItems {
+    final out = <_GlobalSearchItem>[];
+    final dogs = DogsStore.instance.all;
+
+    // 1. Dogs
+    for (final d in dogs) {
+      out.add(
+        _GlobalSearchItem(
+          id: 'dg:${d.id}',
+          title: d.breed.trim().isNotEmpty ? '${d.name} — ${d.breed}' : d.name,
+          subtitle: '${d.isClient ? 'Client Dog' : 'My Dog'} · ${d.details}',
+          badge: 'DOG',
+          scope: _SearchScope.dogs,
+          dogName: d.name,
+          summary: d.ownerName != null && d.ownerName!.isNotEmpty
+              ? 'Client Owner: ${d.ownerName} · ${d.breed} · ${d.sex}'
+              : '${d.breed} · ${d.age} · ${d.sex}',
+          metricLine:
+              '${d.sessionCount} sessions · ${GoalsStore.instance.goalsFor(d.name).where((g) => g.status == GoalStatus.active && !g.archived).length} active goals',
+        ),
+      );
+    }
+
+    // 2. Training sessions (General + S&C + Sport)
+    for (final s in TrainingSessionStore.sessionsNotifier.value) {
+      if (s.status == SessionStatus.draft) continue;
+      final durText = s.duration ?? 'Logged';
+      out.add(
+        _GlobalSearchItem(
+          id: 'tr:${s.id}',
+          title: s.title,
+          subtitle: '${s.dogName} · ${_fmtDate(s.date)} · $durText',
+          badge: 'TRAINING',
+          scope: _SearchScope.training,
+          dogName: s.dogName,
+          summary: s.notes.trim().isNotEmpty
+              ? s.notes.trim()
+              : '${s.purpose} session at ${s.location}.',
+          metricLine:
+              'Skills: ${s.skillCount} · Location: ${s.location}',
+        ),
+      );
+    }
+
+    for (final d in dogs) {
+      for (final sc in SCStore.instance.sessions(d.name)) {
+        final dur = sc.durationMinutes != null && sc.durationMinutes! > 0
+            ? '${sc.durationMinutes} min'
+            : '${sc.entries.length} exercises';
+        out.add(
+          _GlobalSearchItem(
+            id: 'sc:${sc.id}',
+            title: sc.name.isEmpty ? 'S&C Session' : sc.name,
+            subtitle: '${d.name} · ${_fmtDate(sc.at)} · $dur',
+            badge: 'S&C',
+            scope: _SearchScope.training,
+            dogName: d.name,
+            summary: sc.notes.trim().isNotEmpty
+                ? sc.notes.trim()
+                : 'Strength & conditioning session with ${sc.entries.length} logged exercises.',
+            metricLine: 'Exercises: ${sc.entries.length} · $dur',
+          ),
+        );
+      }
+
+      for (final sp in SportStore.instance.sessions(d.name)) {
+        final dur = sp.durationMinutes != null && sp.durationMinutes! > 0
+            ? '${sp.durationMinutes} min'
+            : '${sp.entries.length} entries';
+        out.add(
+          _GlobalSearchItem(
+            id: 'sp:${sp.id}',
+            title: sp.name.isEmpty ? 'Sport Session' : sp.name,
+            subtitle: '${d.name} · ${_fmtDate(sp.at)} · $dur',
+            badge: 'SPORT',
+            scope: _SearchScope.training,
+            dogName: d.name,
+            summary: sp.notes.trim().isNotEmpty
+                ? sp.notes.trim()
+                : 'Sport training session (${sp.entries.map((e) => e.sportName).join(', ')}).',
+            metricLine: 'Entries: ${sp.entries.length} · $dur',
+          ),
+        );
+      }
+
+      // 3. Goals
+      for (final g in GoalsStore.instance.goalsFor(d.name)) {
+        if (g.archived) continue;
+        final isAct = g.status == GoalStatus.active;
+        out.add(
+          _GlobalSearchItem(
+            id: 'gl:${g.id}',
+            title: g.title,
+            subtitle: '${d.name} · ${isAct ? 'Active' : 'Completed'} · ${g.category}',
+            badge: isAct ? 'ACTIVE' : 'DONE',
+            scope: _SearchScope.goals,
+            dogName: d.name,
+            summary: (g.description?.trim().isNotEmpty ?? false)
+                ? g.description!.trim()
+                : '${g.category} goal for ${d.name}.',
+            metricLine: g.isMeasurable
+                ? 'Progress: ${g.current} / ${g.targetValue} ${g.targetUnit}'
+                : 'Category: ${g.category}${g.priority != null ? ' · Priority: ${g.priority}' : ''}',
+            isActiveBadge: isAct,
+            goalRef: g,
+          ),
+        );
+      }
+
+      // 4. Media
+      for (final m in MediaStore.instance.items(d.name)) {
+        final badge = switch (m.type) {
+          MediaType.video => 'VIDEO',
+          MediaType.photo => 'PHOTO',
+          MediaType.document => 'DOC',
+        };
+        out.add(
+          _GlobalSearchItem(
+            id: 'md:${m.id}',
+            title: m.displayTitle,
+            subtitle: '${d.name} · ${_fmtDate(m.mediaDate)}',
+            badge: badge,
+            scope: _SearchScope.media,
+            dogName: d.name,
+            summary: m.description.trim().isNotEmpty
+                ? m.description.trim()
+                : '${badge.toLowerCase()} stored in ${d.name} Media Library.',
+            metricLine: '${m.name} · ${(m.size / 1024).toStringAsFixed(0)} KB',
+            isMediaVideo: m.type == MediaType.video,
+            isMediaPhoto: m.type == MediaType.photo,
+          ),
+        );
+      }
+
+      // 5. Health
+      for (final r in HealthStore.instance.reminders(d.name)) {
+        out.add(
+          _GlobalSearchItem(
+            id: 'hr:${r.id}',
+            title: r.title,
+            subtitle: '${d.name} · ${_fmtDate(r.due)} · ${r.type.label}',
+            badge: 'HEALTH',
+            scope: _SearchScope.health,
+            dogName: d.name,
+            summary: r.notes.trim().isNotEmpty
+                ? r.notes.trim()
+                : '${r.type.label} reminder (${r.completed ? 'Completed' : 'Pending'}).',
+            metricLine: 'Status: ${r.completed ? 'Completed' : 'Upcoming'} · Repeat: ${r.repeat}',
+          ),
+        );
+      }
+      for (final log in HealthStore.instance.allLogs(d.name)) {
+        out.add(
+          _GlobalSearchItem(
+            id: 'hl:${log.id}',
+            title: log.title,
+            subtitle: '${d.name} · ${_fmtDate(log.date)} · ${log.area}',
+            badge: 'HEALTH',
+            scope: _SearchScope.health,
+            dogName: d.name,
+            summary: log.notes.trim().isNotEmpty
+                ? log.notes.trim()
+                : '${log.area} record logged for ${d.name}.',
+            metricLine: 'Area: ${log.area}',
+          ),
+        );
+      }
+      for (final w in HealthStore.instance.weights(d.name)) {
+        out.add(
+          _GlobalSearchItem(
+            id: 'hw:${w.id}',
+            title: 'Weight · ${w.value} ${w.unit}',
+            subtitle: '${d.name} · ${_fmtDate(w.date)}',
+            badge: 'HEALTH',
+            scope: _SearchScope.health,
+            dogName: d.name,
+            summary: w.notes.trim().isNotEmpty ? w.notes.trim() : 'Body weight entry.',
+            metricLine: 'Recorded: ${w.value} ${w.unit}',
+          ),
+        );
+      }
+
+      // 6. Competitions
+      for (final c in SportStore.instance.competitions(d.name)) {
+        if (c.archived) continue;
+        out.add(
+          _GlobalSearchItem(
+            id: 'cp:${c.id}',
+            title: c.name,
+            subtitle: '${d.name} · ${_fmtDate(c.date)} · ${c.sportName}',
+            badge: 'COMPETITION',
+            scope: _SearchScope.competitions,
+            dogName: d.name,
+            summary: c.notes.trim().isNotEmpty
+                ? c.notes.trim()
+                : '${c.sportName} (${c.level.isNotEmpty ? c.level : c.status}) at ${c.location.isNotEmpty ? c.location : 'Venue TBD'}.',
+            metricLine: 'Status: ${c.status}${c.placement.isNotEmpty ? ' · Placement: ${c.placement}' : ''}',
+            isActiveBadge: c.status == 'Upcoming',
+          ),
+        );
+      }
+    }
+
+    // 7. Timeline events (milestones + aggregated timeline records)
+    for (final ev in TimelineStore.instance.events()) {
+      out.add(
+        _GlobalSearchItem(
+          id: 'tl:${ev.id}',
+          title: ev.title,
+          subtitle: '${ev.dog} · ${_fmtDate(ev.at)} · ${ev.typeLabel}',
+          badge: 'TIMELINE',
+          scope: _SearchScope.timeline,
+          dogName: ev.dog,
+          summary: ev.notes.trim().isNotEmpty
+              ? ev.notes.trim()
+              : (ev.detail.isNotEmpty ? ev.detail : '${ev.category} timeline event.'),
+          metricLine: '${ev.category} · ${ev.typeLabel}',
+          timelineRef: ev,
+        ),
+      );
+    }
+
+    // 8. Clients
+    for (final c in TrainerStore.instance.clients()) {
+      if (c.archived) continue;
+      final dogLabel = c.dogs.isNotEmpty ? c.dogs.join(', ') : 'No dog linked';
+      out.add(
+        _GlobalSearchItem(
+          id: 'cl:${c.id}',
+          title: c.name,
+          subtitle: 'Client · Dogs: $dogLabel',
+          badge: 'CLIENT',
+          scope: _SearchScope.clients,
+          dogName: c.dogs.isNotEmpty ? c.dogs.first : c.name,
+          summary: c.email.isNotEmpty
+              ? 'Email: ${c.email}${c.phone.isNotEmpty ? ' · ${c.phone}' : ''}'
+              : 'Synced client workspace.',
+          metricLine: c.active ? 'Active Client' : 'Inactive Client',
+          isActiveBadge: c.active,
+        ),
+      );
+    }
+
+    return out;
+  }
 
   @override
   void initState() {
@@ -322,17 +355,13 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   void _onQueryChanged(String value) {
     setState(() {
       _query = value;
-      if (value.trim() != 'Recall') {
-        _isInitialFigmaPreset = false;
-      }
     });
   }
 
   void _removeFilterChip(String chip) {
     setState(() {
       _activeFilterChips.remove(chip);
-      _isInitialFigmaPreset = false;
-      if (chip == 'Training' && _selectedScope == _SearchScope.training) {
+      if (chip == _scopeLabel(_selectedScope)) {
         _selectedScope = _SearchScope.all;
       }
     });
@@ -342,15 +371,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     setState(() {
       _activeFilterChips = [];
       _selectedScope = _SearchScope.all;
-      _isInitialFigmaPreset = false;
     });
   }
 
   void _selectScope(_SearchScope scope) {
     setState(() {
       _selectedScope = scope;
-      _isInitialFigmaPreset = false;
-      // Keep dog chips if any, replace scope chips
       _activeFilterChips.removeWhere((c) => _scopeNames.contains(c));
       if (scope != _SearchScope.all) {
         _activeFilterChips.add(_scopeLabel(scope));
@@ -360,13 +386,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
   void _toggleDogFilter(String dog) {
     setState(() {
-      _isInitialFigmaPreset = false;
       if (_activeFilterChips.contains(dog)) {
         _activeFilterChips.remove(dog);
       } else {
-        _activeFilterChips.removeWhere(
-          (c) => c == 'Murphy' || c == 'Monty' || c == 'Freya',
-        );
+        _activeFilterChips.removeWhere((c) => !_scopeNames.contains(c));
         _activeFilterChips.add(dog);
       }
     });
@@ -429,18 +452,17 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     }
   }
 
-  List<_GlobalSearchItem> get _filteredItems {
-    if (_isInitialFigmaPreset) {
-      return _allItems.where((i) => i.inInitialFigmaSet).toList();
-    }
+  int _countForScope(_SearchScope scope) {
+    if (scope == _SearchScope.all) return _allItems.length;
+    return _allItems.where((i) => i.scope == scope).length;
+  }
 
+  List<_GlobalSearchItem> get _filteredItems {
     final q = _query.trim().toLowerCase();
-    final activeDogs = _activeFilterChips
-        .where((c) => c == 'Murphy' || c == 'Monty' || c == 'Freya')
-        .toSet();
-    final activeScopes = _activeFilterChips
-        .where((c) => _scopeNames.contains(c))
-        .toSet();
+    final activeDogs =
+        _activeFilterChips.where((c) => !_scopeNames.contains(c)).toSet();
+    final activeScopes =
+        _activeFilterChips.where((c) => _scopeNames.contains(c)).toSet();
 
     return _allItems.where((item) {
       if (_selectedScope != _SearchScope.all && item.scope != _selectedScope) {
@@ -448,7 +470,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       }
       if (activeScopes.isNotEmpty) {
         final itemScopeName = _scopeLabel(item.scope);
-        // When "Training" chip is active without explicit single-scope lock, include Training + linked Goals/Media if initial, otherwise match scope
         if (_selectedScope == _SearchScope.all &&
             !activeScopes.contains(itemScopeName)) {
           return false;
@@ -473,7 +494,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       _searchController.selection = TextSelection.collapsed(
         offset: term.length,
       );
-      _isInitialFigmaPreset = false;
       _recentSearches.remove(term);
       _recentSearches.insert(0, term);
     });
@@ -546,7 +566,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(color: AppColors.cardBorder),
                       ),
-                      child: Text(
+                      child: UText(
                         item.dogName,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -568,7 +588,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -578,7 +598,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   item.subtitle,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -598,7 +618,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         item.summary,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -616,7 +636,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                           ),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               item.metricLine,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -648,7 +668,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       _destinationActionLabel(item.scope),
                       style: const TextStyle(
                         fontFamily: 'Inter',
@@ -699,11 +719,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         );
         break;
       case _SearchScope.goals:
+        final g = item.goalRef;
         screen = GoalDetailsScreen(
           title: item.title,
-          category: 'TRAINING',
-          current: item.dogName == 'Murphy' ? 16 : 9,
-          total: item.dogName == 'Murphy' ? 20 : 12,
+          category: (g?.category ?? 'Training').toUpperCase(),
+          current: g?.current.toInt() ?? 0,
+          total: g?.targetValue?.toInt() ?? 1,
         );
         break;
       case _SearchScope.dogs:
@@ -719,6 +740,14 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         screen = DogMediaLibrary(dogName: item.dogName);
         break;
       case _SearchScope.timeline:
+        if (item.timelineRef != null) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (ctx) => item.timelineRef!.open(ctx),
+            ),
+          );
+          return;
+        }
         screen = const TimelineScreen();
         break;
       case _SearchScope.competitions:
@@ -754,18 +783,33 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       backgroundColor: AppColors.backgroundObsidian,
       // CRITICAL: Modal screen — strictly NO bottomNavigationBar
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTopSearchHeader(),
-            Container(height: 1, color: AppColors.cardBorder),
-            _buildFilterAndScopeSection(),
-            Expanded(
-              child: showRecentState
-                  ? _buildRecentAndDiscoveryBody()
-                  : _buildSearchResultsBody(),
-            ),
-          ],
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            DogsStore.instance,
+            TrainingSessionStore.sessionsNotifier,
+            SCStore.instance,
+            SportStore.instance,
+            HealthStore.instance,
+            GoalsStore.instance,
+            MediaStore.instance,
+            TimelineStore.instance,
+            TrainerStore.instance,
+          ]),
+          builder: (context, _) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTopSearchHeader(),
+                Container(height: 1, color: AppColors.cardBorder),
+                _buildFilterAndScopeSection(),
+                Expanded(
+                  child: showRecentState
+                      ? _buildRecentAndDiscoveryBody()
+                      : _buildSearchResultsBody(),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -815,7 +859,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                       decoration: InputDecoration(
                         isDense: true,
                         border: InputBorder.none,
-                        hintText: 'Search dogs, training, health, media...',
+                        hintText: AppStrings.tr('Search dogs, training, health, media...'),
                         hintStyle: TextStyle(
                           fontFamily: 'Inter',
                           color: AppColors.secondaryTextStoneGrey,
@@ -834,7 +878,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                           _query = '';
                           _activeFilterChips = [];
                           _selectedScope = _SearchScope.all;
-                          _isInitialFigmaPreset = false;
                         });
                         _searchFocusNode.requestFocus();
                       },
@@ -857,7 +900,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -901,7 +944,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
+                    child: UText(
                       'Clear All',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -914,10 +957,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                 ),
               ],
             ),
-            if (!_isInitialFigmaPreset) ...[
-              const SizedBox(height: 10),
-              _buildScopePillsRow(),
-            ],
+            const SizedBox(height: 10),
+            _buildScopePillsRow(),
           ],
         ),
       );
@@ -945,7 +986,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -976,16 +1017,18 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             if (i > 0) const SizedBox(width: 8),
             _buildScopePill(scopes[i]),
           ],
-          const SizedBox(width: 10),
-          Container(
-            width: 1,
-            height: 20,
-            color: AppColors.cardBorder,
-          ),
-          const SizedBox(width: 10),
-          for (final dog in const ['Murphy', 'Monty', 'Freya']) ...[
-            _buildDogQuickPill(dog),
-            const SizedBox(width: 8),
+          if (_availableDogNames.isNotEmpty) ...[
+            const SizedBox(width: 10),
+            Container(
+              width: 1,
+              height: 20,
+              color: AppColors.cardBorder,
+            ),
+            const SizedBox(width: 10),
+            for (final dog in _availableDogNames) ...[
+              _buildDogQuickPill(dog),
+              const SizedBox(width: 8),
+            ],
           ],
         ],
       ),
@@ -1010,7 +1053,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             width: 1,
           ),
         ),
-        child: Text(
+        child: UText(
           _scopeLabel(scope),
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1050,7 +1093,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   : AppColors.secondaryTextStoneGrey,
             ),
             const SizedBox(width: 5),
-            Text(
+            UText(
               dog,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1075,7 +1118,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         if (_recentSearches.isNotEmpty) ...[
           Row(
             children: [
-              Text(
+              UText(
                 'RECENT SEARCHES',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1088,7 +1131,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               const Spacer(),
               GestureDetector(
                 onTap: () => setState(() => _recentSearches.clear()),
-                child: Text(
+                child: UText(
                   'Clear All',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1133,7 +1176,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               _recentSearches[i],
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -1168,7 +1211,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           ),
           const SizedBox(height: 24),
         ],
-        Text(
+        UText(
           'SEARCH ACROSS WORKSPACE',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1186,43 +1229,49 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             _buildDiscoveryCard(
               icon: Icons.pets_outlined,
               label: 'Dogs',
-              count: '3 profiles',
+              count: '${_countForScope(_SearchScope.dogs)} profiles',
               scope: _SearchScope.dogs,
             ),
             _buildDiscoveryCard(
               icon: Icons.fitness_center_rounded,
               label: 'Training',
-              count: '4 sessions',
+              count: '${_countForScope(_SearchScope.training)} sessions',
               scope: _SearchScope.training,
+            ),
+            _buildDiscoveryCard(
+              icon: Icons.adjust_rounded,
+              label: 'Goals',
+              count: '${_countForScope(_SearchScope.goals)} goals',
+              scope: _SearchScope.goals,
             ),
             _buildDiscoveryCard(
               icon: Icons.favorite_border_rounded,
               label: 'Health',
-              count: '2 records',
+              count: '${_countForScope(_SearchScope.health)} records',
               scope: _SearchScope.health,
             ),
             _buildDiscoveryCard(
               icon: Icons.timeline_rounded,
               label: 'Timeline',
-              count: '2 events',
+              count: '${_countForScope(_SearchScope.timeline)} events',
               scope: _SearchScope.timeline,
             ),
             _buildDiscoveryCard(
               icon: Icons.perm_media_outlined,
               label: 'Media',
-              count: '2 items',
+              count: '${_countForScope(_SearchScope.media)} items',
               scope: _SearchScope.media,
             ),
             _buildDiscoveryCard(
               icon: Icons.emoji_events_outlined,
               label: 'Competitions',
-              count: '2 entries',
+              count: '${_countForScope(_SearchScope.competitions)} entries',
               scope: _SearchScope.competitions,
             ),
             _buildDiscoveryCard(
               icon: Icons.people_outline_rounded,
               label: 'Clients',
-              count: '2 clients',
+              count: '${_countForScope(_SearchScope.clients)} clients',
               scope: _SearchScope.clients,
             ),
           ],
@@ -1268,7 +1317,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     label,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1278,7 +1327,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     count,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1318,7 +1367,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'No matches for "${_query.trim()}"',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -1329,8 +1378,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
-                'Try clearing active scope filters or searching for Recall, Murphy, IGP, or Vaccination.',
+              UText(
+                'Try clearing active scope filters or searching by dog name, session, goal, or health log.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1343,15 +1392,14 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               TextButton(
                 onPressed: () {
                   setState(() {
-                    _query = 'Recall';
-                    _searchController.text = 'Recall';
-                    _activeFilterChips = ['Murphy', 'Training'];
+                    _query = '';
+                    _searchController.clear();
+                    _activeFilterChips = [];
                     _selectedScope = _SearchScope.all;
-                    _isInitialFigmaPreset = true;
                   });
                 },
-                child: Text(
-                  'Reset to Recall Search',
+                child: UText(
+                  'Clear Filters',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: AppColors.primaryForestGreen,
@@ -1388,7 +1436,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       sections.add(
         Padding(
           padding: const EdgeInsets.only(left: 2, bottom: 10),
-          child: Text(
+          child: UText(
             _sectionHeaderTitle(scope),
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1461,7 +1509,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   children: [
                     _buildHighlightedTitle(item.title, _query.trim()),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       item.subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1570,7 +1618,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     );
 
     if (query.isEmpty) {
-      return Text(
+      return UText(
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -1582,7 +1630,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final lowerQuery = query.toLowerCase();
     final matchIndex = lowerTitle.indexOf(lowerQuery);
     if (matchIndex < 0) {
-      return Text(
+      return UText(
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -1610,7 +1658,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                 color: AppColors.primaryForestGreen.withValues(alpha: 0.34),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: Text(
+              child: UText(
                 match,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1639,7 +1687,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             width: 1,
           ),
         ),
-        child: Text(
+        child: UText(
           item.badge,
           style: const TextStyle(
             fontFamily: 'Inter',
@@ -1662,7 +1710,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           width: 1,
         ),
       ),
-      child: Text(
+      child: UText(
         item.badge,
         style: TextStyle(
           fontFamily: 'Inter',

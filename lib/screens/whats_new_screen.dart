@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _ReleaseCategoryBlock {
   final String title;
@@ -334,7 +335,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(20, 18, 12, 12),
                       child: Row(
                         children: [
                           Icon(Icons.auto_awesome_outlined,
@@ -346,9 +347,12 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    Text(
+                                    UText(
                                       'Version ${release.version}',
                                       style: TextStyle(
                                         fontFamily: 'Inter',
@@ -357,14 +361,11 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    if (release.isLatest) ...[
-                                      const SizedBox(width: 8),
-                                      _buildCurrentBadge(),
-                                    ],
+                                    if (release.isLatest) _buildCurrentBadge(),
                                   ],
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   'Released ${release.date}',
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -376,6 +377,12 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                             ),
                           ),
                           IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.all(6),
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
+                            ),
                             onPressed: () {
                               final buffer = StringBuffer()
                                 ..writeln(
@@ -398,13 +405,19 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                                 type: SnackbarType.success,
                               );
                             },
-                            tooltip: 'Copy release notes',
+                            tooltip: AppStrings.tr('Copy release notes'),
                             icon: Icon(Icons.copy_rounded,
                               color: AppColors.secondaryTextStoneGrey,
                               size: 19,
                             ),
                           ),
                           IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.all(6),
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
+                            ),
                             onPressed: () => Navigator.of(sheetCtx).pop(),
                             icon: Icon(Icons.close_rounded,
                               color: AppColors.secondaryTextStoneGrey,
@@ -421,7 +434,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               release.summary,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -437,7 +450,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                               height: 24,
                               color: AppColors.cardBorder,
                             ),
-                            Text(
+                            UText(
                               'FEEDBACK & ACKNOWLEDGEMENT',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -490,7 +503,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                                   size: 18,
                                   color: _mint,
                                 ),
-                                label: Text(
+                                label: UText(
                                   isAck
                                       ? 'Release Notes Acknowledged'
                                       : 'Acknowledge Release Notes',
@@ -562,7 +575,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
               color: selected ? _mint : AppColors.secondaryTextStoneGrey,
             ),
             const SizedBox(width: 6),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -587,7 +600,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
           color: AppColors.primaryForestGreen.withValues(alpha: 0.45),
         ),
       ),
-      child: Text(
+      child: UText(
         'CURRENT',
         style: TextStyle(
           fontFamily: 'Inter',
@@ -633,11 +646,11 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                         color: AppColors.secondaryTextStoneGrey,
                         size: 26,
                       ),
-                      tooltip: 'Back',
+                      tooltip: AppStrings.tr('Back'),
                     ),
                     const SizedBox(width: 2),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         "What's New",
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -659,7 +672,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                           _searchFocusNode.unfocus();
                         }
                       },
-                      tooltip: 'Search & Filter Releases',
+                      tooltip: AppStrings.tr('Search & Filter Releases'),
                       icon: UlvenikIcon(UlvenikIcons.search,
                         color: (_showFilterBar || isFiltering)
                             ? _mint
@@ -683,7 +696,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'LATEST RELEASE',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -734,7 +747,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                                   : AppColors.cardBorder,
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             cat,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -757,7 +770,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'PREVIOUS RELEASES',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -776,7 +789,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                         _selectedCategoryFilter = 'All';
                       });
                     },
-                    child: Text(
+                    child: UText(
                       'Reset filter',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -805,7 +818,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                       size: 30,
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    UText(
                       'No matching release notes found',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -815,7 +828,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'Try searching a different version number or feature keyword.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -835,7 +848,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                 ),
               ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'YOUR VERSION',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -879,7 +892,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: UText(
                   'Version ${_latestRelease.version}',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -890,7 +903,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                   ),
                 ),
               ),
-              Text(
+              UText(
                 _latestRelease.date,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -902,7 +915,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          Text(
+          UText(
             _latestRelease.summary,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -919,7 +932,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                 color: AppColors.primaryForestGreen.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
+              child: UText(
                 'Your feedback: $reaction',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -949,7 +962,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  UText(
                     'View Details',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1004,7 +1017,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
               ),
               cursorColor: _mint,
               decoration: InputDecoration(
-                hintText: 'Search Release Notes',
+                hintText: AppStrings.tr('Search Release Notes'),
                 hintStyle: TextStyle(
                   fontFamily: 'Inter',
                   color: AppColors.secondaryTextStoneGrey,
@@ -1066,7 +1079,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'Version ${entry.version}',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1077,7 +1090,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                           ),
                         ),
                       ),
-                      Text(
+                      UText(
                         entry.date,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1096,7 +1109,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  UText(
                     entry.summary,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1113,7 +1126,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                     if (reaction != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text(
+                        child: UText(
                           'Feedback: $reaction',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1147,7 +1160,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                 size: 14,
               ),
               const SizedBox(width: 6),
-              Text(
+              UText(
                 section.title,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1181,7 +1194,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       item,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1214,18 +1227,20 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Installed Version',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: AppColors.primaryTextOffWhite,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w400,
+                Expanded(
+                  child: UText(
+                    'Installed Version',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      color: AppColors.primaryTextOffWhite,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
-                Text(
+                const SizedBox(width: 12),
+                UText(
                   '1.2.0',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1240,18 +1255,20 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Latest Version',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: AppColors.primaryTextOffWhite,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w400,
+                Expanded(
+                  child: UText(
+                    'Latest Version',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      color: AppColors.primaryTextOffWhite,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
-                Text(
+                const SizedBox(width: 12),
+                UText(
                   '1.2.0',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1287,7 +1304,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                     ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       _isCheckingUpdates
                           ? 'Checking for updates...'
                           : _lastCheckedLabel,

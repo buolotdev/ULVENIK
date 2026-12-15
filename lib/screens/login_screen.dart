@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../l10n/app_strings.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import '../theme/app_colors.dart';
+import '../services/api_client.dart';
+import '../services/sync_engine.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
 import 'main_layout.dart';
@@ -65,20 +68,45 @@ class _LoginScreenState extends State<LoginScreen> {
 
     FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
-    // Placeholder until authentication is connected: keeps the loading
-    // state visible briefly, then continues into the app. On a real failure
-    // the entered email is kept and an inline error is shown.
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return;
-    HomeGreetings.advance(); // a new greeting on every log-in
-    Navigator.of(context).pushAndRemoveUntil(
-      PageRouteBuilder(
-        pageBuilder: (_, _, _) => const MainLayout(),
-        transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
-        transitionDuration: const Duration(milliseconds: 350),
-      ),
-      (route) => false,
-    );
+    try {
+      await UlvenikApiClient.instance.login(
+        email: email,
+        password: password,
+      );
+      SyncEngine.instance.syncNow();
+      if (!mounted) return;
+      HomeGreetings.advance(); // a new greeting on every log-in
+      Navigator.of(context).pushAndRemoveUntil(
+        PageRouteBuilder(
+          pageBuilder: (_, _, _) => const MainLayout(),
+          transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+          transitionDuration: const Duration(milliseconds: 350),
+        ),
+        (route) => false,
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        if (!e.isNetworkError) {
+          _passwordError = e.message;
+        }
+      });
+      if (e.isNetworkError) {
+        AppSnackbar.show(
+          context,
+          title: 'Server Unreachable',
+          message: e.message,
+          type: SnackbarType.warning,
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _passwordError = 'Unable to sign in right now. Please try again.';
+      });
+    }
   }
 
   void _providerUnavailable(String provider) {
@@ -125,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _label(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(
+        child: UText(
           text,
           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, fontWeight: FontWeight.w500),
         ),
@@ -144,7 +172,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Padding(
                 padding: const EdgeInsets.only(left: 8, top: 4),
                 child: IconButton(
-                  tooltip: 'Back',
+                  tooltip: AppStrings.tr('Back'),
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey, size: 22),
                 ),
@@ -161,7 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Center(child: UlvenikLogo.full(width: 150)),
                       const SizedBox(height: 28),
                       Text(
-                        'Welcome back',
+                        context.tr('Welcome back'),
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
                           fontSize: 28,
@@ -171,12 +199,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Sign in to your Ulvenik account.',
+                        context.tr('Sign in to your Ulvenik account.'),
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 15.5),
                       ),
                       const SizedBox(height: 28),
 
-                      _label('Email address'),
+                      _label(context.tr('Email address')),
                       TextField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
@@ -188,11 +216,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (_emailError != null) setState(() => _emailError = null);
                         },
                         onSubmitted: (_) => _passwordFocus.requestFocus(),
-                        decoration: _decoration(hint: 'Enter your email address', error: _emailError),
+                        decoration: _decoration(hint: context.tr('Enter your email address'), error: _emailError == null ? null : context.tr(_emailError!)),
                       ),
                       const SizedBox(height: 18),
 
-                      _label('Password'),
+                      _label(context.tr('Password')),
                       TextField(
                         controller: _passwordController,
                         focusNode: _passwordFocus,
@@ -205,8 +233,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                         onSubmitted: (_) => _handleSignIn(),
                         decoration: _decoration(
-                          hint: 'Enter your password',
-                          error: _passwordError,
+                          hint: context.tr('Enter your password'),
+                          error: _passwordError == null ? null : context.tr(_passwordError!),
                           suffix: IconButton(
                             tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                             icon: Icon(
@@ -226,7 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             foregroundColor: AppColors.primaryTextOffWhite.withValues(alpha: 0.85),
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
                           ),
-                          child: const Text('Forgot password?', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                          child: Text(context.tr('Forgot password?'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -248,7 +276,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   height: 22,
                                   child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.primaryTextOffWhite),
                                 )
-                              : const Text('Sign in', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                              : Text(context.tr('Sign in'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -258,7 +286,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Expanded(child: Container(height: 1, color: AppColors.cardBorder)),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: Text('or', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
+                            child: UText('or', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                           ),
                           Expanded(child: Container(height: 1, color: AppColors.cardBorder)),
                         ],
@@ -283,16 +311,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text('New to Ulvenik?', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14.5)),
+                          Text(context.tr('New to Ulvenik?'), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14.5)),
                           TextButton(
                             onPressed: () => _push(const RegisterScreen()),
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.primaryTextOffWhite,
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                             ),
-                            child: const Text(
-                              'Create an account',
-                              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
+                            child: Text(
+                              context.tr('Create an account'),
+                              style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -340,7 +368,7 @@ class _ProviderButton extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Flexible(
-              child: Text(label,
+              child: UText(label,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500)),
             ),

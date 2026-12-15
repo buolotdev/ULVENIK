@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'rewards_management_screen.dart';
+import '../l10n/app_strings.dart';
 
 class ManageRewardTypesScreen extends StatefulWidget {
   const ManageRewardTypesScreen({super.key});
@@ -55,7 +56,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: AppColors.cardBorder),
           ),
-          title: Text(
+          title: UText(
             'Delete Reward Type?',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -64,7 +65,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
               color: AppColors.primaryTextOffWhite,
             ),
           ),
-          content: Text(
+          content: UText(
             linkedCount > 0
                 ? '"${type.name}" currently has ${linkedCount == 1 ? '1 reward' : '$linkedCount rewards'}. Deleting it will remove it from your Rewards filter options.'
                 : 'Remove "${type.name}" from your reward types?',
@@ -78,7 +79,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -100,7 +101,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                     type: SnackbarType.info,
                   );
                 },
-                child: Text(
+                child: UText(
                   'Archive Instead',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -119,7 +120,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                 ),
               ),
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text(
+              child: const UText(
                 'Delete',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -166,7 +167,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                   children: [
                     _buildInfoCallout(),
                     const SizedBox(height: 24),
-                    Text(
+                    UText(
                       'MY REWARD TYPES',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -210,7 +211,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                     ),
                     const SizedBox(height: 12),
                     Center(
-                      child: Text(
+                      child: UText(
                         'Drag to reorder. Types appear as filter options on your\nRewards list.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -259,7 +260,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                         color: AppColors.secondaryTextStoneGrey,
                       ),
                       SizedBox(width: 2),
-                      Text(
+                      UText(
                         'Back',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -273,7 +274,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                 ),
               ),
             ),
-            Text(
+            UText(
               'Reward Types',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -298,7 +299,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                         color: AppColors.primaryForestGreen,
                       ),
                       SizedBox(width: 4),
-                      Text(
+                      UText(
                         'Add Type',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -341,7 +342,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
           ),
           SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: UText(
               'Create your own reward types to organise your rewards your way. These appear as filter options on your Rewards list.',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -400,7 +401,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                 child: Row(
                   children: [
                     Flexible(
-                      child: Text(
+                      child: UText(
                         type.name,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -423,7 +424,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                           color: AppColors.cardBorder,
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text(
+                        child: UText(
                           'ARCHIVED',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -439,7 +440,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 countText,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -504,7 +505,7 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                 color: AppColors.primaryForestGreen,
               ),
               SizedBox(width: 8),
-              Text(
+              UText(
                 'Add New Type',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -633,7 +634,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         isEditing ? 'Edit Reward Type' : 'Add Reward Type',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -653,7 +654,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                   ],
                 ),
                 const SizedBox(height: 22),
-                Text(
+                UText(
                   'TYPE NAME',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -680,7 +681,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                   ),
                   cursorColor: AppColors.primaryForestGreen,
                   decoration: InputDecoration(
-                    hintText: 'e.g. Jackpot, Scent Pad, Social',
+                    hintText: AppStrings.tr('e.g. Jackpot, Scent Pad, Social'),
                     hintStyle: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 15,
@@ -704,7 +705,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                   ),
                 ),
                 const SizedBox(height: 22),
-                Text(
+                UText(
                   'CATEGORY ICON',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -753,7 +754,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                                   : AppColors.secondarySage,
                             ),
                             const SizedBox(width: 7),
-                            Text(
+                            UText(
                               label,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -790,7 +791,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 'Show in Rewards Filter Bar',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -800,7 +801,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                                 ),
                               ),
                               SizedBox(height: 2),
-                              Text(
+                              UText(
                                 'Disable to archive without deleting linked rewards.',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -834,7 +835,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       isEditing ? 'Save Type' : 'Create Type',
                       style: const TextStyle(
                         fontFamily: 'Inter',
@@ -857,7 +858,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       'Cancel',
                       style: TextStyle(
                         fontFamily: 'Inter',

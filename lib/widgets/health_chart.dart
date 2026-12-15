@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'health_ui.dart';
+import '../l10n/app_strings.dart';
 
 class TrendPoint {
   final DateTime date;
@@ -83,7 +84,7 @@ class TrendChart extends StatelessWidget {
               reservedSize: 36,
               getTitlesWidget: (v, m) => v == m.min || v == m.max
                   ? const SizedBox.shrink()
-                  : Text(format(v),
+                  : UText(format(v),
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
             ),
           ),
@@ -95,14 +96,14 @@ class TrendChart extends StatelessWidget {
               getTitlesWidget: (v, m) {
                 if (pts.length == 1) {
                   return v == 0.5
-                      ? Text(fmtShort(pts.first.date),
+                      ? UText(fmtShort(pts.first.date),
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10))
                       : const SizedBox.shrink();
                 }
                 final d = DateTime.fromMillisecondsSinceEpoch((t0 + span * v).round());
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(fmtShort(d),
+                  child: UText(fmtShort(d),
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
                 );
               },

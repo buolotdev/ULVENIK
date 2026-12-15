@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
+import '../services/sync_engine.dart';
+import '../services/sync_helpers.dart';
+import 'dogs_store.dart';
 import 'persist.dart';
 
 /// In-memory Health data, kept per dog so one dog's records never appear on
-/// another dog's profile. Demo data only until a backend exists.
+/// another dog's profile. Synchronised offline-first with `/api/v1/sync`.
 class WeightEntry {
   final String id;
   DateTime date;
@@ -10,6 +13,7 @@ class WeightEntry {
   String unit; // 'kg' | 'lb' — the unit the record was entered in
   String? time;
   String notes;
+  int recordVersion;
   WeightEntry({
     required this.id,
     required this.date,
@@ -17,6 +21,7 @@ class WeightEntry {
     this.unit = 'kg',
     this.time,
     this.notes = '',
+    this.recordVersion = 1,
   });
   double get kg => unit == 'lb' ? value * 0.45359237 : value;
 }
@@ -26,7 +31,14 @@ class BcsEntry {
   DateTime date;
   int score; // 1..9
   String notes;
-  BcsEntry({required this.id, required this.date, required this.score, this.notes = ''});
+  int recordVersion;
+  BcsEntry({
+    required this.id,
+    required this.date,
+    required this.score,
+    this.notes = '',
+    this.recordVersion = 1,
+  });
 }
 
 enum ReminderType { medication, supplement, vaccination, parasite, vetAppointment, other }
@@ -53,6 +65,7 @@ class HealthReminder {
   String notes;
   String? notify; // null = notifications off
   bool completed;
+  int recordVersion;
   HealthReminder({
     required this.id,
     required this.title,
@@ -64,6 +77,7 @@ class HealthReminder {
     this.notes = '',
     this.notify,
     this.completed = false,
+    this.recordVersion = 1,
   });
 }
 
@@ -76,6 +90,7 @@ class HealthLog {
   DateTime date;
   Map<String, String> fields;
   String notes;
+  int recordVersion;
   HealthLog({
     required this.id,
     required this.area,
@@ -83,6 +98,7 @@ class HealthLog {
     required this.date,
     Map<String, String>? fields,
     this.notes = '',
+    this.recordVersion = 1,
   }) : fields = fields ?? {};
 }
 
@@ -94,8 +110,7 @@ class HealthStore extends ChangeNotifier {
   final Map<String, List<BcsEntry>> _bcs = {};
   final Map<String, List<HealthReminder>> _reminders = {};
   final Map<String, List<HealthLog>> _logs = {};
-  int _seq = 0;
-  String newId() => 'h${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
+  String newId() => newSyncUuid();
 
   // ── Weight ──────────────────────────────────────────────────────────────
   List<WeightEntry> weights(String dog) {
@@ -107,17 +122,47 @@ class HealthStore extends ChangeNotifier {
   void saveWeight(String dog, WeightEntry e) {
     final l = _weights.putIfAbsent(dog, () => []);
     final i = l.indexWhere((x) => x.id == e.id);
-    if (i >= 0) {
+    final existed = i >= 0;
+    if (existed) {
       l[i] = e;
     } else {
       l.add(e);
     }
     notifyListeners();
+    final dogId = DogsStore.instance.dogIdForName(dog);
+    if (isValidUuid(e.id) && dogId != null) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'health_record',
+        recordId: e.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? e.recordVersion : 0,
+        payload: {
+          'dogId': dogId,
+          'category': 'WEIGHT',
+          'area': 'Weight',
+          'title': '${e.value} ${e.unit}',
+          'recordedAt': e.date.toUtc().toIso8601String(),
+          'recordedTimeLabel': e.time,
+          'numericValue': e.value,
+          'unit': e.unit,
+          'notes': e.notes,
+        },
+      );
+    }
   }
 
   void deleteWeight(String dog, String id) {
+    final existing = _weights[dog]?.where((e) => e.id == id).firstOrNull;
     _weights[dog]?.removeWhere((e) => e.id == id);
     notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'health_record',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
   }
 
   // ── Body condition ──────────────────────────────────────────────────────
@@ -130,17 +175,46 @@ class HealthStore extends ChangeNotifier {
   void saveBcs(String dog, BcsEntry e) {
     final l = _bcs.putIfAbsent(dog, () => []);
     final i = l.indexWhere((x) => x.id == e.id);
-    if (i >= 0) {
+    final existed = i >= 0;
+    if (existed) {
       l[i] = e;
     } else {
       l.add(e);
     }
     notifyListeners();
+    final dogId = DogsStore.instance.dogIdForName(dog);
+    if (isValidUuid(e.id) && dogId != null) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'health_record',
+        recordId: e.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? e.recordVersion : 0,
+        payload: {
+          'dogId': dogId,
+          'category': 'BCS',
+          'area': 'Body Condition',
+          'title': 'BCS ${e.score}/9',
+          'recordedAt': e.date.toUtc().toIso8601String(),
+          'numericValue': e.score,
+          'unit': 'score',
+          'notes': e.notes,
+        },
+      );
+    }
   }
 
   void deleteBcs(String dog, String id) {
+    final existing = _bcs[dog]?.where((e) => e.id == id).firstOrNull;
     _bcs[dog]?.removeWhere((e) => e.id == id);
     notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'health_record',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
   }
 
   // ── Reminders / appointments ────────────────────────────────────────────
@@ -175,17 +249,49 @@ class HealthStore extends ChangeNotifier {
   void saveReminder(String dog, HealthReminder r) {
     final l = _reminders.putIfAbsent(dog, () => []);
     final i = l.indexWhere((x) => x.id == r.id);
-    if (i >= 0) {
+    final existed = i >= 0;
+    if (existed) {
       l[i] = r;
     } else {
       l.add(r);
     }
     notifyListeners();
+    final dogId = DogsStore.instance.dogIdForName(dog);
+    if (isValidUuid(r.id) && dogId != null) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'health_reminder',
+        recordId: r.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? r.recordVersion : 0,
+        payload: {
+          'dogId': dogId,
+          'title': r.title,
+          'category': _reminderTypeToApi(r.type),
+          'dueAt': r.due.toUtc().toIso8601String(),
+          'hasTime': r.hasTime,
+          'repeatRule': r.repeat,
+          if (isValidUuid(r.linkedRecord)) 'linkedRecordId': r.linkedRecord,
+          'notifyOffset': r.notify,
+          'notes': r.notes,
+          'isCompleted': r.completed,
+          if (r.completed) 'completedAt': DateTime.now().toUtc().toIso8601String(),
+        },
+      );
+    }
   }
 
   void deleteReminder(String dog, String id) {
+    final existing = _reminders[dog]?.where((r) => r.id == id).firstOrNull;
     _reminders[dog]?.removeWhere((r) => r.id == id);
     notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'health_reminder',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
   }
 
   void touch() => notifyListeners();
@@ -202,17 +308,260 @@ class HealthStore extends ChangeNotifier {
   void saveLog(String dog, HealthLog e) {
     final l = _logs.putIfAbsent(dog, () => []);
     final i = l.indexWhere((x) => x.id == e.id);
-    if (i >= 0) {
+    final existed = i >= 0;
+    if (existed) {
       l[i] = e;
     } else {
       l.add(e);
     }
     notifyListeners();
+    final dogId = DogsStore.instance.dogIdForName(dog);
+    if (isValidUuid(e.id) && dogId != null) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'health_record',
+        recordId: e.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? e.recordVersion : 0,
+        payload: {
+          'dogId': dogId,
+          'category': _areaToHealthCategory(e.area),
+          'area': e.area,
+          'title': e.title,
+          'recordedAt': e.date.toUtc().toIso8601String(),
+          'fields': e.fields,
+          'notes': e.notes,
+        },
+      );
+    }
   }
 
   void deleteLog(String dog, String id) {
+    final existing = _logs[dog]?.where((e) => e.id == id).firstOrNull;
     _logs[dog]?.removeWhere((e) => e.id == id);
     notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'health_record',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
+  }
+
+  /// Applies a cloud delta for `health_record` (weight, BCS, or category log).
+  void applyHealthRecordDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      for (final l in _weights.values) {
+        l.removeWhere((e) => e.id == recordId);
+      }
+      for (final l in _bcs.values) {
+        l.removeWhere((e) => e.id == recordId);
+      }
+      for (final l in _logs.values) {
+        l.removeWhere((e) => e.id == recordId);
+      }
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final dog = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final cat = '${rec['category'] ?? 'OTHER'}'.toUpperCase();
+    final recordedAt = parseSyncDate(rec['recordedAt']) ?? DateTime.now();
+
+    if (cat == 'WEIGHT') {
+      for (final l in _weights.values) {
+        l.removeWhere((e) => e.id == recordId);
+      }
+      final list = _weights.putIfAbsent(dog, () => []);
+      final entry = WeightEntry(
+        id: recordId,
+        date: recordedAt,
+        value: parseSyncDouble(rec['numericValue']) ?? 0,
+        unit: (rec['unit'] as String?) ?? 'kg',
+        time: rec['recordedTimeLabel'] as String?,
+        notes: (rec['notes'] as String?) ?? '',
+        recordVersion: version,
+      );
+      list.add(entry);
+    } else if (cat == 'BCS') {
+      for (final l in _bcs.values) {
+        l.removeWhere((e) => e.id == recordId);
+      }
+      final list = _bcs.putIfAbsent(dog, () => []);
+      final entry = BcsEntry(
+        id: recordId,
+        date: recordedAt,
+        score: (parseSyncDouble(rec['numericValue'])?.round() ?? 5).clamp(1, 9),
+        notes: (rec['notes'] as String?) ?? '',
+        recordVersion: version,
+      );
+      list.add(entry);
+    } else {
+      for (final l in _logs.values) {
+        l.removeWhere((e) => e.id == recordId);
+      }
+      final list = _logs.putIfAbsent(dog, () => []);
+      final rawFields = rec['fields'] is Map ? rec['fields'] as Map : const {};
+      final entry = HealthLog(
+        id: recordId,
+        area: _normalizeHealthArea(rec['area'] as String?, cat),
+        title: (rec['title'] as String?) ?? '',
+        date: recordedAt,
+        fields: _extractSyncFields(rawFields),
+        notes: (rec['notes'] as String?) ?? '',
+        recordVersion: version,
+      );
+      list.add(entry);
+    }
+    notifyListeners();
+  }
+
+  /// Applies a cloud delta for `health_reminder`.
+  void applyHealthReminderDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      for (final l in _reminders.values) {
+        l.removeWhere((r) => r.id == recordId);
+      }
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final dog = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    // Ensure each reminder ID exists under only its owning dog bucket.
+    for (final l in _reminders.values) {
+      l.removeWhere((r) => r.id == recordId);
+    }
+    final list = _reminders.putIfAbsent(dog, () => []);
+    final item = HealthReminder(
+      id: recordId,
+      title: (rec['title'] as String?) ?? 'Reminder',
+      due: parseSyncDate(rec['dueAt']) ?? DateTime.now(),
+      hasTime: (rec['hasTime'] as bool?) ?? false,
+      type: _apiToReminderType('${rec['category'] ?? 'OTHER'}'),
+      repeat: (rec['repeatRule'] as String?) ?? 'None',
+      linkedRecord: rec['linkedRecordId'] as String?,
+      notes: (rec['notes'] as String?) ?? '',
+      notify: rec['notifyOffset'] as String?,
+      completed: (rec['isCompleted'] as bool?) ?? false,
+      recordVersion: version,
+    );
+    list.add(item);
+    notifyListeners();
+  }
+
+  static String _reminderTypeToApi(ReminderType t) => switch (t) {
+        ReminderType.medication => 'MEDICATION',
+        ReminderType.supplement => 'SUPPLEMENT',
+        ReminderType.vaccination => 'VACCINATION',
+        ReminderType.parasite => 'PARASITE',
+        ReminderType.vetAppointment => 'VET_APPOINTMENT',
+        ReminderType.other => 'OTHER',
+      };
+
+  static ReminderType _apiToReminderType(String raw) => switch (raw.toUpperCase()) {
+        'MEDICATION' => ReminderType.medication,
+        'SUPPLEMENT' => ReminderType.supplement,
+        'VACCINATION' => ReminderType.vaccination,
+        'PARASITE' => ReminderType.parasite,
+        'VET_APPOINTMENT' => ReminderType.vetAppointment,
+        _ => ReminderType.other,
+      };
+
+  static const Set<String> _knownAreas = {
+    'parasite',
+    'medication',
+    'supplement',
+    'vaccination',
+    'titre',
+    'vet',
+    'allergy',
+    'injury',
+    'rehab',
+    'document',
+    'heat',
+    'mating',
+    'pregnancy',
+    'whelping',
+    'male',
+    'spayneuter',
+    'other',
+  };
+
+  static String _normalizeHealthArea(String? rawArea, [String category = 'OTHER']) {
+    final trimmed = (rawArea ?? '').trim().toLowerCase();
+    if (_knownAreas.contains(trimmed)) return trimmed;
+    final probe = trimmed.isNotEmpty ? trimmed : category.trim().toLowerCase();
+    if (probe.contains('supplem')) return 'supplement';
+    if (probe.contains('medic')) return 'medication';
+    if (probe.contains('vaccin')) return 'vaccination';
+    if (probe.contains('titre')) return 'titre';
+    if (probe.contains('parasite') || probe.contains('flea') || probe.contains('worm')) return 'parasite';
+    if (probe.contains('vet')) return 'vet';
+    if (probe.contains('allerg')) return 'allergy';
+    if (probe.contains('rehab') || probe.contains('treat')) return 'rehab';
+    if (probe.contains('injur')) return 'injury';
+    if (probe.contains('doc')) return 'document';
+    if (probe.contains('spay') || probe.contains('neuter')) return 'spayneuter';
+    if (probe.contains('whelping') || probe.contains('litter')) return 'whelping';
+    if (probe.contains('pregnan')) return 'pregnancy';
+    if (probe.contains('mating')) return 'mating';
+    if (probe.contains('male')) return 'male';
+    if (probe.contains('heat') || probe.contains('season') || probe.contains('reprod')) return 'heat';
+    return 'other';
+  }
+
+  static Map<String, String> _extractSyncFields(Map rawFields) {
+    final out = <String, String>{};
+    for (final e in rawFields.entries) {
+      final k = '${e.key}';
+      final v = e.value;
+      if (v == null || k == 'webCategory' || k == 'mediaIds') continue;
+      if (k == 'details' && v is Map) {
+        for (final d in v.entries) {
+          if (d.value != null && '${d.value}'.trim().isNotEmpty) {
+            out['${d.key}'] = '${d.value}';
+          }
+        }
+        continue;
+      }
+      if (k == 'prescribedBy' && '$v'.trim().isNotEmpty) {
+        out['Prescribed By'] = '$v';
+      } else if (k == 'administrationMethod' && '$v'.trim().isNotEmpty) {
+        out['Administration Method'] = '$v';
+      } else if (k == 'isActiveTreatment' && v is bool) {
+        out['Status'] = v ? 'Active' : 'Completed';
+      } else if (v is! Map && v is! List && '$v'.trim().isNotEmpty) {
+        out[k] = '$v';
+      }
+    }
+    return out;
+  }
+
+  static String _areaToHealthCategory(String area) {
+    final lower = area.toLowerCase();
+    if (lower.contains('weight')) return 'WEIGHT';
+    if (lower.contains('bcs') || lower.contains('body condition')) return 'BCS';
+    if (lower.contains('medic')) return 'MEDICATION';
+    if (lower.contains('vaccin')) return 'VACCINATION';
+    if (lower.contains('parasite') || lower.contains('flea') || lower.contains('worm')) return 'PARASITE';
+    if (lower.contains('injur')) return 'INJURY';
+    if (lower.contains('vet')) return 'VET_VISIT';
+    if (lower.contains('treat')) return 'TREATMENT';
+    if (lower.contains('supplem')) return 'SUPPLEMENT';
+    if (lower.contains('allerg')) return 'ALLERGY';
+    if (lower.contains('reprod') || lower.contains('season') || lower.contains('heat') || lower.contains('litter')) {
+      return 'REPRODUCTIVE';
+    }
+    return 'OTHER';
   }
 
   /// Records held by this store for [dog] (weights, BCS and category logs).
@@ -230,13 +579,13 @@ class HealthStore extends ChangeNotifier {
   }
 
   void _save() => Persist.write('store.health', {
-        'weights': {for (final e in _weights.entries) e.key: [for (final w in e.value) {'id': w.id, 'date': w.date.toIso8601String(), 'value': w.value, 'unit': w.unit, 'time': w.time, 'notes': w.notes}]},
-        'bcs': {for (final e in _bcs.entries) e.key: [for (final b in e.value) {'id': b.id, 'date': b.date.toIso8601String(), 'score': b.score, 'notes': b.notes}]},
+        'weights': {for (final e in _weights.entries) e.key: [for (final w in e.value) {'id': w.id, 'date': w.date.toIso8601String(), 'value': w.value, 'unit': w.unit, 'time': w.time, 'notes': w.notes, 'recordVersion': w.recordVersion}]},
+        'bcs': {for (final e in _bcs.entries) e.key: [for (final b in e.value) {'id': b.id, 'date': b.date.toIso8601String(), 'score': b.score, 'notes': b.notes, 'recordVersion': b.recordVersion}]},
         'reminders': {
           for (final e in _reminders.entries)
-            e.key: [for (final r in e.value) {'id': r.id, 'title': r.title, 'due': r.due.toIso8601String(), 'hasTime': r.hasTime, 'type': r.type.name, 'repeat': r.repeat, 'linked': r.linkedRecord, 'notes': r.notes, 'notify': r.notify, 'completed': r.completed}]
+            e.key: [for (final r in e.value) {'id': r.id, 'title': r.title, 'due': r.due.toIso8601String(), 'hasTime': r.hasTime, 'type': r.type.name, 'repeat': r.repeat, 'linked': r.linkedRecord, 'notes': r.notes, 'notify': r.notify, 'completed': r.completed, 'recordVersion': r.recordVersion}]
         },
-        'logs': {for (final e in _logs.entries) e.key: [for (final l in e.value) {'id': l.id, 'area': l.area, 'title': l.title, 'date': l.date.toIso8601String(), 'fields': l.fields, 'notes': l.notes}]},
+        'logs': {for (final e in _logs.entries) e.key: [for (final l in e.value) {'id': l.id, 'area': l.area, 'title': l.title, 'date': l.date.toIso8601String(), 'fields': l.fields, 'notes': l.notes, 'recordVersion': l.recordVersion}]},
       });
 
   Future<void> load() async {
@@ -249,20 +598,31 @@ class HealthStore extends ChangeNotifier {
           {for (final e in ((v as Map?) ?? {}).entries) e.key as String: [for (final x in L(e.value)) f(x)]};
       _weights
         ..clear()
-        ..addAll(M(j['weights'], (m) => WeightEntry(id: m['id'], date: DateTime.parse(m['date']), value: (m['value'] as num).toDouble(), unit: m['unit'] ?? 'kg', time: m['time'], notes: m['notes'] ?? '')));
+        ..addAll(M(j['weights'], (m) => WeightEntry(id: m['id'], date: DateTime.parse(m['date']), value: (m['value'] as num).toDouble(), unit: m['unit'] ?? 'kg', time: m['time'], notes: m['notes'] ?? '', recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
       _bcs
         ..clear()
-        ..addAll(M(j['bcs'], (m) => BcsEntry(id: m['id'], date: DateTime.parse(m['date']), score: m['score'], notes: m['notes'] ?? '')));
+        ..addAll(M(j['bcs'], (m) => BcsEntry(id: m['id'], date: DateTime.parse(m['date']), score: m['score'], notes: m['notes'] ?? '', recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
       _reminders
         ..clear()
-        ..addAll(M(j['reminders'], (m) => HealthReminder(id: m['id'], title: m['title'], due: DateTime.parse(m['due']), hasTime: m['hasTime'] ?? false, type: ReminderType.values.firstWhere((t) => t.name == m['type'], orElse: () => ReminderType.other), repeat: m['repeat'] ?? 'None', linkedRecord: m['linked'], notes: m['notes'] ?? '', notify: m['notify'], completed: m['completed'] ?? false)));
+        ..addAll(M(j['reminders'], (m) => HealthReminder(id: m['id'], title: m['title'], due: DateTime.parse(m['due']), hasTime: m['hasTime'] ?? false, type: ReminderType.values.firstWhere((t) => t.name == m['type'], orElse: () => ReminderType.other), repeat: m['repeat'] ?? 'None', linkedRecord: m['linked'], notes: m['notes'] ?? '', notify: m['notify'], completed: m['completed'] ?? false, recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
+      _dedupeMapById(_reminders, (r) => r.id);
       _logs
         ..clear()
-        ..addAll(M(j['logs'], (m) => HealthLog(id: m['id'], area: m['area'], title: m['title'] ?? '', date: DateTime.parse(m['date']), fields: {for (final e in ((m['fields'] as Map?) ?? {}).entries) '${e.key}': '${e.value}'}, notes: m['notes'] ?? '')));
+        ..addAll(M(j['logs'], (m) => HealthLog(id: m['id'], area: _normalizeHealthArea(m['area'] as String?), title: m['title'] ?? '', date: DateTime.parse(m['date']), fields: {for (final e in ((m['fields'] as Map?) ?? {}).entries) '${e.key}': '${e.value}'}, notes: m['notes'] ?? '', recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
+      _dedupeMapById(_logs, (l) => l.id);
     } catch (_) {
     } finally {
       _loading = false;
       super.notifyListeners();
+    }
+  }
+
+  /// Keeps only the most recently synced copy of any record ID across dog buckets
+  /// (repairs older cross-dog fallback duplicates stored before all dogs synced).
+  static void _dedupeMapById<T>(Map<String, List<T>> map, String Function(T) idOf) {
+    final seen = <String>{};
+    for (final list in map.values.toList().reversed) {
+      list.removeWhere((item) => !seen.add(idOf(item)));
     }
   }
 

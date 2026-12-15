@@ -5,6 +5,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'billing_history_screen.dart';
 import 'restore_purchases_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _AddonPackState {
   final String id;
@@ -230,7 +231,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: UText(
               'Subscription',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -260,7 +261,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
   Widget _buildSectionHeader(String label) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -299,7 +300,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          Text(
+          UText(
             _currentMembershipTitle,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -310,7 +311,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             _coreAnnual ? 'Annual Membership' : 'Monthly Membership',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -341,7 +342,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                           width: 1,
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         pack.badgeLabel,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -357,7 +358,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             ),
           ],
           const SizedBox(height: 16),
-          Text(
+          UText(
             _coreActive
                 ? 'Renews $_coreRenewalDate · Apple App Store'
                 : 'Access ends $_coreRenewalDate · Auto-renew paused',
@@ -377,7 +378,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'Manage Subscription',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -411,7 +412,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           Icon(Icons.local_offer_rounded, color: _forest, size: 17),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: UText(
               message,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -490,7 +491,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          Text(
+          UText(
             pack.title,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -500,7 +501,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             pack.description,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -518,7 +519,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   '${pack.isAnnual ? 'Annual' : 'Monthly'} · Renews ${pack.renewalDate}',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -536,7 +537,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    UText(
                       'Manage',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -585,7 +586,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                 child: UlvenikIcon.fromMaterial(pack.icon, color: _stoneGrey, size: 19),
               ),
               const SizedBox(width: 14),
-              Text(
+              UText(
                 pack.title,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -597,7 +598,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             pack.description,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -640,7 +641,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                           ),
                         ),
                         TextSpan(
-                          text: ' / month',
+                          text: AppStrings.tr(' / month'),
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w400,
@@ -651,7 +652,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     'or ${pack.annualPriceLabel} / year',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -675,7 +676,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                   ),
                 ),
                 onPressed: () => _openAddPackSheet(pack),
-                child: const Text(
+                child: const UText(
                   'Add Pack',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -733,7 +734,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
+          child: UText(
             text,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -761,7 +762,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           width: 1,
         ),
       ),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -841,7 +842,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       title,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -851,7 +852,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       subtitle,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -897,7 +898,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                   children: [
                     _buildSheetHandle(),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Manage $_currentMembershipTitle',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -907,7 +908,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'Switch billing cycle, compare savings, or manage Apple App Store auto-renewal.',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -916,7 +917,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    Text(
+                    UText(
                       'BILLING CYCLE',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -981,7 +982,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                             type: SnackbarType.success,
                           );
                         },
-                        child: Text(
+                        child: UText(
                           _coreActive
                               ? 'Update Billing Cycle'
                               : 'Reactivate Ulvenik Core',
@@ -999,7 +1000,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                         child: TextButton(
                           onPressed: () =>
                               setSheetState(() => confirmCancel = true),
-                          child: const Text(
+                          child: const UText(
                             'Pause Auto-Renewal / Cancel Membership',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1023,7 +1024,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               'Confirm Cancellation?',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -1033,7 +1034,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            UText(
                               'You will keep full Ulvenik Core access until $_coreRenewalDate.',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -1065,7 +1066,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                                     type: SnackbarType.warning,
                                   );
                                 },
-                                child: const Text(
+                                child: const UText(
                                   'Confirm Pause Auto-Renewal',
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -1116,7 +1117,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   title,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1135,7 +1136,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
               ],
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               price,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1145,7 +1146,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               badge,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1183,7 +1184,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                   children: [
                     _buildSheetHandle(),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Manage ${pack.title}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1193,7 +1194,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       pack.description,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1253,7 +1254,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                             type: SnackbarType.success,
                           );
                         },
-                        child: const Text(
+                        child: const UText(
                           'Save Pack Settings',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1288,7 +1289,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                             type: SnackbarType.warning,
                           );
                         },
-                        child: Text(
+                        child: UText(
                           'Remove ${pack.title}',
                           style: const TextStyle(
                             fontFamily: 'Inter',
@@ -1330,7 +1331,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                   children: [
                     _buildSheetHandle(),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Add ${pack.title}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1340,7 +1341,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       pack.description,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1401,7 +1402,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                             type: SnackbarType.success,
                           );
                         },
-                        child: Text(
+                        child: UText(
                           'Confirm & Add ${pack.title}',
                           style: const TextStyle(
                             fontFamily: 'Inter',
@@ -1450,7 +1451,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                 children: [
                   _buildSheetHandle(),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Redeem Promotional Code',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1460,7 +1461,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     'Enter an Apple App Store or Ulvenik partner promo code (e.g. ULVENIK30).',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1480,7 +1481,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                       letterSpacing: 1.2,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'ENTER CODE',
+                      hintText: AppStrings.tr('ENTER CODE'),
                       hintStyle: TextStyle(
                         fontFamily: 'Inter',
                         color: _stoneGrey.withValues(alpha: 0.6),
@@ -1536,7 +1537,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Redeem Code',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1667,7 +1668,7 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'Membership Entitlements & Quotas',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1677,7 +1678,7 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               'Tap any quota bar below to inspect live usage across your active packs.',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1715,7 +1716,7 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
+                                  UText(
                                     _quotas[i].$1,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -1724,7 +1725,7 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
                                       color: AppColors.primaryTextOffWhite,
                                     ),
                                   ),
-                                  Text(
+                                  UText(
                                     '${(_quotas[i].$2 * 100).round()}%',
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -1748,7 +1749,7 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Text(
+                              UText(
                                 _quotas[i].$3,
                                 style: TextStyle(
                                   fontFamily: 'Inter',

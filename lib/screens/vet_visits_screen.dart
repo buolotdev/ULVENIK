@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 
 enum VetVisitStatus { completed, upcoming, cancelled }
 
@@ -266,7 +267,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
         icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite, size: 24),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      title: Text(
+      title: UText(
         'Vet Visits',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -279,7 +280,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
       actions: [
         // Search Icon (focuses search)
         IconButton(
-          tooltip: 'Search Visits',
+          tooltip: AppStrings.tr('Search Visits'),
           icon: UlvenikIcon(UlvenikIcons.search, color: AppColors.primaryTextOffWhite, size: 22),
           onPressed: () {
             if (_isEmpty) {
@@ -290,7 +291,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
         ),
         // Filter list preferences modal
         IconButton(
-          tooltip: 'Filter Options',
+          tooltip: AppStrings.tr('Filter Options'),
           icon: Icon(Icons.filter_list, color: AppColors.primaryTextOffWhite, size: 22),
           onPressed: _showFilterPreferencesModal,
         ),
@@ -308,7 +309,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
         ),
         // Add Visit (+)
         IconButton(
-          tooltip: 'Add Vet Visit',
+          tooltip: AppStrings.tr('Add Vet Visit'),
           icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite, size: 24),
           onPressed: _showAddVisitModal,
         ),
@@ -394,7 +395,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _activeDog.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -404,7 +405,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     '${_activeDog.breed} · ${_activeDog.age}',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -428,7 +429,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'VET SUMMARY',
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -556,7 +557,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
         children: [
           UlvenikIcon.fromMaterial(icon, color: const Color(0xFF2F5D50), size: 22),
           const SizedBox(height: 6),
-          Text(
+          UText(
             value,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -566,7 +567,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -612,7 +613,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                     fontSize: 14,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Search visits, vets, diagnoses...',
+                    hintText: AppStrings.tr('Search visits, vets, diagnoses...'),
                     hintStyle: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
                       fontSize: 13,
@@ -717,7 +718,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: Text(
+                child: UText(
                   'Clear All',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -743,7 +744,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: AppColors.accentMint,
@@ -774,7 +775,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
             color: isSelected ? const Color(0xFF2F5D50) : AppColors.cardBorder,
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             color: isSelected ? Colors.white : AppColors.secondaryTextStoneGrey,
@@ -793,7 +794,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        UText(
           'RECENT VISITS',
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -819,7 +820,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             child: Row(
               children: [
-                Text(
+                UText(
                   _sortOrder,
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -859,7 +860,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   _formatDate(visit.date),
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -874,7 +875,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       color: const Color(0xFF2F5D50),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text(
+                    child: const UText(
                       'COMPLETED',
                       style: TextStyle(
                         color: Colors.white,
@@ -892,7 +893,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: const Color(0xFF2F5D50)),
                     ),
-                    child: Text(
+                    child: UText(
                       'UPCOMING',
                       style: TextStyle(
                         color: AppColors.accentMint,
@@ -907,7 +908,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
             const SizedBox(height: 8),
 
             // Title & Vet
-            Text(
+            UText(
               visit.title,
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -916,7 +917,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
               ),
             ),
             const SizedBox(height: 2),
-            Text(
+            UText(
               '${visit.clinic} · ${visit.veterinarian}',
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -938,7 +939,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                   UlvenikIcon.fromMaterial(visit.categoryIcon, color: AppColors.secondaryTextStoneGrey, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       visit.diagnosisNote,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -974,7 +975,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        UText(
                           'Follow-up: ${_formatDate(visit.followUpDate!)}',
                           style: TextStyle(
                             color: AppColors.accentMint,
@@ -989,7 +990,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       children: [
                         UlvenikIcon(UlvenikIcons.notifications, color: AppColors.accentMint, size: 16),
                         SizedBox(width: 6),
-                        Text(
+                        UText(
                           'Reminder set',
                           style: TextStyle(
                             color: AppColors.accentMint,
@@ -1000,7 +1001,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       ],
                     )
                   else
-                    Text(
+                    UText(
                       'No follow-up required',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -1032,7 +1033,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
           children: [
             UlvenikIcon(UlvenikIcons.health, size: 40, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No visits found matching your filters',
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -1041,7 +1042,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               'Try clearing search terms or status filters.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
             ),
@@ -1065,7 +1066,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                 });
               },
               icon: const Icon(Icons.clear, size: 16),
-              label: const Text('Reset All Filters'),
+              label: const UText('Reset All Filters'),
             ),
           ],
         ),
@@ -1098,7 +1099,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             UlvenikIcon(UlvenikIcons.add, color: Colors.white, size: 22),
-            Text(
+            UText(
               'Add Vet Visit',
               style: TextStyle(
                 color: Colors.white,
@@ -1146,7 +1147,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
           const SizedBox(height: 24),
 
           // Main Empty Title
-          Text(
+          UText(
             'No Vet Visits Recorded',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1160,7 +1161,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
           // Subtitle
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
+            child: UText(
               'Keep a record of your dog’s veterinary visits, appointments and follow-ups in one place.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1190,7 +1191,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.add, size: 20),
                     SizedBox(width: 8),
-                    Text(
+                    UText(
                       'Add Vet Visit',
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
@@ -1232,7 +1233,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Select Dog Profile',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1274,7 +1275,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   dog.name,
                                   style: TextStyle(
                                     color: isSelected ? AppColors.accentMint : AppColors.primaryTextOffWhite,
@@ -1282,7 +1283,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   '${dog.breed} · ${dog.age}',
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -1328,7 +1329,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter & Sort Options',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1343,7 +1344,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Text('VISIT STATUS', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
+                    UText('VISIT STATUS', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -1376,7 +1377,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Text('RECORD YEAR', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
+                    UText('RECORD YEAR', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -1419,7 +1420,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Apply Filters', style: TextStyle(fontWeight: FontWeight.w600)),
+                        child: const UText('Apply Filters', style: TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ],
@@ -1443,7 +1444,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: isSelected ? AppColors.accentMint : AppColors.cardBorder),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             color: isSelected ? Colors.white : AppColors.secondaryTextStoneGrey,
@@ -1482,7 +1483,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           visit.title,
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1498,7 +1499,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     '${visit.clinic} · ${visit.veterinarian}',
                     style: TextStyle(color: AppColors.accentMint, fontSize: 13),
                   ),
@@ -1513,9 +1514,9 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                   _buildDetailRow('Reminder Alert', visit.hasReminder ? 'Active' : 'Not set'),
                   if (visit.notes != null) ...[
                     const SizedBox(height: 8),
-                    Text('Clinical Notes', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                    UText('Clinical Notes', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       visit.notes!,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, height: 1.4),
                     ),
@@ -1540,7 +1541,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                             Navigator.pop(ctx);
                           },
                           icon: const Icon(Icons.delete_outline, size: 18),
-                          label: const Text('Delete Visit'),
+                          label: const UText('Delete Visit'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1559,7 +1560,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                             Navigator.pop(ctx);
                           },
                           icon: UlvenikIcon.fromMaterial(visit.hasReminder ? Icons.notifications_off : Icons.notifications_active, size: 18),
-                          label: Text(visit.hasReminder ? 'Mute Alert' : 'Set Alert'),
+                          label: UText(visit.hasReminder ? 'Mute Alert' : 'Set Alert'),
                         ),
                       ),
                     ],
@@ -1579,8 +1580,8 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
-          Text(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w600)),
+          UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+          UText(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -1629,7 +1630,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'Add Vet Visit for ${_activeDog.name}',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -1653,7 +1654,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                             return Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: ActionChip(
-                                label: Text(chip, style: const TextStyle(fontSize: 11)),
+                                label: UText(chip, style: const TextStyle(fontSize: 11)),
                                 backgroundColor: AppColors.backgroundObsidian,
                                 side: BorderSide(color: AppColors.cardBorder),
                                 onPressed: () {
@@ -1674,7 +1675,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                         controller: titleCtrl,
                         style: TextStyle(color: AppColors.primaryTextOffWhite),
                         decoration: InputDecoration(
-                          labelText: 'Visit Title / Reason',
+                          labelText: AppStrings.tr('Visit Title / Reason'),
                           labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                           filled: true,
                           fillColor: AppColors.backgroundObsidian,
@@ -1699,7 +1700,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                               controller: clinicCtrl,
                               style: TextStyle(color: AppColors.primaryTextOffWhite),
                               decoration: InputDecoration(
-                                labelText: 'Clinic',
+                                labelText: AppStrings.tr('Clinic'),
                                 labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                                 filled: true,
                                 fillColor: AppColors.backgroundObsidian,
@@ -1717,7 +1718,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                               controller: vetCtrl,
                               style: TextStyle(color: AppColors.primaryTextOffWhite),
                               decoration: InputDecoration(
-                                labelText: 'Veterinarian',
+                                labelText: AppStrings.tr('Veterinarian'),
                                 labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                                 filled: true,
                                 fillColor: AppColors.backgroundObsidian,
@@ -1738,7 +1739,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                         controller: diagnosisCtrl,
                         style: TextStyle(color: AppColors.primaryTextOffWhite),
                         decoration: InputDecoration(
-                          labelText: 'Summary Diagnosis / Treatment',
+                          labelText: AppStrings.tr('Summary Diagnosis / Treatment'),
                           labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                           filled: true,
                           fillColor: AppColors.backgroundObsidian,
@@ -1777,7 +1778,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
+                                    UText(
                                       _formatDate(visitDate),
                                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
                                     ),
@@ -1814,7 +1815,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Mark as Completed', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
+                          UText('Mark as Completed', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
                           Switch(
                             value: isCompleted,
                             activeThumbColor: AppColors.accentMint,
@@ -1828,7 +1829,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Follow-up Required', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
+                          UText('Follow-up Required', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
                           Switch(
                             value: followUpRequired,
                             activeThumbColor: AppColors.accentMint,
@@ -1842,7 +1843,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Set Reminder Notification', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
+                          UText('Set Reminder Notification', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
                           Switch(
                             value: hasReminder,
                             activeThumbColor: AppColors.accentMint,
@@ -1888,7 +1889,7 @@ class _VetVisitsScreenState extends State<VetVisitsScreen> {
                             });
                             Navigator.pop(ctx);
                           },
-                          child: const Text('Save Vet Visit', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                          child: const UText('Save Vet Visit', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                         ),
                       ),
                     ],

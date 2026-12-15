@@ -7,6 +7,7 @@ import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'media_links.dart';
 import 'sport_screens.dart';
+import '../l10n/app_strings.dart';
 
 Widget _cardFor(BuildContext context, Competition c, VoidCallback onTap, {Widget? trailing, bool history = false}) {
   final parts = [fmtDate(c.date), c.sportName, if (c.location.isNotEmpty) c.location];
@@ -24,15 +25,15 @@ Widget _cardFor(BuildContext context, Competition c, VoidCallback onTap, {Widget
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(c.name,
+            UText(c.name,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15.5, fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            Text(parts.join(' · '),
+            UText(parts.join(' · '),
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             if (history && outcome.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 3),
-                child: Text(outcome,
+                child: UText(outcome,
                     style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5, fontWeight: FontWeight.w600)),
               ),
           ]),
@@ -74,7 +75,7 @@ class CompetitionsScreen extends StatelessWidget {
           title: 'Competitions & Trials',
           actions: [
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -85,7 +86,7 @@ class CompetitionsScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       ListTile(
-                        title: Text('Archived Competitions', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Archived Competitions', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           Navigator.push(
@@ -170,7 +171,7 @@ class ArchivedCompetitionsScreen extends StatelessWidget {
                             store.touch();
                             AppSnackbar.show(context, message: 'Competition restored', type: SnackbarType.success);
                           },
-                          child: Text('Restore',
+                          child: UText('Restore',
                               style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                         ),
                       ),
@@ -201,9 +202,9 @@ class CompetitionDetailsScreen extends StatelessWidget {
             : Padding(
                 padding: const EdgeInsets.only(bottom: 14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(k, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                  UText(k, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                   const SizedBox(height: 3),
-                  Text(v, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, height: 1.4)),
+                  UText(v, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, height: 1.4)),
                 ]),
               );
 
@@ -211,7 +212,7 @@ class CompetitionDetailsScreen extends StatelessWidget {
           title: 'Competition Details',
           actions: [
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -223,7 +224,7 @@ class CompetitionDetailsScreen extends StatelessWidget {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       ListTile(
                         leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                        title: Text('Edit Competition', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Edit Competition', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           Navigator.push(
@@ -233,7 +234,7 @@ class CompetitionDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        title: Text('Archive Competition', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Archive Competition', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           c.archived = true;
@@ -244,7 +245,7 @@ class CompetitionDetailsScreen extends StatelessWidget {
                       ),
                       ListTile(
                         leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                        title: Text('Delete Competition', style: TextStyle(color: AppColors.destructiveText)),
+                        title: UText('Delete Competition', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () async {
                           Navigator.pop(ctx);
                           final ok = await confirmDelete(context,
@@ -266,22 +267,22 @@ class CompetitionDetailsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              Text(c.name,
+              UText(c.name,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
               if (c.needsReview) ...[
                 const SizedBox(height: 14),
                 HealthCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Did this competition take place?',
+                    UText('Did this competition take place?',
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
-                    Text('The date has passed, but it is still marked Upcoming.',
+                    UText('The date has passed, but it is still marked Upcoming.',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     const SizedBox(height: 10),
                     Wrap(spacing: 8, children: [
                       for (final st in const ['Completed', 'Withdrawn', 'Cancelled'])
                         ActionChip(
-                          label: Text(st),
+                          label: UText(st),
                           onPressed: () {
                             c.status = st;
                             c.reminder = null;
@@ -462,7 +463,7 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
                   foregroundColor: AppColors.primaryTextOffWhite,
                   side: BorderSide(color: AppColors.cardBorder),
                   minimumSize: const Size(0, 46)),
-              child: const Text('Add Sport'),
+              child: const UText('Add Sport'),
             )
           else
             ChoiceRow(
@@ -476,7 +477,7 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
           if (_sportError != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_sportError!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+              child: UText(_sportError!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
           const FieldLabel('Competition Date', required: true),
           DateField(
@@ -499,7 +500,7 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
           if (_status != 'Upcoming')
             Padding(
               padding: EdgeInsets.only(top: 6),
-              child: Text('Reminders are only kept for upcoming competitions.',
+              child: UText('Reminders are only kept for upcoming competitions.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             ),
           _field(_location, 'Location', 'Add location'),
@@ -530,7 +531,7 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Remove',
+                  tooltip: AppStrings.tr('Remove'),
                   icon: Icon(Icons.close, size: 20, color: AppColors.secondaryTextStoneGrey),
                   onPressed: () => setState(() {
                     final r = _custom.removeAt(i);
@@ -545,7 +546,7 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
             child: OutlinedButton.icon(
               onPressed: () => setState(() => _custom.add((label: TextEditingController(), value: TextEditingController()))),
               icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-              label: const Text('Add Result Field'),
+              label: const UText('Add Result Field'),
               style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primaryTextOffWhite,
                   side: BorderSide(color: AppColors.cardBorder),
@@ -559,7 +560,7 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
             child: OutlinedButton.icon(
               onPressed: _addFiles,
               icon: const Icon(Icons.attach_file, size: 18),
-              label: const Text('Add File'),
+              label: const UText('Add File'),
               style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primaryTextOffWhite,
                   side: BorderSide(color: AppColors.cardBorder),
@@ -572,7 +573,7 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
               child: Wrap(spacing: 8, runSpacing: 6, children: [
                 for (final n in _files)
                   InputChip(
-                    label: Text(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                    label: UText(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.cardsCarbon,
                     side: BorderSide(color: AppColors.cardBorder),
                     deleteIconColor: AppColors.secondaryTextStoneGrey,
@@ -585,8 +586,8 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeThumbColor: AppColors.primaryForestGreen,
-              title: Text('Reminder', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
-              subtitle: Text('Device alerts need notification permission and are optional.',
+              title: UText('Reminder', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+              subtitle: UText('Device alerts need notification permission and are optional.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               value: _remind,
               onChanged: (v) => setState(() => _remind = v),

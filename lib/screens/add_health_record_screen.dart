@@ -4,6 +4,7 @@ import '../data/media_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
+import '../l10n/app_strings.dart';
 
 class AddHealthRecordScreen extends StatefulWidget {
   final String? initialCategory;
@@ -176,9 +177,9 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
         leading: TextButton(
           onPressed: () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(foregroundColor: AppColors.secondaryTextStoneGrey),
-          child: const Text('Cancel', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+          child: const UText('Cancel', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
         ),
-        title: Text(
+        title: UText(
           isMed ? 'ADD RECORD' : 'Add Health Record',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -250,7 +251,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
                     children: [
                       UlvenikIcon(UlvenikIcons.health, size: 14, color: AppColors.accentMint),
                       SizedBox(width: 6),
-                      Text(
+                      UText(
                         'Medications',
                         style: TextStyle(
                           color: AppColors.accentMint,
@@ -304,7 +305,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'MEDICATION DETAILS',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -357,7 +358,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'End Date (Optional)',
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -380,7 +381,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   _endDate == null
                       ? 'mm/dd/yyyy'
                       : '${_endDate!.month.toString().padLeft(2, '0')}/${_endDate!.day.toString().padLeft(2, '0')}/${_endDate!.year}',
@@ -409,7 +410,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'NOTES',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -424,7 +425,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
             maxLines: 4,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
             decoration: InputDecoration(
-              hintText: 'Add any details, observations, or instructions...',
+              hintText: AppStrings.tr('Add any details, observations, or instructions...'),
               hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
               filled: true,
               fillColor: AppColors.backgroundObsidian,
@@ -455,7 +456,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'ATTACHMENTS',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -481,7 +482,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
                 children: [
                   Icon(Icons.upload_file_outlined, color: AppColors.secondaryTextStoneGrey, size: 28),
                   SizedBox(height: 8),
-                  Text(
+                  UText(
                     'Add photos or documents',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -501,7 +502,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
               children: [
                 for (final f in _pickedAttachments)
                   InputChip(
-                    label: Text(
+                    label: UText(
                       f.name,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5),
                     ),
@@ -544,7 +545,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: AppColors.secondaryTextStoneGrey, size: 20),
             const SizedBox(height: 6),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -574,7 +575,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     isMed ? 'Enable Reminders' : 'Set Reminder',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -583,7 +584,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     isMed ? 'Get notified before next dose' : 'Get notified for follow-up',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -606,7 +607,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
           ),
           if (isMed && _setReminder) ...[
             const SizedBox(height: 12),
-            Text(
+            UText(
               'Notify me:',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
             ),
@@ -616,7 +617,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
               children: ['At time of dose', '1 hour before', '1 day before'].map((opt) {
                 final selected = _reminderTiming == opt;
                 return ChoiceChip(
-                  label: Text(opt),
+                  label: UText(opt),
                   selected: selected,
                   onSelected: (val) {
                     if (val) setState(() => _reminderTiming = opt);
@@ -663,7 +664,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
           elevation: 0,
         ),
         icon: const UlvenikIcon(UlvenikIcons.save, size: 18),
-        label: const Text('Save Health Record', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+        label: const UText('Save Health Record', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
       ),
     );
   }
@@ -677,7 +678,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -721,7 +722,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -754,7 +755,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
                         UlvenikIcon.fromMaterial(icon, size: 20, color: AppColors.secondaryTextStoneGrey),
                         const SizedBox(width: 8),
                       ],
-                      Text(item),
+                      UText(item),
                     ],
                   ),
                 );
@@ -771,7 +772,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -795,7 +796,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     '${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.day.toString().padLeft(2, '0')}/${_selectedDate.year}',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
                     maxLines: 1,
@@ -816,7 +817,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'TIME',
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -840,7 +841,7 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     _selectedTime.format(context),
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
                     maxLines: 1,

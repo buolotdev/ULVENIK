@@ -6,11 +6,13 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/photo_picker.dart';
 import 'training_screen.dart';
+import '../l10n/app_strings.dart';
 
 class AddExerciseScreen extends StatefulWidget {
   final String parentSkill;
+  final String? dogName;
 
-  const AddExerciseScreen({super.key, required this.parentSkill});
+  const AddExerciseScreen({super.key, required this.parentSkill, this.dogName});
 
   @override
   State<AddExerciseScreen> createState() => _AddExerciseScreenState();
@@ -62,6 +64,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     TrainingSessionStore.registerCustomExercise(
       widget.parentSkill,
       createdExercise,
+      dogName: widget.dogName,
     );
     AppSnackbar.show(context, message: 'Exercise saved', type: SnackbarType.success);
     Navigator.pop(context, createdExercise);
@@ -101,10 +104,10 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                   size: 24,
                 ),
               ),
-              Text('Discard Changes?',
+              UText('Discard Changes?',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
               const SizedBox(height: 8),
-              Text('You have unsaved changes to this exercise. If you leave now, your changes won’t be saved.',
+              UText('You have unsaved changes to this exercise. If you leave now, your changes won’t be saved.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, color: AppColors.secondaryTextStoneGrey, height: 1.4)),
               const SizedBox(height: 24),
@@ -119,7 +122,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     elevation: 0,
                   ),
-                  child: const Text('Continue Editing',
+                  child: const UText('Continue Editing',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
               ),
@@ -139,7 +142,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                       side: BorderSide(color: AppColors.cardBorder),
                     ),
                   ),
-                  child: const Text('Discard Changes',
+                  child: const UText('Discard Changes',
                       style: TextStyle(color: Color(0xFFE07070), fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
               ),
@@ -183,11 +186,11 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                       alignment: Alignment.centerLeft,
                       child: GestureDetector(
                         onTap: _handleCancel,
-                        child: Text('Cancel',
+                        child: UText('Cancel',
                             style: TextStyle(color: AppColors.primaryForestGreen, fontSize: 15, fontWeight: FontWeight.w500)),
                       ),
                     ),
-                    Text('New Exercise',
+                    UText('New Exercise',
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                   ],
                 ),
@@ -220,10 +223,10 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(widget.parentSkill,
+                            UText(widget.parentSkill,
                                 style: TextStyle(fontSize: 15, color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 2),
-                            Text('This exercise belongs to ${widget.parentSkill}.',
+                            UText('This exercise belongs to ${widget.parentSkill}.',
                                 style: TextStyle(fontSize: 12.5, color: AppColors.secondaryTextStoneGrey, height: 1.4)),
                           ],
                         ),
@@ -288,12 +291,12 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Using ${widget.parentSkill}\u2019s photo',
+                                UText('Using ${widget.parentSkill}\u2019s photo',
                                     style: TextStyle(
                                         fontSize: 13, fontWeight: FontWeight.w600,
                                         color: AppColors.primaryTextOffWhite)),
                                 const SizedBox(height: 2),
-                                Text('Automatically uses the skill\u2019s photo.',
+                                UText('Automatically uses the skill\u2019s photo.',
                                     style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
                               ],
                             ),
@@ -322,7 +325,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                               children: [
                                 Icon(Icons.add_photo_alternate_outlined, size: 18, color: AppColors.primaryTextOffWhite),
                                 SizedBox(width: 8),
-                                Text('Choose Different Photo',
+                                UText('Choose Different Photo',
                                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
                               ],
                             ),
@@ -350,7 +353,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                         children: [
                           UlvenikIcon(UlvenikIcons.save, color: AppColors.primaryTextOffWhite, size: 20),
                           const SizedBox(width: 8),
-                          Text('Save Exercise',
+                          UText('Save Exercise',
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
                                 fontSize: 16,
@@ -373,7 +376,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
 
   Widget _sectionLabel(String text) => Padding(
         padding: const EdgeInsets.only(left: 2, bottom: 8),
-        child: Text(text,
+        child: UText(text,
             style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey, fontSize: 11,
                 fontWeight: FontWeight.w700, letterSpacing: 0.6)),
@@ -394,10 +397,10 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(text,
+        UText(text,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
         if (optional)
-          Text('Optional', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+          UText('Optional', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
       ],
     );
   }

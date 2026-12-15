@@ -6,6 +6,7 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import 'competition_details_screen.dart';
 import 'record_competition_result_screen.dart';
 import 'sport_pack_overview_screen.dart';
+import '../l10n/app_strings.dart';
 
 class CompetitionsOverviewScreen extends StatefulWidget {
   final int? initialTabIndex;
@@ -314,7 +315,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'FILTER COMPETITIONS',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -332,7 +333,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                             });
                             setModalState(() {});
                           },
-                          child: Text(
+                          child: UText(
                             'Reset',
                             style: TextStyle(
                               color: AppColors.infoAlpineBlue,
@@ -345,7 +346,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       'Status',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -388,7 +389,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                                     : AppColors.cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               entry.$2,
                               style: TextStyle(
                                 color: selected
@@ -404,7 +405,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                       }).toList(),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Sport',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -441,7 +442,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                                     : AppColors.cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               sp,
                               style: TextStyle(
                                 color: selected
@@ -470,7 +471,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                           ),
                         ),
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text(
+                        child: const UText(
                           'Apply Filters',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
@@ -515,7 +516,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'COMPETITION WORKFLOWS',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -541,7 +542,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                       size: 20,
                     ),
                   ),
-                  title: Text(
+                  title: UText(
                     'Schedule Upcoming Competition',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -550,7 +551,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                       fontFamily: 'Inter',
                     ),
                   ),
-                  subtitle: Text(
+                  subtitle: UText(
                     'Add a new Upcoming trial date',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -577,7 +578,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                       size: 20,
                     ),
                   ),
-                  title: Text(
+                  title: UText(
                     'Record Competition Result',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -586,7 +587,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                       fontFamily: 'Inter',
                     ),
                   ),
-                  subtitle: Text(
+                  subtitle: UText(
                     'Log scores, phase breakdown, and qualifications',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -639,7 +640,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'NEW COMPETITION ENTRY',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -682,7 +683,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                                       : AppColors.cardBorder,
                                 ),
                               ),
-                              child: Text(
+                              child: UText(
                                 st,
                                 style: TextStyle(
                                   color: active
@@ -745,7 +746,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Save Competition',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -867,7 +868,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           _statusFilter == null
                               ? 'ALL COMPETITIONS'
                               : '${_statusFilter!.toUpperCase()} COMPETITIONS',
@@ -887,7 +888,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                                 _sportFilter = 'All';
                               });
                             },
-                            child: Text(
+                            child: UText(
                               'Show All',
                               style: TextStyle(
                                 color: AppColors.infoAlpineBlue,
@@ -911,7 +912,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                       ),
                     if (scoredTrials.isNotEmpty) ...[
                       const SizedBox(height: 14),
-                      Text(
+                      UText(
                         'SEASON SCORE PROGRESSION',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -957,12 +958,12 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
               color: AppColors.secondaryTextStoneGrey,
               size: 22,
             ),
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           const SizedBox(width: 40),
           Expanded(
             child: Center(
-              child: Text(
+              child: UText(
                 'Competitions',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -991,7 +992,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                   : AppColors.secondaryTextStoneGrey,
               size: 21,
             ),
-            tooltip: 'Search Competitions',
+            tooltip: AppStrings.tr('Search Competitions'),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
@@ -1002,7 +1003,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                   : AppColors.secondaryTextStoneGrey,
               size: 21,
             ),
-            tooltip: 'Filter Competitions',
+            tooltip: AppStrings.tr('Filter Competitions'),
           ),
         ],
       ),
@@ -1028,7 +1029,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
           fontFamily: 'Inter',
         ),
         decoration: InputDecoration(
-          hintText: 'Search trials by title, city, or sport...',
+          hintText: AppStrings.tr('Search trials by title, city, or sport...'),
           hintStyle: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
             fontSize: 13.5,
@@ -1076,7 +1077,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'SEASON SUMMARY',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -1086,7 +1087,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                     fontFamily: 'Inter',
                   ),
                 ),
-                Text(
+                UText(
                   '${_sportFilter == 'All' ? 'IGP' : _sportFilter} · 2025–2026',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -1191,7 +1192,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              UText(
                 value,
                 style: TextStyle(
                   color: valueColor ?? AppColors.primaryTextOffWhite,
@@ -1208,7 +1209,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1261,7 +1262,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                         : AppColors.cardBorder,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   p.$2,
                   style: TextStyle(
                     color: isSelected
@@ -1326,7 +1327,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
-                          child: Text(
+                          child: UText(
                             initial,
                             style: TextStyle(
                               color: AppColors.infoAlpineBlue,
@@ -1341,7 +1342,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 comp.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -1353,7 +1354,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              UText(
                                 '${comp.date} · ${comp.location}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -1376,7 +1377,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                             color: AppColors.surfaceElevated,
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: Text(
+                          child: UText(
                             pillText,
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1431,7 +1432,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           selectedTrial.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1443,7 +1444,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           '${selectedTrial.totalScore}/${selectedTrial.maxScore} pts ($pct%) · ${selectedTrial.placement ?? 'Qualified'}',
                           style: TextStyle(
                             color: AppColors.accentMint,
@@ -1466,7 +1467,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                         ),
                       );
                     },
-                    child: Text(
+                    child: UText(
                       'Inspect →',
                       style: TextStyle(
                         color: AppColors.infoAlpineBlue,
@@ -1501,7 +1502,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            Text(
+                            UText(
                               '${(ratio * 100).round()}%',
                               style: TextStyle(
                                 color: isSelected
@@ -1533,7 +1534,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                               ),
                             ),
                             const SizedBox(height: 5),
-                            Text(
+                            UText(
                               shortDate,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1575,7 +1576,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
             size: 28,
           ),
           const SizedBox(height: 10),
-          Text(
+          UText(
             'No Competitions Match This Filter',
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -1585,7 +1586,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             'Tap Show All or schedule a new trial entry with the + button.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1604,7 +1605,7 @@ class _CompetitionsOverviewScreenState extends State<CompetitionsOverviewScreen>
                 _searchQuery = '';
               });
             },
-            child: Text(
+            child: UText(
               'Show All Competitions',
               style: TextStyle(
                 color: AppColors.accentMint,

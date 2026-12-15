@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
+import '../l10n/app_strings.dart';
 
 class PhotoSlideItem {
   final String id;
@@ -382,7 +383,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                   children: [
                     Icon(Icons.camera_outlined, color: _forest, size: 20),
                     SizedBox(width: 8),
-                    Text(
+                    UText(
                       'EXIF & Capture Metadata',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -419,7 +420,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
         children: [
           SizedBox(
             width: 142,
-            child: Text(
+            child: UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -429,7 +430,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               value,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -460,7 +461,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Training Session — ${item.fullDate}',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -470,7 +471,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   '${item.activity} · 45 min · ${item.dogName}',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -486,7 +487,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: _cardBorder),
                   ),
-                  child: Text(
+                  child: UText(
                     item.notes,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -526,7 +527,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 'Edit Photo Notes',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -575,7 +576,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                       type: SnackbarType.success,
                     );
                   },
-                  child: const Text(
+                  child: const UText(
                     'Save Notes',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -617,7 +618,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: UlvenikIcon(UlvenikIcons.edit, color: _offWhite),
-                  title: Text(
+                  title: UText(
                     'Edit Photo Notes',
                     style: TextStyle(fontFamily: 'Inter', color: _offWhite),
                   ),
@@ -629,7 +630,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.info_outline_rounded, color: _offWhite),
-                  title: Text(
+                  title: UText(
                     'View EXIF & Camera Info',
                     style: TextStyle(fontFamily: 'Inter', color: _offWhite),
                   ),
@@ -641,7 +642,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.zoom_in_rounded, color: _offWhite),
-                  title: Text(
+                  title: UText(
                     _isZoomed ? 'Reset Photo Zoom (1×)' : 'Zoom In Photo (2.2×)',
                     style: TextStyle(fontFamily: 'Inter', color: _offWhite),
                   ),
@@ -665,7 +666,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: _carbon,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
+        title: UText(
           'Delete Photo?',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -673,7 +674,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
             color: _offWhite,
           ),
         ),
-        content: Text(
+        content: UText(
           'Remove "${item.cardTitle}" from your Media Library?',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -684,7 +685,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
+            child: UText(
               'Cancel',
               style: TextStyle(fontFamily: 'Inter', color: _stoneGrey),
             ),
@@ -709,7 +710,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                 type: SnackbarType.warning,
               );
             },
-            child: Text(
+            child: UText(
               'Delete',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -759,7 +760,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                         _buildSectionLabel('NOTES'),
                         GestureDetector(
                           onTap: _showEditNotesSheet,
-                          child: Text(
+                          child: UText(
                             'Edit',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -865,10 +866,10 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                     color: _offWhite,
                     size: 26,
                   ),
-                  tooltip: 'Back',
+                  tooltip: AppStrings.tr('Back'),
                 ),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     slide.headerTitle,
                     textAlign: TextAlign.center,
                     maxLines: 1,
@@ -887,7 +888,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                     color: _offWhite,
                     size: 20,
                   ),
-                  tooltip: 'Photo Options & EXIF',
+                  tooltip: AppStrings.tr('Photo Options & EXIF'),
                 ),
               ],
             ),
@@ -905,7 +906,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                     color: _offWhite.withValues(alpha: 0.72),
                     size: 28,
                   ),
-                  tooltip: 'Previous Photo',
+                  tooltip: AppStrings.tr('Previous Photo'),
                 ),
               ),
             ),
@@ -922,7 +923,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                     color: _offWhite.withValues(alpha: 0.72),
                     size: 28,
                   ),
-                  tooltip: 'Next Photo',
+                  tooltip: AppStrings.tr('Next Photo'),
                 ),
               ),
             ),
@@ -936,7 +937,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                 color: Colors.black.withValues(alpha: 0.65),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
+              child: UText(
                 '${_currentIndex + 1} of ${_slides.length}',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -964,7 +965,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             slide.cardTitle,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -997,7 +998,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   slide.dimensionsAndSize,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1014,7 +1015,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                       color: _stoneGrey.withValues(alpha: 0.85),
                     ),
                     const SizedBox(width: 4),
-                    Text(
+                    UText(
                       'EXIF',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1037,7 +1038,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1048,7 +1049,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           value,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1164,7 +1165,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: iconColor, size: 21),
             const SizedBox(height: 6),
-            Text(
+            UText(
               label,
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -1183,7 +1184,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         fontFamily: 'Inter',
@@ -1219,7 +1220,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Training Session — ${slide.fullDate}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1229,7 +1230,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       '${slide.activity} · 45 min · ${slide.dogName}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1260,7 +1261,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: _cardBorder),
       ),
-      child: Text(
+      child: UText(
         slide.notes,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -1304,7 +1305,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                     color: selected ? _forest : _cardBorder,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   tag,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1365,7 +1366,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                           color: Colors.black.withValues(alpha: 0.65),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text(
+                        child: UText(
                           item.shortDate,
                           style: TextStyle(
                             fontFamily: 'Inter',

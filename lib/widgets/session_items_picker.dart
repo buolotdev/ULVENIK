@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'ulvenik_icon.dart';
 import '../data/item_library.dart';
+import '../l10n/app_strings.dart';
 
 enum SessionItemKind { rewards, equipment }
 
 /// User-created Rewards and Equipment libraries shared by Training and S&C
 /// recording (Training Remaining Screens v34, Bottom Nav Training p6).
-/// In-memory for now; replace with saved data.
 class SessionItemLibrary {
   SessionItemLibrary._();
 
@@ -33,105 +33,172 @@ Future<List<String>?> showSessionItemsPicker(
   required SessionItemKind kind,
   required List<String> selected,
 }) {
-  final draft = [...selected];
-  final addCtrl = TextEditingController();
   return showModalBottomSheet<List<String>>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: AppColors.cardsCarbon,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setSheet) {
-        final library = SessionItemLibrary.of(kind);
-        void addItem() {
-          final name = addCtrl.text.trim();
-          if (name.isEmpty) return;
-          setSheet(() {
-            final item = SessionItemLibrary.add(kind, name);
-            if (!draft.contains(item)) draft.add(item);
-            addCtrl.clear();
-          });
-        }
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => _SessionItemsSheet(
+      kind: kind,
+      initialSelected: selected,
+    ),
+  );
+}
 
-        return Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-          child: SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.8),
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-                children: [
-                  Row(children: [
-                    UlvenikIcon(kind.icon, size: 22, color: AppColors.secondarySage),
-                    const SizedBox(width: 10),
-                    Text(kind.title,
-                        style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-                  ]),
-                  const SizedBox(height: 4),
-                  Text('Optional. Choose any that apply to the whole session.',
-                      style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
-                  const SizedBox(height: 12),
-                  for (final item in library)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      activeColor: AppColors.primaryForestGreen,
-                      value: draft.contains(item),
-                      title: Text(item, style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                      onChanged: (v) => setSheet(() => v == true ? draft.add(item) : draft.remove(item)),
-                    ),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Expanded(
-                      child: TextField(
-                        controller: addCtrl,
-                        onSubmitted: (_) => addItem(),
-                        style: TextStyle(color: AppColors.primaryTextOffWhite),
-                        decoration: InputDecoration(
-                          hintText: kind == SessionItemKind.rewards ? 'Add a reward' : 'Add equipment',
-                          filled: true,
-                          fillColor: AppColors.backgroundObsidian,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                        ),
+class _SessionItemsSheet extends StatefulWidget {
+  final SessionItemKind kind;
+  final List<String> initialSelected;
+
+  const _SessionItemsSheet({
+    required this.kind,
+    required this.initialSelected,
+  });
+
+  @override
+  State<_SessionItemsSheet> createState() => _SessionItemsSheetState();
+}
+
+class _SessionItemsSheetState extends State<_SessionItemsSheet> {
+  late final List<String> _draft;
+  late final TextEditingController _addCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _draft = [...widget.initialSelected];
+    _addCtrl = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _addCtrl.dispose();
+    super.dispose();
+  }
+
+  void _addItem() {
+    final name = _addCtrl.text.trim();
+    if (name.isEmpty) return;
+    setState(() {
+      final item = SessionItemLibrary.add(widget.kind, name);
+      if (!_draft.contains(item)) _draft.add(item);
+      _addCtrl.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final library = SessionItemLibrary.of(widget.kind);
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final maxH = MediaQuery.sizeOf(context).height * 0.8;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxH),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            children: [
+              Row(children: [
+                UlvenikIcon(widget.kind.icon, size: 22, color: AppColors.secondarySage),
+                const SizedBox(width: 10),
+                UText(
+                  widget.kind.title,
+                  style: TextStyle(
+                    color: AppColors.primaryTextOffWhite,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 4),
+              UText(
+                'Optional. Choose any that apply to the whole session.',
+                style: TextStyle(
+                  color: AppColors.secondaryTextStoneGrey,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 12),
+              for (final item in library)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: AppColors.primaryForestGreen,
+                  value: _draft.contains(item),
+                  title: UText(
+                    item,
+                    style: TextStyle(color: AppColors.primaryTextOffWhite),
+                  ),
+                  onChanged: (v) => setState(
+                    () => v == true ? _draft.add(item) : _draft.remove(item),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: _addCtrl,
+                    onSubmitted: (_) => _addItem(),
+                    style: TextStyle(color: AppColors.primaryTextOffWhite),
+                    decoration: InputDecoration(
+                      hintText: widget.kind == SessionItemKind.rewards
+                          ? 'Add a reward'
+                          : 'Add equipment',
+                      filled: true,
+                      fillColor: AppColors.backgroundObsidian,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      height: 48,
-                      child: OutlinedButton(
-                        onPressed: addItem,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primaryTextOffWhite,
-                          side: BorderSide(color: AppColors.cardBorder),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        child: const Text('Add'),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
                       ),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pop(ctx, draft),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryForestGreen,
-                        foregroundColor: AppColors.onForestGreen,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: Text(draft.isEmpty ? 'Done' : 'Done (${draft.length})'),
                     ),
                   ),
-                ],
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  height: 48,
+                  child: OutlinedButton(
+                    onPressed: _addItem,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primaryTextOffWhite,
+                      side: BorderSide(color: AppColors.cardBorder),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const UText('Add'),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(_draft),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryForestGreen,
+                    foregroundColor: AppColors.onForestGreen,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: UText(_draft.isEmpty ? 'Done' : 'Done (${_draft.length})'),
+                ),
               ),
-            ),
+            ],
           ),
-        );
-      },
-    ),
-  ).whenComplete(addCtrl.dispose);
+        ),
+      ),
+    );
+  }
 }
 
 /// Form row used in Record Session / Record S&C Session.
@@ -140,7 +207,12 @@ class SessionItemsField extends StatelessWidget {
   final List<String> selected;
   final ValueChanged<List<String>> onChanged;
 
-  const SessionItemsField({super.key, required this.kind, required this.selected, required this.onChanged});
+  const SessionItemsField({
+    super.key,
+    required this.kind,
+    required this.selected,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -150,26 +222,45 @@ class SessionItemsField extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () async {
-          final r = await showSessionItemsPicker(context, kind: kind, selected: selected);
+          final r = await showSessionItemsPicker(
+            context,
+            kind: kind,
+            selected: selected,
+          );
           if (r != null) onChanged(r);
         },
         child: Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.cardBorder)),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
           child: Row(children: [
             UlvenikIcon(kind.icon, size: 22, color: AppColors.secondarySage),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${kind.title} (optional)',
-                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                const SizedBox(height: 3),
-                Text(selected.isEmpty ? 'None selected' : selected.join(', '),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UText(
+                    '${kind.title} (optional)',
                     style: TextStyle(
-                      color: selected.isEmpty ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
+                      color: AppColors.secondaryTextStoneGrey,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  UText(
+                    selected.isEmpty ? 'None selected' : selected.join(', '),
+                    style: TextStyle(
+                      color: selected.isEmpty
+                          ? AppColors.secondaryTextStoneGrey
+                          : AppColors.primaryTextOffWhite,
                       fontSize: 14.5,
-                    )),
-              ]),
+                    ),
+                  ),
+                ],
+              ),
             ),
             Icon(Icons.chevron_right, color: AppColors.secondaryTextStoneGrey),
           ]),

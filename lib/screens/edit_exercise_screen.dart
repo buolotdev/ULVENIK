@@ -3,6 +3,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/photo_picker.dart';
+import '../l10n/app_strings.dart';
 
 /// Edit Exercise (Training Tab v47): name, optional description, a read-only
 /// Linked Skill card, Exercise Photo (replace / use the skill's photo),
@@ -57,7 +58,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
     Navigator.pop(context, _name.text.trim());
   }
 
-  Widget _label(String t) => Text(t,
+  Widget _label(String t) => UText(t,
       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, fontWeight: FontWeight.w600));
 
   Widget _field(TextEditingController c, String hint, {int maxLines = 1, String? error}) => TextField(
@@ -96,10 +97,10 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: Text('Edit Exercise',
+        title: UText('Edit Exercise',
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
           icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey),
           onPressed: () => Navigator.pop(context),
         ),
@@ -130,9 +131,9 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(widget.skillName,
+                  UText(widget.skillName,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                  Text('This exercise belongs to ${widget.skillName}.',
+                  UText('This exercise belongs to ${widget.skillName}.',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                 ]),
               ),
@@ -167,7 +168,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_hasCustomImage ? 'Custom photo' : 'Using ${widget.skillName}’s photo',
+                  UText(_hasCustomImage ? 'Custom photo' : 'Using ${widget.skillName}’s photo',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, runSpacing: 4, children: [
@@ -186,7 +187,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                         side: BorderSide(color: AppColors.cardBorder),
                         minimumSize: const Size(0, 36),
                       ),
-                      child: const Text('Choose Different Photo', style: TextStyle(fontSize: 12.5)),
+                      child: const UText('Choose Different Photo', style: TextStyle(fontSize: 12.5)),
                     ),
                     if (_hasCustomImage)
                       TextButton(
@@ -195,7 +196,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                           _picked = null;
                         }),
                         style: TextButton.styleFrom(foregroundColor: AppColors.secondaryTextStoneGrey, minimumSize: const Size(0, 36)),
-                        child: const Text('Use Skill Photo', style: TextStyle(fontSize: 12.5)),
+                        child: const UText('Use Skill Photo', style: TextStyle(fontSize: 12.5)),
                       ),
                   ]),
                 ]),
@@ -216,7 +217,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
             child: ElevatedButton.icon(
               onPressed: _save,
               icon: const UlvenikIcon(UlvenikIcons.save, size: 20),
-              label: const Text('Save Changes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              label: const UText('Save Changes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryForestGreen,
                 foregroundColor: AppColors.onForestGreen,

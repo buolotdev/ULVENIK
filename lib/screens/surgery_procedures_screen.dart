@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
 
+import '../l10n/app_strings.dart';
 enum ProcedureStatus {
   recovering,
   rehabilitation,
@@ -515,7 +516,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
         icon: const UlvenikIcon(UlvenikIcons.back, color: Color(0xFF7A8F7A), size: 24),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      title: Text(
+      title: UText(
         'Surgery & Procedures',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -551,7 +552,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
           onPressed: _showAddProcedureSheet,
         ),
         IconButton(
-          tooltip: 'Toggle empty / populated state',
+          tooltip: AppStrings.tr('Toggle empty / populated state'),
           icon: UlvenikIcon.fromMaterial(
             _isEmpty ? Icons.toggle_off_outlined : Icons.toggle_on,
             color: _isEmpty ? AppColors.secondaryTextStoneGrey : _mint,
@@ -637,7 +638,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
+                    UText(
                       _dog.name,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -648,7 +649,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       '${_dog.breed} · ${_dog.age}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -778,7 +779,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            UText(
               label,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -794,7 +795,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
               tween: IntTween(begin: 0, end: value),
               duration: const Duration(milliseconds: 900),
               curve: Curves.easeOutCubic,
-              builder: (context, val, child) => Text(
+              builder: (context, val, child) => UText(
                 '$val',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -838,7 +839,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                     color: isSelected ? _forest : AppColors.cardBorder,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   _filterLabels[i],
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -873,7 +874,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
               focusNode: _searchFocus,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
               decoration: InputDecoration(
-                hintText: 'Search procedure, surgeon or clinic...',
+                hintText: AppStrings.tr('Search procedure, surgeon or clinic...'),
                 hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -921,7 +922,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                 children: [
                   const UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     'TPLO RECOVERY TRAJECTORY',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -940,7 +941,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: _forest),
                 ),
-                child: const Text(
+                child: const UText(
                   '12-WEEK PROTOCOL',
                   style: TextStyle(
                     color: _mint,
@@ -970,7 +971,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                     children: [
                       Row(
                         children: [
-                          Text(
+                          UText(
                             activeSpot.label,
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -985,7 +986,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                               color: _forest.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: Text(
+                            child: UText(
                               '${activeSpot.actualPct.toInt()}% HEALED',
                               style: const TextStyle(
                                 color: _mint,
@@ -996,7 +997,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                           ),
                           if (activeSpot.weekNum == 8) ...[
                             const SizedBox(width: 6),
-                            const Text(
+                            const UText(
                               '• CURRENT PHASE',
                               style: TextStyle(
                                 color: _mint,
@@ -1008,7 +1009,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                         ],
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         activeSpot.milestone,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1017,7 +1018,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         activeSpot.careInstruction,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -1063,9 +1064,9 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('100%', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
-                          Text('50%', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
-                          Text('0%', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
+                          UText('100%', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
+                          UText('50%', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
+                          UText('0%', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
                         ],
                       ),
                     ),
@@ -1172,7 +1173,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: trajectory.map((pt) {
                           final isSel = pt == activeSpot;
-                          return Text(
+                          return UText(
                             pt.label,
                             style: TextStyle(
                               color: isSel ? _mint : AppColors.secondaryTextStoneGrey,
@@ -1248,7 +1249,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                   Row(
                                     children: [
                                       Flexible(
-                                        child: Text(
+                                        child: UText(
                                           p.category,
                                           style: TextStyle(
                                             fontFamily: 'Inter',
@@ -1268,7 +1269,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                           border: Border.all(color: _forest),
                                           borderRadius: BorderRadius.circular(4),
                                         ),
-                                        child: Text(
+                                        child: UText(
                                           p.status.label,
                                           style: const TextStyle(
                                             fontFamily: 'Inter',
@@ -1281,7 +1282,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  Text(
+                                  UText(
                                     p.title,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -1367,7 +1368,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                         Row(
                           children: [
                             Flexible(
-                              child: Text(
+                              child: UText(
                                 p.category,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -1387,7 +1388,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                 border: Border.all(color: _forest),
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: Text(
+                              child: UText(
                                 p.status.label,
                                 style: const TextStyle(
                                   fontFamily: 'Inter',
@@ -1400,7 +1401,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        UText(
                           p.title,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1453,7 +1454,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                             border: Border.all(color: AppColors.cardBorder),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: Text(
+                          child: UText(
                             p.status.label,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1464,7 +1465,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        UText(
                           p.title,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1496,7 +1497,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                     children: [
                       Icon(Icons.attachment, size: 12, color: AppColors.secondaryTextStoneGrey),
                       const SizedBox(width: 4),
-                      Text(
+                      UText(
                         'Attachments (${p.attachmentCount})',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1542,7 +1543,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1553,7 +1554,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
           ),
         ),
         const SizedBox(height: 2),
-        Text(
+        UText(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1608,7 +1609,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                 const UlvenikIcon(UlvenikIcons.trainingTime, size: 14, color: _mint),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     timeText,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1631,7 +1632,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: p.status.color.withValues(alpha: 0.3)),
             ),
-            child: Text(
+            child: UText(
               p.status.label.toUpperCase(),
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1668,7 +1669,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
             UlvenikIcon.fromMaterial(icon, size: 14, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
+              child: UText(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1756,7 +1757,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                           ),
                         const SizedBox(width: 14),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             m.title,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1768,7 +1769,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                             ),
                           ),
                         ),
-                        Text(
+                        UText(
                           _formatShortDate(m.date),
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1793,7 +1794,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
-                  Text(
+                  UText(
                     'View Full Timeline',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1825,7 +1826,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
         children: [
           Icon(Icons.search_off, size: 36, color: AppColors.secondaryTextStoneGrey),
           const SizedBox(height: 12),
-          Text(
+          UText(
             'No procedures match your filter.',
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600),
           ),
@@ -1838,7 +1839,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                 _searchController.clear();
               });
             },
-            child: const Text('Reset All Filters', style: TextStyle(color: _mint)),
+            child: const UText('Reset All Filters', style: TextStyle(color: _mint)),
           ),
         ],
       ),
@@ -1860,7 +1861,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
           children: [
             UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite, size: 20),
             SizedBox(width: 8),
-            Text(
+            UText(
               'Add Procedure',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1900,7 +1901,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'SURGICAL HISTORY',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1948,7 +1949,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
           const SizedBox(height: 24),
 
           // Heading & Subtitle
-          Text(
+          UText(
             'No Procedures Recorded',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1961,7 +1962,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
           const SizedBox(height: 8),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
+            child: UText(
               'Keep a permanent record of your dog’s surgeries, procedures, implants and related information.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1989,7 +1990,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite, size: 18),
                   SizedBox(width: 6),
-                  Text(
+                  UText(
                     'Add Procedure',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -2013,7 +2014,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -2052,7 +2053,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          child: Text(
+          child: UText(
             title,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -2122,7 +2123,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   d.name,
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -2130,7 +2131,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   '${d.breed} · ${d.age}',
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -2175,7 +2176,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: _forest),
                         ),
-                        child: Text(
+                        child: UText(
                           p.category,
                           style: const TextStyle(color: _mint, fontSize: 10, fontWeight: FontWeight.w700),
                         ),
@@ -2187,7 +2188,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                           color: p.status.color.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text(
+                        child: UText(
                           p.status.label,
                           style: TextStyle(
                             color: p.status.color,
@@ -2223,7 +2224,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                     ),
                   ),
                   const SizedBox(height: 18),
-                  Text(
+                  UText(
                     'CLINICAL & SURGICAL NOTES',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -2233,7 +2234,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  UText(
                     p.notes.isNotEmpty ? p.notes : 'No extra notes recorded for this procedure.',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -2251,7 +2252,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                             _showFullTimelineSheet(p);
                           },
                           icon: const UlvenikIcon(UlvenikIcons.history, size: 18),
-                          label: const Text('View Timeline'),
+                          label: const UText('View Timeline'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: _mint,
                             side: const BorderSide(color: _forest),
@@ -2264,7 +2265,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                         child: ElevatedButton.icon(
                           onPressed: () => Navigator.pop(ctx),
                           icon: const Icon(Icons.check, size: 18),
-                          label: const Text('Done'),
+                          label: const UText('Done'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _forest,
                             foregroundColor: AppColors.primaryTextOffWhite,
@@ -2287,10 +2288,10 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(k, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+          UText(k, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: UText(
               v,
               textAlign: TextAlign.right,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
@@ -2315,7 +2316,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                 children: [
                   _buildSheetHeader(ctx, 'Timeline · ${p.title}'),
                   const SizedBox(height: 12),
-                  Text(
+                  UText(
                     'Complete chronological log from hospital intake through rehabilitation.',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                   ),
@@ -2350,7 +2351,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Expanded(
-                                      child: Text(
+                                      child: UText(
                                         m.title,
                                         style: TextStyle(
                                           color: AppColors.primaryTextOffWhite,
@@ -2359,7 +2360,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                         ),
                                       ),
                                     ),
-                                    Text(
+                                    UText(
                                       _formatDate(m.date),
                                       style: TextStyle(
                                         color: AppColors.secondaryTextStoneGrey,
@@ -2370,7 +2371,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                 ),
                                 if (m.note != null) ...[
                                   const SizedBox(height: 4),
-                                  Text(
+                                  UText(
                                     m.note!,
                                     style: TextStyle(
                                       color: AppColors.secondaryTextStoneGrey,
@@ -2405,7 +2406,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
               children: [
                 _buildSheetHeader(ctx, 'Filter Procedures'),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   'SELECT FILTER CATEGORY',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -2434,7 +2435,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: isSel ? _forest : AppColors.cardBorder),
                         ),
-                        child: Text(
+                        child: UText(
                           _filterLabels[i],
                           style: TextStyle(
                             color: isSel ? Colors.white : AppColors.secondaryTextStoneGrey,
@@ -2450,7 +2451,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Show Recovery Chart', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
+                    UText('Show Recovery Chart', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
                     Switch(
                       value: _showChart,
                       activeThumbColor: _mint,
@@ -2532,7 +2533,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(color: AppColors.cardBorder),
                                   ),
-                                  child: Text(
+                                  child: UText(
                                     _formatDate(selectedDate),
                                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
                                   ),
@@ -2547,14 +2548,14 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                               child: Row(
                                 children: [
                                   ChoiceChip(
-                                    label: const Text('Yes'),
+                                    label: const UText('Yes'),
                                     selected: isMajor,
                                     selectedColor: _forest,
                                     onSelected: (v) => setModalState(() => isMajor = true),
                                   ),
                                   const SizedBox(width: 8),
                                   ChoiceChip(
-                                    label: const Text('No'),
+                                    label: const UText('No'),
                                     selected: !isMajor,
                                     selectedColor: _forest,
                                     onSelected: (v) => setModalState(() => isMajor = false),
@@ -2600,25 +2601,25 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                           runSpacing: 8,
                           children: [
                             ChoiceChip(
-                              label: const Text('Recovering'),
+                              label: const UText('Recovering'),
                               selected: selectedStatus == ProcedureStatus.recovering,
                               selectedColor: _forest,
                               onSelected: (v) => setModalState(() => selectedStatus = ProcedureStatus.recovering),
                             ),
                             ChoiceChip(
-                              label: const Text('Rehabilitation'),
+                              label: const UText('Rehabilitation'),
                               selected: selectedStatus == ProcedureStatus.rehabilitation,
                               selectedColor: _forest,
                               onSelected: (v) => setModalState(() => selectedStatus = ProcedureStatus.rehabilitation),
                             ),
                             ChoiceChip(
-                              label: const Text('Fully Recovered'),
+                              label: const UText('Fully Recovered'),
                               selected: selectedStatus == ProcedureStatus.fullyRecovered,
                               selectedColor: _forest,
                               onSelected: (v) => setModalState(() => selectedStatus = ProcedureStatus.fullyRecovered),
                             ),
                             ChoiceChip(
-                              label: const Text('Scheduled'),
+                              label: const UText('Scheduled'),
                               selected: selectedStatus == ProcedureStatus.scheduled,
                               selectedColor: _forest,
                               onSelected: (v) => setModalState(() => selectedStatus = ProcedureStatus.scheduled),
@@ -2684,7 +2685,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                           alignment: Alignment.center,
-                          child: Text(
+                          child: UText(
                             'Save Procedure',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -2707,7 +2708,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -2769,7 +2770,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                       backgroundColor: _forest,
                       foregroundColor: AppColors.primaryTextOffWhite,
                     ),
-                    child: const Text('Close'),
+                    child: const UText('Close'),
                   ),
                 ),
               ],
@@ -2788,12 +2789,12 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
               children: [
                 _buildSheetHeader(ctx, 'Linked Injury'),
                 const SizedBox(height: 12),
-                Text(
+                UText(
                   p.linkedInjury ?? 'No linked record',
                   style: const TextStyle(color: _mint, fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   'This surgical repair is linked to the ACL rupture condition in Rex’s injuries record. Recovery milestones sync automatically with the rehabilitation hub.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.5),
                 ),
@@ -2806,7 +2807,7 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                       backgroundColor: _forest,
                       foregroundColor: AppColors.primaryTextOffWhite,
                     ),
-                    child: const Text('Close'),
+                    child: const UText('Close'),
                   ),
                 ),
               ],
@@ -2839,8 +2840,8 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('TPLO 8-Week Review', style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
-                            Text('28 Aug 2025 · Nordic Veterinary Specialists', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                            UText('TPLO 8-Week Review', style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
+                            UText('28 Aug 2025 · Nordic Veterinary Specialists', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                           ],
                         ),
                       ),
@@ -2862,8 +2863,8 @@ class _SurgeryProceduresScreenState extends State<SurgeryProceduresScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('GDV Abdominal Ultrasound', style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
-                            Text('15 Sep 2025 · Capital Animal Hospital', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                            UText('GDV Abdominal Ultrasound', style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
+                            UText('15 Sep 2025 · Capital Animal Hospital', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                           ],
                         ),
                       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
+import '../l10n/app_strings.dart';
 
 class RelatedVideoClip {
   final String id;
@@ -291,7 +292,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                                   ),
                                 ),
                                 Expanded(
-                                  child: Text(
+                                  child: UText(
                                     _title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -387,7 +388,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 'Edit Video Notes',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -436,7 +437,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                       type: SnackbarType.success,
                     );
                   },
-                  child: const Text(
+                  child: const UText(
                     'Save Notes',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -478,7 +479,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: UlvenikIcon(UlvenikIcons.edit, color: _offWhite),
-                  title: Text(
+                  title: UText(
                     'Edit Session Notes',
                     style: TextStyle(fontFamily: 'Inter', color: _offWhite),
                   ),
@@ -490,7 +491,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.speed_rounded, color: _offWhite),
-                  title: Text(
+                  title: UText(
                     'Cycle Playback Speed ($_speedLabel)',
                     style: TextStyle(fontFamily: 'Inter', color: _offWhite),
                   ),
@@ -507,7 +508,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                         : Icons.visibility_outlined,
                     color: _offWhite,
                   ),
-                  title: Text(
+                  title: UText(
                     _showChrome ? 'Hide Video Controls' : 'Show Video Controls',
                     style: TextStyle(fontFamily: 'Inter', color: _offWhite),
                   ),
@@ -539,7 +540,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Training Session — $_fullDate',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -549,7 +550,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   '$_activity · 45 min · $_dogName · Pine Ridge Sector B',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -588,7 +589,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: _carbon,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
+        title: UText(
           'Delete Video?',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -596,7 +597,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
             color: _offWhite,
           ),
         ),
-        content: Text(
+        content: UText(
           'Remove "$_title" from your Media Library? Linked session logs will remain intact.',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -607,7 +608,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
+            child: UText(
               'Cancel',
               style: TextStyle(fontFamily: 'Inter', color: _stoneGrey),
             ),
@@ -617,7 +618,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
               Navigator.pop(ctx);
               Navigator.of(context).maybePop();
             },
-            child: Text(
+            child: UText(
               'Delete',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -668,7 +669,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                               _buildSectionLabel('NOTES'),
                               GestureDetector(
                                 onTap: _showEditNotesSheet,
-                                child: Text(
+                                child: UText(
                                   'Edit',
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -717,7 +718,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
               color: _stoneGrey,
               size: 26,
             ),
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           IconButton(
             onPressed: _showOverflowMenu,
@@ -725,7 +726,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
               color: _stoneGrey,
               size: 20,
             ),
-            tooltip: 'More Options',
+            tooltip: AppStrings.tr('More Options'),
           ),
         ],
       ),
@@ -815,7 +816,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                   children: [
                     Row(
                       children: [
-                        Text(
+                        UText(
                           _formatSeconds(_currentSeconds.round()),
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -852,7 +853,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        UText(
                           _formatSeconds(_totalSeconds),
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -892,7 +893,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                               horizontal: 8,
                               vertical: 4,
                             ),
-                            child: Text(
+                            child: UText(
                               _speedLabel,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -943,7 +944,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: _offWhite.withValues(alpha: 0.25)),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -968,7 +969,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             _title,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1000,7 +1001,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
           const SizedBox(height: 14),
           Container(height: 1, color: _cardBorder),
           const SizedBox(height: 12),
-          Text(
+          UText(
             _resolutionAndSize,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1018,7 +1019,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1029,7 +1030,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           value,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1143,7 +1144,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: iconColor, size: 21),
             const SizedBox(height: 6),
-            Text(
+            UText(
               label,
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -1162,7 +1163,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         fontFamily: 'Inter',
@@ -1198,7 +1199,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Training Session — $_fullDate',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1208,7 +1209,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       '$_activity · 45 min · $_dogName',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1239,7 +1240,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: _cardBorder),
       ),
-      child: Text(
+      child: UText(
         _notes,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -1285,7 +1286,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                     color: selected ? _forest : _cardBorder,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   tag,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1345,7 +1346,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                         color: Colors.black.withValues(alpha: 0.65),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(
+                      child: UText(
                         clip.formattedDuration,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1359,7 +1360,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                   Positioned(
                     right: 8,
                     bottom: 8,
-                    child: Text(
+                    child: UText(
                       clip.dateLabel,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1389,7 +1390,7 @@ class _MiniStat extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        UText(
           value,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1399,7 +1400,7 @@ class _MiniStat extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 3),
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',

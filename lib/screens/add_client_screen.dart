@@ -6,6 +6,7 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import 'client_dog_profile_screen.dart';
 import 'client_profile_screen.dart';
 import 'trainer_dashboard_screen.dart';
+import '../l10n/app_strings.dart';
 
 class AddClientScreen extends StatefulWidget {
   const AddClientScreen({super.key});
@@ -137,7 +138,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Select Country',
                   style: TextStyle(
                     color: _textPrimary,
@@ -155,7 +156,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                       setState(() => _selectedCountry = country);
                       Navigator.pop(ctx);
                     },
-                    title: Text(
+                    title: UText(
                       country,
                       style: TextStyle(
                         color: selected ? _greenHeader : _textPrimary,
@@ -307,7 +308,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                     const SizedBox(height: 22),
                     _buildSectionTitle('ADDRESS'),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       'For trainer records only — not shared with the client',
                       style: TextStyle(
                         color: _textSecondary,
@@ -324,7 +325,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                     const SizedBox(height: 22),
                     _buildSectionTitle('TRAINER PERMISSIONS'),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       'What you can do once the client accepts',
                       style: TextStyle(
                         color: _textSecondary,
@@ -337,7 +338,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                     const SizedBox(height: 22),
                     _buildSectionTitle('CLIENT ACCESS'),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       'What the client can see and do',
                       style: TextStyle(
                         color: _textSecondary,
@@ -369,7 +370,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: const UText(
                           'Create Client',
                           style: TextStyle(
                             fontSize: 15,
@@ -383,7 +384,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                     Center(
                       child: TextButton(
                         onPressed: () => Navigator.of(context).maybePop(),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(
                             color: _textSecondary,
@@ -419,7 +420,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
           GestureDetector(
             onTap: () => Navigator.of(context).maybePop(),
             behavior: HitTestBehavior.opaque,
-            child: Text(
+            child: UText(
               'Cancel',
               style: TextStyle(
                 color: _textSecondary,
@@ -429,7 +430,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
               ),
             ),
           ),
-          Text(
+          UText(
             'Add Client',
             style: TextStyle(
               color: _textPrimary,
@@ -446,7 +447,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
   }
 
   Widget _buildSectionTitle(String text) {
-    return Text(
+    return UText(
       text,
       style: const TextStyle(
         color: _greenHeader,
@@ -491,7 +492,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
             isOptional: true,
             hint: 'e.g. Em',
             controller: _nicknameCtrl,
-            helperText: 'Used internally by the trainer only',
+            helperText: AppStrings.tr('Used internally by the trainer only'),
           ),
         ],
       ),
@@ -515,7 +516,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
             hint: 'e.g. emma.johnson@example.com',
             controller: _emailCtrl,
             keyboardType: TextInputType.emailAddress,
-            helperText: 'Used to send the client invitation',
+            helperText: AppStrings.tr('Used to send the client invitation'),
           ),
           const SizedBox(height: 18),
           _buildLabeledUnderlineInput(
@@ -556,7 +557,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
               children: [
                 Icon(Icons.location_on_outlined, color: _sage, size: 17),
                 const SizedBox(width: 8),
-                Text(
+                UText(
                   'Add Address',
                   style: TextStyle(
                     color: _textPrimary,
@@ -566,7 +567,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                   ),
                 ),
                 const SizedBox(width: 5),
-                Text(
+                UText(
                   '(optional)',
                   style: TextStyle(
                     color: _textSecondary,
@@ -624,7 +625,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       _selectedCountry,
                       style: TextStyle(
                         color: _textPrimary,
@@ -662,7 +663,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
             children: [
               Icon(Icons.lock_outline_rounded, color: _sage, size: 15),
               SizedBox(width: 7),
-              Text(
+              UText(
                 'Private to you only',
                 style: TextStyle(
                   color: _textSecondary,
@@ -686,7 +687,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
               isDense: true,
               contentPadding: const EdgeInsets.only(bottom: 10),
               hintText:
-                  'Add private notes about this client — preferred contact times, observations, reminders...',
+                  AppStrings.tr('Add private notes about this client — preferred contact times, observations, reminders...'),
               hintStyle: const TextStyle(
                 color: _hintGrey,
                 fontSize: 13,
@@ -705,7 +706,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          UText(
             'These notes are only visible to you. The client cannot see them.',
             style: TextStyle(
               color: _textSecondary,
@@ -728,7 +729,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                 Icon(Icons.info_outline_rounded, color: _alpineBlue, size: 15),
                 SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     'Trainer notes are private and never shared with clients.',
                     style: TextStyle(
                       color: _textSecondary,
@@ -780,7 +781,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                       color: selected ? _forest : _border,
                     ),
                   ),
-                  child: Text(
+                  child: UText(
                     tier,
                     style: TextStyle(
                       color: selected ? _greenHeader : _textSecondary,
@@ -795,7 +796,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
             }).toList(),
           ),
           const SizedBox(height: 14),
-          Text(
+          UText(
             'Permissions can be adjusted at any time from the client profile.',
             style: TextStyle(
               color: _textSecondary,
@@ -889,7 +890,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   title,
                   style: TextStyle(
                     color: _textPrimary,
@@ -900,7 +901,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: _textSecondary,
@@ -946,7 +947,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Send Invitation',
                       style: TextStyle(
                         color: _textPrimary,
@@ -956,7 +957,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                       ),
                     ),
                     SizedBox(height: 4),
-                    Text(
+                    UText(
                       'The client will receive an email invitation after saving.',
                       style: TextStyle(
                         color: _textSecondary,
@@ -980,7 +981,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Text(
+              UText(
                 'Personal Message',
                 style: TextStyle(
                   color: _textPrimary,
@@ -990,7 +991,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                 ),
               ),
               SizedBox(width: 5),
-              Text(
+              UText(
                 '(optional)',
                 style: TextStyle(
                   color: _textSecondary,
@@ -1037,7 +1038,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
           const SizedBox(height: 6),
           Align(
             alignment: Alignment.centerRight,
-            child: Text(
+            child: UText(
               '$charCount / 500',
               style: TextStyle(
                 color: _textSecondary,
@@ -1069,7 +1070,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Add Dog Now',
                       style: TextStyle(
                         color: _textPrimary,
@@ -1079,7 +1080,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       _addDogNow
                           ? 'Enter initial dog details below to open Dog Profile after saving.'
                           : 'You\'ll be taken to the Client Profile after saving.',
@@ -1158,7 +1159,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
             ] else if (indentWithoutIcon) ...[
               const SizedBox(width: 24),
             ],
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: _textPrimary,
@@ -1168,7 +1169,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
               ),
             ),
             if (isRequired)
-              const Text(
+              const UText(
                 ' *',
                 style: TextStyle(
                   color: _greenHeader,
@@ -1177,7 +1178,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                 ),
               ),
             if (isOptional)
-              Text(
+              UText(
                 ' (optional)',
                 style: TextStyle(
                   color: _textSecondary,
@@ -1195,7 +1196,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
         ),
         if (helperText != null) ...[
           const SizedBox(height: 6),
-          Text(
+          UText(
             helperText,
             style: TextStyle(
               color: _textSecondary,

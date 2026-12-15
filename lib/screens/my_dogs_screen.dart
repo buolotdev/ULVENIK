@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import '../data/health_store.dart';
 import '../data/sample_data.dart';
+import '../data/sc_store.dart';
+import '../data/sport_store.dart';
+import '../l10n/app_strings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import 'add_dog_screen.dart';
 import 'archived_dogs_screen.dart';
 import 'dog_profile_screen.dart';
-import 'notifications_page_screen.dart';
+import 'notifications_inbox_screen.dart';
+import 'training_screen.dart';
 
 enum _DogSort { alphabetical, recentlyActive }
 
@@ -35,7 +40,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
   bool _hasData = true; // demo toggle: double-tap the "Dogs" title
   bool _clientGroup = false;
   late bool _cardView = widget.initialCardView ?? _rememberedCardView;
-  final bool _hasUnreadNotifications = true;
+  bool get _hasUnreadNotifications => InboxState.instance.unreadCount() > 0;
 
   final _searchController = TextEditingController();
   String _query = '';
@@ -45,7 +50,18 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
   _DogSort _sort = _DogSort.alphabetical;
 
   @override
+  void initState() {
+    super.initState();
+    DogsStore.instance.addListener(_onDogsChanged);
+  }
+
+  void _onDogsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    DogsStore.instance.removeListener(_onDogsChanged);
     _searchController.dispose();
     super.dispose();
   }
@@ -55,16 +71,52 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
 
   List<DogInfo> get _groupDogs => _clientGroup ? SampleData.clientDogs : SampleData.myDogs;
 
+  DateTime? _effectiveLastActive(DogInfo d) {
+    DateTime? latest = d.lastActive;
+    void consider(DateTime dt) {
+      if (latest == null || dt.isAfter(latest!)) latest = dt;
+    }
+
+    final cleanName = d.name.trim().toLowerCase();
+    for (final s in TrainingSessionStore.sessionsNotifier.value) {
+      if (s.status != SessionStatus.draft && s.dogName.trim().toLowerCase() == cleanName) {
+        consider(s.date);
+      }
+    }
+    for (final s in SCStore.instance.sessions(d.name)) {
+      consider(s.at);
+    }
+    for (final s in SportStore.instance.sessions(d.name)) {
+      consider(s.at);
+    }
+    for (final l in HealthStore.instance.allLogs(d.name)) {
+      consider(l.date);
+    }
+    for (final w in HealthStore.instance.weights(d.name)) {
+      consider(w.date);
+    }
+    for (final b in HealthStore.instance.bcs(d.name)) {
+      consider(b.date);
+    }
+    return latest;
+  }
+
   List<DogInfo> get _visibleDogs {
     final q = _query.trim().toLowerCase();
     final now = DateTime.now();
+    final selectedBreedsLower = {for (final b in _breeds) b.trim().toLowerCase()};
+    final selectedSexLower = _sex?.trim().toLowerCase();
     final list = _groupDogs.where((d) {
       if (q.isNotEmpty && !d.name.toLowerCase().contains(q) && !d.breed.toLowerCase().contains(q)) return false;
-      if (_breeds.isNotEmpty && !_breeds.contains(d.breed)) return false;
-      if (_sex != null && d.sex != _sex) return false;
+      if (selectedBreedsLower.isNotEmpty &&
+          !selectedBreedsLower.contains(d.breed.trim().toLowerCase())) {
+        return false;
+      }
+      if (selectedSexLower != null && d.sex.trim().toLowerCase() != selectedSexLower) return false;
       if (_activity != _ActivityFilter.any) {
         final days = _activity == _ActivityFilter.last7 ? 7 : 30;
-        if (d.lastActive == null || now.difference(d.lastActive!).inDays > days) return false;
+        final lastAct = _effectiveLastActive(d);
+        if (lastAct == null || now.difference(lastAct) > Duration(days: days)) return false;
       }
       return true;
     }).toList();
@@ -72,10 +124,12 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
       list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     } else {
       list.sort((a, b) {
-        if (a.lastActive == null && b.lastActive == null) return a.name.compareTo(b.name);
-        if (a.lastActive == null) return 1;
-        if (b.lastActive == null) return -1;
-        return b.lastActive!.compareTo(a.lastActive!);
+        final la = _effectiveLastActive(a);
+        final lb = _effectiveLastActive(b);
+        if (la == null && lb == null) return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        if (la == null) return 1;
+        if (lb == null) return -1;
+        return lb.compareTo(la);
       });
     }
     return list;
@@ -110,8 +164,15 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
 
   // ── Filter sheet ────────────────────────────────────────────────────────
   void _openFilters() {
-    final breeds = (_groupDogs.map((d) => d.breed).toSet().toList()..sort());
-    final draftBreeds = {..._breeds};
+    final breedByLower = <String, String>{};
+    for (final d in _groupDogs) {
+      final clean = d.breed.trim();
+      if (clean.isEmpty) continue;
+      breedByLower.putIfAbsent(clean.toLowerCase(), () => clean);
+    }
+    final breeds = breedByLower.values.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    final draftBreeds = {for (final b in _breeds) b.trim().toLowerCase()};
     String? draftSex = _sex;
     var draftActivity = _activity;
     var draftSort = _sort;
@@ -131,7 +192,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
                     UlvenikIcon(icon, size: 16, color: AppColors.secondaryTextStoneGrey),
                     const SizedBox(width: 6),
                   ],
-                  Text(text, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w600)),
+                  Text(ctx.tr(text), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w600)),
                 ]),
               );
           return SafeArea(
@@ -150,13 +211,14 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text('Filter & sort',
+                    Text(ctx.tr('Filter & sort'),
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                     heading('Breed'),
                     Wrap(spacing: 8, runSpacing: 8, children: [
                       for (final b in breeds)
-                        chip(b, draftBreeds.contains(b), () => setSheet(() {
-                              draftBreeds.contains(b) ? draftBreeds.remove(b) : draftBreeds.add(b);
+                        chip(b, draftBreeds.contains(b.toLowerCase()), () => setSheet(() {
+                              final k = b.toLowerCase();
+                              draftBreeds.contains(k) ? draftBreeds.remove(k) : draftBreeds.add(k);
                             })),
                     ]),
                     heading('Sex'),
@@ -194,7 +256,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
                               side: BorderSide(color: AppColors.cardBorder),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
-                            child: const Text('Clear Filters'),
+                            child: Text(ctx.tr('Clear Filters')),
                           ),
                         ),
                       ),
@@ -220,7 +282,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
                               elevation: 0,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
-                            child: const Text('Apply'),
+                            child: Text(ctx.tr('Apply')),
                           ),
                         ),
                       ),
@@ -272,14 +334,14 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
                     Expanded(child: _buildSearchField()),
                     const SizedBox(width: 10),
                     _SquareButton(
-                      tooltip: 'Filter',
+                      tooltip: context.tr('Filter'),
                       onTap: _hasData ? _openFilters : null,
                       badge: _hasActiveFilters,
                       child: Icon(Icons.tune, color: AppColors.primaryTextOffWhite, size: 20),
                     ),
                     const SizedBox(width: 10),
                     _SquareButton(
-                      tooltip: 'Add Dog',
+                      tooltip: context.tr('Add Dog'),
                       primary: true,
                       onTap: _addDog,
                       child: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite, size: 20),
@@ -304,7 +366,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
             child: GestureDetector(
               onDoubleTap: () => setState(() => _hasData = !_hasData),
               child: Text(
-                'Dogs',
+                context.tr('Dogs'),
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
                   fontSize: 28,
@@ -317,8 +379,10 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
           if (_hasData)
             _ViewToggle(cardView: _cardView, onChanged: _setView),
           IconButton(
-            tooltip: 'Notifications & Reminders',
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsPageScreen())),
+            tooltip: context.tr('Notifications & Reminders'),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsInboxScreen())).then((_) {
+              if (mounted) setState(() {});
+            }),
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -341,7 +405,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: 'More',
+            tooltip: context.tr('More'),
             icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite, size: 22),
             color: AppColors.cardsCarbon,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -353,7 +417,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
             itemBuilder: (ctx) => [
               PopupMenuItem(
                 value: 'archived',
-                child: Text('Archived Dogs', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                child: Text(ctx.tr('Archived Dogs'), style: TextStyle(color: AppColors.primaryTextOffWhite)),
               ),
             ],
           ),
@@ -370,7 +434,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
         onChanged: (v) => setState(() => _query = v),
         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
         decoration: InputDecoration(
-          hintText: 'Search name or breed',
+          hintText: context.tr('Search name or breed'),
           hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14),
           filled: true,
           fillColor: AppColors.cardsCarbon,
@@ -383,7 +447,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
           suffixIcon: _query.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Clear search',
+                  tooltip: context.tr('Clear search'),
                   icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
                   onPressed: () => setState(() {
                     _searchController.clear();
@@ -404,6 +468,9 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
   }
 
   Widget _buildDogList() {
+    if (_groupDogs.isEmpty) {
+      return _buildEmpty();
+    }
     final dogs = _visibleDogs;
     if (dogs.isEmpty) {
       return Center(
@@ -412,14 +479,14 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('No matching dogs',
+              Text(context.tr('No matching dogs'),
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
-              Text('Try another search or clear your filters.',
+              Text(context.tr('Try another search or clear your filters.'),
                   textAlign: TextAlign.center, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
               if (_hasActiveFilters) ...[
                 const SizedBox(height: 12),
-                TextButton(onPressed: _clearFilters, child: const Text('Clear Filters')),
+                TextButton(onPressed: _clearFilters, child: Text(context.tr('Clear Filters'))),
               ],
             ],
           ),
@@ -445,11 +512,11 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
           children: [
             UlvenikIcon(UlvenikIcons.dogs, size: 48, color: AppColors.secondarySage),
             const SizedBox(height: 20),
-            Text('No dogs added yet',
+            Text(context.tr('No dogs added yet'),
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 20, fontWeight: FontWeight.w600)),
             const SizedBox(height: 10),
             Text(
-              'Add your first dog to start recording their journey with Ulvenik.',
+              context.tr('Add your first dog to start recording their journey with Ulvenik.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.5),
             ),
@@ -457,7 +524,7 @@ class _MyDogsScreenState extends State<MyDogsScreen> {
             ElevatedButton.icon(
               onPressed: _addDog,
               icon: const UlvenikIcon(UlvenikIcons.add, size: 20),
-              label: const Text('Add Dog'),
+              label: Text(context.tr('Add Dog')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryForestGreen,
                 foregroundColor: AppColors.onForestGreen,
@@ -536,8 +603,8 @@ class _GroupPill extends StatelessWidget {
           border: Border.all(color: selected ? AppColors.primaryForestGreen : AppColors.cardBorder),
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(
-          '$label  $count',
+        child: UText(
+          '${context.tr(label)}  $count',
           style: TextStyle(
             color: selected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
             fontSize: 13.5,
@@ -615,7 +682,7 @@ class _Chip extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: selected ? AppColors.primaryForestGreen : AppColors.cardBorder),
         ),
-        child: Text(label,
+        child: UText(label,
             style: TextStyle(
               color: selected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
               fontSize: 13,
@@ -647,7 +714,7 @@ class _ListDogCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
-          height: 100,
+          constraints: const BoxConstraints(minHeight: 100),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
@@ -668,15 +735,16 @@ class _ListDogCard extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(dog.name,
+                    UText(dog.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
-                    Text(dog.details,
+                    UText(dog.details,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
@@ -731,12 +799,12 @@ class _WideDogCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(dog.name,
+                      UText(dog.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: AppColors.onForestGreen, fontSize: 22, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text(dog.details,
+                      UText(dog.details,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Color(0xFFD5DAD7), fontSize: 13)),

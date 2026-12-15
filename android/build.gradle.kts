@@ -14,6 +14,15 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
+    project.afterEvaluate {
+        extensions.findByName("android")?.let { ext ->
+            try {
+                val setter = ext.javaClass.getMethod("setNdkVersion", String::class.java)
+                setter.invoke(ext, "27.0.12077973")
+            } catch (_: Exception) {
+            }
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")

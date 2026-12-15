@@ -9,6 +9,8 @@ import '../screens/training_screen.dart';
 import '../screens/training_session_screen.dart';
 import '../screens/weight_records_screen.dart';
 import '../screens/goal_details_screen.dart';
+import '../services/sync_engine.dart';
+import '../services/sync_helpers.dart';
 import 'health_store.dart';
 import 'persist.dart';
 import 'media_store.dart';
@@ -58,6 +60,7 @@ class Milestone {
   String? time;
   String notes;
   List<String> attachments;
+  int recordVersion;
   Milestone({
     required this.id,
     required this.dog,
@@ -66,6 +69,7 @@ class Milestone {
     this.time,
     this.notes = '',
     List<String>? attachments,
+    this.recordVersion = 1,
   }) : attachments = attachments ?? [];
 }
 
@@ -91,6 +95,7 @@ class SmartCollection {
   int? minMinutes; // Training / S&C only
   bool pinned;
   bool archived;
+  int recordVersion;
   SmartCollection({
     required this.id,
     required this.name,
@@ -99,6 +104,7 @@ class SmartCollection {
     this.minMinutes,
     this.pinned = false,
     this.archived = false,
+    this.recordVersion = 1,
   });
 
   /// Plain-language rule.
@@ -121,21 +127,46 @@ class TimelineStore extends ChangeNotifier {
   final List<Milestone> _milestones = [];
   final List<SmartCollection> _collections = [];
   final Set<String> _pinnedBuiltIns = {};
-  int _seq = 0;
-  String newId() => 'tl${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
+  String newId() => newSyncUuid();
 
   // ── Milestones (manual originals) ───────────────────────────────────────
   List<Milestone> milestones() => List.of(_milestones);
   Milestone? milestone(String id) => _milestones.where((m) => m.id == id).firstOrNull;
 
   void saveMilestone(Milestone m) {
-    if (!_milestones.any((x) => x.id == m.id)) _milestones.add(m);
+    final existed = _milestones.any((x) => x.id == m.id);
+    if (!existed) _milestones.add(m);
     notifyListeners();
+    final dogId = DogsStore.instance.dogIdForName(m.dog);
+    if (isValidUuid(m.id) && dogId != null) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'milestone',
+        recordId: m.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? m.recordVersion : 0,
+        payload: {
+          'dogId': dogId,
+          'title': m.title,
+          'milestoneDate': m.date.toUtc().toIso8601String(),
+          'timeLabel': m.time,
+          'notes': m.notes,
+        },
+      );
+    }
   }
 
   void deleteMilestone(String id) {
+    final existing = milestone(id);
     _milestones.removeWhere((m) => m.id == id);
     notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'milestone',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
   }
 
   // ── Smart Collections ───────────────────────────────────────────────────
@@ -144,7 +175,84 @@ class TimelineStore extends ChangeNotifier {
   bool isBuiltInPinned(String key) => _pinnedBuiltIns.contains(key);
 
   void saveCollection(SmartCollection c) {
-    if (!_collections.any((x) => x.id == c.id)) _collections.add(c);
+    final existed = _collections.any((x) => x.id == c.id);
+    if (!existed) _collections.add(c);
+    notifyListeners();
+    if (isValidUuid(c.id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'smart_collection',
+        recordId: c.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? c.recordVersion : 0,
+        payload: {
+          'name': c.name,
+          'categoryFilter': c.type,
+          'mediaOnly': c.mediaOnly,
+          'minMinutes': c.minMinutes,
+          'isPinned': c.pinned,
+          'isArchived': c.archived,
+        },
+      );
+    }
+  }
+
+  void applyMilestoneDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      _milestones.removeWhere((m) => m.id == recordId);
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final dog = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final item = Milestone(
+      id: recordId,
+      dog: dog,
+      title: (rec['title'] as String?) ?? 'Milestone',
+      date: parseSyncDate(rec['milestoneDate']) ?? DateTime.now(),
+      time: rec['timeLabel'] as String?,
+      notes: (rec['notes'] as String?) ?? '',
+      recordVersion: version,
+    );
+    final idx = _milestones.indexWhere((m) => m.id == recordId);
+    if (idx >= 0) {
+      _milestones[idx] = item;
+    } else {
+      _milestones.add(item);
+    }
+    notifyListeners();
+  }
+
+  void applySmartCollectionDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      _collections.removeWhere((c) => c.id == recordId);
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final item = SmartCollection(
+      id: recordId,
+      name: (rec['name'] as String?) ?? 'Collection',
+      type: (rec['categoryFilter'] as String?) ?? 'All Record Types',
+      mediaOnly: (rec['mediaOnly'] as bool?) ?? false,
+      minMinutes: (rec['minMinutes'] as num?)?.toInt(),
+      pinned: (rec['isPinned'] as bool?) ?? false,
+      archived: (rec['isArchived'] as bool?) ?? false,
+      recordVersion: version,
+    );
+    final idx = _collections.indexWhere((c) => c.id == recordId);
+    if (idx >= 0) {
+      _collections[idx] = item;
+    } else {
+      _collections.add(item);
+    }
     notifyListeners();
   }
 
@@ -382,9 +490,9 @@ class TimelineStore extends ChangeNotifier {
   void _save() => Persist.write('store.timeline', {
         'favourites': _favourites.toList(),
         'archived': [for (final a in _archived.values) {'id': a.eventId, 'dog': a.dog, 'category': a.category, 'title': a.title, 'date': a.date.toIso8601String(), 'at': a.archivedAt.toIso8601String()}],
-        'collections': [for (final c in _collections) {'id': c.id, 'name': c.name, 'type': c.type, 'media': c.mediaOnly, 'min': c.minMinutes, 'pinned': c.pinned, 'archived': c.archived}],
+        'collections': [for (final c in _collections) {'id': c.id, 'name': c.name, 'type': c.type, 'media': c.mediaOnly, 'min': c.minMinutes, 'pinned': c.pinned, 'archived': c.archived, 'recordVersion': c.recordVersion}],
         'pinnedBuiltIns': _pinnedBuiltIns.toList(),
-        'milestones': [for (final m in _milestones) {'id': m.id, 'dog': m.dog, 'title': m.title, 'date': m.date.toIso8601String(), 'time': m.time, 'notes': m.notes, 'attachments': m.attachments}],
+        'milestones': [for (final m in _milestones) {'id': m.id, 'dog': m.dog, 'title': m.title, 'date': m.date.toIso8601String(), 'time': m.time, 'notes': m.notes, 'attachments': m.attachments, 'recordVersion': m.recordVersion}],
       });
 
   Future<void> load() async {
@@ -405,7 +513,7 @@ class TimelineStore extends ChangeNotifier {
         ..clear()
         ..addAll([
           for (final m in (j['collections'] as List? ?? []).cast<Map>())
-            SmartCollection(id: m['id'], name: m['name'], type: m['type'] ?? 'All Record Types', mediaOnly: m['media'] ?? false, minMinutes: m['min'], pinned: m['pinned'] ?? false, archived: m['archived'] ?? false)
+            SmartCollection(id: m['id'], name: m['name'], type: m['type'] ?? 'All Record Types', mediaOnly: m['media'] ?? false, minMinutes: m['min'], pinned: m['pinned'] ?? false, archived: m['archived'] ?? false, recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)
         ]);
       _pinnedBuiltIns
         ..clear()
@@ -414,7 +522,7 @@ class TimelineStore extends ChangeNotifier {
         ..clear()
         ..addAll([
           for (final m in (j['milestones'] as List? ?? []).cast<Map>())
-            Milestone(id: m['id'], dog: m['dog'], title: m['title'], date: DateTime.parse(m['date']), time: m['time'], notes: m['notes'] ?? '', attachments: [for (final a in (m['attachments'] as List? ?? [])) '$a'])
+            Milestone(id: m['id'], dog: m['dog'], title: m['title'], date: DateTime.parse(m['date']), time: m['time'], notes: m['notes'] ?? '', attachments: [for (final a in (m['attachments'] as List? ?? [])) '$a'], recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)
         ]);
     } catch (_) {
     } finally {

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../data/app_settings.dart';
+import '../l10n/app_strings.dart';
 import 'ulvenik_icon.dart';
-
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /// Dates and times follow the saved Regional Preferences. The stored value is
 /// never changed — only how it is shown.
@@ -18,11 +17,11 @@ String fmtDate(DateTime d) {
     case 'YYYY-MM-DD':
       return '${d.year}-$mm-$dd';
     default:
-      return '${d.day} ${_months[d.month - 1]} ${d.year}';
+      return '${d.day} ${AppStrings.monthShort(d.month)} ${d.year}';
   }
 }
 
-String fmtShort(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+String fmtShort(DateTime d) => '${d.day} ${AppStrings.monthShort(d.month)}';
 
 String fmtTime(DateTime d) {
   final m = d.minute.toString().padLeft(2, '0');
@@ -55,10 +54,10 @@ class HealthScaffold extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: Text(title,
+        title: Text(context.tr(title),
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.tr('Back'),
           icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey),
           onPressed: () => Navigator.pop(context),
         ),
@@ -86,11 +85,20 @@ class PrimaryButton extends StatelessWidget {
       child: ElevatedButton.icon(
         onPressed: onPressed,
         icon: icon == null ? const SizedBox.shrink() : UlvenikIcon(icon!, size: 20),
-        label: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            context.tr(label),
+            maxLines: 1,
+            softWrap: false,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryForestGreen,
           foregroundColor: AppColors.onForestGreen,
           elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
@@ -144,11 +152,11 @@ class EmptyState extends StatelessWidget {
           child: Icon(icon, color: kHealthGreen, size: 26),
         ),
         const SizedBox(height: 16),
-        Text(title,
+        Text(context.tr(title),
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
-        Text(message,
+        Text(context.tr(message),
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
         if (actionLabel != null) ...[
@@ -164,7 +172,7 @@ class EmptyState extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
-              child: Text(actionLabel!, style: const TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(context.tr(actionLabel!), style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
           ),
         ],
@@ -184,7 +192,7 @@ class SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4, bottom: 10),
       child: Row(children: [
         Expanded(
-          child: Text(text,
+          child: Text(context.tr(text),
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
         ),
         ?trailing,
@@ -220,9 +228,11 @@ class FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = context.tr(text);
+    final opt = context.tr('optional');
     return Padding(
       padding: const EdgeInsets.only(bottom: 8, top: 18),
-      child: Text(required ? '$text *' : '$text (optional)',
+      child: UText(required ? '$label *' : '$label ($opt)',
           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, fontWeight: FontWeight.w600)),
     );
   }
@@ -264,11 +274,11 @@ class DateField extends StatelessWidget {
         if (picked != null) onChanged(picked);
       },
       child: InputDecorator(
-        decoration: healthDecoration(hint, error: error).copyWith(
+        decoration: healthDecoration(context.tr(hint), error: error).copyWith(
           suffixIcon: UlvenikIcon(UlvenikIcons.calendar, size: 18, color: AppColors.secondaryTextStoneGrey),
           suffixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 20),
         ),
-        child: Text(value == null ? hint : fmtDate(value!),
+        child: UText(value == null ? context.tr(hint) : fmtDate(value!),
             style: TextStyle(
                 color: value == null ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
                 fontSize: 14.5)),
@@ -289,7 +299,7 @@ class ChoiceRow extends StatelessWidget {
     return Wrap(spacing: 8, runSpacing: 8, children: [
       for (final o in options)
         ChoiceChip(
-          label: Text(o),
+          label: Text(context.tr(o)),
           selected: o == value,
           onSelected: (_) => onChanged(o),
           showCheckmark: false,
@@ -312,10 +322,10 @@ Future<bool> confirmDelete(BuildContext context, {required String title, require
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(title,
+          Text(ctx.tr(title),
               style: TextStyle(color: AppColors.destructiveText, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          Text(message,
+          Text(ctx.tr(message),
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.4)),
           const SizedBox(height: 22),
@@ -330,7 +340,7 @@ Future<bool> confirmDelete(BuildContext context, {required String title, require
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
-              child: const Text('Delete', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              child: Text(ctx.tr('Delete'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             ),
           ),
           const SizedBox(height: 10),
@@ -343,7 +353,7 @@ Future<bool> confirmDelete(BuildContext context, {required String title, require
                 side: BorderSide(color: AppColors.cardBorder),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
-              child: Text('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+              child: Text(ctx.tr('Cancel'), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
             ),
           ),
         ]),
@@ -362,7 +372,7 @@ class RecordMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: 'More',
+      tooltip: context.tr('More'),
       icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
       onPressed: () => showModalBottomSheet<void>(
         context: context,
@@ -374,7 +384,7 @@ class RecordMenu extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               ListTile(
                 leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                title: Text('Edit Record', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: Text(ctx.tr('Edit Record'), style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   onEdit();
@@ -382,7 +392,7 @@ class RecordMenu extends StatelessWidget {
               ),
               ListTile(
                 leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                title: Text('Delete Record', style: TextStyle(color: AppColors.destructiveText)),
+                title: Text(ctx.tr('Delete Record'), style: TextStyle(color: AppColors.destructiveText)),
                 onTap: () {
                   Navigator.pop(ctx);
                   onDelete();

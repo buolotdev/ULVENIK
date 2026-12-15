@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
 
+import '../l10n/app_strings.dart';
 enum AllergyType { food, environmental, medication }
 
 enum AllergySeverity { severe, moderate, mild }
@@ -327,9 +328,9 @@ class _AllergiesSensitivitiesScreenState
       leading: IconButton(
         icon: UlvenikIcon(UlvenikIcons.back, color: Color(0xFF95D3BB), size: 22),
         onPressed: () => Navigator.of(context).maybePop(),
-        tooltip: 'Back',
+        tooltip: AppStrings.tr('Back'),
       ),
-      title: Text(
+      title: UText(
         'Allergies & Sensitivities',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -342,7 +343,7 @@ class _AllergiesSensitivitiesScreenState
       actions: [
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.search, color: AppColors.secondaryTextStoneGrey, size: 20),
-          tooltip: 'Search Allergies',
+          tooltip: AppStrings.tr('Search Allergies'),
           onPressed: () {
             if (_isEmpty) _toggleEmptyState(false);
             _searchFocusNode.requestFocus();
@@ -350,7 +351,7 @@ class _AllergiesSensitivitiesScreenState
         ),
         IconButton(
           icon: Icon(Icons.filter_list, color: AppColors.secondaryTextStoneGrey, size: 20),
-          tooltip: 'Filter Allergies',
+          tooltip: AppStrings.tr('Filter Allergies'),
           onPressed: _showFilterOptionsModal,
         ),
         // Toggle State Button (Populated / Empty)
@@ -365,7 +366,7 @@ class _AllergiesSensitivitiesScreenState
         ),
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.add, color: Color(0xFF95D3BB), size: 22),
-          tooltip: 'Add Allergy or Sensitivity',
+          tooltip: AppStrings.tr('Add Allergy or Sensitivity'),
           onPressed: _showAddAllergyModal,
         ),
         SizedBox(width: 4),
@@ -447,7 +448,7 @@ class _AllergiesSensitivitiesScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _activeDog.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -456,7 +457,7 @@ class _AllergiesSensitivitiesScreenState
                     ),
                   ),
                   SizedBox(height: 2),
-                  Text(
+                  UText(
                     '${_activeDog.breed} • ${_activeDog.age}',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -588,7 +589,7 @@ class _AllergiesSensitivitiesScreenState
                   children: [
                     if (icon != null)
                       UlvenikIcon.fromMaterial(icon, size: 16, color: AppColors.secondaryTextStoneGrey),
-                    Text(
+                    UText(
                       valueText,
                       style: TextStyle(
                         color: textColor,
@@ -600,7 +601,7 @@ class _AllergiesSensitivitiesScreenState
                     const SizedBox(height: 2),
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: UText(
                         label,
                         maxLines: 1,
                         style: TextStyle(
@@ -649,7 +650,7 @@ class _AllergiesSensitivitiesScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'Reaction & Flare-Up Trend',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -665,7 +666,7 @@ class _AllergiesSensitivitiesScreenState
                 borderRadius: BorderRadius.circular(4),
                 child: Row(
                   children: [
-                    Text(
+                    UText(
                       'Last 6 Months',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -711,7 +712,7 @@ class _AllergiesSensitivitiesScreenState
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
+                UText(
                   '${activePoint.month}: ',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -719,7 +720,7 @@ class _AllergiesSensitivitiesScreenState
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text(
+                UText(
                   activePoint.reactionCount == 0
                       ? 'No Reactions'
                       : (activePoint.severityScore > 6
@@ -737,7 +738,7 @@ class _AllergiesSensitivitiesScreenState
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     activePoint.description,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -775,9 +776,9 @@ class _AllergiesSensitivitiesScreenState
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('High', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
-                          Text('Mod', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
-                          Text('Low', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
+                          UText('High', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
+                          UText('Mod', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
+                          UText('Low', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9)),
                         ],
                       ),
                     ),
@@ -881,7 +882,7 @@ class _AllergiesSensitivitiesScreenState
                             borderRadius: BorderRadius.circular(4),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                              child: Text(
+                              child: UText(
                                 _flareUpPoints[index].month,
                                 style: TextStyle(
                                   color: isSelected
@@ -942,7 +943,7 @@ class _AllergiesSensitivitiesScreenState
                         : Colors.white.withValues(alpha: 0.08),
                   ),
                 ),
-                child: Text(
+                child: UText(
                   chip,
                   style: TextStyle(
                     color: isSelected
@@ -984,7 +985,7 @@ class _AllergiesSensitivitiesScreenState
                 fontSize: 14,
               ),
               decoration: InputDecoration(
-                hintText: 'Search allergies, symptoms, reactions...',
+                hintText: AppStrings.tr('Search allergies, symptoms, reactions...'),
                 hintStyle: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
                   fontSize: 13,
@@ -1033,7 +1034,7 @@ class _AllergiesSensitivitiesScreenState
           border: Border.all(color: AppColors.cardBorder),
         ),
         child: Center(
-          child: Text(
+          child: UText(
             'No confirmed allergies match current criteria.',
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
           ),
@@ -1048,7 +1049,7 @@ class _AllergiesSensitivitiesScreenState
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
+          child: UText(
             'CONFIRMED ALLERGIES',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1149,7 +1150,7 @@ class _AllergiesSensitivitiesScreenState
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   item.name,
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -1167,7 +1168,7 @@ class _AllergiesSensitivitiesScreenState
                                         color: severityBgColor,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: Text(
+                                      child: UText(
                                         severityLabel,
                                         style: TextStyle(
                                           color: severityTextColor,
@@ -1185,7 +1186,7 @@ class _AllergiesSensitivitiesScreenState
                                         color: const Color(0xFF2F5D50).withValues(alpha: 0.2),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: const Text(
+                                      child: const UText(
                                         'CONFIRMED',
                                         style: TextStyle(
                                           color: Color(0xFF95D3BB),
@@ -1216,12 +1217,12 @@ class _AllergiesSensitivitiesScreenState
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   'Last Reaction',
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   item.lastReactionDate != null
                                       ? _formatDate(item.lastReactionDate!)
                                       : 'None recorded',
@@ -1233,12 +1234,12 @@ class _AllergiesSensitivitiesScreenState
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Text(
+                                  UText(
                                     'History',
                                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
                                   ),
                                   const SizedBox(height: 2),
-                                  Text(
+                                  UText(
                                     '${item.reactionHistoryCount} recorded',
                                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
                                   ),
@@ -1275,7 +1276,7 @@ class _AllergiesSensitivitiesScreenState
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
+          child: UText(
             'SUSPECTED',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1332,7 +1333,7 @@ class _AllergiesSensitivitiesScreenState
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       item.name,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1341,7 +1342,7 @@ class _AllergiesSensitivitiesScreenState
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       typeLabel,
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -1358,7 +1359,7 @@ class _AllergiesSensitivitiesScreenState
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: AppColors.cardBorder),
               ),
-              child: Text(
+              child: UText(
                 'SUSPECTED',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1403,7 +1404,7 @@ class _AllergiesSensitivitiesScreenState
             children: const [
               UlvenikIcon(UlvenikIcons.add, color: Color(0xFFF5F6F2), size: 20),
               SizedBox(width: 8),
-              Text(
+              UText(
                 'Add Allergy or Sensitivity',
                 style: TextStyle(
                   color: Color(0xFFF5F6F2),
@@ -1444,7 +1445,7 @@ class _AllergiesSensitivitiesScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Current Profile',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1452,7 +1453,7 @@ class _AllergiesSensitivitiesScreenState
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         _activeDog.name,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1488,7 +1489,7 @@ class _AllergiesSensitivitiesScreenState
           const SizedBox(height: 24),
 
           // Heading
-          Text(
+          UText(
             'No Allergies or Sensitivities Recorded',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1502,7 +1503,7 @@ class _AllergiesSensitivitiesScreenState
           // Subtitle
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
+            child: UText(
               'Record allergies and sensitivities to keep important health information organised and accessible.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1536,7 +1537,7 @@ class _AllergiesSensitivitiesScreenState
                 children: const [
                   UlvenikIcon(UlvenikIcons.add, color: Color(0xFFF5F6F2), size: 20),
                   SizedBox(width: 8),
-                  Text(
+                  UText(
                     'Add Allergy or Sensitivity',
                     style: TextStyle(
                       color: Color(0xFFF5F6F2),
@@ -1632,7 +1633,7 @@ class _AllergiesSensitivitiesScreenState
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'Add Allergy or Sensitivity',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -1652,7 +1653,7 @@ class _AllergiesSensitivitiesScreenState
                       const SizedBox(height: 14),
 
                       // Allergen Type
-                      Text(
+                      UText(
                         'TYPE / CATEGORY',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5),
                       ),
@@ -1669,7 +1670,7 @@ class _AllergiesSensitivitiesScreenState
                       const SizedBox(height: 14),
 
                       // Severity
-                      Text(
+                      UText(
                         'SEVERITY LEVEL',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5),
                       ),
@@ -1686,7 +1687,7 @@ class _AllergiesSensitivitiesScreenState
                       const SizedBox(height: 14),
 
                       // Status
-                      Text(
+                      UText(
                         'DIAGNOSIS STATUS',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5),
                       ),
@@ -1748,7 +1749,7 @@ class _AllergiesSensitivitiesScreenState
                             borderRadius: BorderRadius.circular(8),
                           ),
                           alignment: Alignment.center,
-                          child: const Text(
+                          child: const UText(
                             'Save Allergy Record',
                             style: TextStyle(
                               color: Color(0xFFF5F6F2),
@@ -1784,7 +1785,7 @@ class _AllergiesSensitivitiesScreenState
                 : Colors.white.withValues(alpha: 0.08),
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             color: isSelected ? Colors.white : AppColors.secondaryTextStoneGrey,
@@ -1818,7 +1819,7 @@ class _AllergiesSensitivitiesScreenState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           item.name,
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1880,7 +1881,7 @@ class _AllergiesSensitivitiesScreenState
                           children: const [
                             Icon(Icons.warning_amber_rounded, color: Color(0xFFFFB4AB), size: 18),
                             SizedBox(width: 8),
-                            Text(
+                            UText(
                               'EMERGENCY ACTION PROTOCOL',
                               style: TextStyle(
                                 color: Color(0xFFFFB4AB),
@@ -1892,7 +1893,7 @@ class _AllergiesSensitivitiesScreenState
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        UText(
                           item.emergencyProtocol,
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, height: 1.4),
                         ),
@@ -1901,20 +1902,20 @@ class _AllergiesSensitivitiesScreenState
                   ),
                   const SizedBox(height: 14),
 
-                  Text(
+                  UText(
                     'SYMPTOMS',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5),
                   ),
                   const SizedBox(height: 4),
-                  Text(item.symptoms, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, height: 1.4)),
+                  UText(item.symptoms, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, height: 1.4)),
                   const SizedBox(height: 12),
 
-                  Text(
+                  UText(
                     'CLINICAL NOTES',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5),
                   ),
                   const SizedBox(height: 4),
-                  Text(item.notes, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
+                  UText(item.notes, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
                   const SizedBox(height: 24),
 
                   // Actions
@@ -1934,7 +1935,7 @@ class _AllergiesSensitivitiesScreenState
                               if (_allergies.isEmpty) _isEmpty = true;
                             });
                           },
-                          child: const Text('Delete Allergy', style: TextStyle(color: Color(0xFFFFB4AB), fontSize: 13)),
+                          child: const UText('Delete Allergy', style: TextStyle(color: Color(0xFFFFB4AB), fontSize: 13)),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1952,7 +1953,7 @@ class _AllergiesSensitivitiesScreenState
                               item.reactionHistoryCount += 1;
                             });
                           },
-                          child: const Text('Log Reaction Now', style: TextStyle(color: Color(0xFFF5F6F2), fontSize: 13)),
+                          child: const UText('Log Reaction Now', style: TextStyle(color: Color(0xFFF5F6F2), fontSize: 13)),
                         ),
                       ),
                     ],
@@ -1973,7 +1974,7 @@ class _AllergiesSensitivitiesScreenState
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5),
       ),
@@ -1986,8 +1987,8 @@ class _AllergiesSensitivitiesScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
-          Text(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
+          UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+          UText(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -2002,7 +2003,7 @@ class _AllergiesSensitivitiesScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -2053,7 +2054,7 @@ class _AllergiesSensitivitiesScreenState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Select Dog Profile',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
@@ -2089,8 +2090,8 @@ class _AllergiesSensitivitiesScreenState
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(dog.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
-                                Text('${dog.breed} • ${dog.age}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                                UText(dog.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
+                                UText('${dog.breed} • ${dog.age}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                               ],
                             ),
                           ),
@@ -2125,7 +2126,7 @@ class _AllergiesSensitivitiesScreenState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Filter by Category',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
@@ -2134,7 +2135,7 @@ class _AllergiesSensitivitiesScreenState
                   final isSelected = tab == _selectedFilter;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(tab, style: TextStyle(color: isSelected ? const Color(0xFF95D3BB) : AppColors.primaryTextOffWhite, fontSize: 14)),
+                    title: UText(tab, style: TextStyle(color: isSelected ? const Color(0xFF95D3BB) : AppColors.primaryTextOffWhite, fontSize: 14)),
                     trailing: isSelected ? const Icon(Icons.check, color: Color(0xFF95D3BB)) : null,
                     onTap: () {
                       setState(() => _selectedFilter = tab);

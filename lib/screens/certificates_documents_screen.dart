@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 enum DocumentCategoryFilter {
   all('All'),
@@ -372,7 +373,7 @@ class _CertificatesDocumentsScreenState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Sort Documents',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -417,7 +418,7 @@ class _CertificatesDocumentsScreenState
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             sort.label,
                             style: TextStyle(
                               color: isSelected
@@ -470,7 +471,7 @@ class _CertificatesDocumentsScreenState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter by Category',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -485,7 +486,7 @@ class _CertificatesDocumentsScreenState
                               tempCat = DocumentCategoryFilter.all;
                             });
                           },
-                          child: Text(
+                          child: UText(
                             'Reset',
                             style: TextStyle(
                               color: AppColors.primaryForestGreen,
@@ -502,7 +503,7 @@ class _CertificatesDocumentsScreenState
                       children: DocumentCategoryFilter.values.map((cat) {
                         final isSelected = tempCat == cat;
                         return ChoiceChip(
-                          label: Text(cat.label),
+                          label: UText(cat.label),
                           selected: isSelected,
                           onSelected: (val) {
                             if (val) {
@@ -551,7 +552,7 @@ class _CertificatesDocumentsScreenState
                           });
                           Navigator.pop(ctx);
                         },
-                        child: const Text(
+                        child: const UText(
                           'Apply Filter',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
@@ -624,7 +625,7 @@ class _CertificatesDocumentsScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               item.title,
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -634,7 +635,7 @@ class _CertificatesDocumentsScreenState
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            UText(
                               item.eventOrOrg,
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -662,7 +663,7 @@ class _CertificatesDocumentsScreenState
                                 .withValues(alpha: 0.4),
                           ),
                         ),
-                        child: Text(
+                        child: UText(
                           item.badgeText,
                           style: TextStyle(
                             color: AppColors.primaryForestGreen,
@@ -695,7 +696,7 @@ class _CertificatesDocumentsScreenState
                                 size: 13,
                               ),
                               SizedBox(width: 4),
-                              Text(
+                              UText(
                                 'VERIFIED REGISTRY',
                                 style: TextStyle(
                                   color: AppColors.infoAlpineBlue,
@@ -739,7 +740,7 @@ class _CertificatesDocumentsScreenState
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 backgroundColor: AppColors.cardsCarbon,
-                                content: Text(
+                                content: UText(
                                   'Downloading "${item.title}" (${item.fileSize})...',
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -752,7 +753,7 @@ class _CertificatesDocumentsScreenState
                             color: AppColors.primaryForestGreen,
                             size: 18,
                           ),
-                          label: Text(
+                          label: UText(
                             'Download',
                             style: TextStyle(
                               color: AppColors.primaryForestGreen,
@@ -778,7 +779,7 @@ class _CertificatesDocumentsScreenState
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 backgroundColor: AppColors.cardsCarbon,
-                                content: Text(
+                                content: UText(
                                   'Opening preview for "${item.title}"...',
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -788,7 +789,7 @@ class _CertificatesDocumentsScreenState
                             );
                           },
                           icon: const Icon(Icons.fullscreen_rounded, size: 20),
-                          label: const Text(
+                          label: const UText(
                             'View Full',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
@@ -812,7 +813,7 @@ class _CertificatesDocumentsScreenState
                         _confirmDeleteDocument(item);
                       },
                       icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text(
+                      label: const UText(
                         'Delete Document',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -838,7 +839,7 @@ class _CertificatesDocumentsScreenState
         children: [
           SizedBox(
             width: 130,
-            child: Text(
+            child: UText(
               label,
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -848,7 +849,7 @@ class _CertificatesDocumentsScreenState
             ),
           ),
           Expanded(
-            child: Text(
+            child: UText(
               value,
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -872,7 +873,7 @@ class _CertificatesDocumentsScreenState
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: Text(
+          title: UText(
             'Delete Document?',
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -880,7 +881,7 @@ class _CertificatesDocumentsScreenState
               fontFamily: 'Inter',
             ),
           ),
-          content: Text(
+          content: UText(
             'Are you sure you want to remove "${item.title}"? This action cannot be undone.',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -891,7 +892,7 @@ class _CertificatesDocumentsScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey),
               ),
@@ -909,14 +910,14 @@ class _CertificatesDocumentsScreenState
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     backgroundColor: AppColors.cardsCarbon,
-                    content: Text(
+                    content: UText(
                       'Deleted "${item.title}"',
                       style: TextStyle(color: AppColors.primaryTextOffWhite),
                     ),
                   ),
                 );
               },
-              child: const Text('Delete'),
+              child: const UText('Delete'),
             ),
           ],
         );
@@ -955,7 +956,7 @@ class _CertificatesDocumentsScreenState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Upload Document',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -972,7 +973,7 @@ class _CertificatesDocumentsScreenState
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Document Type',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -994,7 +995,7 @@ class _CertificatesDocumentsScreenState
                       ].map((cat) {
                         final isSel = selectedType == cat;
                         return ChoiceChip(
-                          label: Text(cat.label),
+                          label: UText(cat.label),
                           selected: isSel,
                           onSelected: (val) {
                             if (val) {
@@ -1033,7 +1034,7 @@ class _CertificatesDocumentsScreenState
                         fontFamily: 'Inter',
                       ),
                       decoration: InputDecoration(
-                        labelText: 'Document Title',
+                        labelText: AppStrings.tr('Document Title'),
                         labelStyle: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
                         ),
@@ -1064,7 +1065,7 @@ class _CertificatesDocumentsScreenState
                         fontFamily: 'Inter',
                       ),
                       decoration: InputDecoration(
-                        labelText: 'Event / Competition / Trial',
+                        labelText: AppStrings.tr('Event / Competition / Trial'),
                         labelStyle: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
                         ),
@@ -1095,7 +1096,7 @@ class _CertificatesDocumentsScreenState
                         fontFamily: 'Inter',
                       ),
                       decoration: InputDecoration(
-                        labelText: 'Issuing Body (e.g. SV, FCI, DVG)',
+                        labelText: AppStrings.tr('Issuing Body (e.g. SV, FCI, DVG)'),
                         labelStyle: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
                         ),
@@ -1140,7 +1141,7 @@ class _CertificatesDocumentsScreenState
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   'certificate_igp3_scan.pdf',
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -1150,7 +1151,7 @@ class _CertificatesDocumentsScreenState
                                   ),
                                 ),
                                 SizedBox(height: 2),
-                                Text(
+                                UText(
                                   'Ready to attach · 2.1 MB',
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -1185,7 +1186,7 @@ class _CertificatesDocumentsScreenState
                           if (title.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Please enter a document title'),
+                                content: UText('Please enter a document title'),
                               ),
                             );
                             return;
@@ -1217,7 +1218,7 @@ class _CertificatesDocumentsScreenState
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               backgroundColor: AppColors.cardsCarbon,
-                              content: Text(
+                              content: UText(
                                 'Added "${newItem.title}" to documents.',
                                 style: TextStyle(
                                     color: AppColors.primaryTextOffWhite),
@@ -1225,7 +1226,7 @@ class _CertificatesDocumentsScreenState
                             ),
                           );
                         },
-                        child: const Text(
+                        child: const UText(
                           'Upload & Save',
                           style: TextStyle(
                             fontSize: 15,
@@ -1261,7 +1262,7 @@ class _CertificatesDocumentsScreenState
           ),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: Text(
+        title: UText(
           'Certificates & Documents',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -1323,7 +1324,7 @@ class _CertificatesDocumentsScreenState
                     });
                   },
                   decoration: InputDecoration(
-                    hintText: 'Search documents, trials, or dogs...',
+                    hintText: AppStrings.tr('Search documents, trials, or dogs...'),
                     hintStyle: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
                       fontSize: 14,
@@ -1376,7 +1377,7 @@ class _CertificatesDocumentsScreenState
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(cat.label),
+                      label: UText(cat.label),
                       selected: isSel,
                       onSelected: (val) {
                         if (val) {
@@ -1415,7 +1416,7 @@ class _CertificatesDocumentsScreenState
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     '${docs.length} Documents',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1433,7 +1434,7 @@ class _CertificatesDocumentsScreenState
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          UText(
                             _selectedSort.label,
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1468,7 +1469,7 @@ class _CertificatesDocumentsScreenState
                                 .withValues(alpha: 0.5),
                           ),
                           const SizedBox(height: 16),
-                          Text(
+                          UText(
                             'No documents found',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -1478,7 +1479,7 @@ class _CertificatesDocumentsScreenState
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
+                          UText(
                             _searchQuery.isNotEmpty
                                 ? 'No results matching "$_searchQuery"'
                                 : 'No documents in this category yet',
@@ -1506,7 +1507,7 @@ class _CertificatesDocumentsScreenState
                                   _selectedCategory = DocumentCategoryFilter.all;
                                 });
                               },
-                              child: Text(
+                              child: UText(
                                 'Clear Filters',
                                 style: TextStyle(
                                   color: AppColors.primaryForestGreen,
@@ -1603,7 +1604,7 @@ class _CertificatesDocumentsScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         item.title,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1615,7 +1616,7 @@ class _CertificatesDocumentsScreenState
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         item.eventOrOrg,
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -1638,7 +1639,7 @@ class _CertificatesDocumentsScreenState
                                 color: AppColors.cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               item.badgeText,
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -1650,7 +1651,7 @@ class _CertificatesDocumentsScreenState
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text(
+                          UText(
                             '·',
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1659,7 +1660,7 @@ class _CertificatesDocumentsScreenState
                           ),
                           const SizedBox(width: 6),
                           Flexible(
-                            child: Text(
+                            child: UText(
                               item.dateLabel,
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -1673,7 +1674,7 @@ class _CertificatesDocumentsScreenState
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         item.fileSize,
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey

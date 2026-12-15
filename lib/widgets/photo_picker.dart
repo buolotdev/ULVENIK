@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../theme/app_colors.dart';
 import 'custom_snackbar.dart';
+import '../l10n/app_strings.dart';
 
 /// Shared photo chooser: Take Photo / Choose from Library.
 /// Returns the picked image as an [ImageProvider], or null if cancelled.
@@ -17,12 +18,12 @@ Future<ImageProvider?> pickPhoto(BuildContext context, {bool allowCamera = true}
           if (allowCamera)
             ListTile(
               leading: Icon(Icons.photo_camera_outlined, color: AppColors.primaryTextOffWhite),
-              title: Text('Take Photo', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText('Take Photo', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
           ListTile(
             leading: Icon(Icons.photo_library_outlined, color: AppColors.primaryTextOffWhite),
-            title: Text('Choose from Library', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            title: UText('Choose from Library', style: TextStyle(color: AppColors.primaryTextOffWhite)),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
         ]),
@@ -68,12 +69,12 @@ Future<String?> pickPhotoPath(BuildContext context, {bool allowCamera = true}) a
           if (allowCamera)
             ListTile(
               leading: Icon(Icons.photo_camera_outlined, color: AppColors.primaryTextOffWhite),
-              title: Text('Take Photo', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText('Take Photo', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
           ListTile(
             leading: Icon(Icons.photo_library_outlined, color: AppColors.primaryTextOffWhite),
-            title: Text('Choose from Library', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            title: UText('Choose from Library', style: TextStyle(color: AppColors.primaryTextOffWhite)),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
         ]),

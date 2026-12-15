@@ -9,6 +9,7 @@ import '../widgets/session_rating.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'sc_record_session_screen.dart';
 import 'session_templates_new.dart';
+import '../l10n/app_strings.dart';
 
 String scFormatValue(SCValue v) {
   final n = v.value == v.value.roundToDouble() ? v.value.toStringAsFixed(0) : v.value.toString();
@@ -48,7 +49,7 @@ class SCSessionDetailsScreen extends StatelessWidget {
           title: 'Session Details',
           actions: [
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -60,7 +61,7 @@ class SCSessionDetailsScreen extends StatelessWidget {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       ListTile(
                         leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                        title: Text('Edit Session', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Edit Session', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           Navigator.push(
@@ -71,7 +72,7 @@ class SCSessionDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        title: Text('Save as Template', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Save as Template', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           Navigator.push(
@@ -90,7 +91,7 @@ class SCSessionDetailsScreen extends StatelessWidget {
                       ),
                       ListTile(
                         leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                        title: Text('Delete Session', style: TextStyle(color: AppColors.destructiveText)),
+                        title: UText('Delete Session', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () async {
                           Navigator.pop(ctx);
                           final ok = await confirmDelete(context,
@@ -113,15 +114,15 @@ class SCSessionDetailsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              Text(s.name,
+              UText(s.name,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
-              Text('${fmtDate(s.at)} · ${fmtTime(s.at)}',
+              UText('${fmtDate(s.at)} · ${fmtTime(s.at)}',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
               if (s.durationMinutes != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text('Duration: ${scDuration(s.durationMinutes!)}',
+                  child: UText('Duration: ${scDuration(s.durationMinutes!)}',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                 ),
               const SizedBox(height: 22),
@@ -133,13 +134,13 @@ class SCSessionDetailsScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: HealthCard(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(e.activityName,
+                          UText(e.activityName,
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                           if (e.values.isEmpty)
                             Padding(
                               padding: EdgeInsets.only(top: 4),
-                              child: Text('No measurements recorded',
+                              child: UText('No measurements recorded',
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                             ),
                           for (final m in SCMeasure.values)
@@ -148,10 +149,10 @@ class SCSessionDetailsScreen extends StatelessWidget {
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Row(children: [
                                   Expanded(
-                                    child: Text(m.label,
+                                    child: UText(m.label,
                                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                                   ),
-                                  Text(scFormatValue(e.values[m]!),
+                                  UText(scFormatValue(e.values[m]!),
                                       style: TextStyle(
                                           color: AppColors.primaryTextOffWhite, fontSize: 14.5, fontWeight: FontWeight.w600)),
                                 ]),
@@ -162,11 +163,11 @@ class SCSessionDetailsScreen extends StatelessWidget {
                 ]),
               ),
               if (s.rewards.isNotEmpty)
-                section(SessionItemKind.rewards.usedTitle, Text(s.rewards.join(', '), style: _body)),
+                section(SessionItemKind.rewards.usedTitle, UText(s.rewards.join(', '), style: _body)),
               if (s.equipment.isNotEmpty)
-                section(SessionItemKind.equipment.usedTitle, Text(s.equipment.join(', '), style: _body)),
-              if (s.notes.isNotEmpty) section('Notes', Text(s.notes, style: _body)),
-              if (s.media.isNotEmpty) section('Photos and Videos', Text(s.media.join(', '), style: _body)),
+                section(SessionItemKind.equipment.usedTitle, UText(s.equipment.join(', '), style: _body)),
+              if (s.notes.isNotEmpty) section('Notes', UText(s.notes, style: _body)),
+              if (s.media.isNotEmpty) section('Photos and Videos', UText(s.media.join(', '), style: _body)),
               if (s.rating != null)
                 section('Session Rating', SessionRatingBadge(rating: s.rating)),
             ],

@@ -10,6 +10,7 @@ import 'record_session_screen.dart';
 import 'export_screen.dart';
 import 'sc_archive_screen.dart';
 import 'sc_settings_screen.dart';
+import '../l10n/app_strings.dart';
 
 class SCDogProfile {
   final String name;
@@ -225,7 +226,7 @@ class _StrengthConditioningDashboardScreenState
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Switch Athlete Profile',
                 style: TextStyle(
                   color: _offWhite,
@@ -251,14 +252,14 @@ class _StrengthConditioningDashboardScreenState
                       backgroundImage: appImageProvider(d.avatarUrl),
                       radius: 20,
                     ),
-                    title: Text(
+                    title: UText(
                       d.name,
                       style: TextStyle(
                         color: isSelected ? _mint : _offWhite,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: UText(
                       '${d.breed} · ${d.age}',
                       style: TextStyle(color: _muted, fontSize: 12),
                     ),
@@ -273,7 +274,7 @@ class _StrengthConditioningDashboardScreenState
                                   color: AppColors.surfaceElevated,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: Text('No Activities',
+                                child: UText('No Activities',
                                     style: TextStyle(
                                         color: _muted, fontSize: 10)),
                               )),
@@ -331,7 +332,7 @@ class _StrengthConditioningDashboardScreenState
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: _mint.withValues(alpha: 0.3)),
                     ),
-                    child: Text(
+                    child: UText(
                       activity.category.toUpperCase(),
                       style: TextStyle(
                         color: _mint,
@@ -342,14 +343,14 @@ class _StrengthConditioningDashboardScreenState
                     ),
                   ),
                   const Spacer(),
-                  Text(
+                  UText(
                     'Last: ${activity.lastTrained}',
                     style: TextStyle(color: _muted, fontSize: 12),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
+              UText(
                 activity.name,
                 style: TextStyle(
                   color: _offWhite,
@@ -403,7 +404,7 @@ class _StrengthConditioningDashboardScreenState
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
+                      UText(
                         'View Full Activity Details & History',
                         style: TextStyle(
                           color: _mint,
@@ -431,7 +432,7 @@ class _StrengthConditioningDashboardScreenState
                             borderRadius: BorderRadius.circular(8)),
                       ),
                       child:
-                          Text('Close', style: TextStyle(color: _muted)),
+                          UText('Close', style: TextStyle(color: _muted)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -449,7 +450,7 @@ class _StrengthConditioningDashboardScreenState
                             borderRadius: BorderRadius.circular(8)),
                       ),
                       icon: const UlvenikIcon(UlvenikIcons.play, size: 18),
-                      label: const Text('Start Session',
+                      label: const UText('Start Session',
                           style: TextStyle(fontWeight: FontWeight.w600)),
                     ),
                   ),
@@ -467,13 +468,13 @@ class _StrengthConditioningDashboardScreenState
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(color: _muted, fontSize: 13),
         ),
         const SizedBox(width: 12),
         Flexible(
-          child: Text(
+          child: UText(
             value,
             textAlign: TextAlign.end,
             style: TextStyle(
@@ -542,7 +543,7 @@ class _StrengthConditioningDashboardScreenState
           icon: UlvenikIcon(UlvenikIcons.back, color: _muted),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text(
+        title: UText(
           'Strength & Conditioning',
           style: TextStyle(
             color: _offWhite,
@@ -554,7 +555,7 @@ class _StrengthConditioningDashboardScreenState
         centerTitle: false,
         actions: [
           IconButton(
-            tooltip: 'Search Activities',
+            tooltip: AppStrings.tr('Search Activities'),
             icon: UlvenikIcon(UlvenikIcons.search, color: _muted),
             onPressed: () {
               Navigator.of(context).push(
@@ -582,7 +583,7 @@ class _StrengthConditioningDashboardScreenState
             },
           ),
           IconButton(
-            tooltip: 'Export Data',
+            tooltip: AppStrings.tr('Export Data'),
             icon: Icon(Icons.ios_share, color: _mint),
             onPressed: () {
               Navigator.of(context).push(
@@ -593,7 +594,7 @@ class _StrengthConditioningDashboardScreenState
             },
           ),
           IconButton(
-            tooltip: 'Archive',
+            tooltip: AppStrings.tr('Archive'),
             icon: Icon(Icons.inventory_2_outlined, color: _mint),
             onPressed: () {
               Navigator.of(context).push(
@@ -604,7 +605,7 @@ class _StrengthConditioningDashboardScreenState
             },
           ),
           IconButton(
-            tooltip: 'S & C Settings',
+            tooltip: AppStrings.tr('S & C Settings'),
             icon: Icon(Icons.settings_outlined, color: _mint),
             onPressed: () {
               Navigator.of(context).push(
@@ -615,7 +616,7 @@ class _StrengthConditioningDashboardScreenState
             },
           ),
           PopupMenuButton<String>(
-            tooltip: 'Options',
+            tooltip: AppStrings.tr('Options'),
             icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _muted),
             color: _carbon,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -649,7 +650,7 @@ class _StrengthConditioningDashboardScreenState
                   children: [
                     Icon(Icons.settings_outlined, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('S & C Settings', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
+                    UText('S & C Settings', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -659,7 +660,7 @@ class _StrengthConditioningDashboardScreenState
                   children: [
                     UlvenikIcon(UlvenikIcons.dogs, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Switch Dog Profile', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Switch Dog Profile', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -669,7 +670,7 @@ class _StrengthConditioningDashboardScreenState
                   children: [
                     Icon(Icons.ios_share, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Export Data', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Export Data', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -679,7 +680,7 @@ class _StrengthConditioningDashboardScreenState
                   children: [
                     Icon(Icons.inventory_2_outlined, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('View Archive', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('View Archive', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -752,7 +753,7 @@ class _StrengthConditioningDashboardScreenState
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _dog.name,
                     style: TextStyle(
                       color: _offWhite,
@@ -760,7 +761,7 @@ class _StrengthConditioningDashboardScreenState
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Text(
+                  UText(
                     _isEmpty
                         ? 'Active Profile'
                         : '${_dog.breed} · ${_dog.age}',
@@ -812,7 +813,7 @@ class _StrengthConditioningDashboardScreenState
                     children: [
                       UlvenikIcon(UlvenikIcons.add, color: _mint, size: 14),
                       SizedBox(width: 4),
-                      Text(
+                      UText(
                         'New',
                         style: TextStyle(
                           color: _mint,
@@ -834,7 +835,7 @@ class _StrengthConditioningDashboardScreenState
                   },
                   child: Row(
                     children: [
-                      Text(
+                      UText(
                         'View All',
                         style: TextStyle(
                           color: _mint,
@@ -860,7 +861,7 @@ class _StrengthConditioningDashboardScreenState
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           color: _muted,
@@ -941,7 +942,7 @@ class _StrengthConditioningDashboardScreenState
               UlvenikIcon.fromMaterial(icon, color: _muted, size: 16),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(
+                child: UText(
                   label,
                   style: TextStyle(color: _muted, fontSize: 12),
                   maxLines: 1,
@@ -951,7 +952,7 @@ class _StrengthConditioningDashboardScreenState
             ],
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             value,
             style: TextStyle(
               color: _offWhite,
@@ -985,7 +986,7 @@ class _StrengthConditioningDashboardScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       _graphMetric == 'Duration'
                           ? '4h 35m Total Weekly Conditioning'
                           : '1,480 Total Load Points',
@@ -998,7 +999,7 @@ class _StrengthConditioningDashboardScreenState
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       'Mon · 12 Oct — Sun · 18 Oct',
                       style: TextStyle(color: _muted, fontSize: 11),
                     ),
@@ -1102,7 +1103,7 @@ class _StrengthConditioningDashboardScreenState
                           showTitles: true,
                           reservedSize: 28,
                           interval: isDuration ? 20 : 100,
-                          getTitlesWidget: (val, meta) => Text(
+                          getTitlesWidget: (val, meta) => UText(
                             isDuration
                                 ? '${val.toInt()}m'
                                 : '${val.toInt()}',
@@ -1123,7 +1124,7 @@ class _StrengthConditioningDashboardScreenState
                             final isSel = idx == _selectedChartDayIndex;
                             return Padding(
                               padding: const EdgeInsets.only(top: 6),
-                              child: Text(
+                              child: UText(
                                 _weeklyPoints[idx].day,
                                 style: TextStyle(
                                   color: isSel ? _mint : _muted,
@@ -1199,7 +1200,7 @@ class _StrengthConditioningDashboardScreenState
           color: isSel ? _forest : Colors.transparent,
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text(
+        child: UText(
           title,
           style: TextStyle(
             color: isSel ? _offWhite : _muted,
@@ -1257,7 +1258,7 @@ class _StrengthConditioningDashboardScreenState
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 act.name,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1268,7 +1269,7 @@ class _StrengthConditioningDashboardScreenState
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              UText(
                                 '${act.sessionCount} Sessions',
                                 style: TextStyle(
                                   color: _muted,
@@ -1277,7 +1278,7 @@ class _StrengthConditioningDashboardScreenState
                               ),
                             ],
                           ),
-                          Text(
+                          UText(
                             'Last: ${act.lastTrained}',
                             style: TextStyle(
                               color: _muted,
@@ -1343,7 +1344,7 @@ class _StrengthConditioningDashboardScreenState
         ),
         const SizedBox(height: 18),
 
-        Text(
+        UText(
           'No Activities Yet',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -1355,7 +1356,7 @@ class _StrengthConditioningDashboardScreenState
         const SizedBox(height: 8),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
+          child: UText(
             'Create your first Strength & Conditioning activity to start building your dog’s activity library and recording their S&C sessions.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1398,7 +1399,7 @@ class _StrengthConditioningDashboardScreenState
                   children: [
                     UlvenikIcon(UlvenikIcons.add, color: _offWhite, size: 18),
                     SizedBox(width: 8),
-                    Text(
+                    UText(
                       'Create Activity',
                       style: TextStyle(
                         color: _offWhite,
@@ -1424,7 +1425,7 @@ class _StrengthConditioningDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _muted,
@@ -1444,7 +1445,7 @@ class _StrengthConditioningDashboardScreenState
             ),
           )
         else
-          Text(
+          UText(
             value,
             style: TextStyle(
               color: _offWhite,

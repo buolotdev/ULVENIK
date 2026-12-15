@@ -8,6 +8,7 @@ import 'sport_competition_screens.dart';
 import 'sport_items_screens.dart';
 import 'sport_progress_screen.dart';
 import 'sport_session_screens.dart';
+import '../l10n/app_strings.dart';
 
 Widget _iconBox(String icon) => Container(
       width: 44,
@@ -46,10 +47,10 @@ class SportTab extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('My Sports',
+                    UText('My Sports',
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
-                    Text('$sports ${sports == 1 ? 'sport' : 'sports'}',
+                    UText('$sports ${sports == 1 ? 'sport' : 'sports'}',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                   ]),
                 ),
@@ -65,10 +66,10 @@ class SportTab extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Sport Sessions',
+                      UText('Sport Sessions',
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text('$sessions ${sessions == 1 ? 'session' : 'sessions'} recorded',
+                      UText('$sessions ${sessions == 1 ? 'session' : 'sessions'} recorded',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     ]),
                   ),
@@ -90,10 +91,10 @@ class SportTab extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Competitions & Trials',
+                    UText('Competitions & Trials',
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
-                    Text('$comps ${comps == 1 ? 'competition' : 'competitions'}',
+                    UText('$comps ${comps == 1 ? 'competition' : 'competitions'}',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                   ]),
                 ),
@@ -151,12 +152,12 @@ class _MySportsScreenState extends State<MySportsScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Sort Sports',
+              UText('Sort Sports',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               for (var i = 0; i < _sortLabels.length; i++)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(_sortLabels[i], style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  title: UText(_sortLabels[i], style: TextStyle(color: AppColors.primaryTextOffWhite)),
                   trailing: _sort == i ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                   onTap: () {
                     setState(() => _sort = i);
@@ -177,7 +178,7 @@ class _MySportsScreenState extends State<MySportsScreen> {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               ListTile(
-                title: Text('Archived Sports', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Archived Sports', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _go(context, ArchivedSportsScreen(dogName: widget.dogName));
@@ -212,12 +213,12 @@ class _MySportsScreenState extends State<MySportsScreen> {
       title: 'My Sports',
       actions: [
         IconButton(
-          tooltip: 'Add Sport',
+          tooltip: AppStrings.tr('Add Sport'),
           icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryForestGreen),
           onPressed: _add,
         ),
         IconButton(
-          tooltip: 'More',
+          tooltip: AppStrings.tr('More'),
           icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
           onPressed: _openMenu,
         ),
@@ -254,7 +255,7 @@ class _MySportsScreenState extends State<MySportsScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _showSort,
                       icon: UlvenikIcon(UlvenikIcons.sort, size: 18, color: AppColors.secondaryTextStoneGrey),
-                      label: const Text('Sort'),
+                      label: const UText('Sort'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primaryTextOffWhite,
                         side: BorderSide(color: AppColors.cardBorder),
@@ -269,7 +270,7 @@ class _MySportsScreenState extends State<MySportsScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),
                     child: Center(
-                      child: Text('No sports match your search.',
+                      child: UText('No sports match your search.',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                     ),
                   ),
@@ -307,19 +308,19 @@ class SportCard extends StatelessWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(sport.name,
+            UText(sport.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
             if (sport.description.trim().isNotEmpty) ...[
               const SizedBox(height: 3),
-              Text(sport.description,
+              UText(sport.description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.35)),
             ],
             const SizedBox(height: 6),
-            Text(
+            UText(
               '$skills ${skills == 1 ? 'Skill' : 'Skills'} · $exercises ${exercises == 1 ? 'Exercise' : 'Exercises'} · $sessions ${sessions == 1 ? 'Session' : 'Sessions'}',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
             ),
@@ -369,7 +370,7 @@ class ArchivedSportsScreen extends StatelessWidget {
                             store.setSportArchived(dogName, s.id, false);
                             AppSnackbar.show(context, message: 'Sport restored', type: SnackbarType.success);
                           },
-                          child: Text('Restore Sport',
+                          child: UText('Restore Sport',
                               style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                         ),
                       ),
@@ -480,10 +481,10 @@ class SportDetailScreen extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Archive Sport?',
+            UText('Archive Sport?',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            Text(
+            UText(
               'This sport will be hidden from My Sports. Its skills, exercises, sessions, competitions and attachments are kept, and you can restore it at any time.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.4),
@@ -497,7 +498,7 @@ class SportDetailScreen extends StatelessWidget {
                 onPressed: () => Navigator.pop(ctx, false),
                 style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14), side: BorderSide(color: AppColors.cardBorder)),
-                child: Text('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                child: UText('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               ),
             ),
           ]),
@@ -543,14 +544,14 @@ class SportDetailScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(title,
+                      UText(title,
                           style: TextStyle(
                               color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text(subtitle,
+                      UText(subtitle,
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                       const SizedBox(height: 6),
-                      Text(action,
+                      UText(action,
                           style: TextStyle(
                               color: AppColors.primaryForestGreen, fontSize: 13, fontWeight: FontWeight.w600)),
                     ]),
@@ -564,7 +565,7 @@ class SportDetailScreen extends StatelessWidget {
           title: s.name,
           actions: [
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -576,14 +577,14 @@ class SportDetailScreen extends StatelessWidget {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       ListTile(
                         leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                        title: Text('Edit Sport', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Edit Sport', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           _go(context, SportFormScreen(dogName: dogName, sport: s));
                         },
                       ),
                       ListTile(
-                        title: Text('Archive Sport', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Archive Sport', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           _archive(context, s);
@@ -591,7 +592,7 @@ class SportDetailScreen extends StatelessWidget {
                       ),
                       ListTile(
                         leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                        title: Text('Delete Sport', style: TextStyle(color: AppColors.destructiveText)),
+                        title: UText('Delete Sport', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () {
                           Navigator.pop(ctx);
                           _delete(context, s);
@@ -609,7 +610,7 @@ class SportDetailScreen extends StatelessWidget {
               if (s.description.trim().isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: Text(s.description,
+                  child: UText(s.description,
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.45)),
                 ),
               card(UlvenikIcons.skills, 'Sport Skills & Exercises',
@@ -625,7 +626,7 @@ class SportDetailScreen extends StatelessWidget {
               if (s.notes.trim().isNotEmpty) ...[
                 const SizedBox(height: 8),
                 const SectionLabel('Notes'),
-                Text(s.notes,
+                UText(s.notes,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, height: 1.45)),
               ],
             ],

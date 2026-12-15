@@ -5,6 +5,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'media_edit_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Add Media: pick several photos, videos and documents together for the open
 /// dog. Only the files are required. The media date can be in the past and is
@@ -90,7 +91,7 @@ class _MediaAddScreenState extends State<MediaAddScreen> {
           OutlinedButton.icon(
             onPressed: _pick,
             icon: const Icon(Icons.attach_file, size: 18),
-            label: Text(_files.isEmpty ? 'Choose Files' : 'Add More Files'),
+            label: UText(_files.isEmpty ? 'Choose Files' : 'Add More Files'),
             style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryTextOffWhite,
                 side: BorderSide(color: AppColors.cardBorder),
@@ -111,7 +112,7 @@ class _MediaAddScreenState extends State<MediaAddScreen> {
                       size: 16,
                       color: AppColors.secondarySage,
                     ),
-                    label: Text(f.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                    label: UText(f.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.cardsCarbon,
                     side: BorderSide(color: AppColors.cardBorder),
                     deleteIconColor: AppColors.secondaryTextStoneGrey,
@@ -122,7 +123,7 @@ class _MediaAddScreenState extends State<MediaAddScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+              child: UText(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
           if (_files.length == 1) ...[
             const FieldLabel('Title'),
@@ -147,7 +148,7 @@ class _MediaAddScreenState extends State<MediaAddScreen> {
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final c in cols)
                 FilterChip(
-                  label: Text(c.name),
+                  label: UText(c.name),
                   selected: _collections.contains(c.id),
                   onSelected: (v) => setState(() => v ? _collections.add(c.id) : _collections.remove(c.id)),
                   showCheckmark: false,
@@ -177,7 +178,7 @@ class _MediaAddScreenState extends State<MediaAddScreen> {
                 setState(() => _collections.add(c.id));
                 _newCollection.clear();
               },
-              child: Text('Create',
+              child: UText('Create',
                   style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
             ),
           ]),
@@ -186,7 +187,7 @@ class _MediaAddScreenState extends State<MediaAddScreen> {
             Wrap(spacing: 8, runSpacing: 6, children: [
               for (final l in _links)
                 InputChip(
-                  label: Text('${l.section} · ${l.label()}',
+                  label: UText('${l.section} · ${l.label()}',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                   backgroundColor: AppColors.cardsCarbon,
                   side: BorderSide(color: AppColors.cardBorder),
@@ -202,7 +203,7 @@ class _MediaAddScreenState extends State<MediaAddScreen> {
                 if (r != null) setState(() => _links.addAll(r));
               },
               icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-              label: const Text('Link to Record'),
+              label: const UText('Link to Record'),
               style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primaryTextOffWhite,
                   side: BorderSide(color: AppColors.cardBorder),

@@ -5,6 +5,7 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import 'record_session_screen.dart';
 import 'session_details_screen.dart';
 import 'trainer_dashboard_screen.dart';
+import '../l10n/app_strings.dart';
 
 class SessionRecordItem {
   final String id;
@@ -87,13 +88,13 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Filter Session Records',
+              UText('Filter Session Records',
                   style: TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               for (final cat in categories)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(
+                  title: UText(
                     cat == 'ALL' ? 'All Categories' : cat,
                     style: TextStyle(color: _textPrimary, fontSize: 14.5),
                   ),
@@ -112,56 +113,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
     );
   }
 
-  final List<SessionRecordItem> _records = const [
-    SessionRecordItem(
-      id: 'sr_1',
-      dateText: '15 Sep',
-      timeText: '09:00',
-      category: 'ONE-TO-ONE',
-      title: 'Recall & Distraction Work',
-      dogs: ['Murphy'],
-      location: 'Chelmsford Training Ground',
-      durationText: '60 min',
-      hasHomework: true,
-      monthGroup: 'SEPTEMBER 2026',
-    ),
-    SessionRecordItem(
-      id: 'sr_2',
-      dateText: '8 Sep',
-      timeText: '09:00',
-      category: 'ONE-TO-ONE',
-      title: 'Loose Lead Walking — Advanced',
-      dogs: ['Murphy', 'Bella'],
-      location: 'Private Session',
-      durationText: '60 min',
-      hasHomework: false,
-      monthGroup: 'SEPTEMBER 2026',
-    ),
-    SessionRecordItem(
-      id: 'sr_3',
-      dateText: '1 Sep',
-      timeText: '09:30',
-      category: 'BEHAVIOUR CONSULTATION',
-      title: 'Reactivity Assessment',
-      dogs: ['Bella'],
-      location: 'Client\'s Home',
-      durationText: '90 min',
-      hasHomework: false,
-      monthGroup: 'SEPTEMBER 2026',
-    ),
-    SessionRecordItem(
-      id: 'sr_4',
-      dateText: '28 Aug',
-      timeText: '10:00',
-      category: 'ONE-TO-ONE',
-      title: 'Foundation Heelwork',
-      dogs: ['Murphy'],
-      location: 'Chelmsford Training Ground',
-      durationText: '60 min',
-      hasHomework: false,
-      monthGroup: 'AUGUST 2026',
-    ),
-  ];
+  final List<SessionRecordItem> _records = const [];
 
   @override
   void dispose() {
@@ -219,7 +171,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 40),
                           child: Center(
-                            child: Text(
+                            child: UText(
                               'No session records match your filter.',
                               style: TextStyle(color: _textSecondary, fontSize: 14),
                             ),
@@ -235,7 +187,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                       if (_filteredRecords.any((r) => r.monthGroup == 'AUGUST 2026')) ...[
                         const SizedBox(height: 8),
                         // August header
-                        Text(
+                        UText(
                           'AUGUST 2026',
                           style: TextStyle(
                             color: _textSecondary,
@@ -274,7 +226,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
             visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: UlvenikIcon(UlvenikIcons.back,
@@ -289,12 +241,12 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                     autofocus: true,
                     style: TextStyle(color: _textPrimary, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'Search session records...',
+                      hintText: AppStrings.tr('Search session records...'),
                       hintStyle: TextStyle(color: _textSecondary, fontSize: 13),
                       border: InputBorder.none,
                     ),
                   )
-                : Text(
+                : UText(
                     'Session Records',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -307,7 +259,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                   ),
           ),
           IconButton(
-            tooltip: 'Search',
+            tooltip: AppStrings.tr('Search'),
             visualDensity: VisualDensity.compact,
             onPressed: () => setState(() => _isSearching = !_isSearching),
             icon: UlvenikIcon.fromMaterial(
@@ -317,7 +269,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Filter',
+            tooltip: AppStrings.tr('Filter'),
             visualDensity: VisualDensity.compact,
             onPressed: _openFilterSheet,
             icon: Icon(Icons.tune_rounded,
@@ -356,7 +308,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: UText(
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -393,7 +345,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     r.dateText,
                     style: TextStyle(
                       color: _textPrimary,
@@ -403,7 +355,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     r.timeText,
                     style: TextStyle(
                       color: _textSecondary,
@@ -427,7 +379,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: _border),
                     ),
-                    child: Text(
+                    child: UText(
                       r.category,
                       style: TextStyle(
                         color: _textSecondary,
@@ -439,7 +391,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  UText(
                     r.title,
                     style: TextStyle(
                       color: _textPrimary,
@@ -461,7 +413,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: _border),
                           ),
-                          child: Text(
+                          child: UText(
                             d,
                             style: TextStyle(
                               color: _textSecondary,
@@ -477,7 +429,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                           Icon(Icons.location_on_outlined, color: _sage, size: 12),
                           const SizedBox(width: 3),
                           Flexible(
-                            child: Text(
+                            child: UText(
                               r.location,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -498,7 +450,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                     spacing: 10,
                     runSpacing: 4,
                     children: [
-                      Text(
+                      UText(
                         r.durationText,
                         style: TextStyle(
                           color: _textSecondary,
@@ -520,7 +472,7 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
                               Icon(Icons.assignment_turned_in_outlined,
                                   color: _greenAccent, size: 12),
                               SizedBox(width: 4),
-                              Text(
+                              UText(
                                 'Homework Assigned',
                                 style: TextStyle(
                                   color: _mintBright,

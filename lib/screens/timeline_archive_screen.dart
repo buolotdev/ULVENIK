@@ -12,6 +12,7 @@ import 'timeline_insights_screen.dart';
 import 'homepage_screen.dart';
 import 'my_dogs_screen.dart';
 import 'training_screen.dart';
+import '../l10n/app_strings.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
 Color get _obsidian => AppColors.backgroundObsidian;
@@ -281,7 +282,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
               const SizedBox(height: 20),
               UlvenikIcon(UlvenikIcons.history, color: _mint, size: 40),
               const SizedBox(height: 14),
-              Text(
+              UText(
                 'Restore ${selected.length} Events?',
                 style: TextStyle(
                   color: _offWhite,
@@ -291,7 +292,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 'These events will be returned to your active timeline for $_selectedDog.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -313,7 +314,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       onPressed: () => Navigator.pop(ctx),
-                      child: Text('Cancel', style: TextStyle(color: _stoneGrey)),
+                      child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -335,7 +336,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                           }
                         });
                       },
-                      child: Text(
+                      child: UText(
                         'Confirm Restore',
                         style: TextStyle(color: _offWhite, fontWeight: FontWeight.bold),
                       ),
@@ -393,7 +394,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'SORT ARCHIVED EVENTS',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -423,7 +424,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
         color: isSelected ? _mint : _stoneGrey,
         size: 20,
       ),
-      title: Text(
+      title: UText(
         label,
         style: TextStyle(
           color: isSelected ? _offWhite : _stoneGrey,
@@ -463,7 +464,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'FILTER ARCHIVE BY CATEGORY',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -496,7 +497,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: Text('Apply Filter', style: TextStyle(color: _offWhite)),
+                  child: UText('Apply Filter', style: TextStyle(color: _offWhite)),
                 ),
               ),
             ],
@@ -525,7 +526,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
               Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
               const SizedBox(width: 6),
             ],
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: isSelected ? _offWhite : _stoneGrey,
@@ -564,7 +565,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'SELECT CANINE PROFILE',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -591,8 +592,8 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
         radius: 20,
         backgroundImage: appImageProvider(avatarUrl),
       ),
-      title: Text(name, style: TextStyle(color: _offWhite, fontWeight: FontWeight.bold)),
-      subtitle: Text(subtitle, style: TextStyle(color: _stoneGrey, fontSize: 12)),
+      title: UText(name, style: TextStyle(color: _offWhite, fontWeight: FontWeight.bold)),
+      subtitle: UText(subtitle, style: TextStyle(color: _stoneGrey, fontSize: 12)),
       trailing: isSelected ? Icon(Icons.check, color: _mint) : null,
       onTap: () {
         setState(() => _selectedDog = name);
@@ -636,7 +637,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
           }
         },
       ),
-      title: Text(
+      title: UText(
         'Timeline Archive',
         style: TextStyle(
           color: _offWhite,
@@ -647,7 +648,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
       ),
       actions: [
         IconButton(
-          tooltip: 'Toggle Empty/Populated State',
+          tooltip: AppStrings.tr('Toggle Empty/Populated State'),
           icon: UlvenikIcon.fromMaterial(
             _isEmptyState ? Icons.visibility : Icons.visibility_off_outlined,
             color: _mint,
@@ -718,7 +719,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  UText(
                     _isEmptyState ? 'Switch to Populated' : 'Switch to Empty State',
                     style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
@@ -732,7 +733,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                   children: [
                     Icon(Icons.filter_list, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('Filter by Category', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Filter by Category', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -742,7 +743,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                   children: [
                     Icon(Icons.select_all, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('Select All Events', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Select All Events', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -752,7 +753,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                   children: [
                     Icon(Icons.deselect, color: _stoneGrey, size: 18),
                     SizedBox(width: 10),
-                    Text('Deselect All', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Deselect All', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -763,7 +764,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Switch Canine', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Switch Canine', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -774,7 +775,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 children: [
                   Icon(Icons.favorite, color: Color(0xFFB8920A), size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Favourites', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Timeline Favourites', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -784,7 +785,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 children: [
                   Icon(Icons.settings_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Settings', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Timeline Settings', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -794,7 +795,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 children: [
                   Icon(Icons.lightbulb_outline, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Insights', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Timeline Insights', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -804,7 +805,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Statistics', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Timeline Statistics', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -814,7 +815,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 children: [
                   Icon(Icons.file_download_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Export', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Timeline Export', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -847,7 +848,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
               ),
             ),
             const SizedBox(height: 28),
-            Text(
+            UText(
               'No Archived Events',
               style: TextStyle(
                 color: _offWhite,
@@ -857,7 +858,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
               ),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'Archived Timeline events will appear here. Archive events from your Timeline to keep your active feed focused.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -894,7 +895,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.back, color: _offWhite, size: 18),
                     SizedBox(width: 8),
-                    Text(
+                    UText(
                       'Return to Timeline',
                       style: TextStyle(
                         color: _offWhite,
@@ -915,7 +916,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                   _initSampleData();
                 });
               },
-              child: Text(
+              child: UText(
                 'Load Sample Archive Data',
                 style: TextStyle(color: _mint, fontSize: 13),
               ),
@@ -986,7 +987,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _selectedDog,
                     style: TextStyle(
                       color: _offWhite,
@@ -996,7 +997,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     _selectedDog == 'Murphy'
                         ? 'Belgian Malinois, 4 Years • Handler: Erik Voss'
                         : 'Border Collie, 3 Years • Handler: Erik Voss',
@@ -1033,7 +1034,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'TIMELINE ARCHIVE SUMMARY',
             style: TextStyle(
               color: _stoneGrey,
@@ -1052,7 +1053,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       '23',
                       style: TextStyle(
                         color: _mint,
@@ -1062,7 +1063,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'ARCHIVED\nEVENTS',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1078,7 +1079,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       '$categoryCount',
                       style: TextStyle(
                         color: _offWhite,
@@ -1088,7 +1089,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'CATEGORIES',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1107,7 +1108,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(
+                      child: UText(
                         '3 Days Ago',
                         maxLines: 1,
                         style: TextStyle(
@@ -1119,7 +1120,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'LAST\nARCHIVED',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1141,7 +1142,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
           // Bottom category breakdown taking full width
           Row(
             children: [
-              Text(
+              UText(
                 'INCLUDES\nDATA FOR',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1193,7 +1194,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 5),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: isSelected ? _offWhite : _stoneGrey,
@@ -1222,7 +1223,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
           prefixIcon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 20),
-          hintText: 'Search archive...',
+          hintText: AppStrings.tr('Search archive...'),
           hintStyle: TextStyle(color: _stoneGrey, fontSize: 14),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
@@ -1244,7 +1245,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
       children: [
         Row(
           children: [
-            Text(
+            UText(
               'ARCHIVED EVENTS',
               style: TextStyle(
                 color: _offWhite,
@@ -1260,7 +1261,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                 color: AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(
+              child: UText(
                 '$count',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1275,7 +1276,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
           onTap: _showSortModal,
           child: Row(
             children: [
-              Text(
+              UText(
                 _sortOrder,
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1304,7 +1305,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
           borderRadius: BorderRadius.circular(8),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-            child: Text(
+            child: UText(
               allSelected ? 'Deselect All' : 'Select All',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1331,7 +1332,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
               children: [
                 Icon(Icons.file_download_outlined, color: _offWhite, size: 16),
                 SizedBox(width: 4),
-                Text(
+                UText(
                   'Export',
                   style: TextStyle(
                     color: _offWhite,
@@ -1358,7 +1359,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
               children: [
                 UlvenikIcon(UlvenikIcons.history, color: _mint, size: 15),
                 SizedBox(width: 6),
-                Text(
+                UText(
                   'Restore',
                   style: TextStyle(
                     color: _mint,
@@ -1391,7 +1392,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
               color: AppColors.surfaceElevated,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Text(
+            child: UText(
               'MULTI-SELECT MODE',
               style: TextStyle(
                 color: _mint,
@@ -1401,7 +1402,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
               ),
             ),
           ),
-          Text(
+          UText(
             '$selectedCount Selected',
             style: TextStyle(
               color: _offWhite,
@@ -1458,7 +1459,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             '${item.category} • ${item.date}',
                             style: TextStyle(
                               color: item.isOrphaned ? _stoneGrey : item.categoryColor,
@@ -1468,7 +1469,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          UText(
                             item.title,
                             style: TextStyle(
                               color: item.isOrphaned ? _stoneGrey : _offWhite,
@@ -1483,7 +1484,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                             children: [
                               Icon(Icons.archive_outlined, color: _stoneGrey, size: 13),
                               const SizedBox(width: 4),
-                              Text(
+                              UText(
                                 'Archived ${item.archivedDate}',
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -1538,7 +1539,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                             border: Border.all(color: _cardBorder),
                           ),
                           child: Center(
-                            child: Text(
+                            child: UText(
                               '+${item.extraPhotoCount}',
                               style: TextStyle(
                                 color: _offWhite,
@@ -1570,7 +1571,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 item.attachmentName!,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1579,7 +1580,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              UText(
                                 item.attachmentSize!,
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -1611,7 +1612,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                           children: [
                             Icon(Icons.info_outline, color: _stoneGrey, size: 14),
                             const SizedBox(width: 6),
-                            Text(
+                            UText(
                               item.orphanedWarning!,
                               style: TextStyle(color: _stoneGrey, fontSize: 11),
                             ),
@@ -1620,7 +1621,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                         const SizedBox(height: 8),
                         GestureDetector(
                           onTap: () => _removeReference(item),
-                          child: const Text(
+                          child: const UText(
                             'Remove Reference',
                             style: TextStyle(
                               color: Color(0xFFE53E3E),
@@ -1655,7 +1656,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                             children: [
                               UlvenikIcon(UlvenikIcons.history, color: _mint, size: 13),
                               SizedBox(width: 4),
-                              Text(
+                              UText(
                                 'Restore',
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1686,12 +1687,12 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
           children: [
             Icon(Icons.search_off, size: 48, color: _stoneGrey),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No matches found',
               style: TextStyle(color: _offWhite, fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               'No archived items match "$_searchQuery"',
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
@@ -1704,7 +1705,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
                   _selectedCategoryFilter = null;
                 });
               },
-              child: Text('Reset Search & Filters', style: TextStyle(color: _mint)),
+              child: UText('Reset Search & Filters', style: TextStyle(color: _mint)),
             ),
           ],
         ),
@@ -1777,7 +1778,7 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen>
             size: 22,
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: isSelected ? _mint : _stoneGrey,

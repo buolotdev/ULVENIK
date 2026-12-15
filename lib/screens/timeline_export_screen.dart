@@ -7,6 +7,7 @@ import 'timeline_statistics_screen.dart';
 import 'timeline_favourites_screen.dart';
 import 'timeline_archive_screen.dart';
 import 'record_session_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Timeline Export Screen
 /// Figma Frames:
@@ -165,7 +166,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Select Dog for Export',
                     style: TextStyle(
                       color: _whiteText,
@@ -199,14 +200,14 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                       radius: 18,
                       backgroundImage: appImageProvider(meta['avatar']!),
                     ),
-                    title: Text(
+                    title: UText(
                       dog,
                       style: TextStyle(
                         color: isSelected ? _whiteText : _stoneGrey,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: UText(
                       '${meta['breed']} · ${meta['age']}',
                       style: TextStyle(color: _stoneGrey, fontSize: 12),
                     ),
@@ -286,7 +287,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
         icon: UlvenikIcon(UlvenikIcons.back, color: _whiteText, size: 22),
         onPressed: () => Navigator.pop(context),
       ),
-      title: Text(
+      title: UText(
         'Timeline Export',
         style: TextStyle(
           color: _whiteText,
@@ -336,7 +337,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  UText(
                     _isEmpty ? 'Show Populated State' : 'Show Empty State',
                     style: TextStyle(color: _whiteText, fontSize: 13),
                   ),
@@ -349,7 +350,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                 children: [
                   Icon(Icons.favorite, color: Color(0xFFB8920A), size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Favourites', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Timeline Favourites', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -359,7 +360,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                 children: [
                   Icon(Icons.archive_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Archive', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Timeline Archive', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -369,7 +370,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.dogs, color: _stoneGrey, size: 18),
                   SizedBox(width: 10),
-                  Text('Switch Dog Profile', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Switch Dog Profile', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -379,7 +380,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.progress, color: _stoneGrey, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Statistics', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Timeline Statistics', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -423,7 +424,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             _currentDog,
                             style: TextStyle(
                               color: _whiteText,
@@ -432,7 +433,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UText(
                             '${meta['breed']} · ${meta['age']}',
                             style: TextStyle(
                               color: _stoneGrey,
@@ -448,7 +449,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                         foregroundColor: _mint,
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       ),
-                      child: const Text('Change', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      child: const UText('Change', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                     ),
                   ],
                 ),
@@ -493,7 +494,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
   }
 
   Widget _buildSectionHeader(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _stoneGrey,
@@ -554,7 +555,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
             UlvenikIcon.fromMaterial(icon, color: isSelected ? _mint : _stoneGrey, size: 20),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
+              child: UText(
                 title,
                 style: TextStyle(
                   color: _whiteText,
@@ -643,7 +644,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       _formatDateRange(_startDate, _endDate),
                       style: TextStyle(
                         color: _whiteText,
@@ -655,7 +656,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  UText(
                     '$_dayCount Days',
                     style: TextStyle(
                       color: _mint,
@@ -693,7 +694,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
             width: 1,
           ),
         ),
-        child: Text(
+        child: UText(
           title,
           style: TextStyle(
             color: isSelected ? Colors.white : _stoneGrey,
@@ -722,7 +723,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
           return CheckboxListTile(
             activeColor: _mint,
             checkColor: _obsidian,
-            title: Text(
+            title: UText(
               label,
               style: TextStyle(color: _whiteText, fontSize: 14),
             ),
@@ -772,7 +773,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'PDF Document',
                           style: TextStyle(
                             color: _whiteText,
@@ -781,7 +782,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                           ),
                         ),
                         SizedBox(height: 2),
-                        Text(
+                        UText(
                           'Best for printing & sharing',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -821,7 +822,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'CSV Spreadsheet',
                           style: TextStyle(
                             color: _whiteText,
@@ -830,7 +831,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                           ),
                         ),
                         SizedBox(height: 2),
-                        Text(
+                        UText(
                           'Raw telemetry data for Excel / Sheets',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -868,7 +869,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                   color: _stoneGrey.withValues(alpha: 0.8),
                 ),
                 const SizedBox(height: 20),
-                Text(
+                UText(
                   'No Timeline Data',
                   style: TextStyle(
                     color: _whiteText,
@@ -877,7 +878,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
+                UText(
                   'There aren\'t any Timeline events recorded for $_currentDog yet. Start logging your journey to generate reports.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -910,7 +911,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        UText(
                           'Add a Record',
                           style: TextStyle(
                             fontSize: 14,
@@ -956,7 +957,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                 foregroundColor: _whiteText,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
-              child: const Text(
+              child: const UText(
                 'Cancel',
                 style: TextStyle(
                   fontSize: 14,
@@ -982,7 +983,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  UText(
                     'Generate Export',
                     style: TextStyle(
                       fontSize: 14,
@@ -1056,7 +1057,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
             size: 22,
           ),
           const SizedBox(height: 3),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: isActive ? _mint : _stoneGrey,
@@ -1161,7 +1162,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       _isComplete ? 'Export Complete' : 'Generating Export',
                       style: TextStyle(
                         color: _whiteText,
@@ -1170,7 +1171,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       _statusText,
                       style: TextStyle(color: _stoneGrey, fontSize: 12),
                     ),
@@ -1215,7 +1216,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           fileName,
                           style: TextStyle(
                             color: _whiteText,
@@ -1226,7 +1227,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           '${widget.dateRangeStr} · ${widget.dayCount} Days',
                           style: TextStyle(color: _stoneGrey, fontSize: 11),
                         ),
@@ -1234,7 +1235,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
                     ),
                   ),
                   if (_isComplete)
-                    Text(
+                    UText(
                       '2.4 MB',
                       style: TextStyle(color: _stoneGrey, fontSize: 12),
                     ),
@@ -1259,7 +1260,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Dismiss'),
+                      child: const UText('Dismiss'),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1278,7 +1279,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
                         Navigator.pop(context);
                       },
                       icon: const Icon(Icons.share, size: 18),
-                      label: const Text('Share File', style: TextStyle(fontWeight: FontWeight.w700)),
+                      label: const UText('Share File', style: TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],
@@ -1288,7 +1289,7 @@ class _ExportProgressModalState extends State<_ExportProgressModal> {
                 width: double.infinity,
                 child: TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text('Cancel Export', style: TextStyle(color: _stoneGrey)),
+                  child: UText('Cancel Export', style: TextStyle(color: _stoneGrey)),
                 ),
               ),
           ],

@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 
+import '../l10n/app_strings.dart';
 class HealthRecordDetailsScreen extends StatefulWidget {
   final String recordType; // 'injury' or 'medication'
   final String recoveryStatus; // 'ONGOING', 'RESOLVED', etc.
@@ -68,7 +69,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: AppColors.cardsCarbon,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
+        title: UText(
           'Edit Health Record',
           style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600, fontSize: 18),
         ),
@@ -81,7 +82,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 controller: titleCtrl,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
                 decoration: InputDecoration(
-                  labelText: 'Title',
+                  labelText: AppStrings.tr('Title'),
                   labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -100,7 +101,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 maxLines: 5,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
                 decoration: InputDecoration(
-                  labelText: 'Notes',
+                  labelText: AppStrings.tr('Notes'),
                   labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -118,7 +119,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: Text('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+            child: UText('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogCtx).pop(true),
@@ -127,7 +128,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               foregroundColor: AppColors.onForestGreen,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Save'),
+            child: const UText('Save'),
           ),
         ],
       ),
@@ -165,7 +166,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              UText(
                 'Update Status',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600),
               ),
@@ -173,7 +174,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               for (final opt in options)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(opt, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+                  title: UText(opt, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
                   trailing: current == opt ? Icon(Icons.check, color: AppColors.primaryForestGreen) : null,
                   onTap: () {
                     setState(() {
@@ -200,7 +201,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: AppColors.cardsCarbon,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
+        title: UText(
           'Delete Record?',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -208,7 +209,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             fontSize: 18,
           ),
         ),
-        content: Text(
+        content: UText(
           _activeType == 'medication'
               ? 'Are you sure you want to delete this medication record? All doses, reminders and history will be permanently deleted.'
               : 'Are you sure you want to delete this health record? All updates and timeline history will be permanently deleted.',
@@ -221,7 +222,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: Text(
+            child: UText(
               'Cancel',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey),
             ),
@@ -238,7 +239,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Delete'),
+            child: const UText('Delete'),
           ),
         ],
       ),
@@ -258,7 +259,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
           icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
+        title: UText(
           'Health Record',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -285,14 +286,14 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: 'switch',
-                child: Text(
+                child: UText(
                   isMed ? 'View Injury Record (Image 4)' : 'View Medication Record (Image 5)',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
                 ),
               ),
               const PopupMenuItem(
                 value: 'delete',
-                child: Text(
+                child: UText(
                   'Delete Record',
                   style: TextStyle(color: Color(0xFFE57373), fontSize: 13),
                 ),
@@ -368,7 +369,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           color: AppColors.secondaryTextStoneGrey,
@@ -403,7 +404,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 children: [
                   UlvenikIcon(UlvenikIcons.health, color: AppColors.secondaryTextStoneGrey, size: 16),
                   SizedBox(width: 6),
-                  Text(
+                  UText(
                     'INJURY',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -434,7 +435,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Text(
+                    UText(
                       _recoveryStatus,
                       style: TextStyle(
                         color: AppColors.accentMint,
@@ -449,7 +450,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          Text(
+          UText(
             _injuryTitle,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -468,7 +469,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 children: [
                   UlvenikIcon(UlvenikIcons.calendar, color: AppColors.secondaryTextStoneGrey, size: 14),
                   const SizedBox(width: 4),
-                  Text(
+                  UText(
                     '28 Jan 2025',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                   ),
@@ -479,7 +480,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 children: [
                   Icon(Icons.location_on_outlined, color: AppColors.secondaryTextStoneGrey, size: 14),
                   const SizedBox(width: 4),
-                  Text(
+                  UText(
                     'Training Ground',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                   ),
@@ -488,7 +489,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          Text(
+          UText(
             'Last updated today',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -510,7 +511,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.edit, color: AppColors.accentMint, size: 16),
                     const SizedBox(width: 4),
-                    Text(
+                    UText(
                       'Edit Record',
                       style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
@@ -524,7 +525,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                   children: [
                     Icon(Icons.update_outlined, color: AppColors.accentMint, size: 16),
                     const SizedBox(width: 4),
-                    Text(
+                    UText(
                       'Update Status',
                       style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
@@ -570,7 +571,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Symptoms',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500),
                       ),
@@ -607,12 +608,12 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Veterinarian',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
                     SizedBox(height: 4),
-                    Text(
+                    UText(
                       'Not recorded',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, fontStyle: FontStyle.italic),
                     ),
@@ -634,7 +635,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
         border: Border.all(color: AppColors.cardBorder),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
+      child: UText(
         _injuryNotes,
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -666,7 +667,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               child: Icon(Icons.photo_camera_outlined, color: AppColors.secondaryTextStoneGrey),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'No Attachments',
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -675,7 +676,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               'No photos, videos or documents\nlinked to this record.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -691,7 +692,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               children: [
                 for (final f in _pickedAttachments)
                   InputChip(
-                    label: Text(
+                    label: UText(
                       f.name,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5),
                     ),
@@ -710,7 +711,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               children: [
                 UlvenikIcon(UlvenikIcons.add, color: AppColors.accentMint, size: 18),
                 SizedBox(width: 4),
-                Text(
+                UText(
                   'Add Attachment',
                   style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                 ),
@@ -785,7 +786,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 children: [
                   UlvenikIcon(UlvenikIcons.health, color: AppColors.secondaryTextStoneGrey, size: 16),
                   SizedBox(width: 6),
-                  Text(
+                  UText(
                     'MEDICATION',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -816,7 +817,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Text(
+                    UText(
                       _medicationStatus.toUpperCase(),
                       style: TextStyle(
                         color: AppColors.accentMint,
@@ -831,7 +832,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          Text(
+          UText(
             _medicationTitle,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -844,21 +845,21 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             children: [
               UlvenikIcon(UlvenikIcons.calendar, color: AppColors.secondaryTextStoneGrey, size: 14),
               SizedBox(width: 4),
-              Text(
+              UText(
                 '01 Feb 2025',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
               ),
               SizedBox(width: 16),
               UlvenikIcon(UlvenikIcons.trainingTime, color: AppColors.secondaryTextStoneGrey, size: 14),
               SizedBox(width: 4),
-              Text(
+              UText(
                 '08:00 AM',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          Text(
+          UText(
             'Last updated 3 days ago',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -880,7 +881,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.edit, color: AppColors.accentMint, size: 16),
                     const SizedBox(width: 4),
-                    Text(
+                    UText(
                       'Edit Record',
                       style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
@@ -894,7 +895,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                   children: [
                     Icon(Icons.update_outlined, color: AppColors.accentMint, size: 16),
                     const SizedBox(width: 4),
-                    Text(
+                    UText(
                       'Update Status',
                       style: TextStyle(color: AppColors.accentMint, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
@@ -974,7 +975,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
         border: Border.all(color: AppColors.cardBorder),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
+      child: UText(
         _medicationNotes,
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -1011,7 +1012,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Prescription_Metacam_Feb2025.pdf',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1020,7 +1021,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                       ),
                     ),
                     SizedBox(height: 4),
-                    Text(
+                    UText(
                       '1.2 MB · Uploaded 01 Feb 2025',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
                     ),
@@ -1059,7 +1060,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
+              UText(
                 'Medication Review',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
               ),
@@ -1077,7 +1078,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
+              UText(
                 'Follow-up Vet Appointment',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
               ),
@@ -1142,7 +1143,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'Left Shoulder Inflammation',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
                 ),
@@ -1153,7 +1154,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                     border: Border.all(color: AppColors.cardBorder),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(
+                  child: UText(
                     'Injury',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
                   ),
@@ -1167,7 +1168,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'Shoulder Assessment',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500),
                 ),
@@ -1178,7 +1179,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                     border: Border.all(color: AppColors.cardBorder),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(
+                  child: UText(
                     'Vet Visit',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
                   ),
@@ -1209,7 +1210,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             minimumSize: const Size(double.infinity, 48),
           ),
           icon: const UlvenikIcon(UlvenikIcons.edit, size: 18),
-          label: const Text(
+          label: const UText(
             'Edit Record',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
           ),
@@ -1222,7 +1223,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
             foregroundColor: const Color(0xFF8B3A3A),
             minimumSize: const Size(double.infinity, 48),
           ),
-          child: const Text(
+          child: const UText(
             'Delete Record',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
           ),
@@ -1242,12 +1243,12 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 title,
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 value,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
               ),
@@ -1266,7 +1267,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
         border: Border.all(color: AppColors.cardBorder),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12),
       ),
@@ -1323,7 +1324,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1331,7 +1332,7 @@ class _HealthRecordDetailsScreenState extends State<HealthRecordDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     time,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,

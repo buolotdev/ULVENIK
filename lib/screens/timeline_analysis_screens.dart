@@ -15,6 +15,7 @@ import 'sport_competition_screens.dart';
 import 'timeline_common.dart';
 import 'timeline_export_util.dart';
 import 'timeline_milestone_screens.dart';
+import '../l10n/app_strings.dart';
 import 'training_screen.dart' show openNewTrainingSession;
 
 const _monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -36,7 +37,7 @@ Widget _selector(String value, VoidCallback onTap) => OutlinedButton(
         minimumSize: const Size(double.infinity, 46),
       ),
       child: Row(children: [
-        Expanded(child: Text(value)),
+        Expanded(child: UText(value)),
         Icon(Icons.keyboard_arrow_down, color: AppColors.secondaryTextStoneGrey),
       ]),
     );
@@ -57,14 +58,14 @@ Future<void> _exportChoice(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
-            title: Text('PDF Document', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-            subtitle: Text('A formatted summary for reading, printing and sharing',
+            title: UText('PDF Document', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            subtitle: UText('A formatted summary for reading, printing and sharing',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
             onTap: () => Navigator.pop(ctx, true),
           ),
           ListTile(
-            title: Text('CSV Spreadsheet', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-            subtitle: Text('Figures for Excel or Google Sheets',
+            title: UText('CSV Spreadsheet', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            subtitle: UText('Figures for Excel or Google Sheets',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
             onTap: () => Navigator.pop(ctx, false),
           ),
@@ -156,9 +157,9 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         HealthCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Total Recorded Events', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+            UText('Total Recorded Events', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             const SizedBox(height: 6),
-            Text('${ev.length}',
+            UText('${ev.length}',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 30, fontWeight: FontWeight.w700)),
           ]),
         ),
@@ -172,8 +173,8 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
               child: Row(children: [
                 Icon(timelineCategoryIcon(c), size: 20, color: AppColors.secondarySage),
                 const SizedBox(width: 12),
-                Expanded(child: Text(c, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15))),
-                Text('${cats[c]}', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                Expanded(child: UText(c, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15))),
+                UText('${cats[c]}', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
               ]),
             ),
           ),
@@ -202,7 +203,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
                       reservedSize: 28,
                       interval: maxV > 6 ? (maxV / 4).ceilToDouble() : 1,
                       getTitlesWidget: (v, m) => v == v.roundToDouble()
-                          ? Text('${v.round()}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10))
+                          ? UText('${v.round()}', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10))
                           : const SizedBox.shrink(),
                     ),
                   ),
@@ -216,7 +217,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
                         if (i < 0 || i >= b.length) return const SizedBox.shrink();
                         return Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: Text(b[i].$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
+                          child: UText(b[i].$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
                         );
                       },
                     ),
@@ -249,7 +250,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
             if (_selected != null && _selected! < b.length)
               Padding(
                 padding: const EdgeInsets.only(top: 8, left: 8),
-                child: Text('${b[_selected!].$2}: ${b[_selected!].$3} ${b[_selected!].$3 == 1 ? 'event' : 'events'}',
+                child: UText('${b[_selected!].$2}: ${b[_selected!].$3} ${b[_selected!].$3 == 1 ? 'event' : 'events'}',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
               ),
           ]),
@@ -260,7 +261,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
     return HealthScaffold(
       title: 'Statistics',
       bottom: ev.isEmpty
-          ? Text(everything.isEmpty ? '' : 'No records to export.',
+          ? UText(everything.isEmpty ? '' : 'No records to export.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5))
           : PrimaryButton(
               label: 'Export Statistics',
@@ -290,7 +291,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
             },
           ),
           const SizedBox(height: 10),
-          Text('This shows what you recorded, not a measure of training progress.',
+          UText('This shows what you recorded, not a measure of training progress.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
           const SizedBox(height: 12),
           _selector(_period.label, () async {
@@ -368,7 +369,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
                   ]),
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text('${_days(r)} days', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                    child: UText('${_days(r)} days', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                   ),
                 ],
               );
@@ -377,12 +378,12 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text('Compare Dates',
+                UText('Compare Dates',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 10),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   ActionChip(
-                    label: const Text('Last Month vs Previous Month'),
+                    label: const UText('Last Month vs Previous Month'),
                     onPressed: () => setSheet(() {
                       a = (DateTime(n.year, n.month - 1), DateTime(n.year, n.month, 0));
                       b = (DateTime(n.year, n.month - 2), DateTime(n.year, n.month - 1, 0));
@@ -392,7 +393,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
                     labelStyle: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5),
                   ),
                   ActionChip(
-                    label: const Text('Last Week vs Previous Week'),
+                    label: const UText('Last Week vs Previous Week'),
                     onPressed: () => setSheet(() {
                       final monday = _day(n).subtract(Duration(days: n.weekday - 1));
                       a = (monday.subtract(const Duration(days: 7)), monday.subtract(const Duration(days: 1)));
@@ -408,17 +409,17 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
                 if (overlap)
                   Padding(
                     padding: EdgeInsets.only(top: 10),
-                    child: Text('These ranges overlap.', style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
+                    child: UText('These ranges overlap.', style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
                   ),
                 if (_days(a) != _days(b))
                   Padding(
                     padding: EdgeInsets.only(top: 4),
-                    child: Text('The ranges are different lengths.', style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
+                    child: UText('The ranges are different lengths.', style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
                   ),
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+                    child: UText(error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
                   ),
                 const SizedBox(height: 16),
                 Row(children: [
@@ -429,7 +430,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
                           foregroundColor: AppColors.primaryTextOffWhite,
                           side: BorderSide(color: AppColors.cardBorder),
                           minimumSize: const Size(0, 50)),
-                      child: const Text('Cancel'),
+                      child: const UText('Cancel'),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -479,12 +480,12 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
           child: HealthCard(
             onTap: _changeDates,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+              UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
               const SizedBox(height: 4),
-              Text(_range(r), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
-              Text('${_days(r)} days', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+              UText(_range(r), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
+              UText('${_days(r)} days', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
               const SizedBox(height: 6),
-              Text('Change dates', style: TextStyle(color: AppColors.primaryForestGreen, fontSize: 12.5, fontWeight: FontWeight.w600)),
+              UText('Change dates', style: TextStyle(color: AppColors.primaryForestGreen, fontSize: 12.5, fontWeight: FontWeight.w600)),
             ]),
           ),
         );
@@ -527,7 +528,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
                 for (final h in [fmtShort(_a.$1), fmtShort(_b.$1), 'Difference'])
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(h,
+                    child: UText(h,
                         textAlign: TextAlign.right,
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11.5)),
                   ),
@@ -536,12 +537,12 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
                 TableRow(children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 9),
-                    child: Text(r.$1, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5)),
+                    child: UText(r.$1, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5)),
                   ),
                   for (final v in ['${r.$2}', '${r.$3}', diff(r.$2 - r.$3)])
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 9),
-                      child: Text(v,
+                      child: UText(v,
                           textAlign: TextAlign.right,
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
                     ),
@@ -581,9 +582,9 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
             },
           ),
           const SizedBox(height: 14),
-          Text('Recorded Activity Comparison',
+          UText('Recorded Activity Comparison',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-          Text('Compare what you recorded in two periods.',
+          UText('Compare what you recorded in two periods.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
           const SizedBox(height: 12),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -600,7 +601,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
                 _a = _b;
                 _b = t;
               }),
-              child: Text('Swap Dates', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
+              child: UText('Swap Dates', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
             ),
           ),
           _selector(_category, () async {
@@ -660,7 +661,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
         extraLine: ago == 1 ? '1 year ago' : '$ago years ago',
         onTap: () => openEvent(context, e),
         trailing: IconButton(
-          tooltip: 'Share This Memory',
+          tooltip: AppStrings.tr('Share This Memory'),
           icon: Icon(Icons.ios_share, size: 20, color: AppColors.secondaryTextStoneGrey),
           onPressed: () => showMemoryCard(context, e, ago),
         ),
@@ -691,7 +692,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                   side: BorderSide(color: AppColors.cardBorder),
                   backgroundColor: AppColors.cardsCarbon,
                   minimumSize: const Size(0, 46)),
-              child: Text(_category, overflow: TextOverflow.ellipsis),
+              child: UText(_category, overflow: TextOverflow.ellipsis),
             ),
           ),
           const SizedBox(width: 10),
@@ -706,18 +707,18 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Browse Memories by Year',
+                        UText('Browse Memories by Year',
                             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text('All Years', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                          title: UText('All Years', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                           trailing: _year == null ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                           onTap: () => Navigator.pop(ctx, 0),
                         ),
                         for (final y in years)
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: Text('$y', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                            title: UText('$y', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                             trailing: _year == y ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                             onTap: () => Navigator.pop(ctx, y),
                           ),
@@ -732,7 +733,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
                   side: BorderSide(color: AppColors.cardBorder),
                   backgroundColor: AppColors.cardsCarbon,
                   minimumSize: const Size(0, 46)),
-              child: Text(_year == null ? 'All Years' : '$_year'),
+              child: UText(_year == null ? 'All Years' : '$_year'),
             ),
           ),
         ]),
@@ -828,12 +829,12 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Add Record',
+            UText('Add Record',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             for (final t in ['Training Session', 'S&C Session', 'Health Record', 'Milestone', 'Competition'])
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(t, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText(t, style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () => Navigator.pop(ctx, t),
               ),
           ]),
@@ -879,8 +880,8 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('${d.day}', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5)),
-              Text(n == 0 ? ' ' : '$n', style: TextStyle(color: AppColors.secondarySage, fontSize: 11, fontWeight: FontWeight.w700)),
+              UText('${d.day}', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5)),
+              UText(n == 0 ? ' ' : '$n', style: TextStyle(color: AppColors.secondarySage, fontSize: 11, fontWeight: FontWeight.w700)),
             ]),
           ),
         ),
@@ -899,7 +900,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
       title: 'Calendar',
       actions: [
         IconButton(
-          tooltip: 'Search',
+          tooltip: AppStrings.tr('Search'),
           icon: UlvenikIcon(UlvenikIcons.search, color: AppColors.primaryTextOffWhite),
           onPressed: () => Navigator.push(
             context,
@@ -932,7 +933,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
                   foregroundColor: AppColors.primaryTextOffWhite,
                   side: BorderSide(color: AppColors.cardBorder),
                   minimumSize: const Size(0, 46)),
-              child: const Text('Today'),
+              child: const UText('Today'),
             ),
           ]),
           const SizedBox(height: 10),
@@ -940,17 +941,17 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
           const SizedBox(height: 10),
           Row(children: [
             IconButton(
-              tooltip: 'Previous',
+              tooltip: AppStrings.tr('Previous'),
               icon: Icon(Icons.chevron_left, color: AppColors.secondaryTextStoneGrey),
               onPressed: () => _shift(-1),
             ),
             Expanded(
-              child: Text(heading,
+              child: UText(heading,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
             ),
             IconButton(
-              tooltip: 'Next',
+              tooltip: AppStrings.tr('Next'),
               icon: Icon(Icons.chevron_right, color: AppColors.secondaryTextStoneGrey),
               onPressed: () => _shift(1),
             ),
@@ -963,7 +964,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
               childAspectRatio: 0.95,
               children: [
                 for (final d in ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
-                  Center(child: Text(d, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11))),
+                  Center(child: UText(d, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11))),
                 for (var i = 0; i < first.weekday - 1; i++) const SizedBox.shrink(),
                 for (var d = 1; d <= daysInMonth; d++) dayCell(DateTime(_selected.year, _selected.month, d)),
               ],
@@ -979,7 +980,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () => setState(() => _view = 'Day'),
-                child: Text('View Day', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
+                child: UText('View Day', style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
               ),
             ),
           if (dayEvents.isEmpty)
@@ -1073,13 +1074,13 @@ class _TimelineCalendarSearchScreenState extends State<TimelineCalendarSearchScr
             suffixIcon: _ctrl.text.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Clear',
+                    tooltip: AppStrings.tr('Clear'),
                     icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
                     onPressed: _ctrl.clear,
                   ),
           ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const UText('Cancel'))],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -1090,26 +1091,26 @@ class _TimelineCalendarSearchScreenState extends State<TimelineCalendarSearchScr
           }),
           const SizedBox(height: 14),
           if (q.isEmpty) ...[
-            Text('Search your dog’s records by title, notes or attachment name.',
+            UText('Search your dog’s records by title, notes or attachment name.',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
             if (_recents.isNotEmpty) ...[
               const SizedBox(height: 16),
               Row(children: [
                 Expanded(
-                  child: Text('Recent',
+                  child: UText('Recent',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
                 TextButton(
                   onPressed: () => setState(_recents.clear),
-                  child: Text('Clear All', style: TextStyle(color: AppColors.primaryForestGreen)),
+                  child: UText('Clear All', style: TextStyle(color: AppColors.primaryForestGreen)),
                 ),
               ]),
               for (final r in _recents)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(r, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  title: UText(r, style: TextStyle(color: AppColors.primaryTextOffWhite)),
                   trailing: IconButton(
-                    tooltip: 'Remove',
+                    tooltip: AppStrings.tr('Remove'),
                     icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
                     onPressed: () => setState(() => _recents.remove(r)),
                   ),
@@ -1120,16 +1121,16 @@ class _TimelineCalendarSearchScreenState extends State<TimelineCalendarSearchScr
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Column(children: [
-                Text('No Matching Records',
+                UText('No Matching Records',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text('Try another search term, or change the query or scope.',
+                UText('Try another search term, or change the query or scope.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                 if (_category != kAllCategories)
                   TextButton(
                     onPressed: () => setState(() => _category = kAllCategories),
-                    child: Text('Clear Category Filter',
+                    child: UText('Clear Category Filter',
                         style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
                   ),
               ]),
@@ -1164,7 +1165,7 @@ Future<void> showMemoryCard(BuildContext context, TimelineEvent e, int yearsAgo)
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Save Memory Card',
+          UText('Save Memory Card',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           RepaintBoundary(
@@ -1178,23 +1179,23 @@ Future<void> showMemoryCard(BuildContext context, TimelineEvent e, int yearsAgo)
                 border: Border.all(color: AppColors.primaryForestGreen),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(yearsAgo == 1 ? '1 year ago' : '$yearsAgo years ago',
+                UText(yearsAgo == 1 ? '1 year ago' : '$yearsAgo years ago',
                     style: TextStyle(color: AppColors.secondarySage, fontSize: 13, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
-                Text(e.title,
+                UText(e.title,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
-                Text('${e.dog} · ${fmtDate(e.at)}',
+                UText('${e.dog} · ${fmtDate(e.at)}',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                 if (e.notes.trim().isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  Text(e.notes.trim(),
+                  UText(e.notes.trim(),
                       maxLines: 4,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, height: 1.4)),
                 ],
                 const SizedBox(height: 18),
-                Text('Ulvenik',
+                UText('Ulvenik',
                     style: TextStyle(color: AppColors.secondarySage, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 1)),
               ]),
             ),
@@ -1222,7 +1223,7 @@ Future<void> showMemoryCard(BuildContext context, TimelineEvent e, int yearsAgo)
             },
           ),
           const SizedBox(height: 8),
-          Center(child: TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel'))),
+          Center(child: TextButton(onPressed: () => Navigator.pop(ctx), child: const UText('Cancel'))),
         ]),
       ),
     ),

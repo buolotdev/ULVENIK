@@ -8,6 +8,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'media_actions.dart';
 import 'media_add_screen.dart';
 import 'media_viewer_screen.dart';
+import '../l10n/app_strings.dart';
 
 const _sources = ['Training', 'S&C', 'Health', 'Sport', 'Direct Upload'];
 const _sorts = ['Newest', 'Oldest', 'Recently Added'];
@@ -58,6 +59,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
     super.initState();
     _store.addListener(_refresh);
     _search.addListener(_refresh);
+    _store.syncFromBackend(widget.dogName);
   }
 
   @override
@@ -167,7 +169,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
               child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-                Text('Filters',
+                UText('Filters',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                 const FieldLabelPlain('Date range'),
                 Row(children: [
@@ -178,7 +180,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                         if (d != null) setSheet(() => f.from = d);
                       },
                       style: _outlined,
-                      child: Text(f.from == null ? 'Start date' : fmtDate(f.from!)),
+                      child: UText(f.from == null ? 'Start date' : fmtDate(f.from!)),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -189,7 +191,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                         if (d != null) setSheet(() => f.to = d);
                       },
                       style: _outlined,
-                      child: Text(f.to == null ? 'End date' : fmtDate(f.to!)),
+                      child: UText(f.to == null ? 'End date' : fmtDate(f.to!)),
                     ),
                   ),
                 ]),
@@ -197,7 +199,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final s in _sources)
                     FilterChip(
-                      label: Text(s),
+                      label: UText(s),
                       selected: f.sources.contains(s),
                       onSelected: (v) => setSheet(() => v ? f.sources.add(s) : f.sources.remove(s)),
                       showCheckmark: false,
@@ -216,7 +218,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     for (final c in cols)
                       ChoiceChip(
-                        label: Text(c.name),
+                        label: UText(c.name),
                         selected: f.collection == 'p:${c.id}',
                         onSelected: (v) => setSheet(() => f.collection = v ? 'p:${c.id}' : null),
                         showCheckmark: false,
@@ -229,7 +231,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                       ),
                     for (final a in autos)
                       ChoiceChip(
-                        label: Text(a),
+                        label: UText(a),
                         selected: f.collection == 'a:$a',
                         onSelected: (v) => setSheet(() => f.collection = v ? 'a:$a' : null),
                         showCheckmark: false,
@@ -246,7 +248,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   activeThumbColor: AppColors.primaryForestGreen,
-                  title: Text('Favourites only', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                  title: UText('Favourites only', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                   value: f.favOnly,
                   onChanged: (v) => setSheet(() => f.favOnly = v),
                 ),
@@ -264,7 +266,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                           ..favOnly = false;
                       }),
                       style: _outlined.copyWith(minimumSize: const WidgetStatePropertyAll(Size(0, 50))),
-                      child: const Text('Clear'),
+                      child: const UText('Clear'),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -296,14 +298,28 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
     Widget face;
     switch (i.type) {
       case MediaType.photo:
-        face = i.path == null
-            ? ColoredBox(color: AppColors.backgroundObsidian)
-            : Image.file(File(i.path!),
-                fit: BoxFit.cover,
-                cacheWidth: 400,
-                errorBuilder: (_, _, _) => ColoredBox(
-                    color: AppColors.backgroundObsidian,
-                    child: Icon(Icons.broken_image_outlined, color: AppColors.secondaryTextStoneGrey)));
+        if (i.path != null && File(i.path!).existsSync()) {
+          face = Image.file(
+            File(i.path!),
+            fit: BoxFit.cover,
+            cacheWidth: 400,
+            errorBuilder: (_, _, _) => ColoredBox(
+              color: AppColors.backgroundObsidian,
+              child: Icon(Icons.broken_image_outlined, color: AppColors.secondaryTextStoneGrey),
+            ),
+          );
+        } else if (i.remoteUrl != null && i.remoteUrl!.isNotEmpty) {
+          face = Image.network(
+            i.remoteUrl!,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => ColoredBox(
+              color: AppColors.backgroundObsidian,
+              child: Icon(Icons.broken_image_outlined, color: AppColors.secondaryTextStoneGrey),
+            ),
+          );
+        } else {
+          face = ColoredBox(color: AppColors.backgroundObsidian);
+        }
       case MediaType.video:
         face = Stack(fit: StackFit.expand, children: [
           ColoredBox(color: AppColors.surfaceElevated),
@@ -323,7 +339,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(Icons.description_outlined, color: AppColors.secondarySage, size: 28),
             const SizedBox(height: 4),
-            Text(ext,
+            UText(ext,
                 style: TextStyle(color: AppColors.secondarySage, fontSize: 11, fontWeight: FontWeight.w700)),
           ]),
         );
@@ -385,15 +401,15 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(name,
+                  UText(name,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                  Text('${isPersonal ? 'Personal · ' : 'Automatic · '}$count ${count == 1 ? 'file' : 'files'}',
+                  UText('${isPersonal ? 'Personal · ' : 'Automatic · '}$count ${count == 1 ? 'file' : 'files'}',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                 ]),
               ),
               if (onMenu != null)
                 IconButton(
-                  tooltip: 'Collection options',
+                  tooltip: AppStrings.tr('Collection options'),
                   icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.secondaryTextStoneGrey),
                   onPressed: onMenu,
                 )
@@ -419,7 +435,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
         child: TextButton.icon(
           onPressed: _newCollection,
           icon: UlvenikIcon(UlvenikIcons.add, size: 16, color: AppColors.primaryForestGreen),
-          label: Text('New Collection',
+          label: UText('New Collection',
               style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
         ),
       ),
@@ -432,26 +448,15 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
   }
 
   Future<void> _newCollection() async {
-    final ctrl = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.cardsCarbon,
-        title: Text('New Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          style: TextStyle(color: AppColors.primaryTextOffWhite),
-          decoration: healthDecoration('Collection name'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Create')),
-        ],
+      builder: (_) => const _CollectionNameDialog(
+        title: 'New Collection',
+        confirmLabel: 'Create',
       ),
     );
-    ctrl.dispose();
-    if (name != null && name.isNotEmpty) _store.createCollection(_dog, name);
+    if (!mounted || name == null || name.isEmpty) return;
+    _store.createCollection(_dog, name);
   }
 
   void _collectionMenu(MediaCollection c) => showModalBottomSheet<void>(
@@ -463,34 +468,25 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               ListTile(
-                title: Text('Rename Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText('Rename Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  final ctrl = TextEditingController(text: c.name);
                   final n = await showDialog<String>(
                     context: context,
-                    builder: (d) => AlertDialog(
-                      backgroundColor: AppColors.cardsCarbon,
-                      title: Text('Rename Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                      content: TextField(
-                          controller: ctrl,
-                          autofocus: true,
-                          style: TextStyle(color: AppColors.primaryTextOffWhite),
-                          decoration: healthDecoration('Collection name')),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
-                        TextButton(onPressed: () => Navigator.pop(d, ctrl.text.trim()), child: const Text('Save')),
-                      ],
+                    builder: (_) => _CollectionNameDialog(
+                      title: 'Rename Collection',
+                      initialValue: c.name,
+                      confirmLabel: 'Save',
                     ),
                   );
-                  ctrl.dispose();
-                  if (n != null && n.isNotEmpty) _store.renameCollection(c, n);
+                  if (!mounted || n == null || n.isEmpty) return;
+                  _store.renameCollection(c, n);
                 },
               ),
               ListTile(
                 leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                title: Text('Delete Collection', style: TextStyle(color: AppColors.destructiveText)),
-                subtitle: Text('The files in it are kept.',
+                title: UText('Delete Collection', style: TextStyle(color: AppColors.destructiveText)),
+                subtitle: UText('The files in it are kept.',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -543,7 +539,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
           child: Column(children: [
             Icon(Icons.search_off, color: AppColors.secondaryTextStoneGrey, size: 32),
             const SizedBox(height: 10),
-            Text(
+            UText(
               _search.text.trim().isNotEmpty ? 'No results for “${_search.text.trim()}”' : 'No media matches your filters',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600),
@@ -551,7 +547,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
             const SizedBox(height: 8),
             TextButton(
               onPressed: _clearAll,
-              child: Text('Clear Search and Filters',
+              child: UText('Clear Search and Filters',
                   style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
             ),
           ]),
@@ -576,7 +572,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
           : _store.collections(_dog).where((c) => 'p:${c.id}' == _openCollection).map((c) => c.name).firstOrNull ?? '';
     }
 
-    return ListView(
+    final listView = ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
       children: [
         if (_selecting)
@@ -590,31 +586,31 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
             child: Row(children: [
               TextButton(
                 onPressed: () => setState(_selected.clear),
-                child: Text('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                child: UText('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               ),
               Expanded(
-                child: Text('${_selected.length} selected',
+                child: UText('${_selected.length} selected',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
               ),
               IconButton(
-                tooltip: 'Add to Collection',
+                tooltip: AppStrings.tr('Add to Collection'),
                 icon: Icon(Icons.create_new_folder_outlined, color: AppColors.primaryTextOffWhite),
                 onPressed: () async {
                   if (await showAddToCollectionSheet(context, _dog, _selectedItems)) setState(_selected.clear);
                 },
               ),
               IconButton(
-                tooltip: 'Download',
+                tooltip: AppStrings.tr('Download'),
                 icon: Icon(Icons.download_outlined, color: AppColors.primaryTextOffWhite),
                 onPressed: () => downloadItems(context, _selectedItems),
               ),
               IconButton(
-                tooltip: 'Delete',
+                tooltip: AppStrings.tr('Delete'),
                 icon: Icon(Icons.delete_outline, color: AppColors.destructiveText),
                 onPressed: () async {
                   final items = _selectedItems;
-                  if (!await confirmDeleteMedia(context, items) || !mounted) return;
+                  if (!await confirmDeleteMedia(context, items) || !context.mounted) return;
                   _store.delete(_dog, items.map((i) => i.id));
                   setState(_selected.clear);
                   AppSnackbar.show(context, message: 'Media deleted', type: SnackbarType.success);
@@ -625,7 +621,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
         else
           Row(children: [
             Expanded(
-              child: Text('Media Library',
+              child: UText('Media Library',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
             ),
             SizedBox(
@@ -633,7 +629,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
               child: ElevatedButton.icon(
                 onPressed: _add,
                 icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-                label: const Text('Add Media', style: TextStyle(fontWeight: FontWeight.w600)),
+                label: const UText('Add Media', style: TextStyle(fontWeight: FontWeight.w600)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryForestGreen,
                   foregroundColor: AppColors.onForestGreen,
@@ -643,7 +639,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
               ),
             ),
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -654,7 +650,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       ListTile(
-                        title: Text('Media Storage', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Media Storage', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           Navigator.push(
@@ -715,13 +711,13 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
         if (openName != null)
           Row(children: [
             IconButton(
-              tooltip: 'Back to collections',
+              tooltip: AppStrings.tr('Back to collections'),
               visualDensity: VisualDensity.compact,
               icon: UlvenikIcon(UlvenikIcons.back, size: 20, color: AppColors.secondaryTextStoneGrey),
               onPressed: () => setState(() => _openCollection = null),
             ),
             Expanded(
-              child: Text(openName,
+              child: UText(openName,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
             ),
           ]),
@@ -730,6 +726,35 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
         else
           body,
       ],
+    );
+
+    if (Scaffold.maybeOf(context) != null) return listView;
+
+    return Scaffold(
+      backgroundColor: AppColors.backgroundObsidian,
+      appBar: AppBar(
+        backgroundColor: AppColors.backgroundObsidian,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          tooltip: AppStrings.tr('Back'),
+          icon: UlvenikIcon(
+            UlvenikIcons.back,
+            size: 22,
+            color: AppColors.primaryTextOffWhite,
+          ),
+          onPressed: () => Navigator.maybePop(context),
+        ),
+        title: UText(
+          _dog,
+          style: TextStyle(
+            color: AppColors.primaryTextOffWhite,
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: listView,
     );
   }
 }
@@ -741,7 +766,7 @@ class FieldLabelPlain extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 18, bottom: 8),
-        child: Text(text,
+        child: UText(text,
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, fontWeight: FontWeight.w600)),
       );
 }
@@ -772,10 +797,10 @@ class MediaStorageScreen extends StatelessWidget {
               child: HealthCard(
                 child: Row(children: [
                   Expanded(
-                    child: Text(label,
+                    child: UText(label,
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
-                  Text('${count(t)} · ${_size(sum(t))}',
+                  UText('${count(t)} · ${_size(sum(t))}',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                 ]),
               ),
@@ -787,10 +812,10 @@ class MediaStorageScreen extends StatelessWidget {
             children: [
               HealthCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Used by this library',
+                  UText('Used by this library',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                   const SizedBox(height: 6),
-                  Text(_size(items.fold(0, (a, i) => a + i.size)),
+                  UText(_size(items.fold(0, (a, i) => a + i.size)),
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 26, fontWeight: FontWeight.w700)),
                 ]),
               ),
@@ -799,12 +824,55 @@ class MediaStorageScreen extends StatelessWidget {
               row('Videos', MediaType.video),
               row('Documents', MediaType.document),
               const SizedBox(height: 6),
-              Text('Storage plans and limits will appear here once they are confirmed.',
+              UText('Storage plans and limits will appear here once they are confirmed.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _CollectionNameDialog extends StatefulWidget {
+  final String title;
+  final String initialValue;
+  final String confirmLabel;
+
+  const _CollectionNameDialog({
+    required this.title,
+    required this.confirmLabel,
+    this.initialValue = '',
+  });
+
+  @override
+  State<_CollectionNameDialog> createState() => _CollectionNameDialogState();
+}
+
+class _CollectionNameDialogState extends State<_CollectionNameDialog> {
+  late final TextEditingController _ctrl = TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.cardsCarbon,
+      title: UText(widget.title, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        style: TextStyle(color: AppColors.primaryTextOffWhite),
+        decoration: healthDecoration('Collection name'),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const UText('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: UText(widget.confirmLabel)),
+      ],
     );
   }
 }

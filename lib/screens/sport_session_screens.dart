@@ -12,6 +12,7 @@ import '../widgets/session_rating.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'media_links.dart';
 import 'sport_screens.dart';
+import '../l10n/app_strings.dart';
 
 String sportDefaultName(DateTime d) => 'Sport Session · ${fmtDate(d)}';
 
@@ -105,7 +106,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.75),
               child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-                Text('Select Sports',
+                UText('Select Sports',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 for (final s in all)
@@ -114,7 +115,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
                     controlAffinity: ListTileControlAffinity.leading,
                     activeColor: AppColors.primaryForestGreen,
                     checkColor: AppColors.primaryTextOffWhite,
-                    title: Text(s.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                    title: UText(s.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
                     value: draft.contains(s.id),
                     onChanged: (v) => setSheet(() => v == true ? draft.add(s.id) : draft.remove(s.id)),
                   ),
@@ -161,7 +162,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.75),
               child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-                Text('${d.name} · Skills & Exercises',
+                UText('${d.name} · Skills & Exercises',
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 for (final i in items)
@@ -170,8 +171,8 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
                     controlAffinity: ListTileControlAffinity.leading,
                     activeColor: AppColors.primaryForestGreen,
                     checkColor: AppColors.primaryTextOffWhite,
-                    title: Text(i.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                    subtitle: Text(i.kindLabel,
+                    title: UText(i.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                    subtitle: UText(i.kindLabel,
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                     value: draft.contains(i.id),
                     onChanged: (v) => setSheet(() => v == true ? draft.add(i.id) : draft.remove(i.id)),
@@ -299,7 +300,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
             onTap: _pickTime,
             child: InputDecorator(
               decoration: healthDecoration('Select time'),
-              child: Text(fmtTime(_at), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+              child: UText(fmtTime(_at), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
             ),
           ),
           const FieldLabel('Session Duration'),
@@ -320,7 +321,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
                 side: BorderSide(color: AppColors.cardBorder),
                 minimumSize: const Size(0, 50),
               ),
-              child: Text(_timer != null ? 'Stop  $timerText' : 'Start Timer'),
+              child: UText(_timer != null ? 'Stop  $timerText' : 'Start Timer'),
             ),
           ]),
           const SizedBox(height: 22),
@@ -328,7 +329,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
           for (final d in _drafts) ...[
             HealthCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(d.name,
+                UText(d.name,
                     style: TextStyle(
                         color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 10),
@@ -337,7 +338,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
                   onTap: () => _pickItems(d),
                   child: InputDecorator(
                     decoration: healthDecoration('Select skills and exercises'),
-                    child: Text(
+                    child: UText(
                       d.itemIds.isEmpty
                           ? 'Skills and Exercises (optional)'
                           : _store
@@ -367,7 +368,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
           OutlinedButton.icon(
             onPressed: _pickSports,
             icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-            label: Text(_drafts.isEmpty ? 'Add Sports' : 'Change Sports'),
+            label: UText(_drafts.isEmpty ? 'Add Sports' : 'Change Sports'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primaryTextOffWhite,
               side: BorderSide(color: AppColors.cardBorder),
@@ -377,7 +378,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+              child: UText(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
           const SizedBox(height: 22),
           SessionItemsField(kind: SessionItemKind.rewards, selected: _rewards, onChanged: (v) => setState(() => _rewards = v)),
@@ -397,7 +398,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
             child: OutlinedButton.icon(
               onPressed: _addMedia,
               icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-              label: const Text('Add Photos or Videos'),
+              label: const UText('Add Photos or Videos'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryTextOffWhite,
                 side: BorderSide(color: AppColors.cardBorder),
@@ -411,7 +412,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
               child: Wrap(spacing: 8, runSpacing: 6, children: [
                 for (final n in _media)
                   InputChip(
-                    label: Text(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                    label: UText(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.cardsCarbon,
                     side: BorderSide(color: AppColors.cardBorder),
                     deleteIconColor: AppColors.secondaryTextStoneGrey,
@@ -453,7 +454,7 @@ class SportSessionDetailsScreen extends StatelessWidget {
           title: 'Session Details',
           actions: [
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -465,7 +466,7 @@ class SportSessionDetailsScreen extends StatelessWidget {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       ListTile(
                         leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                        title: Text('Edit Session', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Edit Session', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           Navigator.push(
@@ -476,7 +477,7 @@ class SportSessionDetailsScreen extends StatelessWidget {
                       ),
                       ListTile(
                         leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                        title: Text('Delete Session', style: TextStyle(color: AppColors.destructiveText)),
+                        title: UText('Delete Session', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () async {
                           Navigator.pop(ctx);
                           final ok = await confirmDelete(context,
@@ -499,15 +500,15 @@ class SportSessionDetailsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              Text(s.name,
+              UText(s.name,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
-              Text('${fmtDate(s.at)} · ${fmtTime(s.at)}',
+              UText('${fmtDate(s.at)} · ${fmtTime(s.at)}',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
               if (s.durationMinutes != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text('Duration: ${sportDuration(s.durationMinutes!)}',
+                  child: UText('Duration: ${sportDuration(s.durationMinutes!)}',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                 ),
               const SizedBox(height: 22),
@@ -521,18 +522,18 @@ class SportSessionDetailsScreen extends StatelessWidget {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
                             Expanded(
-                              child: Text(e.sportName,
+                              child: UText(e.sportName,
                                   style: TextStyle(
                                       color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                             ),
                             if (e.minutes != null)
-                              Text(sportDuration(e.minutes!),
+                              UText(sportDuration(e.minutes!),
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                           ]),
                           if (e.itemNames.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 6),
-                              child: Text(e.itemNames.join(', '),
+                              child: UText(e.itemNames.join(', '),
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                             ),
                         ]),
@@ -541,11 +542,11 @@ class SportSessionDetailsScreen extends StatelessWidget {
                 ]),
               ),
               if (s.rewards.isNotEmpty)
-                section(SessionItemKind.rewards.usedTitle, Text(s.rewards.join(', '), style: _body)),
+                section(SessionItemKind.rewards.usedTitle, UText(s.rewards.join(', '), style: _body)),
               if (s.equipment.isNotEmpty)
-                section(SessionItemKind.equipment.usedTitle, Text(s.equipment.join(', '), style: _body)),
-              if (s.notes.isNotEmpty) section('Notes', Text(s.notes, style: _body)),
-              if (s.media.isNotEmpty) section('Photos and Videos', Text(s.media.join(', '), style: _body)),
+                section(SessionItemKind.equipment.usedTitle, UText(s.equipment.join(', '), style: _body)),
+              if (s.notes.isNotEmpty) section('Notes', UText(s.notes, style: _body)),
+              if (s.media.isNotEmpty) section('Photos and Videos', UText(s.media.join(', '), style: _body)),
               if (s.rating != null) section('Session Rating', SessionRatingBadge(rating: s.rating)),
             ],
           ),
@@ -655,7 +656,7 @@ class _SportSessionsHistoryScreenState extends State<SportSessionsHistoryScreen>
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           UlvenikIcon(UlvenikIcons.calendar, size: 15, color: AppColors.secondaryTextStoneGrey),
                           const SizedBox(width: 6),
-                          Text('Date Range · $_period',
+                          UText('Date Range · $_period',
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
                         ]),
@@ -668,7 +669,7 @@ class _SportSessionsHistoryScreenState extends State<SportSessionsHistoryScreen>
                         duration: const Duration(milliseconds: 250),
                         child: UlvenikIcon(UlvenikIcons.sort, size: 16, color: AppColors.secondaryTextStoneGrey),
                       ),
-                      label: Text(_newest ? 'Newest First' : 'Oldest First',
+                      label: UText(_newest ? 'Newest First' : 'Oldest First',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                     ),
                   ],
@@ -678,7 +679,7 @@ class _SportSessionsHistoryScreenState extends State<SportSessionsHistoryScreen>
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),
                     child: Center(
-                      child: Text('No sessions match your search or date range.',
+                      child: UText('No sessions match your search or date range.',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                     ),
                   ),
@@ -692,16 +693,16 @@ class _SportSessionsHistoryScreenState extends State<SportSessionsHistoryScreen>
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(s.name,
+                          UText(s.name,
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 3),
-                          Text(
+                          UText(
                             fmtDate(s.at) + (s.durationMinutes == null ? '' : ' · ${sportDuration(s.durationMinutes!)}'),
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
                           ),
                           const SizedBox(height: 2),
-                          Text(s.entries.map((e) => e.sportName).join(' · '),
+                          UText(s.entries.map((e) => e.sportName).join(' · '),
                               style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5)),
                         ]),
                       ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'data/app_settings.dart';
+import 'l10n/app_strings.dart';
 import 'data/dogs_store.dart';
 import 'data/goals_store.dart';
 import 'data/health_store.dart';
@@ -17,6 +19,9 @@ import 'screens/media_links.dart';
 import 'data/trainer_store.dart';
 import 'theme/app_theme.dart';
 import 'screens/splash_screen.dart';
+import 'services/auth_session_store.dart';
+import 'services/sync_engine.dart';
+import 'services/sync_helpers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,34 +40,160 @@ Future<void> main() async {
   await InboxState.instance.load();
   MediaStore.linkResolver = MediaLinks.fromKey;
   await MediaStore.instance.load();
+  await AuthSessionStore.instance.load();
+  SyncEngine.instance.onApplyDeltas = (changes) async {
+    for (final change in changes) {
+      final type = change['entity_type'] as String?;
+      try {
+        switch (type) {
+          case 'dog':
+            DogsStore.instance.applyCloudDelta(change);
+            break;
+          case 'goal':
+            GoalsStore.instance.applyCloudDelta(change);
+            break;
+          case 'health_record':
+            HealthStore.instance.applyHealthRecordDelta(change);
+            break;
+          case 'health_reminder':
+            HealthStore.instance.applyHealthReminderDelta(change);
+            break;
+          case 'library_item':
+            ItemLibraryStore.instance.applyCloudDelta(change);
+            break;
+          case 'sc_activity':
+            SCStore.instance.applyActivityDelta(change);
+            break;
+          case 'milestone':
+            TimelineStore.instance.applyMilestoneDelta(change);
+            break;
+          case 'smart_collection':
+            TimelineStore.instance.applySmartCollectionDelta(change);
+            break;
+          case 'sport':
+            SportStore.instance.applySportDelta(change);
+            break;
+          case 'skill_exercise':
+            {
+              // Sport-pack items carry their sport id in `notes`; everything
+              // else is a core Training skill / exercise.
+              final rawRec = change['record'];
+              final notes = rawRec is Map ? rawRec['notes'] as String? : null;
+              if (isValidUuid(notes)) {
+                SportStore.instance.applySkillExerciseDelta(change);
+              } else {
+                TrainingSessionStore.applySkillExerciseDelta(change);
+              }
+            }
+            break;
+          case 'competition':
+            SportStore.instance.applyCompetitionDelta(change);
+            break;
+          case 'session':
+            TrainingSessionStore.applyCloudDelta(change);
+            SCStore.instance.applySessionDelta(change);
+            SportStore.instance.applySessionDelta(change);
+            break;
+          case 'trainer_client':
+            TrainerStore.instance.applyClientDelta(change);
+            break;
+          case 'homework':
+            TrainerStore.instance.applyHomeworkDelta(change);
+            break;
+          case 'trainer_note':
+            TrainerStore.instance.applyNoteDelta(change);
+            break;
+          case 'trainer_profile':
+            TrainerStore.instance.applyProfileDelta(change);
+            break;
+        }
+      } catch (e) {
+        debugPrint('Sync delta skipped for $type: $e');
+      }
+    }
+  };
+  SyncEngine.instance.onPostSync = () async {
+    await DogsStore.instance.syncCoverPhotosWithBackend();
+    await MediaStore.instance.syncAllDogsFromBackend();
+  };
+  await SyncEngine.instance.load();
+  if (AuthSessionStore.instance.isAuthenticated) {
+    SyncEngine.instance.syncNow();
+  }
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    SyncEngine.instance.startAutoSync(interval: const Duration(seconds: 15));
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    SyncEngine.instance.stopAutoSync();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        AuthSessionStore.instance.isAuthenticated) {
+      SyncEngine.instance.syncNow();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: AppSettings.instance,
-      builder: (context, _) => MaterialApp(
-        title: 'Ulvenik',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.themeFor(AppSettings.instance.isDark ? Brightness.dark : Brightness.light),
-        builder: (context, child) {
-          final mq = MediaQuery.of(context);
-          final s = AppSettings.instance;
-          // Text size multiplies the device's own accessibility scale.
-          return MediaQuery(
-            data: mq.copyWith(
-              textScaler: TextScaler.linear(mq.textScaler.scale(1) * s.textFactor),
-              disableAnimations: mq.disableAnimations || s.reduceAnimations,
-            ),
-            child: AppLockGate(child: child!),
-          );
-        },
-        home: const SplashScreen(),
-      ),
+      builder: (context, _) {
+        final s = AppSettings.instance;
+        return MaterialApp(
+          title: 'Ulvenik',
+          debugShowCheckedModeBanner: false,
+          locale: s.appLocale,
+          supportedLocales: const [
+            Locale('en', 'GB'),
+            Locale('en', 'US'),
+            Locale('de'),
+            Locale('es'),
+            Locale('fr'),
+            Locale('sv'),
+          ],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: AppTheme.themeFor(s.isDark ? Brightness.dark : Brightness.light),
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            // Text size multiplies the device's own accessibility scale.
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: TextScaler.linear(mq.textScaler.scale(1) * s.textFactor),
+                disableAnimations: mq.disableAnimations || s.reduceAnimations,
+              ),
+              child: AppStringsScope(
+                langCode: s.resolvedLanguageCode,
+                child: AppLockGate(child: child!),
+              ),
+            );
+          },
+          home: const SplashScreen(),
+        );
+      },
     );
   }
 }

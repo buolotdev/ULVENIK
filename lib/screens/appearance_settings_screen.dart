@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class AppearanceSettingsScreen extends StatefulWidget {
   const AppearanceSettingsScreen({super.key});
@@ -189,7 +190,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: UText(
               'Appearance',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -208,7 +209,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
               fontWeight: FontWeight.w500,
               color: _justSaved ? _forest : _stoneGrey,
             ),
-            child: const Text('Saved'),
+            child: const UText('Saved'),
           ),
         ],
       ),
@@ -218,7 +219,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -462,7 +463,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             'Updates instantly as you change settings',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -634,7 +635,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          UText(
             label,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -645,7 +646,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
           ),
           if (subLabel != null) ...[
             const SizedBox(height: 2),
-            Text(
+            UText(
               subLabel,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -702,7 +703,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 item.$1,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -713,7 +714,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                               ),
                               if (item.$2 != null) ...[
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   item.$2!,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -800,7 +801,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 item.$1,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -810,7 +811,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              UText(
                                 item.$2,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -854,7 +855,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Reduce Motion',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -864,7 +865,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                   ),
                 ),
                 SizedBox(height: 3),
-                Text(
+                UText(
                   'Simplifies transitions and animations',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -905,7 +906,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Haptic Feedback',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -915,7 +916,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                   ),
                 ),
                 SizedBox(height: 3),
-                Text(
+                UText(
                   'Vibration response on interactions',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -959,7 +960,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             children: [
               Icon(Icons.replay_rounded, color: _destructiveText, size: 18),
               SizedBox(width: 8),
-              Text(
+              UText(
                 'Reset Appearance Settings',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1002,7 +1003,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Reset Appearance Settings?',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1012,7 +1013,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   'Restores Dark theme, Default text size, Comfortable density, standard animations, and Haptic Feedback.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1034,7 +1035,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(sheetCtx).pop(),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(color: _offWhite),
                         ),
@@ -1062,7 +1063,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                             type: SnackbarType.success,
                           );
                         },
-                        child: const Text('Reset'),
+                        child: const UText('Reset'),
                       ),
                     ),
                   ],

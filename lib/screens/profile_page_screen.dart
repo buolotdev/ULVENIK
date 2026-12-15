@@ -1,4 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import '../data/app_settings.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -8,12 +13,13 @@ import 'change_photo_screen.dart';
 import 'edit_profile_screen.dart';
 import 'image_editor_screen.dart';
 import 'login_screen.dart';
-import 'notifications_page_screen.dart';
+import 'notifications_inbox_screen.dart';
 import 'open_source_licences_screen.dart';
 import 'trainer_dashboard_screen.dart';
 import 'trainer_profile_screen.dart';
 import 'two_factor_setup_screen.dart';
 import 'whats_new_screen.dart';
+import '../l10n/app_strings.dart';
 
 class ProfilePageScreen extends StatefulWidget {
   final String? subscriptionPlan;
@@ -55,29 +61,28 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   ];
 
   // Live synchronized profile fields (updated via EditProfileScreen or Change Photo)
-  String _firstName = 'James';
-  String _lastName = 'Harlow';
-  String _fullName = 'James Harlow';
+  String _firstName = '';
+  String _lastName = '';
+  String _fullName = '';
   final String _memberSince = 'Member since July 2024';
-  String _email = 'james@example.com';
+  String _email = '';
   String _phone = '+44 7700 900412';
   String _location = 'Pakistan';
   String _language = 'English';
   String _timeZone = 'Asia/Karachi (PKT, UTC+5)';
   String _weightUnitLabel = 'Kilograms (kg)';
   String _distanceUnitLabel = 'Kilometres';
-  String _bio =
-      'IGP & working gundog handler focused on structured impulse control, scent discrimination, and canine athletic conditioning.';
-  String _businessName = 'Harlow Working Dogs';
+  String _bio = '';
+  String _businessName = '';
   int _avatarColorIndex = 0;
   bool _hasCustomPhotoBadge = false;
 
   // Live stats & streak
-  final int _dogsCount = 6;
-  int _sessionsCount = 2418;
-  final int _goalsCount = 163;
-  final String _yearsLabel = '4 yrs';
-  int _streakDays = 18;
+  final int _dogsCount = 0;
+  int _sessionsCount = 0;
+  final int _goalsCount = 0;
+  final String _yearsLabel = '${DateTime.now().year}';
+  int _streakDays = 0;
 
   // Live preference subtitles
   String _appearanceMode = 'Dark Mode';
@@ -89,14 +94,106 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   bool _dataPermissionsOn = true;
   String _syncedAgo = '4 min ago';
 
+  @override
+  void initState() {
+    super.initState();
+    _syncUserFromSession();
+    AuthSessionStore.instance.addListener(_onSessionChanged);
+    _refreshUserFromServer();
+  }
+
+  @override
+  void dispose() {
+    AuthSessionStore.instance.removeListener(_onSessionChanged);
+    super.dispose();
+  }
+
+  void _onSessionChanged() {
+    if (!mounted) return;
+    final u = AuthSessionStore.instance.user;
+    if (u == null) return;
+    setState(() {
+      _applyUserMap(u);
+    });
+  }
+
+  void _applyUserMap(Map<String, dynamic> u) {
+    final email = (u['email'] as String?)?.trim();
+    final first = (u['first_name'] ?? u['firstName'] ?? '').toString().trim();
+    final last = (u['last_name'] ?? u['lastName'] ?? '').toString().trim();
+    final display = (u['display_name'] ?? u['displayName'] ?? '').toString().trim();
+    if (email != null && email.isNotEmpty) _email = email;
+    if (first.isNotEmpty) _firstName = first;
+    if (last.isNotEmpty) _lastName = last;
+    final combined = '$first $last'.trim();
+    if (display.isNotEmpty) {
+      _fullName = display;
+    } else if (combined.isNotEmpty) {
+      _fullName = combined;
+    } else if (email != null && email.isNotEmpty) {
+      _fullName = email.split('@').first;
+    }
+    final prefs = u['preferences'];
+    if (prefs is Map) {
+      if (prefs['country'] is String && (prefs['country'] as String).trim().isNotEmpty) {
+        _location = (prefs['country'] as String).trim();
+      }
+      if (prefs['language'] is String && (prefs['language'] as String).trim().isNotEmpty) {
+        _language = (prefs['language'] as String).trim();
+      }
+      if (prefs['timeZone'] is String && (prefs['timeZone'] as String).trim().isNotEmpty) {
+        _timeZone = (prefs['timeZone'] as String).trim();
+      }
+      if (prefs['weightUnit'] is String && (prefs['weightUnit'] as String).trim().isNotEmpty) {
+        _weightUnitLabel = (prefs['weightUnit'] as String).trim();
+      }
+      if (prefs['distanceUnit'] is String && (prefs['distanceUnit'] as String).trim().isNotEmpty) {
+        _distanceUnitLabel = (prefs['distanceUnit'] as String).trim();
+      }
+    }
+  }
+
+  void _syncUserFromSession() {
+    final s = AppSettings.instance;
+    if (s.firstName.trim().isNotEmpty) _firstName = s.firstName.trim();
+    if (s.lastName.trim().isNotEmpty) _lastName = s.lastName.trim();
+    if (s.displayName.trim().isNotEmpty) _fullName = s.displayName.trim();
+    final u = AuthSessionStore.instance.user;
+    if (u != null) {
+      _applyUserMap(u);
+    }
+  }
+
+  Future<void> _refreshUserFromServer() async {
+    if (!AuthSessionStore.instance.isAuthenticated) return;
+    try {
+      final me = await UlvenikApiClient.instance.get('/users/me') as Map<String, dynamic>;
+      await AuthSessionStore.instance.updateUser(me);
+      if (!mounted) return;
+      setState(() {
+        _applyUserMap(me);
+      });
+    } catch (_) {}
+  }
+
   String get _initials {
-    final parts = _fullName
-        .trim()
+    final cleanDisplay = _fullName.trim();
+    if (cleanDisplay.isNotEmpty && cleanDisplay.length <= 2) {
+      return cleanDisplay.toUpperCase();
+    }
+    if (_firstName.trim().isNotEmpty && _lastName.trim().isNotEmpty) {
+      return '${_firstName.trim()[0]}${_lastName.trim()[0]}'.toUpperCase();
+    }
+    final parts = cleanDisplay
         .split(RegExp(r'\s+'))
         .where((p) => p.isNotEmpty)
         .toList();
     if (parts.isEmpty) return 'JH';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
+    if (parts.length == 1) {
+      return parts.first.length >= 2
+          ? parts.first.substring(0, 2).toUpperCase()
+          : parts.first[0].toUpperCase();
+    }
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
@@ -190,11 +287,14 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
 
     if (result != null && mounted) {
       _applyProfileUpdates(result);
+      final syncedToCloud = result['syncedToCloud'] == true;
       AppSnackbar.show(
         context,
-        title: 'Profile Updated',
-        message: 'Saved changes for $_fullName.',
-        type: SnackbarType.success,
+        title: syncedToCloud ? 'Profile Updated' : 'Saved Locally (Offline)',
+        message: syncedToCloud
+            ? 'Saved changes for $_fullName to cloud.'
+            : 'Saved on device, but server was unreachable.',
+        type: syncedToCloud ? SnackbarType.success : SnackbarType.warning,
       );
     }
   }
@@ -241,7 +341,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                 ),
                               ),
                               alignment: Alignment.center,
-                              child: Text(
+                              child: UText(
                                 _initials,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -259,82 +359,56 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   _buildModalActionRow(
                     icon: Icons.photo_camera_outlined,
                     label: 'Take Photo',
-                    onTap: () async {
+                    onTap: () {
                       Navigator.of(sheetCtx).pop();
-                      final edited = await Navigator.of(
-                        context,
-                        rootNavigator: true,
-                      ).push<ImageEditorResult>(
-                        MaterialPageRoute(
-                          builder: (_) => const ImageEditorScreen(
-                            initialAssetPath: 'assets/images/photo_viewer_1.jpg',
-                          ),
-                        ),
-                      );
-                      if (edited != null && mounted) {
-                        setState(() {
-                          _avatarColorIndex = 1;
-                          _hasCustomPhotoBadge = true;
-                        });
-                        AppSnackbar.show(
-                          context,
-                          title: 'Camera Portrait Applied',
-                          message: 'Updated profile portrait for $_fullName.',
-                          type: SnackbarType.success,
-                        );
-                      }
+                      _pickProfilePhoto(ImageSource.camera);
                     },
                   ),
                   _buildModalActionRow(
                     icon: Icons.photo_library_outlined,
                     label: 'Choose from Photo Library',
-                    onTap: () async {
+                    onTap: () {
                       Navigator.of(sheetCtx).pop();
-                      final edited = await Navigator.of(
-                        context,
-                        rootNavigator: true,
-                      ).push<ImageEditorResult>(
-                        MaterialPageRoute(
-                          builder: (_) => const ImageEditorScreen(),
-                        ),
-                      );
-                      if (edited != null && mounted) {
-                        setState(() {
-                          _avatarColorIndex = 2;
-                          _hasCustomPhotoBadge = true;
-                        });
-                        AppSnackbar.show(
-                          context,
-                          title: 'Photo Selected',
-                          message: 'Updated handler photo from library.',
-                          type: SnackbarType.success,
-                        );
-                      }
+                      _pickProfilePhoto(ImageSource.gallery);
                     },
                   ),
                   _buildModalActionRow(
                     icon: Icons.crop_original_rounded,
                     label: 'Profile Photo Studio',
-                    onTap: () {
+                    onTap: () async {
                       Navigator.of(sheetCtx).pop();
-                      Navigator.of(context, rootNavigator: true).push(
+                      await Navigator.of(context, rootNavigator: true).push(
                         MaterialPageRoute(
                           builder: (_) => const ChangePhotoScreen(),
                         ),
                       );
+                      if (mounted) {
+                        setState(() {
+                          _hasCustomPhotoBadge =
+                              AppSettings.instance.photoPath.isNotEmpty;
+                        });
+                      }
                     },
                   ),
-                  if (_hasCustomPhotoBadge)
+                  if (_hasCustomPhotoBadge || AppSettings.instance.photoPath.isNotEmpty)
                     _buildModalActionRow(
                       icon: Icons.delete_outline_rounded,
                       label: 'Reset to Default Initials',
                       color: _destructiveRed,
-                      onTap: () {
+                      onTap: () async {
+                        final s = AppSettings.instance;
+                        await s.saveProfile(
+                          first: s.firstName,
+                          last: s.lastName,
+                          display: s.displayNameRaw,
+                          photo: '',
+                        );
+                        if (!mounted) return;
                         setState(() {
                           _avatarColorIndex = 0;
                           _hasCustomPhotoBadge = false;
                         });
-                        Navigator.of(sheetCtx).pop();
+                        if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
                         AppSnackbar.show(
                           context,
                           title: 'Photo Removed',
@@ -350,6 +424,42 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
         );
       },
     );
+  }
+
+  Future<void> _pickProfilePhoto(ImageSource source) async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1024,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+      final s = AppSettings.instance;
+      await s.saveProfile(
+        first: s.firstName,
+        last: s.lastName,
+        display: s.displayNameRaw,
+        photo: picked.path,
+      );
+      if (!mounted) return;
+      setState(() {
+        _hasCustomPhotoBadge = true;
+      });
+      AppSnackbar.show(
+        context,
+        title: source == ImageSource.camera ? 'Camera Portrait Applied' : 'Photo Selected',
+        message: 'Updated profile photo for $_fullName.',
+        type: SnackbarType.success,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        title: 'Photo Picker Unavailable',
+        message: 'Unable to open ${source == ImageSource.camera ? 'camera' : 'photo library'} on this device.',
+        type: SnackbarType.error,
+      );
+    }
   }
 
   void _openStreakAndAnalyticsSheet({int initialSelectedDay = 13}) {
@@ -417,7 +527,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
+                            UText(
                               annualBilling
                                   ? 'Annual Plan (£149 / year)'
                                   : 'Monthly Plan (£16 / month)',
@@ -428,7 +538,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            Text(
+                            UText(
                               'ACTIVE',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -440,7 +550,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        UText(
                           'Includes unlimited dogs, 10 GB HD video sync, client homework portals, and sport analytics.',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -455,7 +565,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   const SizedBox(height: 12),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
+                    title: UText(
                       'Annual Billing Cycle (Save 22%)',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -471,7 +581,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   ),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
+                    title: UText(
                       'Auto-Renew Membership',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -495,6 +605,13 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   }
 
   void _openTrainerPackSheet({required bool showClients}) {
+    final clients = TrainerPackStore.clientsNotifier.value;
+    final biz = TrainerPackStore.businessNotifier.value;
+    final displayBiz = biz.businessName.trim().isNotEmpty
+        ? biz.businessName.trim()
+        : (_businessName.trim().isNotEmpty
+            ? _businessName.trim()
+            : 'Trainer Workspace');
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -502,69 +619,90 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
       builder: (sheetCtx) {
         return _buildSheetContainer(
           sheetCtx: sheetCtx,
-          title: showClients ? 'My Clients (12 Active)' : 'Trainer Profile',
+          title: showClients
+              ? 'My Clients (${clients.length} Active)'
+              : 'Trainer Profile',
           subtitle: showClients
-              ? '$_businessName · Active coaching roster'
-              : '$_businessName · Verified Canine Professional',
+              ? (clients.isEmpty
+                  ? 'No active clients yet'
+                  : '$displayBiz · Active coaching roster')
+              : displayBiz,
           child: showClients
               ? Column(
                   children: [
-                    for (final c in const [
-                      ('Clara Lindqvist', 'Malinois · IGP Phase B', 'Active'),
-                      ('Henrik Solberg', 'Labrador · Gundog Field', 'Active'),
-                      ('Sophie Mercer', 'Border Collie · Agility', 'Homework Due'),
-                    ])
+                    if (clients.isEmpty)
                       Container(
+                        width: double.infinity,
                         margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: AppColors.backgroundObsidian,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: AppColors.cardBorder),
                         ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.person_outline_rounded,
-                              color: _sageIcon,
-                              size: 19,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    c.$1,
-                                    style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      color: AppColors.primaryTextOffWhite,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  Text(
-                                    c.$2,
-                                    style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      color: AppColors.secondaryTextStoneGrey,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Text(
-                              c.$3,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: _mint,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+                        child: UText(
+                          'No clients added yet. Open the Trainer Dashboard to add your first client.',
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            color: AppColors.secondaryTextStoneGrey,
+                            fontSize: 13,
+                            height: 1.4,
+                          ),
                         ),
-                      ),
+                      )
+                    else
+                      for (final c in clients.take(3))
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.backgroundObsidian,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.person_outline_rounded,
+                                color: _sageIcon,
+                                size: 19,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    UText(
+                                      c.fullName,
+                                      style: TextStyle(
+                                        fontFamily: 'Inter',
+                                        color: AppColors.primaryTextOffWhite,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    UText(
+                                      c.dogNamesSummary,
+                                      style: TextStyle(
+                                        fontFamily: 'Inter',
+                                        color: AppColors.secondaryTextStoneGrey,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              UText(
+                                c.status,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  color: _mint,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                     const SizedBox(height: 6),
                     SizedBox(
                       width: double.infinity,
@@ -585,7 +723,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                             ),
                           );
                         },
-                        child: const Text(
+                        child: const UText(
                           'Open Trainer Dashboard',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -599,8 +737,13 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Business Identity: $_businessName\nLocation: $_location\nContact: $_phone\nVerification: Accredited Working Dog Coach (#UK-4091)',
+                    UText(
+                      [
+                        'Business Identity: $displayBiz',
+                        if (biz.location.trim().isNotEmpty) 'Location: ${biz.location.trim()}',
+                        if (biz.phone.trim().isNotEmpty || _phone.trim().isNotEmpty)
+                          'Contact: ${biz.phone.trim().isNotEmpty ? biz.phone.trim() : _phone.trim()}',
+                      ].join('\n'),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         color: AppColors.primaryTextOffWhite,
@@ -608,16 +751,18 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                         height: 1.55,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      _bio,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: AppColors.secondaryTextStoneGrey,
-                        fontSize: 13,
-                        height: 1.45,
+                    if (_bio.trim().isNotEmpty || biz.bio.trim().isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      UText(
+                        biz.bio.trim().isNotEmpty ? biz.bio.trim() : _bio.trim(),
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          color: AppColors.secondaryTextStoneGrey,
+                          fontSize: 13,
+                          height: 1.45,
+                        ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
@@ -638,7 +783,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                             ),
                           );
                         },
-                        child: const Text(
+                        child: const UText(
                           'Open Trainer Profile & Business Identity',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -692,7 +837,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: UText(
                               opt,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -804,7 +949,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: Text(
+                  child: UText(
                     'Cancel',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -832,7 +977,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text(
+                  child: const UText(
                     'Sign Out',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -878,10 +1023,10 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                           color: AppColors.secondaryTextStoneGrey,
                           size: 26,
                         ),
-                        tooltip: 'Back',
+                        tooltip: AppStrings.tr('Back'),
                       ),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Profile',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -894,7 +1039,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     ),
                     IconButton(
                       onPressed: _openEditProfile,
-                      tooltip: 'Edit Profile',
+                      tooltip: AppStrings.tr('Edit Profile'),
                       icon: UlvenikIcon(UlvenikIcons.edit,
                         color: AppColors.secondaryTextStoneGrey,
                         size: 20,
@@ -958,7 +1103,8 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     _buildRow(
                       icon: Icons.groups_outlined,
                       title: 'My Clients',
-                      subtitle: '12 active clients',
+                      subtitle:
+                          '${TrainerPackStore.activeClientCount} active ${TrainerPackStore.activeClientCount == 1 ? 'client' : 'clients'}',
                       onTap: () => _openTrainerPackSheet(showClients: true),
                     ),
                   ]),
@@ -1041,7 +1187,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                     children: [
                                       SwitchListTile.adaptive(
                                         contentPadding: EdgeInsets.zero,
-                                        title: Text(
+                                        title: UText(
                                           'Push Notifications',
                                           style: TextStyle(
                                             fontFamily: 'Inter',
@@ -1062,7 +1208,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                       ),
                                       SwitchListTile.adaptive(
                                         contentPadding: EdgeInsets.zero,
-                                        title: Text(
+                                        title: UText(
                                           'Quiet Hours (22:00 – 07:00)',
                                           style: TextStyle(
                                             fontFamily: 'Inter',
@@ -1090,7 +1236,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
                                                 builder: (_) =>
-                                                    const NotificationsPageScreen(),
+                                                    const NotificationsInboxScreen(),
                                               ),
                                             );
                                           },
@@ -1108,7 +1254,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                                   BorderRadius.circular(10),
                                             ),
                                           ),
-                                          child: Text(
+                                          child: UText(
                                             'Open Notifications Inbox',
                                             style: TextStyle(
                                               fontFamily: 'Inter',
@@ -1154,7 +1300,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                     children: [
                                       SwitchListTile.adaptive(
                                         contentPadding: EdgeInsets.zero,
-                                        title: Text(
+                                        title: UText(
                                           'Biometric Login',
                                           style: TextStyle(
                                             fontFamily: 'Inter',
@@ -1175,7 +1321,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                       ),
                                       SwitchListTile.adaptive(
                                         contentPadding: EdgeInsets.zero,
-                                        title: Text(
+                                        title: UText(
                                           'Client Data Permissions',
                                           style: TextStyle(
                                             fontFamily: 'Inter',
@@ -1293,7 +1439,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                           border: Border.all(color: AppColors.cardBorder),
                         ),
                         alignment: Alignment.center,
-                        child: Text(
+                        child: UText(
                           'Sign Out',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1352,15 +1498,52 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                             ),
                           ),
                           alignment: Alignment.center,
-                          child: Text(
-                            _initials,
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              color: AppColors.primaryTextOffWhite,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                          child: AppSettings.instance.photoPath.isNotEmpty
+                              ? ClipOval(
+                                  child: AppSettings.instance.photoPath
+                                          .startsWith('assets/')
+                                      ? Image.asset(
+                                          AppSettings.instance.photoPath,
+                                          width: 66,
+                                          height: 66,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) => UText(
+                                            _initials,
+                                            style: TextStyle(
+                                              fontFamily: 'Inter',
+                                              color:
+                                                  AppColors.primaryTextOffWhite,
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        )
+                                      : Image.file(
+                                          File(AppSettings.instance.photoPath),
+                                          width: 66,
+                                          height: 66,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) => UText(
+                                            _initials,
+                                            style: TextStyle(
+                                              fontFamily: 'Inter',
+                                              color:
+                                                  AppColors.primaryTextOffWhite,
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                )
+                              : UText(
+                                  _initials,
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    color: AppColors.primaryTextOffWhite,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                         ),
                         Positioned(
                           right: 1,
@@ -1383,7 +1566,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _fullName,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1394,7 +1577,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Text(
+                        UText(
                           _memberSince,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -1417,7 +1600,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                                   .withValues(alpha: 0.45),
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             _userSubscriptionLabel.toUpperCase(),
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1499,7 +1682,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          UText(
             value,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1509,7 +1692,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             label,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1548,13 +1731,17 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
             children: [
               UlvenikIcon.fromMaterial(icon, color: _sageIcon, size: 16),
               const SizedBox(width: 7),
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  color: AppColors.secondaryTextStoneGrey,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: UText(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    color: AppColors.secondaryTextStoneGrey,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -1596,7 +1783,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Current Training Streak',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1606,7 +1793,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       '$_streakDays Days',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1618,7 +1805,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   ],
                 ),
               ),
-              Text(
+              UText(
                 'RECORD',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1660,7 +1847,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'CURRENT PLAN',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1684,7 +1871,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                               .withValues(alpha: 0.45),
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         'ACTIVE',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1698,7 +1885,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   _userSubscriptionLabel,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1709,7 +1896,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Renews 28 July 2025',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1731,7 +1918,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Manage Subscription',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1757,7 +1944,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   Widget _buildSectionTitle(String label) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -1810,7 +1997,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       title,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1821,7 +2008,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         subtitle,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1882,7 +2069,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       title,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1901,7 +2088,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   ),
                 ],
               ),
-              Text(
+              UText(
                 subtitle,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1935,7 +2122,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
             UlvenikIcon.fromMaterial(icon, color: color ?? _sageIcon, size: 20),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: UText(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2089,7 +2276,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       '${widget.streakDays}-Day Training Streak',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -2108,7 +2295,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                   ),
                 ],
               ),
-              Text(
+              UText(
                 '${widget.dogsCount} Dogs · ${widget.sessionsCount} Total Sessions · ${widget.goalsCount} Goals Achieved',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2130,7 +2317,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Day ${_selectedIdx + 1} (${selected.$1})',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -2139,7 +2326,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        Text(
+                        UText(
                           '${selected.$2} sessions · ${selected.$3} min',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -2193,7 +2380,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                                           ),
                                         ),
                                         const SizedBox(height: 6),
-                                        Text(
+                                        UText(
                                           i == 13
                                               ? 'Now'
                                               : _fourteenDayHistory[i].$1,
@@ -2227,7 +2414,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                 child: ElevatedButton.icon(
                   onPressed: widget.onRecordQuickSession,
                   icon: const Icon(Icons.add_task_rounded, size: 18),
-                  label: const Text(
+                  label: const UText(
                     'Record Quick Session (+1 Day Streak)',
                     style: TextStyle(
                       fontFamily: 'Inter',

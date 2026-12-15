@@ -7,6 +7,7 @@ import 'medication_manager_screen.dart';
 import 'vaccination_manager_screen.dart';
 import 'vet_visits_screen.dart';
 
+import '../l10n/app_strings.dart';
 enum ReminderStatus { overdue, dueToday, upcoming, completed }
 
 enum ReminderCategory { medication, vaccination, vetVisit, supplement, grooming, wellness, other }
@@ -421,7 +422,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: UText(
                 item.isCompleted ? 'Marked "${item.title}" completed' : 'Moved back to active',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -465,7 +466,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                 children: [
                   const Icon(Icons.snooze, color: _mint, size: 22),
                   const SizedBox(width: 10),
-                  Text(
+                  UText(
                     'Snooze Reminder',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -476,7 +477,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                 ],
               ),
               const SizedBox(height: 6),
-              Text(
+              UText(
                 item.title,
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
               ),
@@ -531,7 +532,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -539,7 +540,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -616,7 +617,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Create Health Reminder',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -636,9 +637,9 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                       controller: titleCtrl,
                       style: TextStyle(color: AppColors.primaryTextOffWhite),
                       decoration: InputDecoration(
-                        labelText: 'Reminder Name',
+                        labelText: AppStrings.tr('Reminder Name'),
                         labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
-                        hintText: 'e.g. Antibiotic Dose, Vet Follow-up',
+                        hintText: AppStrings.tr('e.g. Antibiotic Dose, Vet Follow-up'),
                         hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
                         filled: true,
                         fillColor: const Color(0xFF111412),
@@ -650,7 +651,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                     ),
                     const SizedBox(height: 14),
                     // Category selector pills
-                    Text(
+                    UText(
                       'CATEGORY',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -666,7 +667,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                       children: ReminderCategory.values.map((c) {
                         final isSelected = c == cat;
                         return ChoiceChip(
-                          label: Text(c.label),
+                          label: UText(c.label),
                           selected: isSelected,
                           selectedColor: _forest,
                           backgroundColor: const Color(0xFF111412),
@@ -708,7 +709,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                                   const UlvenikIcon(UlvenikIcons.calendar, size: 16, color: _mint),
                                   const SizedBox(width: 8),
                                   Expanded(
-                                    child: Text(
+                                    child: UText(
                                       '${pickedDate.day}/${pickedDate.month}/${pickedDate.year}',
                                       style: TextStyle(
                                         color: AppColors.primaryTextOffWhite,
@@ -743,7 +744,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                                   const UlvenikIcon(UlvenikIcons.trainingTime, size: 16, color: _mint),
                                   const SizedBox(width: 8),
                                   Expanded(
-                                    child: Text(
+                                    child: UText(
                                       pickedTime.format(context),
                                       style: TextStyle(
                                         color: AppColors.primaryTextOffWhite,
@@ -763,7 +764,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Repeat Frequency',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -777,11 +778,11 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                           underline: const SizedBox(),
                           style: const TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600),
                           items: const [
-                            DropdownMenuItem(value: 'Once', child: Text('Once Only')),
-                            DropdownMenuItem(value: 'Daily', child: Text('Every Day')),
-                            DropdownMenuItem(value: 'Twice Daily', child: Text('Twice Daily')),
-                            DropdownMenuItem(value: 'Weekly', child: Text('Weekly')),
-                            DropdownMenuItem(value: 'Monthly', child: Text('Monthly')),
+                            DropdownMenuItem(value: 'Once', child: UText('Once Only')),
+                            DropdownMenuItem(value: 'Daily', child: UText('Every Day')),
+                            DropdownMenuItem(value: 'Twice Daily', child: UText('Twice Daily')),
+                            DropdownMenuItem(value: 'Weekly', child: UText('Weekly')),
+                            DropdownMenuItem(value: 'Monthly', child: UText('Monthly')),
                           ],
                           onChanged: (val) {
                             if (val != null) setModalState(() => repeatOption = val);
@@ -796,7 +797,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                       style: TextStyle(color: AppColors.primaryTextOffWhite),
                       maxLines: 2,
                       decoration: InputDecoration(
-                        labelText: 'Instructions / Notes (Optional)',
+                        labelText: AppStrings.tr('Instructions / Notes (Optional)'),
                         labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
                         fillColor: const Color(0xFF111412),
@@ -813,7 +814,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                       height: 48,
                       child: ElevatedButton.icon(
                         icon: const UlvenikIcon(UlvenikIcons.notifications, size: 18),
-                        label: const Text(
+                        label: const UText(
                           'Save Reminder',
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                         ),
@@ -852,7 +853,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               backgroundColor: _forest,
-                              content: Text('Reminder created successfully!'),
+                              content: UText('Reminder created successfully!'),
                             ),
                           );
                         },
@@ -893,7 +894,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Select Dog Profile',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -944,7 +945,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                             children: [
                               Row(
                                 children: [
-                                  Text(
+                                  UText(
                                     dog.name,
                                     style: TextStyle(
                                       color: isSelected ? _mint : AppColors.primaryTextOffWhite,
@@ -960,7 +961,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                                         color: AppColors.cardBorder,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: Text(
+                                      child: UText(
                                         'NO DATA',
                                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10),
                                       ),
@@ -968,7 +969,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                                   ],
                                 ],
                               ),
-                              Text(
+                              UText(
                                 '${dog.breed} · ${dog.age}',
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -1028,13 +1029,13 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
               focusNode: _searchFocus,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15),
               decoration: InputDecoration(
-                hintText: 'Search reminders, meds, vaccines...',
+                hintText: AppStrings.tr('Search reminders, meds, vaccines...'),
                 hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14),
                 border: InputBorder.none,
               ),
               onChanged: (val) => setState(() => _searchQuery = val),
             )
-          : Text(
+          : UText(
               'Health Reminders',
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -1063,7 +1064,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
           },
         ),
         IconButton(
-          tooltip: 'Toggle empty / populated',
+          tooltip: AppStrings.tr('Toggle empty / populated'),
           icon: UlvenikIcon.fromMaterial(
             _isEmpty ? Icons.toggle_off_outlined : Icons.toggle_on,
             color: _isEmpty ? AppColors.secondaryTextStoneGrey : _mint,
@@ -1169,7 +1170,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _dog.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1177,7 +1178,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  Text(
+                  UText(
                     '${_dog.breed} · ${_dog.age}',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1205,7 +1206,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'REMINDER SUMMARY',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1287,7 +1288,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   label,
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -1302,7 +1303,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
               tween: Tween<double>(begin: 0, end: count.toDouble()),
               duration: const Duration(milliseconds: 600),
               builder: (context, val, child) {
-                return Text(
+                return UText(
                   val.toInt().toString(),
                   style: TextStyle(
                     color: textColor,
@@ -1394,7 +1395,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                   color: isSelected ? _forest : AppColors.cardBorder,
                 ),
               ),
-              child: Text(
+              child: UText(
                 filter,
                 style: TextStyle(
                   color: isSelected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
@@ -1432,7 +1433,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'WEEKLY SCHEDULE ADHERENCE',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -1442,7 +1443,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                       ),
                     ),
                     SizedBox(height: 4),
-                    Text(
+                    UText(
                       '86% Medication & Care Compliance',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1464,7 +1465,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 14),
                     SizedBox(width: 4),
-                    Text(
+                    UText(
                       '+8% vs last wk',
                       style: TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.w600),
                     ),
@@ -1496,7 +1497,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                             const TextStyle(color: _mint, fontWeight: FontWeight.bold, fontSize: 12),
                             children: [
                               TextSpan(
-                                text: '${point.completedCount} of ${point.totalScheduled} Completed\n',
+                                text: AppStrings.tr('${point.completedCount} of ${point.totalScheduled} Completed\n'),
                                 style: TextStyle(
                                   color: AppColors.primaryTextOffWhite,
                                   fontSize: 11,
@@ -1504,7 +1505,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                                 ),
                               ),
                               TextSpan(
-                                text: '${(point.adherencePct * 100).toInt()}% Adherence',
+                                text: AppStrings.tr('${(point.adherencePct * 100).toInt()}% Adherence'),
                                 style: TextStyle(
                                   color: point.adherencePct >= 0.8 ? _mint : _amber,
                                   fontSize: 10,
@@ -1539,7 +1540,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                             final isTouched = idx == _touchedGraphIndex;
                             return Padding(
                               padding: const EdgeInsets.only(top: 8),
-                              child: Text(
+                              child: UText(
                                 _adherenceData[idx].dayLabel,
                                 style: TextStyle(
                                   color: isTouched ? _mint : AppColors.secondaryTextStoneGrey,
@@ -1609,7 +1610,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'AUGUST 2026',
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -1650,7 +1651,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
+                      UText(
                         weekday,
                         style: TextStyle(
                           color: isSelected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
@@ -1659,7 +1660,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '$day',
                         style: TextStyle(
                           color: isSelected ? _mint : AppColors.primaryTextOffWhite,
@@ -1697,7 +1698,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
           children: [
             Icon(Icons.filter_list_off, color: AppColors.secondaryTextStoneGrey, size: 36),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No matching reminders',
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -1706,7 +1707,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               'Try changing your filter "$_selectedFilter" or search query.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
@@ -1766,7 +1767,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             onTap: () => setState(() => _completedExpanded = !_completedExpanded),
             child: Row(
               children: [
-                Text(
+                UText(
                   'COMPLETED',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -1782,7 +1783,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                     color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(
+                  child: UText(
                     '${completedList.length}',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
@@ -1812,7 +1813,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
   }) {
     return Row(
       children: [
-        Text(
+        UText(
           title,
           style: TextStyle(
             color: color == _forest ? _mint : color,
@@ -1828,7 +1829,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             color: color,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Text(
+          child: UText(
             '$count',
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -1874,7 +1875,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   item.title,
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -1883,7 +1884,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(
+                                UText(
                                   item.timingText,
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -1894,7 +1895,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                             ),
                           ),
                           Tooltip(
-                            message: 'Open ${item.category.label}',
+                            message: AppStrings.tr('Open ${item.category.label}'),
                             child: InkWell(
                               onTap: () => _navigateToCategory(item.category),
                               borderRadius: BorderRadius.circular(8),
@@ -1912,7 +1913,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                       ),
                       if (item.note != null) ...[
                         const SizedBox(height: 6),
-                        Text(
+                        UText(
                           item.note!,
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.6),
@@ -1925,7 +1926,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                         children: [
                           InkWell(
                             onTap: () => _toggleComplete(item),
-                            child: const Text(
+                            child: const UText(
                               'Complete',
                               style: TextStyle(
                                 color: _mint,
@@ -1937,7 +1938,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                           const SizedBox(width: 20),
                           InkWell(
                             onTap: () => _snoozeReminder(item),
-                            child: const Text(
+                            child: const UText(
                               'Snooze',
                               style: TextStyle(
                                 color: _sage,
@@ -1992,7 +1993,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -2001,7 +2002,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                UText(
                   item.timingText,
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -2010,7 +2011,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                 ),
                 if (item.note != null) ...[
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     item.note!,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.55),
@@ -2022,7 +2023,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             ),
           ),
           Tooltip(
-            message: 'Open ${item.category.label}',
+                            message: AppStrings.tr('Open ${item.category.label}'),
             child: InkWell(
               onTap: () => _navigateToCategory(item.category),
               borderRadius: BorderRadius.circular(8),
@@ -2069,7 +2070,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -2078,7 +2079,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                UText(
                   item.timingText,
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -2087,7 +2088,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                 ),
                 if (item.note != null) ...[
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     item.note!,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.55),
@@ -2099,7 +2100,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             ),
           ),
           Tooltip(
-            message: 'Open ${item.category.label}',
+                            message: AppStrings.tr('Open ${item.category.label}'),
             child: InkWell(
               onTap: () => _navigateToCategory(item.category),
               borderRadius: BorderRadius.circular(8),
@@ -2147,7 +2148,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -2157,7 +2158,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                UText(
                   item.timingText,
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -2209,7 +2210,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                             : null,
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      UText(
                         _dog.name,
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -2305,7 +2306,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
           const SizedBox(height: 24),
 
           // Headline & description
-          Text(
+          UText(
             'No Health Reminders',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -2317,7 +2318,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
           const SizedBox(height: 10),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
+            child: UText(
               'Keep track of upcoming medications, vaccinations, appointments and other health reminders in one place.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -2344,7 +2345,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
               children: [
                 UlvenikIcon(UlvenikIcons.notifications, size: 18),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Create Reminder',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
@@ -2370,7 +2371,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -2380,7 +2381,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             value,
             style: TextStyle(
               color: valueColor,
@@ -2403,7 +2404,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
           color: isSelected ? _mint.withValues(alpha: 0.5) : AppColors.cardBorder,
         ),
       ),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           color: isSelected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
@@ -2434,7 +2435,7 @@ class _ChartLegend extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,

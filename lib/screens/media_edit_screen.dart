@@ -5,6 +5,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'media_links.dart';
+import '../l10n/app_strings.dart';
 
 /// Pick records of this dog to link media to. Returns the chosen links.
 Future<List<MediaLink>?> pickRecordLinks(BuildContext context, String dog, {Set<String> exclude = const {}}) {
@@ -20,13 +21,13 @@ Future<List<MediaLink>?> pickRecordLinks(BuildContext context, String dog, {Set<
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.8),
           child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), children: [
-            Text('Link to Records',
+            UText('Link to Records',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             if (options.isEmpty)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('There are no records to link to yet.',
+                child: UText('There are no records to link to yet.',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
               ),
             for (final l in options)
@@ -35,8 +36,8 @@ Future<List<MediaLink>?> pickRecordLinks(BuildContext context, String dog, {Set<
                 controlAffinity: ListTileControlAffinity.leading,
                 activeColor: AppColors.primaryForestGreen,
                 checkColor: AppColors.primaryTextOffWhite,
-                title: Text(l.label(), style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                subtitle: Text(l.section, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                title: UText(l.label(), style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                subtitle: UText(l.section, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                 value: chosen.contains(l.key),
                 onChanged: (v) => setSheet(() => v == true ? chosen.add(l.key) : chosen.remove(l.key)),
               ),
@@ -116,7 +117,7 @@ class _MediaEditScreenState extends State<MediaEditScreen> {
             const SizedBox(height: 22),
             const SectionLabel('Linked Records'),
             if (widget.item.links.isEmpty)
-              Text('Not linked to any record.',
+              UText('Not linked to any record.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
             for (final l in widget.item.links)
               Padding(
@@ -126,15 +127,15 @@ class _MediaEditScreenState extends State<MediaEditScreen> {
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(l.label(),
+                        UText(l.label(),
                             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
-                        Text(l.section,
+                        UText(l.section,
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                       ]),
                     ),
                     TextButton(
                       onPressed: () => store.unlink(widget.item, l.key),
-                      child: Text('Unlink', style: TextStyle(color: AppColors.destructiveText)),
+                      child: UText('Unlink', style: TextStyle(color: AppColors.destructiveText)),
                     ),
                   ]),
                 ),
@@ -151,7 +152,7 @@ class _MediaEditScreenState extends State<MediaEditScreen> {
                   }
                 },
                 icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-                label: const Text('Link to Record'),
+                label: const UText('Link to Record'),
                 style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primaryTextOffWhite,
                     side: BorderSide(color: AppColors.cardBorder),

@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../services/api_client.dart';
+import '../widgets/custom_snackbar.dart';
 import '../widgets/password_strength_indicator.dart';
 import 'password_updated_screen.dart';
+import '../l10n/app_strings.dart';
 
 class CreatePasswordScreen extends StatefulWidget {
-  const CreatePasswordScreen({super.key});
+  final String? resetToken;
+  const CreatePasswordScreen({super.key, this.resetToken});
 
   @override
   State<CreatePasswordScreen> createState() => _CreatePasswordScreenState();
@@ -59,20 +63,47 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
     return isNotEmpty && strongEnough && allReqsMet && passwordsMatch;
   }
 
-  void _handleUpdatePassword() {
-    // Navigate to password updated success screen
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => const PasswordUpdatedScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(
-            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-            child: child,
-          );
-        },
-        transitionDuration: const Duration(milliseconds: 500),
-      ),
-    );
+  bool _isSubmitting = false;
+
+  Future<void> _handleUpdatePassword() async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+    try {
+      final token = widget.resetToken;
+      if (token != null && token.isNotEmpty) {
+        await UlvenikApiClient.instance.post(
+          '/auth/reset-password',
+          authenticated: false,
+          body: {
+            'token': token,
+            'newPassword': _passwordController.text,
+          },
+        );
+      }
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) => const PasswordUpdatedScreen(),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return FadeTransition(
+              opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+              child: child,
+            );
+          },
+          transitionDuration: const Duration(milliseconds: 500),
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        title: 'Password Reset Failed',
+        message: e.message,
+        type: SnackbarType.error,
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -95,7 +126,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
               const SizedBox(height: 32),
 
               // Headings
-              Text(
+              UText(
                 'Create a New Password',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
@@ -106,7 +137,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(
+              UText(
                 'Choose a strong password to keep your Ulvenik account secure.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -130,7 +161,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // New Password Section
-                    Text(
+                    UText(
                       'New Password',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -147,7 +178,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                         fontSize: 15,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Enter new password',
+                        hintText: AppStrings.tr('Enter new password'),
                         hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
                         fillColor: AppColors.cardsCarbon,
@@ -193,7 +224,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                     const SizedBox(height: 24),
                     
                     // Confirm Password Section
-                    Text(
+                    UText(
                       'Confirm Password',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -210,7 +241,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                         fontSize: 15,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Confirm your new password',
+                        hintText: AppStrings.tr('Confirm your new password'),
                         hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                         filled: true,
                         fillColor: AppColors.cardsCarbon,
@@ -260,7 +291,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                         elevation: 0,
                         minimumSize: const Size(double.infinity, 52),
                       ),
-                      child: const Text(
+                      child: const UText(
                         'Update Password',
                         style: TextStyle(
                           fontSize: 15,
@@ -280,7 +311,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
-                    child: Text(
+                    child: UText(
                       'Back to Login',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,

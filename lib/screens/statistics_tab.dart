@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 import 'training_screen.dart' show openNewTrainingSession;
 
 /// A training session record used to calculate the analytics below.
@@ -244,10 +245,10 @@ class _StatisticsTabState extends State<StatisticsTab> {
             Column(children: [
               UlvenikIcon(UlvenikIcons.progress, size: 28, color: AppColors.secondarySage),
               const SizedBox(height: 12),
-              Text('No Statistics Yet',
+              UText('No Statistics Yet',
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
-              Text('No sessions recorded for ${_period.toLowerCase()}.',
+              UText('No sessions recorded for ${_period.toLowerCase()}.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
             ]),
@@ -292,10 +293,10 @@ class _StatisticsTabState extends State<StatisticsTab> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+              UText(t, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               if (sub != null) ...[
                 const SizedBox(height: 3),
-                Text(sub, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                UText(sub, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
               ],
             ]),
           ),
@@ -309,17 +310,17 @@ class _StatisticsTabState extends State<StatisticsTab> {
       child: Column(children: [
         UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 32),
         const SizedBox(height: 16),
-        Text('No Statistics Yet',
+        UText('No Statistics Yet',
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 20, fontWeight: FontWeight.w600)),
         const SizedBox(height: 10),
-        Text('Record your first training session to start building ${widget.dogName}’s statistics.',
+        UText('Record your first training session to start building ${widget.dogName}’s statistics.',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.5)),
         const SizedBox(height: 24),
         ElevatedButton.icon(
           onPressed: () => openNewTrainingSession(context, dogName: widget.dogName),
           icon: const UlvenikIcon(UlvenikIcons.recordSession, size: 18),
-          label: const Text('Record Session'),
+          label: const UText('Record Session'),
           style: ElevatedButton.styleFrom(
             backgroundColor: _green,
             foregroundColor: AppColors.primaryTextOffWhite,
@@ -366,7 +367,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               UlvenikIcon(UlvenikIcons.calendar, size: 16, color: AppColors.secondaryTextStoneGrey),
               const SizedBox(width: 8),
-              Text(_period, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5)),
+              UText(_period, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5)),
               const SizedBox(width: 4),
               Icon(Icons.expand_more, color: AppColors.secondaryTextStoneGrey, size: 18),
             ]),
@@ -395,7 +396,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
             color: selected ? AppColors.surfaceElevated : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(label,
+          child: UText(label,
               style: TextStyle(
                 color: selected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
                 fontSize: 13.5,
@@ -415,13 +416,13 @@ class _StatisticsTabState extends State<StatisticsTab> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Select Time Period',
+            UText('Select Time Period',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             for (final p in _periods)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(p, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+                title: UText(p, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
                 trailing: _period == p ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                 onTap: () {
                   setState(() {
@@ -472,9 +473,9 @@ class _StatisticsTabState extends State<StatisticsTab> {
           child: LayoutBuilder(builder: (_, _) => Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+              UText(s.$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               const SizedBox(height: 4),
-              Text(s.$2,
+              UText(s.$2,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -506,7 +507,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
 
     return _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _title('Training Activity', sub: sub),
-      Text(
+      UText(
         sel == null ? 'Tap a point for details' : '${buckets[sel].fullLabel} · ${values[sel]} ${_noun(values[sel])}',
         style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
       ),
@@ -535,7 +536,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
                     if (i < 0 || i >= buckets.length) return const SizedBox.shrink();
                     return Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text(buckets[i].label,
+                      child: UText(buckets[i].label,
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
                     );
                   },
@@ -626,7 +627,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
       _title('Training Activity Heatmap', sub: 'See your training consistency throughout the month.'),
       Row(children: [
         IconButton(
-          tooltip: 'Previous month',
+          tooltip: AppStrings.tr('Previous month'),
           onPressed: () => setState(() {
             _heatMonth = DateTime(first.year, first.month - 1);
             _selectedDay = null;
@@ -634,12 +635,12 @@ class _StatisticsTabState extends State<StatisticsTab> {
           icon: Icon(Icons.chevron_left, color: AppColors.primaryTextOffWhite),
         ),
         Expanded(
-          child: Text('${_monthLong[first.month - 1]} ${first.year}',
+          child: UText('${_monthLong[first.month - 1]} ${first.year}',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
         ),
         IconButton(
-          tooltip: 'Next month',
+          tooltip: AppStrings.tr('Next month'),
           onPressed: isCurrent
               ? null
               : () => setState(() {
@@ -655,7 +656,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
         for (final d in _dayShort)
           Expanded(
             child: Center(
-              child: Text(d.substring(0, 1),
+              child: UText(d.substring(0, 1),
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -687,7 +688,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: isSel ? _mint : Colors.transparent, width: 1.5),
                         ),
-                        child: Text('$dayNum',
+                        child: UText('$dayNum',
                             style: TextStyle(
                               color: n >= 2
                                   ? AppColors.onForestGreen
@@ -703,7 +704,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
           ]),
         ),
       const SizedBox(height: 6),
-      Text(
+      UText(
         selected == null
             ? 'Tap a day for details'
             : '${selected.day} ${_monthLong[selected.month - 1]} ${selected.year} · ${countOn(selected)} ${_noun(countOn(selected))}',
@@ -711,7 +712,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
       ),
       const SizedBox(height: 12),
       Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 8, children: [
-        Text(unitCaps,
+        UText(unitCaps,
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
         Row(mainAxisSize: MainAxisSize.min, children: [
           for (final k in const [(0, '0'), (1, '1'), (2, '2'), (3, '3+')]) ...[
@@ -721,7 +722,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
               decoration: BoxDecoration(color: _heatColor(k.$1), borderRadius: BorderRadius.circular(3)),
             ),
             const SizedBox(width: 4),
-            Text(k.$2, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11.5)),
+            UText(k.$2, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11.5)),
             const SizedBox(width: 10),
           ],
         ]),
@@ -739,7 +740,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
     return _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _title(
         'Training Patterns',
-        trailing: Text(
+        trailing: UText(
           bestIdx < 0 ? 'Most Active: —' : 'Most Active: ${_dayLong[bestIdx]}',
           style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
         ),
@@ -756,7 +757,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _selectedWeekday = i),
                   child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                    Text('${counts[i]}',
+                    UText('${counts[i]}',
                         style: TextStyle(
                           color: i == bestIdx || i == sel ? _mint : AppColors.secondaryTextStoneGrey,
                           fontSize: 11,
@@ -778,7 +779,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(_dayShort[i],
+                    UText(_dayShort[i],
                         style: TextStyle(
                           color: i == bestIdx || i == sel ? _mint : AppColors.secondaryTextStoneGrey,
                           fontSize: 12,
@@ -791,7 +792,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
         ]),
       ),
       const SizedBox(height: 10),
-      Text(
+      UText(
         sel == null ? 'Tap a bar for details' : '${_dayLong[sel]} · ${counts[sel]} ${_noun(counts[sel])}',
         style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
       ),
@@ -810,7 +811,7 @@ class _StatisticsTabState extends State<StatisticsTab> {
     return _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _title(title),
       if (rank.isEmpty)
-        Text('Nothing recorded for this period.',
+        UText('Nothing recorded for this period.',
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13))
       else
         for (final e in rank)
@@ -819,11 +820,11 @@ class _StatisticsTabState extends State<StatisticsTab> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(
-                  child: Text(e.key,
+                  child: UText(e.key,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w500)),
                 ),
-                Text('${e.value} ${e.value == 1 ? 'session' : 'sessions'}',
+                UText('${e.value} ${e.value == 1 ? 'session' : 'sessions'}',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               ]),
               const SizedBox(height: 6),

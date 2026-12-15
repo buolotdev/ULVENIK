@@ -5,6 +5,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'sport_pack_overview_screen.dart';
 
+import '../l10n/app_strings.dart';
 class _ResultSectionEntry {
   final TextEditingController nameCtrl;
   final TextEditingController scoreCtrl;
@@ -347,7 +348,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
+                child: const UText(
                   'Save Results',
                   style: TextStyle(
                     fontSize: 15,
@@ -396,7 +397,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                         const SizedBox(height: 7),
                         Padding(
                           padding: EdgeInsets.only(left: 2),
-                          child: Text(
+                          child: UText(
                             'All fields optional.',
                             style: TextStyle(
                               color: _muted,
@@ -446,11 +447,11 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
               size: 28,
             ),
             splashRadius: 22,
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           Expanded(
             child: Center(
-              child: Text(
+              child: UText(
                 'Competition Results',
                 style: TextStyle(
                   color: _offWhite,
@@ -471,7 +472,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           color: _stone,
@@ -502,7 +503,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               _competitionTitle,
               style: TextStyle(
                 color: _offWhite,
@@ -520,7 +521,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                   size: 13.5,
                 ),
                 const SizedBox(width: 6),
-                Text(
+                UText(
                   _competitionDate,
                   style: TextStyle(
                     color: _stone,
@@ -544,7 +545,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                   ),
                   children: [
                     TextSpan(
-                      text: ' pts',
+                      text: AppStrings.tr(' pts'),
                       style: TextStyle(
                         color: _stone,
                         fontSize: 15,
@@ -571,7 +572,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     ),
                   ),
                   const SizedBox(width: 7),
-                  Text(
+                  UText(
                     _heroPlaceLabel,
                     style: TextStyle(
                       color: _offWhite,
@@ -599,7 +600,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     color: isQualified ? _greenAccent : _border,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   _heroQualificationBadge,
                   style: TextStyle(
                     color: isQualified ? _greenAccent : _stone,
@@ -628,7 +629,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'Competition Outcome',
             style: TextStyle(
               color: _stone,
@@ -660,7 +661,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                       color: active ? _greenAccent : _border,
                     ),
                   ),
-                  child: Text(
+                  child: UText(
                     opt,
                     style: TextStyle(
                       color: active ? const Color(0xFF5BAE8E) : _stone,
@@ -676,7 +677,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
           const SizedBox(height: 18),
           Container(height: 1, color: _border),
           const SizedBox(height: 16),
-          Text(
+          UText(
             'Qualification Status',
             style: TextStyle(
               color: _stone,
@@ -710,7 +711,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                           color: active ? _greenAccent : _border,
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         opt,
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -731,7 +732,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
           const SizedBox(height: 18),
           Container(height: 1, color: _border),
           const SizedBox(height: 16),
-          Text(
+          UText(
             'Placing & Ranks',
             style: TextStyle(
               color: _stone,
@@ -781,7 +782,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _muted,
@@ -854,7 +855,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
             children: [
               Icon(Icons.tag_rounded, color: _muted, size: 16),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 'Percentage',
                 style: TextStyle(
                   color: _offWhite,
@@ -871,7 +872,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     border: Border(bottom: BorderSide(color: _underline)),
                   ),
                   alignment: Alignment.centerRight,
-                  child: Text(
+                  child: UText(
                     '${_percentage.toStringAsFixed(1)}%',
                     style: TextStyle(
                       color: _offWhite,
@@ -885,7 +886,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
             ],
           ),
           const SizedBox(height: 10),
-          Text(
+          UText(
             'Calculated automatically from Total ÷ Maximum Score',
             style: TextStyle(
               color: _muted,
@@ -908,7 +909,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Personal Best',
                       style: TextStyle(
                         color: _offWhite,
@@ -918,7 +919,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                       ),
                     ),
                     SizedBox(height: 3),
-                    Text(
+                    UText(
                       'Arya\'s personal best will be updated automatically.',
                       style: TextStyle(
                         color: _greenAccent,
@@ -955,7 +956,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
       children: [
         UlvenikIcon.fromMaterial(icon, color: _muted, size: 16),
         const SizedBox(width: 8),
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _offWhite,
@@ -1010,7 +1011,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'Add individual section scores for each part of the competition. Section names are fully customisable.',
             style: TextStyle(
               color: _stone,
@@ -1046,7 +1047,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'SECTION NAME',
                           style: TextStyle(
                             color: _stone,
@@ -1162,7 +1163,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.add, color: _greenAccent, size: 18),
                     SizedBox(width: 6),
-                    Text(
+                    UText(
                       'Add Section Score',
                       style: TextStyle(
                         color: _greenAccent,
@@ -1196,7 +1197,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'SECTION BREAKDOWN (TAP BAR TO FOCUS)',
                   style: TextStyle(
                     color: _stone,
@@ -1210,7 +1211,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 'Live %',
                 style: TextStyle(
                   color: _mint,
@@ -1243,7 +1244,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(
+                          child: UText(
                             sec.nameCtrl.text.trim().isEmpty
                                 ? 'Section ${i + 1}'
                                 : sec.nameCtrl.text.trim(),
@@ -1259,7 +1260,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                             ),
                           ),
                         ),
-                        Text(
+                        UText(
                           '${sec.parsedScore.toStringAsFixed(1)}/${maxV.toStringAsFixed(0)} (${pct.toStringAsFixed(0)}%)',
                           style: TextStyle(
                             color: selected ? _mint : _offWhite,
@@ -1300,7 +1301,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _stone,
@@ -1388,7 +1389,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
           UlvenikIcon.fromMaterial(icon, color: _muted, size: 15.5),
           const SizedBox(width: 8),
         ],
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _offWhite,
@@ -1472,7 +1473,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     UlvenikIcon.fromMaterial(aw.icon, color: _stone, size: 15),
                     const SizedBox(width: 7),
                     Flexible(
-                      child: Text(
+                      child: UText(
                         aw.label,
                         style: TextStyle(
                           color: _offWhite,
@@ -1508,7 +1509,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
               children: [
                 UlvenikIcon(UlvenikIcons.add, color: _greenAccent, size: 18),
                 SizedBox(width: 6),
-                Text(
+                UText(
                   'Add Award',
                   style: TextStyle(
                     color: _greenAccent,
@@ -1546,7 +1547,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'JUDGE NAME',
                         style: TextStyle(
                           color: _stone,
@@ -1596,7 +1597,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(
+                  UText(
                     'COMMENTS',
                     style: TextStyle(
                       color: _stone,
@@ -1651,7 +1652,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
               children: [
                 UlvenikIcon(UlvenikIcons.add, color: _greenAccent, size: 18),
                 SizedBox(width: 6),
-                Text(
+                UText(
                   'Add Judge',
                   style: TextStyle(
                     color: _greenAccent,
@@ -1705,7 +1706,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
           ),
           Container(height: 1, color: _underline),
           const SizedBox(height: 8),
-          Text(
+          UText(
             '$len / 2000',
             style: TextStyle(
               color: _muted,
@@ -1830,7 +1831,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(
+                                UText(
                                   att.badge,
                                   style: TextStyle(
                                     color: _offWhite,
@@ -1840,7 +1841,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(
+                                UText(
                                   att.caption,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -1881,7 +1882,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: _offWhite,
@@ -1891,7 +1892,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: _muted,
@@ -1968,7 +1969,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Add Competition Award',
                     style: TextStyle(
                       color: _offWhite,
@@ -1985,7 +1986,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                       return ActionChip(
                         backgroundColor: _bg,
                         side: BorderSide(color: _border),
-                        label: Text(
+                        label: UText(
                           p,
                           style: TextStyle(
                             color: _offWhite,
@@ -2016,7 +2017,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                       fontFamily: 'Inter',
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Or type custom award / title...',
+                      hintText: AppStrings.tr('Or type custom award / title...'),
                       hintStyle: TextStyle(color: _muted, fontSize: 13.5),
                       filled: true,
                       fillColor: _bg,
@@ -2056,7 +2057,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Add Award'),
+                      child: const UText('Add Award'),
                     ),
                   ),
                 ],
@@ -2101,7 +2102,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Switch Trial Result Sheet',
                   style: TextStyle(
                     color: _offWhite,
@@ -2142,7 +2143,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  UText(
                                     t.$1,
                                     style: TextStyle(
                                       color: _offWhite,
@@ -2152,7 +2153,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen>
                                     ),
                                   ),
                                   const SizedBox(height: 2),
-                                  Text(
+                                  UText(
                                     '${t.$2}  ·  ${t.$3}/${t.$4} pts',
                                     style: TextStyle(
                                       color: _stone,

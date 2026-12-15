@@ -10,6 +10,7 @@ import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'media_actions.dart';
 import 'media_edit_screen.dart';
+import '../l10n/app_strings.dart';
 
 Widget _failed(String text) => Center(
       child: Padding(
@@ -17,7 +18,7 @@ Widget _failed(String text) => Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.error_outline, color: AppColors.secondaryTextStoneGrey, size: 36),
           const SizedBox(height: 10),
-          Text(text,
+          UText(text,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.4)),
         ]),
@@ -83,7 +84,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             ListTile(
               leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-              title: Text('Edit Details', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText('Edit Details', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () {
                 Navigator.pop(ctx);
                 Navigator.push(
@@ -91,14 +92,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               },
             ),
             ListTile(
-              title: Text('Add to Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText('Add to Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () {
                 Navigator.pop(ctx);
                 showAddToCollectionSheet(context, widget.dogName, [i]);
               },
             ),
             ListTile(
-              title: Text('Download / Save', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText('Download / Save', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () {
                 Navigator.pop(ctx);
                 downloadItems(context, [i]);
@@ -106,7 +107,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             ),
             ListTile(
               leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-              title: Text('Delete Media', style: TextStyle(color: AppColors.destructiveText)),
+              title: UText('Delete Media', style: TextStyle(color: AppColors.destructiveText)),
               onTap: () async {
                 Navigator.pop(ctx);
                 final ok = await confirmDeleteMedia(context, [i]);
@@ -133,12 +134,12 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: Text(i.displayTitle,
+        title: UText(i.displayTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
           icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey),
           onPressed: () => Navigator.pop(context),
         ),
@@ -150,7 +151,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             onPressed: () => _store.toggleFavourite(i),
           ),
           IconButton(
-            tooltip: 'More',
+            tooltip: AppStrings.tr('More'),
             icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
             onPressed: _menu,
           ),
@@ -184,12 +185,23 @@ class _PhotoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (item.path == null) return _failed('This photo couldn’t be opened.');
+    final hasLocal = item.path != null && File(item.path!).existsSync();
+    final hasRemote = item.remoteUrl != null && item.remoteUrl!.isNotEmpty;
+    if (!hasLocal && !hasRemote) return _failed('This photo couldn’t be opened.');
     return InteractiveViewer(
       maxScale: 5,
       child: Center(
-        child: Image.file(File(item.path!),
-            fit: BoxFit.contain, errorBuilder: (_, _, _) => _failed('This photo couldn’t be opened.')),
+        child: hasLocal
+            ? Image.file(
+                File(item.path!),
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => _failed('This photo couldn’t be opened.'),
+              )
+            : Image.network(
+                item.remoteUrl!,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => _failed('This photo couldn’t be opened.'),
+              ),
       ),
     );
   }
@@ -214,11 +226,16 @@ class _VideoPageState extends State<_VideoPage> {
   void initState() {
     super.initState();
     final p = widget.item.path;
-    if (p == null) {
+    final hasLocal = p != null && File(p).existsSync();
+    final r = widget.item.remoteUrl;
+    final hasRemote = r != null && r.isNotEmpty;
+    if (!hasLocal && !hasRemote) {
       _failedToOpen = true;
       return;
     }
-    final c = VideoPlayerController.file(File(p));
+    final c = hasLocal
+        ? VideoPlayerController.file(File(p))
+        : VideoPlayerController.networkUrl(Uri.parse(r!));
     _c = c;
     c.initialize().then((_) {
       if (mounted) setState(() {});
@@ -295,13 +312,13 @@ class _DocumentPage extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.description_outlined, color: AppColors.secondarySage, size: 56),
           const SizedBox(height: 12),
-          Text(item.name,
+          UText(item.name,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 32),
-            child: Text('This file type can’t be previewed in Ulvenik. You can download or share it.',
+            child: UText('This file type can’t be previewed in Ulvenik. You can download or share it.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
           ),
@@ -337,23 +354,23 @@ class _InfoPanel extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(fmtDate(item.mediaDate),
+            UText(fmtDate(item.mediaDate),
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             if (item.description.trim().isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(item.description,
+                child: UText(item.description,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, height: 1.4)),
               ),
             if (item.links.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text('Linked Records',
+              UText('Linked Records',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Wrap(spacing: 8, runSpacing: 6, children: [
                 for (final l in item.links)
                   ActionChip(
-                    label: Text('${l.section} · ${l.label()}',
+                    label: UText('${l.section} · ${l.label()}',
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.backgroundObsidian,
                     side: BorderSide(color: AppColors.cardBorder),
@@ -371,7 +388,7 @@ class _InfoPanel extends StatelessWidget {
                         foregroundColor: AppColors.primaryTextOffWhite,
                         side: BorderSide(color: AppColors.cardBorder),
                         minimumSize: const Size(0, 44)),
-                    child: const Text('Download'),
+                    child: const UText('Download'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -382,7 +399,7 @@ class _InfoPanel extends StatelessWidget {
                         foregroundColor: AppColors.primaryTextOffWhite,
                         side: BorderSide(color: AppColors.cardBorder),
                         minimumSize: const Size(0, 44)),
-                    child: const Text('Share'),
+                    child: const UText('Share'),
                   ),
                 ),
               ]),

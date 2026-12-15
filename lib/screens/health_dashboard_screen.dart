@@ -12,6 +12,7 @@ import 'vet_visits_screen.dart';
 import 'health_reminders_screen.dart';
 import 'injuries_recovery_screen.dart';
 
+import '../l10n/app_strings.dart';
 class DashboardDogProfile {
   final String name;
   final String breed;
@@ -164,7 +165,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Switch Canine Athlete',
                 style: TextStyle(
                   color: _offWhite,
@@ -188,14 +189,14 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                       backgroundImage: appImageProvider(d.avatarUrl),
                       radius: 20,
                     ),
-                    title: Text(
+                    title: UText(
                       d.name,
                       style: TextStyle(
                         color: isSelected ? _mint : _offWhite,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: UText(
                       '${d.breed} · ${d.age}',
                       style: TextStyle(color: _muted, fontSize: 12),
                     ),
@@ -209,7 +210,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                                   color: AppColors.cardBorder,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: Text('No Records', style: TextStyle(color: _muted, fontSize: 10)),
+                                child: UText('No Records', style: TextStyle(color: _muted, fontSize: 10)),
                               )),
                     onTap: () {
                       Navigator.pop(ctx);
@@ -263,7 +264,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                       color: color.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: Text(
+                    child: UText(
                       category,
                       style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
                     ),
@@ -276,12 +277,12 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                 ],
               ),
               const SizedBox(height: 10),
-              Text(
+              UText(
                 title,
                 style: TextStyle(color: _offWhite, fontSize: 18, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 subtitle,
                 style: TextStyle(color: _muted, fontSize: 13),
               ),
@@ -306,7 +307,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             backgroundColor: _carbon,
-                            content: Text('Dismissed alert "$title"', style: TextStyle(color: _offWhite)),
+                            content: UText('Dismissed alert "$title"', style: TextStyle(color: _offWhite)),
                             duration: const Duration(seconds: 2),
                           ),
                         );
@@ -316,7 +317,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      child: Text('Dismiss', style: TextStyle(color: _muted)),
+                      child: UText('Dismiss', style: TextStyle(color: _muted)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -340,7 +341,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      child: const Text('Manage Event', style: TextStyle(fontWeight: FontWeight.w600)),
+                      child: const UText('Manage Event', style: TextStyle(fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],
@@ -363,7 +364,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
           icon: UlvenikIcon(UlvenikIcons.back, color: _muted, size: 28),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text(
+        title: UText(
           'Health Dashboard',
           style: TextStyle(
             color: _offWhite,
@@ -375,12 +376,12 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
         centerTitle: false,
         actions: [
           IconButton(
-            tooltip: 'Search Records',
+            tooltip: AppStrings.tr('Search Records'),
             icon: UlvenikIcon(UlvenikIcons.search, color: _muted),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Quick search activated across health records'),
+                  content: UText('Quick search activated across health records'),
                   duration: Duration(seconds: 1),
                 ),
               );
@@ -402,7 +403,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
             },
           ),
           IconButton(
-            tooltip: 'Options',
+            tooltip: AppStrings.tr('Options'),
             icon: UlvenikIcon(UlvenikIcons.more, color: _muted),
             onPressed: _showDogSelectorSheet,
           ),
@@ -467,7 +468,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                         children: [
                           UlvenikIcon(UlvenikIcons.add, color: _offWhite, size: 20),
                           SizedBox(width: 8),
-                          Text(
+                          UText(
                             'Add Health Record',
                             style: TextStyle(
                               color: _offWhite,
@@ -522,7 +523,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _dog.name,
                     style: TextStyle(
                       color: _offWhite,
@@ -531,7 +532,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     '${_dog.breed} · ${_dog.age}',
                     style: TextStyle(
                       color: _muted,
@@ -581,7 +582,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
   Widget _buildSectionTitle(String title, {Color? color}) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           color: color ?? _muted,
@@ -696,7 +697,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
           children: [
             UlvenikIcon.fromMaterial(icon, color: iconColor ?? _muted, size: 20),
             const SizedBox(height: 6),
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: valueColor ?? _offWhite,
@@ -705,7 +706,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: valueColor == _error ? _error : _muted,
@@ -740,7 +741,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       _selectedGraphMetric == 'Vitality'
                           ? '94 / 100 · Optimal Athletic Index'
                           : (_selectedGraphMetric == 'Weight'
@@ -755,7 +756,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       'Past 6 Months Biometric Tracking',
                       style: TextStyle(color: _muted, fontSize: 11),
                     ),
@@ -858,7 +859,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                           showTitles: true,
                           reservedSize: 28,
                           interval: isWeight ? 1.0 : 10.0,
-                          getTitlesWidget: (val, meta) => Text(
+                          getTitlesWidget: (val, meta) => UText(
                             isWeight ? '${val.toStringAsFixed(0)}k' : '${val.toInt()}',
                             style: TextStyle(color: _muted, fontSize: 10),
                           ),
@@ -874,7 +875,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                             final isSel = idx == _selectedChartSpot;
                             return Padding(
                               padding: const EdgeInsets.only(top: 6),
-                              child: Text(
+                              child: UText(
                                 _trendData[idx].label,
                                 style: TextStyle(
                                   color: isSel ? _mint : _muted,
@@ -949,7 +950,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
           color: isSelected ? _forest : Colors.transparent,
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             color: isSelected ? _offWhite : _muted,
@@ -1086,7 +1087,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             category,
                             style: TextStyle(
                               color: accentColor,
@@ -1096,7 +1097,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UText(
                             title,
                             style: TextStyle(
                               color: _offWhite,
@@ -1106,7 +1107,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                           ),
                           if (subtitle != null) ...[
                             const SizedBox(height: 2),
-                            Text(
+                            UText(
                               subtitle,
                               style: TextStyle(
                                 color: _muted,
@@ -1150,7 +1151,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                 child: const Icon(Icons.favorite_outline, color: _mint, size: 34),
               ),
               const SizedBox(height: 18),
-              Text(
+              UText(
                 'Welcome to Health',
                 style: TextStyle(
                   color: _offWhite,
@@ -1161,7 +1162,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
+                child: UText(
                   'Start building your dog’s health history by keeping their important health records together in one place.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -1205,7 +1206,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
                         children: [
                           UlvenikIcon(UlvenikIcons.add, color: _offWhite, size: 18),
                           SizedBox(width: 8),
-                          Text(
+                          UText(
                             'Add First Health Record',
                             style: TextStyle(
                               color: _offWhite,
@@ -1292,7 +1293,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(color: _muted, fontSize: 12, fontWeight: FontWeight.w500),
         ),
@@ -1342,12 +1343,12 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(color: _offWhite, fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(color: _muted, fontSize: 11),
                   ),
@@ -1405,7 +1406,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
               size: 22,
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: isSelected ? _mint : _muted,

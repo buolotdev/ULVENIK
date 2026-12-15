@@ -3,6 +3,7 @@ import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
+import '../l10n/app_strings.dart';
 enum InjuryStatus { active, recovering, resolved }
 
 class InjuryItem {
@@ -253,7 +254,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
         icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite, size: 24),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      title: Text(
+      title: UText(
         'Injuries & Recovery',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -266,7 +267,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
       actions: [
         // Search Icon
         IconButton(
-          tooltip: 'Search Records',
+          tooltip: AppStrings.tr('Search Records'),
           icon: UlvenikIcon(UlvenikIcons.search, color: AppColors.primaryTextOffWhite, size: 22),
           onPressed: () {
             if (_isEmpty) setState(() => _isEmpty = false);
@@ -275,7 +276,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
         ),
         // Filter / Tune
         IconButton(
-          tooltip: 'Filter Options',
+          tooltip: AppStrings.tr('Filter Options'),
           icon: Icon(Icons.tune, color: AppColors.primaryTextOffWhite, size: 22),
           onPressed: _showFilterPreferencesModal,
         ),
@@ -293,7 +294,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
         ),
         // Add Record (+)
         IconButton(
-          tooltip: 'Add Injury',
+          tooltip: AppStrings.tr('Add Injury'),
           icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite, size: 24),
           onPressed: _showAddInjuryModal,
         ),
@@ -340,7 +341,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
 
           // 5. CURRENT INJURIES Section
           if (_selectedStatusFilter != 'Resolved') ...[
-            Text(
+            UText(
               'CURRENT INJURIES',
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -365,7 +366,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'RESOLVED INJURIES',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -380,7 +381,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                   },
                   child: Row(
                     children: [
-                      Text(
+                      UText(
                         _seeAllResolved ? 'Show Less' : 'See All',
                         style: const TextStyle(
                           color: Color(0xFF95D3BB),
@@ -441,7 +442,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _activeDog.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -451,7 +452,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     '${_activeDog.breed} · ${_activeDog.age}',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -482,7 +483,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'INJURY SUMMARY',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -617,7 +618,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   value,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -629,7 +630,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
-                Text(
+                UText(
                   label,
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -672,7 +673,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
               cursorColor: const Color(0xFF95D3BB),
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
               decoration: InputDecoration(
-                hintText: 'Search injuries, body area, diagnosis…',
+                hintText: AppStrings.tr('Search injuries, body area, diagnosis…'),
                 hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -739,7 +740,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  UText(
                     _selectedStatusFilter!,
                     style: const TextStyle(
                       color: Color(0xFF95D3BB),
@@ -782,7 +783,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
             color: isSelected ? const Color(0xFF95D3BB) : AppColors.cardBorder,
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             color: isSelected ? Colors.white : AppColors.secondaryTextStoneGrey,
@@ -838,7 +839,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     injury.title,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -854,7 +855,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                       color: const Color(0xFF8B3A3A),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Text(
+                    child: const UText(
                       'ACTIVE',
                       style: TextStyle(
                         color: Colors.white,
@@ -872,7 +873,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: const Color(0xFF95D3BB)),
                     ),
-                    child: const Text(
+                    child: const UText(
                       'RECOVERING',
                       style: TextStyle(
                         color: Color(0xFF95D3BB),
@@ -887,7 +888,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
             const SizedBox(height: 8),
 
             // Metadata: Area · Date · Severity
-            Text(
+            UText(
               subtitleParts.join(' · '),
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -898,7 +899,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
             const SizedBox(height: 8),
 
             // Recovery: [time since recorded]
-            Text(
+            UText(
               'Recovery: $recoveryText',
               style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
@@ -917,7 +918,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Current Stage: ${injury.recoveryStage}',
                     style: TextStyle(
                       color: isActive ? AppColors.secondaryTextStoneGrey : const Color(0xFF95D3BB),
@@ -961,7 +962,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           injury.title,
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -976,14 +977,14 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           '${injury.bodyArea} · ${_formatDate(injury.date)}',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
                             fontSize: 12,
                           ),
                         ),
-                        Text(
+                        UText(
                           'RESOLVED',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -1024,7 +1025,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
         border: Border.all(color: AppColors.cardBorder),
       ),
       child: Center(
-        child: Text(
+        child: UText(
           message,
           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
         ),
@@ -1050,7 +1051,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
           children: [
             UlvenikIcon(UlvenikIcons.add, color: Color(0xFFAAE9D0), size: 20),
             SizedBox(width: 8),
-            Text(
+            UText(
               'Add Injury',
               style: TextStyle(
                 color: Color(0xFFAAE9D0),
@@ -1099,7 +1100,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
           const SizedBox(height: 24),
 
           // Heading
-          Text(
+          UText(
             'No Injuries Recorded',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1113,7 +1114,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
           // Subtitle
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
+            child: UText(
               'Record injuries and monitor your dog’s recovery over time.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1143,7 +1144,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.add, size: 20),
                     SizedBox(width: 8),
-                    Text(
+                    UText(
                       'Add Injury',
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
@@ -1185,7 +1186,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'Select Dog Profile',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1227,7 +1228,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   dog.name,
                                   style: TextStyle(
                                     color: isSelected ? const Color(0xFF95D3BB) : AppColors.primaryTextOffWhite,
@@ -1235,7 +1236,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   '${dog.breed} · ${dog.age}',
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -1289,7 +1290,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Text(
+                            child: UText(
                               injury.title,
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -1305,7 +1306,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      UText(
                         '${injury.bodyArea} · Severity: ${injury.severity}',
                         style: const TextStyle(color: Color(0xFF95D3BB), fontSize: 13),
                       ),
@@ -1318,7 +1319,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                       const SizedBox(height: 12),
 
                       // User-selected Current Stage
-                      Text(
+                      UText(
                         'Current Stage',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
@@ -1329,7 +1330,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                         children: ['Resting', 'Rehabilitation', 'Controlled Exercise', 'Resolved'].map((stage) {
                           final isSelected = injury.recoveryStage.toLowerCase() == stage.toLowerCase();
                           return ChoiceChip(
-                            label: Text(stage),
+                            label: UText(stage),
                             selected: isSelected,
                             onSelected: (selected) {
                               if (selected) {
@@ -1360,14 +1361,14 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      Text('Clinical Diagnosis', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      UText('Clinical Diagnosis', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                       const SizedBox(height: 4),
-                      Text(injury.diagnosisNotes, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                      UText(injury.diagnosisNotes, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
                       const SizedBox(height: 12),
 
-                      Text('Treatment & Rehab Plan', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      UText('Treatment & Rehab Plan', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                       const SizedBox(height: 4),
-                      Text(injury.treatmentPlan, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                      UText(injury.treatmentPlan, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
                       const SizedBox(height: 24),
 
                       // Actions
@@ -1388,7 +1389,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                                 Navigator.pop(ctx);
                               },
                               icon: const Icon(Icons.delete_outline, size: 18),
-                              label: const Text('Delete'),
+                              label: const UText('Delete'),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -1409,7 +1410,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                                 Navigator.pop(ctx);
                               },
                               icon: const UlvenikIcon(UlvenikIcons.completed, size: 18),
-                              label: const Text('Mark Resolved'),
+                              label: const UText('Mark Resolved'),
                             ),
                           ),
                         ],
@@ -1431,8 +1432,8 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
-          Text(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w600)),
+          UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+          UText(value, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -1479,7 +1480,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'Add Injury for ${_activeDog.name}',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -1500,7 +1501,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                         controller: titleCtrl,
                         style: TextStyle(color: AppColors.primaryTextOffWhite),
                         decoration: InputDecoration(
-                          labelText: 'Injury / Condition Name (e.g. Muscle Strain, Cruciate Tear)',
+                          labelText: AppStrings.tr('Injury / Condition Name (e.g. Muscle Strain, Cruciate Tear)'),
                           labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                           filled: true,
                           fillColor: AppColors.backgroundObsidian,
@@ -1518,7 +1519,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                       const SizedBox(height: 12),
 
                       // Body Area Chips
-                      Text('Body Area Affected', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      UText('Body Area Affected', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                       const SizedBox(height: 6),
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
@@ -1528,7 +1529,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                             return Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: ChoiceChip(
-                                label: Text(area, style: TextStyle(fontSize: 11, color: isSel ? Colors.white : AppColors.primaryTextOffWhite)),
+                                label: UText(area, style: TextStyle(fontSize: 11, color: isSel ? Colors.white : AppColors.primaryTextOffWhite)),
                                 selected: isSel,
                                 selectedColor: const Color(0xFF2F5D50),
                                 backgroundColor: AppColors.backgroundObsidian,
@@ -1551,13 +1552,13 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                               dropdownColor: AppColors.cardsCarbon,
                               style: TextStyle(color: AppColors.primaryTextOffWhite),
                               decoration: InputDecoration(
-                                labelText: 'Severity',
+                                labelText: AppStrings.tr('Severity'),
                                 labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                                 filled: true,
                                 fillColor: AppColors.backgroundObsidian,
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                               ),
-                              items: ['Mild', 'Moderate', 'Severe'].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                              items: ['Mild', 'Moderate', 'Severe'].map((s) => DropdownMenuItem(value: s, child: UText(s))).toList(),
                               onChanged: (val) => setModalState(() => selectedSeverity = val ?? 'Moderate'),
                             ),
                           ),
@@ -1568,16 +1569,16 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                               dropdownColor: AppColors.cardsCarbon,
                               style: TextStyle(color: AppColors.primaryTextOffWhite),
                               decoration: InputDecoration(
-                                labelText: 'Initial Status',
+                                labelText: AppStrings.tr('Initial Status'),
                                 labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                                 filled: true,
                                 fillColor: AppColors.backgroundObsidian,
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                               items: const [
-                                DropdownMenuItem(value: InjuryStatus.active, child: Text('Active')),
-                                DropdownMenuItem(value: InjuryStatus.recovering, child: Text('Recovering')),
-                                DropdownMenuItem(value: InjuryStatus.resolved, child: Text('Resolved')),
+                                DropdownMenuItem(value: InjuryStatus.active, child: UText('Active')),
+                                DropdownMenuItem(value: InjuryStatus.recovering, child: UText('Recovering')),
+                                DropdownMenuItem(value: InjuryStatus.resolved, child: UText('Resolved')),
                               ],
                               onChanged: (val) {
                                 setModalState(() {
@@ -1617,7 +1618,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(_formatDate(injuryDate), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                                    UText(_formatDate(injuryDate), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
                                     const UlvenikIcon(UlvenikIcons.calendar, size: 16, color: Color(0xFF95D3BB)),
                                   ],
                                 ),
@@ -1630,7 +1631,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                               controller: clinicCtrl,
                               style: TextStyle(color: AppColors.primaryTextOffWhite),
                               decoration: InputDecoration(
-                                labelText: 'Clinic / Vet',
+                                labelText: AppStrings.tr('Clinic / Vet'),
                                 labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                                 filled: true,
                                 fillColor: AppColors.backgroundObsidian,
@@ -1647,7 +1648,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                         controller: diagnosisCtrl,
                         style: TextStyle(color: AppColors.primaryTextOffWhite),
                         decoration: InputDecoration(
-                          labelText: 'Diagnosis & Clinical Observation',
+                          labelText: AppStrings.tr('Diagnosis & Clinical Observation'),
                           labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                           filled: true,
                           fillColor: AppColors.backgroundObsidian,
@@ -1661,7 +1662,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                         controller: treatmentCtrl,
                         style: TextStyle(color: AppColors.primaryTextOffWhite),
                         decoration: InputDecoration(
-                          labelText: 'Treatment Plan / Prescribed Rest',
+                          labelText: AppStrings.tr('Treatment Plan / Prescribed Rest'),
                           labelStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
                           filled: true,
                           fillColor: AppColors.backgroundObsidian,
@@ -1704,7 +1705,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                             });
                             Navigator.pop(ctx);
                           },
-                          child: const Text('Save Injury Record', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                          child: const UText('Save Injury Record', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                         ),
                       ),
                     ],
@@ -1739,7 +1740,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter & Sort Options',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1754,7 +1755,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Text('INJURY STATUS', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
+                    UText('INJURY STATUS', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -1788,7 +1789,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Apply Filters', style: TextStyle(fontWeight: FontWeight.w600)),
+                        child: const UText('Apply Filters', style: TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ],
@@ -1812,7 +1813,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: isSelected ? const Color(0xFF95D3BB) : AppColors.cardBorder),
         ),
-        child: Text(
+        child: UText(
           label,
           style: TextStyle(
             color: isSelected ? Colors.white : AppColors.secondaryTextStoneGrey,

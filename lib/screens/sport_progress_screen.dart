@@ -7,6 +7,7 @@ import '../widgets/period_sheet.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'sport_items_screens.dart';
 import 'sport_session_screens.dart';
+import '../l10n/app_strings.dart';
 
 Color get _green => AppColors.primaryForestGreen;
 Color get _charcoal => AppColors.surfaceElevated;
@@ -62,14 +63,18 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
 
   Widget _stat(String label, String value) => Expanded(
         child: HealthCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-            const SizedBox(height: 8),
-            Text(value,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              UText(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+              const SizedBox(height: 8),
+              UText(value,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
+            ],
+          ),
         ),
       );
 
@@ -79,7 +84,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(
-                child: Text(title,
+                child: UText(title,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
               ),
               ?trailing,
@@ -87,7 +92,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
             if (subtitle != null)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                child: UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               ),
             const SizedBox(height: 14),
             child,
@@ -97,7 +102,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
 
   Widget _empty(String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
-        child: Center(child: Text(text, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5))),
+        child: Center(child: UText(text, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5))),
       );
 
   Color _level(int n) => n == 0
@@ -156,7 +161,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                         reservedSize: 28,
                         interval: maxV > 6 ? (maxV / 4).ceilToDouble() : 1,
                         getTitlesWidget: (v, m) => v == v.roundToDouble()
-                            ? Text('${v.round()}',
+                            ? UText('${v.round()}',
                                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10))
                             : const SizedBox.shrink(),
                       ),
@@ -171,7 +176,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                           if (i < 0 || i >= b.length || v != v.roundToDouble()) return const SizedBox.shrink();
                           return Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: Text(b[i].$1,
+                            child: UText(b[i].$1,
                                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
                           );
                         },
@@ -211,7 +216,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
               if (sel != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: Text('${sel.$2}: ${sel.$3} sessions',
+                  child: UText('${sel.$2}: ${sel.$3} sessions',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
                 ),
             ])
@@ -232,7 +237,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           IconButton(
-            tooltip: 'Previous month',
+            tooltip: AppStrings.tr('Previous month'),
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.chevron_left, color: AppColors.secondaryTextStoneGrey),
             onPressed: () => setState(() {
@@ -241,12 +246,12 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
             }),
           ),
           Expanded(
-            child: Text('${_monthLong[first.month - 1]} ${first.year}',
+            child: UText('${_monthLong[first.month - 1]} ${first.year}',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
           ),
           IconButton(
-            tooltip: 'Next month',
+            tooltip: AppStrings.tr('Next month'),
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.chevron_right, color: AppColors.secondaryTextStoneGrey),
             onPressed: () => setState(() {
@@ -262,7 +267,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
           childAspectRatio: 1.1,
           children: [
             for (final d in _dayShort)
-              Center(child: Text(d.substring(0, 1), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11))),
+              Center(child: UText(d.substring(0, 1), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11))),
             for (var i = 0; i < lead; i++) const SizedBox.shrink(),
             for (var d = 1; d <= days; d++)
               GestureDetector(
@@ -277,7 +282,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                         : null,
                   ),
                   alignment: Alignment.center,
-                  child: Text('$d',
+                  child: UText('$d',
                       style: TextStyle(
                           color: on(d) > 0 ? AppColors.onForestGreen : AppColors.primaryTextOffWhite, fontSize: 11.5)),
                 ),
@@ -288,7 +293,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
         if (sd != null && sd.year == first.year && sd.month == first.month)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text('${fmtDate(sd)}: ${on(sd.day)} sessions',
+            child: UText('${fmtDate(sd)}: ${on(sd.day)} sessions',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
           ),
         Wrap(spacing: 12, runSpacing: 6, children: [
@@ -296,7 +301,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
             Row(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 12, height: 12, decoration: BoxDecoration(color: _level(e.$2), borderRadius: BorderRadius.circular(3))),
               const SizedBox(width: 5),
-              Text(e.$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+              UText(e.$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
             ]),
         ]),
       ]),
@@ -330,7 +335,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                         reservedSize: 22,
                         getTitlesWidget: (v, m) => Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: Text(_dayShort[v.round()],
+                          child: UText(_dayShort[v.round()],
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10.5)),
                         ),
                       ),
@@ -364,14 +369,14 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
               if (_selectedWeekday != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: Text('${_dayLong[_selectedWeekday!]}: ${counts[_selectedWeekday!]} sessions',
+                  child: UText('${_dayLong[_selectedWeekday!]}: ${counts[_selectedWeekday!]} sessions',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
                 ),
             ]),
       trailing: top.isEmpty
           ? null
           : Flexible(
-              child: Text('Most Active: ${top.join(', ')}',
+              child: UText('Most Active: ${top.join(', ')}',
                   textAlign: TextAlign.right,
                   style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5, fontWeight: FontWeight.w600)),
             ),
@@ -403,11 +408,13 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
       const SizedBox(height: 0),
       Padding(
         padding: const EdgeInsets.only(top: 18),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _stat('Skills Trained', '$skills'),
-          const SizedBox(width: 10),
-          _stat('Exercises Completed', '$exercises'),
-        ]),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _stat('Skills Trained', '$skills'),
+            const SizedBox(width: 10),
+            _stat('Exercises Completed', '$exercises'),
+          ]),
+        ),
       ),
       _card(
         'Most Trained Skills & Exercises',
@@ -428,7 +435,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                       child: Row(children: [
                         SizedBox(
                           width: 96,
-                          child: Text(r.value.name,
+                          child: UText(r.value.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
@@ -445,7 +452,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text('${r.value.sessions}',
+                        UText('${r.value.sessions}',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                       ]),
                     ),
@@ -485,7 +492,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
               children: [
                 Row(children: [
                   Expanded(
-                    child: Text(sport?.name ?? '',
+                    child: UText(sport?.name ?? '',
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                   ),
                   InkWell(
@@ -510,7 +517,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         UlvenikIcon(UlvenikIcons.calendar, size: 15, color: AppColors.secondaryTextStoneGrey),
                         const SizedBox(width: 6),
-                        Text(_period,
+                        UText(_period,
                             style: TextStyle(
                                 color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
                         Icon(Icons.keyboard_arrow_down, size: 18, color: AppColors.secondaryTextStoneGrey),
@@ -519,11 +526,13 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                   ),
                 ]),
                 const SizedBox(height: 14),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  _stat('Total Sport Sessions', '${s.length}'),
-                  const SizedBox(width: 10),
-                  _stat('Total Training Duration', timed.isEmpty ? 'Not recorded' : sportDuration(total)),
-                ]),
+                IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    _stat('Total Sport Sessions', '${s.length}'),
+                    const SizedBox(width: 10),
+                    _stat('Total Training Duration', timed.isEmpty ? 'Not recorded' : sportDuration(total)),
+                  ]),
+                ),
                 _line(),
                 _heatmap(),
                 _skillsAndExercises(),

@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/period_sheet.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 const kAllDogs = '__all__';
 const kAllCategories = 'All Categories';
@@ -39,14 +40,14 @@ Future<TlPeriod?> showTlPeriodSheet(BuildContext context, TlPeriod current) asyn
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Select Time Period',
+          UText('Select Time Period',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
           for (final p in [...kPeriods, 'Custom'])
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(p, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              title: UText(p, style: TextStyle(color: AppColors.primaryTextOffWhite)),
               subtitle: p == 'Custom' && current.kind == 'Custom'
-                  ? Text(current.label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12))
+                  ? UText(current.label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12))
                   : null,
               trailing: p == current.kind ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
               onTap: () => Navigator.pop(ctx, p),
@@ -74,7 +75,7 @@ Future<TlPeriod?> showCustomRangeSheet(BuildContext context, TlPeriod? initial) 
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Custom Dates',
+            UText('Custom Dates',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const FieldLabel('Start Date', required: true),
             DateField(value: from, onChanged: (d) => setSheet(() => from = d), allowFuture: false),
@@ -83,7 +84,7 @@ Future<TlPeriod?> showCustomRangeSheet(BuildContext context, TlPeriod? initial) 
             if (error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+                child: UText(error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
               ),
             const SizedBox(height: 18),
             Row(children: [
@@ -94,7 +95,7 @@ Future<TlPeriod?> showCustomRangeSheet(BuildContext context, TlPeriod? initial) 
                       foregroundColor: AppColors.primaryTextOffWhite,
                       side: BorderSide(color: AppColors.cardBorder),
                       minimumSize: const Size(0, 50)),
-                  child: const Text('Cancel'),
+                  child: const UText('Cancel'),
                 ),
               ),
               const SizedBox(width: 10),
@@ -130,12 +131,12 @@ Future<String?> showCategorySheet(BuildContext context, String current, {List<St
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Select Category',
+            UText('Select Category',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             for (final c in [kAllCategories, ...(categories ?? kTimelineCategories)])
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(c, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                title: UText(c, style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 trailing: c == current ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                 onTap: () => Navigator.pop(ctx, c),
               ),
@@ -149,32 +150,43 @@ Future<String?> showCategorySheet(BuildContext context, String current, {List<St
 Future<String?> showDogSheet(BuildContext context, String current, {bool allowAll = true}) =>
     showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppColors.cardsCarbon,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Switch Dog',
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-            if (allowAll)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('All Dogs', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                trailing: current == kAllDogs ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
-                onTap: () => Navigator.pop(ctx, kAllDogs),
+      builder: (ctx) {
+        final dogs = DogsStore.instance.all;
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.7),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UText('Switch Dog',
+                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+                  if (allowAll)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: UText('All Dogs', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                      trailing: current == kAllDogs ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
+                      onTap: () => Navigator.pop(ctx, kAllDogs),
+                    ),
+                  for (final d in dogs)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: UText(d.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                      subtitle: UText(d.details, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                      trailing: current == d.name ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
+                      onTap: () => Navigator.pop(ctx, d.name),
+                    ),
+                ],
               ),
-            for (final d in SampleData.myDogs)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(d.name, style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                subtitle: Text(d.details, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-                trailing: current == d.name ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
-                onTap: () => Navigator.pop(ctx, d.name),
-              ),
-          ]),
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
 
 /// Compact dog header: photo (rounded square), name, breed · sex · age and
@@ -198,7 +210,7 @@ class TimelineDogHeader extends StatelessWidget {
               ? ColoredBox(
                   color: AppColors.cardsCarbon,
                   child: Center(
-                    child: Text(all ? 'All' : dog.isEmpty ? '?' : dog[0],
+                    child: UText(all ? 'All' : dog.isEmpty ? '?' : dog[0],
                         style: TextStyle(color: AppColors.secondarySage, fontWeight: FontWeight.w700)),
                   ),
                 )
@@ -207,19 +219,19 @@ class TimelineDogHeader extends StatelessWidget {
                   errorBuilder: (_, _, _) => ColoredBox(
                       color: AppColors.cardsCarbon,
                       child: Center(
-                          child: Text(dog[0],
+                          child: UText(dog[0],
                               style: TextStyle(color: AppColors.secondarySage, fontWeight: FontWeight.w700))))),
         ),
       ),
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(all ? 'All Dogs' : dog,
+          UText(all ? 'All Dogs' : dog,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
           if (info != null)
-            Text(info.details,
+            UText(info.details,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
@@ -227,7 +239,7 @@ class TimelineDogHeader extends StatelessWidget {
       ),
       TextButton(
         onPressed: onSwitch,
-        child: Text('Switch Dog',
+        child: UText('Switch Dog',
             style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600)),
       ),
     ]);
@@ -267,16 +279,16 @@ class TimelineEventCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(e.title,
+              UText(e.title,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
-              Text([e.typeLabel, if (showDog) e.dog].join(' · '),
+              UText([e.typeLabel, if (showDog) e.dog].join(' · '),
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-              Text(when, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+              UText(when, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               if (e.detail.isNotEmpty)
-                Text(e.detail, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                UText(e.detail, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
               if (extraLine != null)
-                Text(extraLine!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                UText(extraLine!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
             ]),
           ),
           ?trailing,
@@ -326,7 +338,7 @@ Widget searchField(TextEditingController c, String hint) => TextField(
         suffixIcon: c.text.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Clear search',
+                tooltip: AppStrings.tr('Clear search'),
                 icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
                 onPressed: c.clear,
               ),

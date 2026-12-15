@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _FeatureRequestItem {
   final String id;
@@ -254,7 +255,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 'Submit New Feature',
                                 style: TextStyle(
                                   color: _offWhite,
@@ -273,7 +274,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                             ),
                           ],
                         ),
-                        Text(
+                        UText(
                           'Share how this feature would help you and your dog.',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -282,7 +283,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                           ),
                         ),
                         const SizedBox(height: 18),
-                        Text(
+                        UText(
                           'AREA',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -315,7 +316,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                                         : _cardBorder,
                                   ),
                                 ),
-                                child: Text(
+                                child: UText(
                                   cat,
                                   style: TextStyle(
                                     color: active ? _offWhite : _stoneGrey,
@@ -331,7 +332,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                           }).toList(),
                         ),
                         const SizedBox(height: 18),
-                        Text(
+                        UText(
                           'FEATURE TITLE',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -366,7 +367,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                             decoration: InputDecoration(
                               isDense: true,
                               counterText: '',
-                              hintText: 'e.g. Custom Split Lap Timer',
+                              hintText: AppStrings.tr('e.g. Custom Split Lap Timer'),
                               hintStyle: TextStyle(
                                 color: _stoneGrey.withValues(alpha: 0.55),
                                 fontSize: 14.5,
@@ -387,7 +388,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Text(
+                        UText(
                           'DETAILS & USE CASE',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -426,7 +427,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                               isDense: true,
                               counterText: '',
                               hintText:
-                                  'Explain what problem this solves during training or care...',
+                                  AppStrings.tr('Explain what problem this solves during training or care...'),
                               hintStyle: TextStyle(
                                 color: _stoneGrey.withValues(alpha: 0.55),
                                 fontSize: 14,
@@ -490,7 +491,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: const Text(
+                            child: const UText(
                               'Submit Feature Request',
                               style: TextStyle(
                                 fontSize: 14.5,
@@ -544,11 +545,13 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Row(
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           _buildStatusPill(item.status),
-                          const SizedBox(width: 10),
-                          Text(
+                          UText(
                             '${item.category} · Submitted ${item.submittedDate}',
                             style: TextStyle(
                               color: _stoneGrey,
@@ -559,7 +562,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text(
+                      UText(
                         item.title,
                         style: TextStyle(
                           color: _offWhite,
@@ -569,7 +572,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
+                      UText(
                         item.description,
                         style: TextStyle(
                           color: _stoneGrey,
@@ -604,7 +607,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                                 size: 17,
                                 color: item.hasVoted ? _mint : _stoneGrey,
                               ),
-                              label: Text(
+                              label: UText(
                                 item.hasVoted
                                     ? 'Voted · ${_formatVotes(item.votes)}'
                                     : 'Upvote · ${_formatVotes(item.votes)}',
@@ -661,14 +664,18 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                     ),
                     splashRadius: 20,
                   ),
-                  Text(
-                    'Feature Requests',
-                    style: TextStyle(
-                      color: _offWhite,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: UText(
+                      'Feature Requests',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _offWhite,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        fontFamily: 'Inter',
+                      ),
                     ),
                   ),
                 ],
@@ -697,7 +704,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                   size: 21,
                 ),
                 SizedBox(height: 14),
-                Text(
+                UText(
                   'Have an idea for Ulvenik?',
                   style: TextStyle(
                     color: _offWhite,
@@ -707,7 +714,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                   ),
                 ),
                 SizedBox(height: 8),
-                Text(
+                UText(
                   'We\'re always looking for ways to improve. Share your ideas and help shape future updates.',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -757,7 +764,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                         ),
                       )
                     : null,
-                hintText: 'Search Feature Requests',
+                hintText: AppStrings.tr('Search Feature Requests'),
                 hintStyle: TextStyle(
                   color: _stoneGrey,
                   fontSize: 14,
@@ -794,7 +801,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                             : _cardBorder,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       pill,
                       style: TextStyle(
                         color: active ? _offWhite : _stoneGrey,
@@ -851,29 +858,32 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.lightbulb_outline_rounded,
-                          color: _offWhite,
-                          size: 19,
-                        ),
-                        SizedBox(width: 9),
-                        Text(
-                          'Submit New Feature',
-                          style: TextStyle(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.lightbulb_outline_rounded,
                             color: _offWhite,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: 'Inter',
+                            size: 19,
                           ),
-                        ),
-                      ],
+                          SizedBox(width: 9),
+                          UText(
+                            'Submit New Feature',
+                            style: TextStyle(
+                              color: _offWhite,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'Inter',
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
+                UText(
                   'Ideas are reviewed before becoming publicly visible.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -927,7 +937,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    UText(
                                       item.title,
                                       style: TextStyle(
                                         color: _offWhite,
@@ -937,7 +947,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                                       ),
                                     ),
                                     const SizedBox(height: 3),
-                                    Text(
+                                    UText(
                                       'Submitted ${item.submittedDate} · ${_formatVotes(item.votes)}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -990,7 +1000,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                     size: 28,
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  UText(
                     'No matching feature requests found',
                     style: TextStyle(
                       color: _offWhite,
@@ -1015,7 +1025,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text('Clear Filters'),
+                    child: const UText('Clear Filters'),
                   ),
                 ],
               ),
@@ -1048,7 +1058,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       item.title,
                       style: TextStyle(
                         color: _offWhite,
@@ -1063,7 +1073,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 item.description,
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1091,7 +1101,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                             color: item.hasVoted ? _votedGreen : _stoneGrey,
                           ),
                           const SizedBox(width: 7),
-                          Text(
+                          UText(
                             item.hasVoted ? 'Voted' : 'Vote',
                             style: TextStyle(
                               color: item.hasVoted ? _votedGreen : _stoneGrey,
@@ -1111,7 +1121,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                       ),
                     ),
                   ),
-                  Text(
+                  UText(
                     _formatVotes(item.votes),
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1136,7 +1146,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
         color: _statusBadgeColor(status),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
+      child: UText(
         status,
         style: TextStyle(
           color: _offWhite,
@@ -1149,7 +1159,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
   }
 
   Widget _buildSectionHeader(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: _stoneGrey,

@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'timeline_event_details_screen.dart';
 import 'timeline_filters_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Timeline Search Result Item Model
 class TimelineSearchResultItem {
@@ -464,7 +465,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
       actions: [
         if (isSearching)
           IconButton(
-            tooltip: 'Filter Timeline',
+            tooltip: AppStrings.tr('Filter Timeline'),
             icon: Icon(Icons.tune, color: _mint, size: 22),
             onPressed: () async {
               await Navigator.push(
@@ -478,7 +479,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
         else
           TextButton(
             onPressed: () => Navigator.maybePop(context),
-            child: Text(
+            child: UText(
               'Cancel',
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
@@ -542,7 +543,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'Search Notes',
                   style: TextStyle(
                     color: _offWhite,
@@ -568,7 +569,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     'Search Attachment Names',
                     style: TextStyle(
                       color: _offWhite,
@@ -611,7 +612,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'SAVED SEARCHES',
             style: TextStyle(
               color: _stoneGrey,
@@ -644,7 +645,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                         children: [
                           const Icon(Icons.bookmark, color: _forest, size: 20),
                           const SizedBox(width: 12),
-                          Text(
+                          UText(
                             term,
                             style: TextStyle(
                               color: _offWhite,
@@ -684,7 +685,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'RECENT SEARCHES',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -695,7 +696,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
               ),
               InkWell(
                 onTap: () => setState(() => _recentSearches.clear()),
-                child: Text(
+                child: UText(
                   'Clear All',
                   style: TextStyle(
                     color: _mint,
@@ -731,7 +732,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                           children: [
                             UlvenikIcon(UlvenikIcons.trainingTime, color: _mint, size: 20),
                             const SizedBox(width: 12),
-                            Text(
+                            UText(
                               term,
                               style: TextStyle(
                                 color: _offWhite,
@@ -779,7 +780,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             "POPULAR IN ${_dogName.toUpperCase()}'S TIMELINE",
             style: TextStyle(
               color: _stoneGrey,
@@ -811,7 +812,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: _borderHairline, width: 1),
                   ),
-                  child: Text(
+                  child: UText(
                     term,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -861,7 +862,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       '${results.length} RESULTS FOR "${_currentQuery.toUpperCase()}"',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -874,13 +875,13 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                       color: _carbon,
                       onSelected: (val) => setState(() => _selectedSort = val),
                       itemBuilder: (_) => [
-                        PopupMenuItem(value: 'Relevance', child: Text('Relevance', style: TextStyle(color: _offWhite))),
-                        PopupMenuItem(value: 'Newest', child: Text('Newest First', style: TextStyle(color: _offWhite))),
-                        PopupMenuItem(value: 'Oldest', child: Text('Oldest First', style: TextStyle(color: _offWhite))),
+                        PopupMenuItem(value: 'Relevance', child: UText('Relevance', style: TextStyle(color: _offWhite))),
+                        PopupMenuItem(value: 'Newest', child: UText('Newest First', style: TextStyle(color: _offWhite))),
+                        PopupMenuItem(value: 'Oldest', child: UText('Oldest First', style: TextStyle(color: _offWhite))),
                       ],
                       child: Row(
                         children: [
-                          Text(
+                          UText(
                             _selectedSort,
                             style: TextStyle(
                               color: _stoneGrey,
@@ -911,12 +912,12 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                     children: [
                       Icon(Icons.search_off, color: _stoneGrey, size: 36),
                       const SizedBox(height: 12),
-                      Text(
+                      UText(
                         'No results found for "$_currentQuery"',
                         style: TextStyle(color: _offWhite, fontSize: 15, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      UText(
                         'Try searching for "Recall", "Drills", "Health", or "Park"',
                         style: TextStyle(color: _stoneGrey, fontSize: 13),
                       ),
@@ -955,7 +956,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                         children: [
                           Icon(Icons.bookmark_outline, color: _stoneGrey, size: 20),
                           const SizedBox(width: 10),
-                          Text(
+                          UText(
                             'Save "$_currentQuery" as a saved search',
                             style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w500),
                           ),
@@ -963,7 +964,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                       ),
                       TextButton(
                         onPressed: _saveCurrentSearch,
-                        child: Text(
+                        child: UText(
                           _savedSearches.contains(_currentQuery) ? 'Saved' : 'Save',
                           style: TextStyle(
                             color: _savedSearches.contains(_currentQuery) ? _mintLight : _mint,
@@ -1046,7 +1047,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                       ),
                       const SizedBox(width: 6),
                     ],
-                    Text(
+                    UText(
                       label,
                       style: TextStyle(
                         color: isSelected ? _mintLight : _offWhite,
@@ -1103,7 +1104,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                 borderRadius: BorderRadius.circular(6),
                 child: Row(
                   children: [
-                    Text(
+                    UText(
                       'MATCH FREQUENCY BY CATEGORY',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1121,7 +1122,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                   ],
                 ),
               ),
-              Text(
+              UText(
                 'Tap bar to filter',
                 style: TextStyle(color: _stoneGrey, fontSize: 11),
               ),
@@ -1151,7 +1152,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                               TextStyle(color: _offWhite, fontWeight: FontWeight.bold, fontSize: 11),
                               children: [
                                 TextSpan(
-                                  text: '${rod.toY.toInt()} matches',
+                                  text: AppStrings.tr('${rod.toY.toInt()} matches'),
                                   style: TextStyle(color: _mint, fontSize: 10, fontWeight: FontWeight.w500),
                                 ),
                               ],
@@ -1195,7 +1196,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                                     _selectedCategoryFilter == 'All';
                                 return Padding(
                                   padding: const EdgeInsets.only(top: 4),
-                                  child: Text(
+                                  child: UText(
                                     categories[idx],
                                     style: TextStyle(
                                       color: isSelected ? _offWhite : _stoneGrey,
@@ -1313,7 +1314,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  UText(
                     '${item.typeLabel} • ${item.timeAgo}',
                     style: const TextStyle(
                       color: Color(0x99A7B0AB),
@@ -1338,7 +1339,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
     required TextStyle baseStyle,
   }) {
     if (query.isEmpty) {
-      return Text(fullText, style: baseStyle);
+      return UText(fullText, style: baseStyle);
     }
 
     final spans = <InlineSpan>[];
@@ -1371,7 +1372,7 @@ class _TimelineSearchScreenState extends State<TimelineSearchScreen>
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: _mint.withValues(alpha: 0.3)),
             ),
-            child: Text(
+            child: UText(
               matchText,
               style: baseStyle.copyWith(
                 color: _mintLight,

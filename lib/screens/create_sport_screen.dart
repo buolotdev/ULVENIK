@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'sport_pack_overview_screen.dart';
+import '../l10n/app_strings.dart';
 
 class CreateSportScreen extends StatefulWidget {
   final SportEntryModel? initialSport;
@@ -125,7 +126,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'SPORT PHOTO / EMBLEM',
                   style: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
@@ -153,7 +154,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                         size: 19,
                       ),
                     ),
-                    title: Text(
+                    title: UText(
                       opt.$2,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -180,7 +181,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                       });
                       Navigator.pop(ctx);
                     },
-                    child: const Text(
+                    child: const UText(
                       'Remove Photo',
                       style: TextStyle(
                         color: Color(0xFFB55454),
@@ -337,7 +338,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                                         : AppColors.cardBorder,
                                   ),
                                 ),
-                                child: Text(
+                                child: UText(
                                   '+ ${tpl.$1}',
                                   style: TextStyle(
                                     color: selected
@@ -391,7 +392,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -402,7 +403,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
               ),
             ),
           ),
-          Text(
+          UText(
             _isEditing ? 'Edit Sport' : 'Create Sport',
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -418,7 +419,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: AppColors.secondaryTextStoneGrey,
@@ -431,7 +432,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
   }
 
   Widget _buildFieldLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: AppColors.secondaryTextStoneGrey,
@@ -482,7 +483,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
+                  UText(
                     _selectedPhotoLabel ?? 'Add photo (optional)',
                     style: TextStyle(
                       color: _selectedPhotoLabel != null
@@ -507,7 +508,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
               fontFamily: 'Inter',
             ),
             decoration: InputDecoration(
-              hintText: 'e.g. IGP, Agility, Mondioring',
+              hintText: AppStrings.tr('e.g. IGP, Agility, Mondioring'),
               hintStyle: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
                 fontSize: 15,
@@ -541,7 +542,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
               fontFamily: 'Inter',
             ),
             decoration: InputDecoration(
-              hintText: 'What is this sport about?',
+              hintText: AppStrings.tr('What is this sport about?'),
               hintStyle: TextStyle(
                 color: AppColors.secondaryTextStoneGrey.withValues(alpha: 0.75),
                 fontSize: 15,
@@ -588,7 +589,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
               fontFamily: 'Inter',
             ),
             decoration: InputDecoration(
-              hintText: 'e.g. SV, FCI, AKC',
+              hintText: AppStrings.tr('e.g. SV, FCI, AKC'),
               hintStyle: TextStyle(
                 color: AppColors.secondaryTextStoneGrey.withValues(alpha: 0.72),
                 fontSize: 15,
@@ -619,7 +620,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
               fontFamily: 'Inter',
             ),
             decoration: InputDecoration(
-              hintText: 'e.g. IGP 1, Foundation, Beginner',
+              hintText: AppStrings.tr('e.g. IGP 1, Foundation, Beginner'),
               hintStyle: TextStyle(
                 color: AppColors.secondaryTextStoneGrey.withValues(alpha: 0.72),
                 fontSize: 15,
@@ -665,7 +666,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
           fontFamily: 'Inter',
         ),
         decoration: InputDecoration(
-          hintText: 'Add any additional notes about this sport…',
+          hintText: AppStrings.tr('Add any additional notes about this sport…'),
           hintStyle: TextStyle(
             color: AppColors.secondaryTextStoneGrey.withValues(alpha: 0.72),
             fontSize: 14.5,
@@ -716,7 +717,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                   ),
                 ),
                 onPressed: _handleCancel,
-                child: const Text(
+                child: const UText(
                   'Cancel',
                   style: TextStyle(
                     fontSize: 15,
@@ -742,7 +743,7 @@ class _CreateSportScreenState extends State<CreateSportScreen> {
                   ),
                 ),
                 onPressed: _handleSave,
-                child: Text(
+                child: UText(
                   _isEditing ? 'Save Changes' : 'Create Sport',
                   style: const TextStyle(
                     fontSize: 15,

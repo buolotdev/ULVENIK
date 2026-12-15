@@ -1,5 +1,13 @@
+import 'dart:math' as math;
 import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
+import '../data/goals_store.dart';
+import '../data/health_store.dart';
+import '../data/media_store.dart';
+import '../data/sc_store.dart';
+import '../data/sport_store.dart';
+import '../data/timeline_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'timeline_screen.dart';
@@ -11,6 +19,7 @@ import 'homepage_screen.dart';
 import 'my_dogs_screen.dart';
 import 'training_screen.dart';
 import 'record_session_screen.dart';
+import '../l10n/app_strings.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
 Color get _obsidian => AppColors.backgroundObsidian;
@@ -36,7 +45,7 @@ class TimelineInsightsScreen extends StatefulWidget {
   const TimelineInsightsScreen({
     super.key,
     this.initialEmpty = false,
-    this.initialDog = 'Koda',
+    this.initialDog = 'All Dogs',
   });
 
   @override
@@ -67,7 +76,14 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
   void initState() {
     super.initState();
     _isEmptyState = widget.initialEmpty;
-    _selectedDog = widget.initialDog;
+    final dogs = DogsStore.instance.all;
+    if (widget.initialDog == 'All Dogs' ||
+        widget.initialDog == 'Koda' ||
+        dogs.every((d) => d.name.toLowerCase() != widget.initialDog.toLowerCase())) {
+      _selectedDog = 'All Dogs';
+    } else {
+      _selectedDog = widget.initialDog;
+    }
 
     _animController = AnimationController(
       vsync: this,
@@ -143,7 +159,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                   ),
                   const SizedBox(width: 6),
-                  Text(
+                  UText(
                     category.toUpperCase(),
                     style: TextStyle(
                       color: color,
@@ -156,7 +172,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               ),
               const SizedBox(height: 10),
 
-              Text(
+              UText(
                 title,
                 style: TextStyle(
                   color: _offWhite,
@@ -166,7 +182,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 subtitle,
                 style: TextStyle(color: _stoneGrey, fontSize: 13, fontFamily: 'Inter'),
               ),
@@ -184,7 +200,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'CURRENT VALUE',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -193,7 +209,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                         letterSpacing: 0.6,
                       ),
                     ),
-                    Text(
+                    UText(
                       value,
                       style: TextStyle(
                         color: color,
@@ -208,7 +224,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               const SizedBox(height: 20),
 
               // Animated Trend Chart
-              Text(
+              UText(
                 '6-MONTH TREND ANALYSIS',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -220,56 +236,70 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               const SizedBox(height: 12),
               SizedBox(
                 height: 140,
-                child: LineChart(
-                  LineChartData(
-                    gridData: const FlGridData(show: false),
-                    titlesData: FlTitlesData(
-                      leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          interval: 1,
-                          getTitlesWidget: (val, meta) {
-                            const months = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
-                            final idx = val.toInt();
-                            if (idx >= 0 && idx < months.length) {
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Text(
-                                  months[idx],
-                                  style: TextStyle(color: _stoneGrey, fontSize: 10),
-                                ),
-                              );
-                            }
-                            return const SizedBox.shrink();
-                          },
+                child: Builder(
+                  builder: (ctx) {
+                    final now = DateTime.now();
+                    final dogParam = _selectedDog == 'All Dogs' ? null : _selectedDog;
+                    final evs = TimelineStore.instance.events(dog: dogParam);
+                    const mShort = [
+                      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+                    ];
+                    final labels = <String>[];
+                    final spots = <FlSpot>[];
+                    for (var i = 0; i < 6; i++) {
+                      final mDate = DateTime(now.year, now.month - (5 - i), 1);
+                      labels.add(mShort[mDate.month - 1]);
+                      final count = evs
+                          .where((e) => e.at.year == mDate.year && e.at.month == mDate.month)
+                          .length;
+                      spots.add(FlSpot(i.toDouble(), count.toDouble()));
+                    }
+                    return LineChart(
+                      LineChartData(
+                        minY: 0,
+                        gridData: const FlGridData(show: false),
+                        titlesData: FlTitlesData(
+                          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              interval: 1,
+                              getTitlesWidget: (val, meta) {
+                                final idx = val.toInt();
+                                if (idx >= 0 && idx < labels.length) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: UText(
+                                      labels[idx],
+                                      style: TextStyle(color: _stoneGrey, fontSize: 10),
+                                    ),
+                                  );
+                                }
+                                return const SizedBox.shrink();
+                              },
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    borderData: FlBorderData(show: false),
-                    lineBarsData: [
-                      LineChartBarData(
-                        spots: const [
-                          FlSpot(0, 8),
-                          FlSpot(1, 14),
-                          FlSpot(2, 12),
-                          FlSpot(3, 20),
-                          FlSpot(4, 26),
-                          FlSpot(5, 31),
+                        borderData: FlBorderData(show: false),
+                        lineBarsData: [
+                          LineChartBarData(
+                            spots: spots,
+                            isCurved: true,
+                            color: color,
+                            barWidth: 3,
+                            dotData: const FlDotData(show: true),
+                            belowBarData: BarAreaData(
+                              show: true,
+                              color: color.withValues(alpha: 0.15),
+                            ),
+                          ),
                         ],
-                        isCurved: true,
-                        color: color,
-                        barWidth: 3,
-                        dotData: const FlDotData(show: true),
-                        belowBarData: BarAreaData(
-                          show: true,
-                          color: color.withValues(alpha: 0.15),
-                        ),
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 24),
@@ -285,7 +315,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: Text('Close', style: TextStyle(color: _offWhite)),
+                  child: UText('Close', style: TextStyle(color: _offWhite)),
                 ),
               ),
             ],
@@ -324,7 +354,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'FILTER INSIGHT CATEGORIES',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -377,7 +407,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                           });
                           Navigator.pop(ctx);
                         },
-                        child: Text('Apply Filter', style: TextStyle(color: _offWhite)),
+                        child: UText('Apply Filter', style: TextStyle(color: _offWhite)),
                       ),
                     ),
                   ],
@@ -415,7 +445,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
               const SizedBox(width: 6),
             ],
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: isSelected ? _offWhite : _stoneGrey,
@@ -434,9 +464,28 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
     return Scaffold(
       backgroundColor: _obsidian,
       appBar: _buildAppBar(),
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: _isEmptyState ? _buildEmptyState() : _buildPopulatedState(),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([
+          DogsStore.instance,
+          TrainingSessionStore.sessionsNotifier,
+          SCStore.instance,
+          SportStore.instance,
+          HealthStore.instance,
+          GoalsStore.instance,
+          MediaStore.instance,
+          TimelineStore.instance,
+        ]),
+        builder: (context, _) {
+          final hasEvents = TimelineStore.instance
+              .events(dog: _selectedDog == 'All Dogs' ? null : _selectedDog)
+              .isNotEmpty;
+          return FadeTransition(
+            opacity: _fadeAnimation,
+            child: (_isEmptyState || !hasEvents)
+                ? _buildEmptyState()
+                : _buildPopulatedState(),
+          );
+        },
       ),
       bottomNavigationBar: _buildBottomNav(),
     );
@@ -460,7 +509,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           }
         },
       ),
-      title: Text(
+      title: UText(
         'Timeline Insights',
         style: TextStyle(
           color: _offWhite,
@@ -474,7 +523,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           alignment: Alignment.center,
           children: [
             IconButton(
-              tooltip: 'Filter Insights',
+              tooltip: AppStrings.tr('Filter Insights'),
               icon: UlvenikIcon.fromMaterial(
                 _selectedCategoryFilter != null ? Icons.filter_alt : Icons.filter_alt_outlined,
                 color: _selectedCategoryFilter != null ? _mint : _stoneGrey,
@@ -498,7 +547,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           ],
         ),
         IconButton(
-          tooltip: 'Toggle Empty/Populated State',
+          tooltip: AppStrings.tr('Toggle Empty/Populated State'),
           icon: UlvenikIcon.fromMaterial(
             _isEmptyState ? Icons.visibility : Icons.visibility_off_outlined,
             color: _mint,
@@ -521,8 +570,11 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
             } else if (val == 'refresh') {
               _triggerRefresh();
             } else if (val == 'dog') {
+              final choices = ['All Dogs', for (final d in DogsStore.instance.all) d.name];
+              final curIdx = choices.indexOf(_selectedDog);
+              final nextDog = choices[(curIdx + 1) % choices.length];
               setState(() {
-                _selectedDog = _selectedDog == 'Koda' ? 'Murphy' : 'Koda';
+                _selectedDog = nextDog;
               });
               _triggerRefresh();
             } else if (val == 'export') {
@@ -533,7 +585,9 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
             } else if (val == 'stats') {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const TimelineStatisticsScreen()),
+                MaterialPageRoute(
+                  builder: (_) => TimelineStatisticsScreen(initialDog: _selectedDog),
+                ),
               );
             } else if (val == 'settings') {
               Navigator.push(
@@ -553,7 +607,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  UText(
                     _isEmptyState ? 'Switch to Populated' : 'Switch to Empty State',
                     style: TextStyle(color: _offWhite, fontSize: 13),
                   ),
@@ -566,7 +620,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 18),
                   const SizedBox(width: 10),
-                  Text('Switch Dog ($_selectedDog)',
+                  UText('Switch Dog ($_selectedDog)',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -577,7 +631,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 children: [
                   Icon(Icons.refresh, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Refresh Insights', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Refresh Insights', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -587,7 +641,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 children: [
                   Icon(Icons.file_download_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Export Insights', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Export Insights', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -598,7 +652,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Statistics', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Timeline Statistics', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -608,7 +662,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 children: [
                   Icon(Icons.settings_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Settings', style: TextStyle(color: _offWhite, fontSize: 13)),
+                  UText('Timeline Settings', style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
             ),
@@ -644,7 +698,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     ),
                   ),
                   const SizedBox(height: 28),
-                  Text(
+                  UText(
                     'Not Enough Timeline Data',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -655,7 +709,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  UText(
                     'Add more records to your Timeline and insights will be generated automatically.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -688,7 +742,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
+                          UText(
                             'Add a Record',
                             style: TextStyle(
                               color: _offWhite,
@@ -726,7 +780,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     children: [
                       Icon(Icons.filter_list, color: _stoneGrey.withValues(alpha: 0.5), size: 16),
                       const SizedBox(width: 6),
-                      Text(
+                      UText(
                         'Filter',
                         style: TextStyle(
                           color: _stoneGrey.withValues(alpha: 0.5),
@@ -747,7 +801,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     children: [
                       Icon(Icons.file_upload_outlined, color: _stoneGrey.withValues(alpha: 0.5), size: 16),
                       const SizedBox(width: 6),
-                      Text(
+                      UText(
                         'Export',
                         style: TextStyle(
                           color: _stoneGrey.withValues(alpha: 0.5),
@@ -810,7 +864,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
             children: [
               Icon(Icons.filter_alt, color: _mint, size: 16),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 'Filtered by: $_selectedCategoryFilter',
                 style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w600),
               ),
@@ -820,7 +874,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
             onTap: () => setState(() => _selectedCategoryFilter = null),
             child: Row(
               children: [
-                Text('Clear Filter', style: TextStyle(color: _mint, fontSize: 12, fontWeight: FontWeight.w600)),
+                UText('Clear Filter', style: TextStyle(color: _mint, fontSize: 12, fontWeight: FontWeight.w600)),
                 SizedBox(width: 4),
                 Icon(Icons.close, color: _mint, size: 14),
               ],
@@ -831,7 +885,47 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
     );
   }
 
+  List<TimelineEvent> get _liveEvents => TimelineStore.instance
+      .events(dog: _selectedDog == 'All Dogs' ? null : _selectedDog);
+
+  List<String> get _scopedDogs => _selectedDog == 'All Dogs'
+      ? [for (final d in DogsStore.instance.all) d.name]
+      : [_selectedDog];
+
+  static const List<String> _monthFull = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
+  static const List<String> _monthShort = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  static String _fmtShortDate(DateTime d) =>
+      '${d.day} ${_monthShort[d.month - 1]} ${d.year}';
+
+  String _periodAnalysedLabel(List<TimelineEvent> evs) {
+    if (evs.isEmpty) return '0 Days';
+    var earliest = evs.first.at;
+    for (final e in evs) {
+      if (e.at.isBefore(earliest)) earliest = e.at;
+    }
+    final days = math.max(1, DateTime.now().difference(earliest).inDays);
+    if (days >= 365) {
+      final yrs = (days / 365).floor();
+      return '$yrs ${yrs == 1 ? 'Year' : 'Years'}';
+    }
+    if (days >= 30) {
+      final mos = (days / 30).floor();
+      return '$mos ${mos == 1 ? 'Month' : 'Months'}';
+    }
+    return '$days ${days == 1 ? 'Day' : 'Days'}';
+  }
+
   Widget _buildTopSummaryCard() {
+    final evs = _liveEvents;
+    final periodLabel = _periodAnalysedLabel(evs);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -849,8 +943,8 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '24',
+                    UText(
+                      '${evs.length}',
                       style: TextStyle(
                         color: _offWhite,
                         fontSize: 22,
@@ -859,8 +953,8 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      'ACTIVE\nINSIGHTS',
+                    UText(
+                      'TRACKED\nEVENTS',
                       style: TextStyle(
                         color: _stoneGrey,
                         fontSize: 10,
@@ -878,7 +972,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(
+                      child: UText(
                         _isRefreshing ? 'Updating...' : 'Just Now',
                         maxLines: 1,
                         style: TextStyle(
@@ -890,7 +984,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'LAST\nUPDATED',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -906,8 +1000,8 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '3 Years',
+                    UText(
+                      periodLabel,
                       style: TextStyle(
                         color: _offWhite,
                         fontSize: 20,
@@ -916,7 +1010,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'PERIOD\nANALYSED',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -945,7 +1039,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     Icon(Icons.lightbulb_outline, color: _stoneGrey, size: 14),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Insights for $_selectedDog • Updates automatically',
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: _stoneGrey, fontSize: 11),
@@ -967,7 +1061,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                           )
                         : Icon(Icons.refresh, color: _mint, size: 14),
                     const SizedBox(width: 4),
-                    Text(
+                    UText(
                       'Refresh',
                       style: TextStyle(color: _mint, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
@@ -989,7 +1083,44 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
       return const SizedBox.shrink();
     }
 
-    final newCount = (showGoals ? 1 : 0) + (showTraining ? 1 : 0);
+    final goals = [
+      for (final d in _scopedDogs)
+        ...GoalsStore.instance.goalsFor(d).where((g) => !g.archived),
+    ];
+    final completedGoals =
+        goals.where((g) => g.status == GoalStatus.completed).toList();
+    final activeGoals =
+        goals.where((g) => g.status == GoalStatus.active).toList();
+    final featuredGoal = completedGoals.isNotEmpty
+        ? completedGoals.first
+        : (activeGoals.isNotEmpty ? activeGoals.first : null);
+
+    final now = DateTime.now();
+    final trainSessions = TrainingSessionStore.sessionsNotifier.value.where((s) {
+      if (s.status == SessionStatus.draft) return false;
+      return _selectedDog == 'All Dogs' ||
+          s.dogName.toLowerCase() == _selectedDog.toLowerCase();
+    }).toList();
+    final monthSessions = trainSessions
+        .where((s) => s.date.year == now.year && s.date.month == now.month)
+        .toList();
+
+    final locCounts = <String, int>{};
+    for (final s in trainSessions) {
+      final loc = s.location.trim().isNotEmpty ? s.location.trim() : 'Training Field';
+      locCounts[loc] = (locCounts[loc] ?? 0) + 1;
+    }
+    var topLocation = 'Home Training Field';
+    var topLocCount = 0;
+    locCounts.forEach((k, v) {
+      if (v > topLocCount) {
+        topLocCount = v;
+        topLocation = k;
+      }
+    });
+
+    final newCount = (showGoals && featuredGoal != null ? 1 : 0) +
+        (showTraining && trainSessions.isNotEmpty ? 1 : 0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -998,7 +1129,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'RECENTLY DISCOVERED',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1014,8 +1145,8 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: _catGoals.withValues(alpha: 0.4)),
               ),
-              child: Text(
-                '• $newCount New',
+              child: UText(
+                '• $newCount Live',
                 style: const TextStyle(color: _catGoals, fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ),
@@ -1028,14 +1159,20 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           _buildHighlightCard(
             category: 'GOALS',
             categoryColor: _catGoals,
-            title: 'Longest Goal Yet\nCompleted',
-            metricVal: '94 Days',
-            metricLabel: 'duration',
-            detailText: 'Heel Work Perfection — your longest goal to date, c...',
+            title: completedGoals.isNotEmpty
+                ? 'Goals Completed\nSo Far'
+                : 'Active Goal\nFocus',
+            metricVal: completedGoals.isNotEmpty
+                ? '${completedGoals.length} Done'
+                : '${activeGoals.length} Active',
+            metricLabel: 'across workspace',
+            detailText: featuredGoal != null
+                ? '${featuredGoal.title} (${featuredGoal.dogName})'
+                : 'Add goals to track completion insights',
             onTap: () => _showInsightDetailModal(
-              title: 'Longest Goal Yet Completed',
-              subtitle: 'Heel Work Perfection achieved in 94 consecutive days',
-              value: '94 Days',
+              title: featuredGoal?.title ?? 'Goals Overview',
+              subtitle: '${completedGoals.length} completed · ${activeGoals.length} active goals',
+              value: '${goals.length} Total',
               category: 'Goals',
               color: _catGoals,
             ),
@@ -1048,14 +1185,18 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           _buildHighlightCard(
             category: 'TRAINING',
             categoryColor: _catTraining,
-            title: 'New Favourite\nLocation Emerging',
-            metricVal: '14 Sessions',
+            title: trainSessions.isNotEmpty
+                ? 'Top Training\nLocation'
+                : 'Training Sessions\nThis Month',
+            metricVal: '${monthSessions.length} Sessions',
             metricLabel: 'this month',
-            detailText: 'Riverside Trail has become your most visited training...',
+            detailText: trainSessions.isNotEmpty
+                ? '$topLocation · $topLocCount recorded sessions'
+                : 'No training sessions logged this month',
             onTap: () => _showInsightDetailModal(
-              title: 'New Favourite Location Emerging',
-              subtitle: 'Riverside Trail logged 14 times this month',
-              value: '14 Sessions',
+              title: 'Training Location Summary',
+              subtitle: '$topLocation logged $topLocCount times (${monthSessions.length} this month)',
+              value: '${trainSessions.length} Total',
               category: 'Training',
               color: _catTraining,
             ),
@@ -1102,7 +1243,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                           decoration: BoxDecoration(color: categoryColor, shape: BoxShape.circle),
                         ),
                         const SizedBox(width: 6),
-                        Text(
+                        UText(
                           category,
                           style: TextStyle(
                             color: categoryColor,
@@ -1119,7 +1260,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                         color: _catGoals.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Text(
+                      child: const UText(
                         'NEW',
                         style: TextStyle(
                           color: _catGoals,
@@ -1138,7 +1279,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         title,
                         style: TextStyle(
                           color: _offWhite,
@@ -1152,7 +1293,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
+                        UText(
                           metricVal,
                           style: TextStyle(
                             color: _offWhite,
@@ -1161,7 +1302,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                             fontFamily: 'Inter',
                           ),
                         ),
-                        Text(
+                        UText(
                           metricLabel,
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1183,7 +1324,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         detailText,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: _stoneGrey, fontSize: 12),
@@ -1221,7 +1362,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   children: [
                     Icon(Icons.filter_list, color: _stoneGrey, size: 16),
                     SizedBox(width: 6),
-                    Text('Filter', style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w500)),
+                    UText('Filter', style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w500)),
                   ],
                 ),
               ),
@@ -1243,7 +1384,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   children: [
                     Icon(Icons.file_upload_outlined, color: _stoneGrey, size: 16),
                     SizedBox(width: 6),
-                    Text('Export', style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w500)),
+                    UText('Export', style: TextStyle(color: _offWhite, fontSize: 13, fontWeight: FontWeight.w500)),
                   ],
                 ),
               ),
@@ -1263,10 +1404,168 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
     final showGoals = _selectedCategoryFilter == null || _selectedCategoryFilter == 'Goals';
     final showMilestones = _selectedCategoryFilter == null || _selectedCategoryFilter == 'Milestones';
 
+    final evs = _liveEvents;
+    final daySet = <DateTime>{
+      for (final e in evs) DateTime(e.at.year, e.at.month, e.at.day),
+    };
+    final sortedDays = daySet.toList()..sort();
+    var longestStreak = 0;
+    DateTime? longestStreakEnd;
+    var run = 0;
+    for (var i = 0; i < sortedDays.length; i++) {
+      if (i == 0 || sortedDays[i].difference(sortedDays[i - 1]).inDays != 1) {
+        run = 1;
+      } else {
+        run += 1;
+      }
+      if (run >= longestStreak) {
+        longestStreak = run;
+        longestStreakEnd = sortedDays[i];
+      }
+    }
+    final now = DateTime.now();
+    var cursor = DateTime(now.year, now.month, now.day);
+    if (!daySet.contains(cursor)) {
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    var curStreak = 0;
+    while (daySet.contains(cursor)) {
+      curStreak += 1;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+
+    final monthCounts = <String, int>{};
+    for (final e in evs) {
+      final key = '${_monthFull[e.at.month - 1]} ${e.at.year}';
+      monthCounts[key] = (monthCounts[key] ?? 0) + 1;
+    }
+    var bestMonth = '—';
+    var bestMonthCount = 0;
+    monthCounts.forEach((k, v) {
+      if (v > bestMonthCount) {
+        bestMonthCount = v;
+        bestMonth = k;
+      }
+    });
+    final avgGapDays = sortedDays.length > 1
+        ? (sortedDays.last.difference(sortedDays.first).inDays /
+            (sortedDays.length - 1))
+        : 0.0;
+
+    // Training calculations
+    final trainSessions = TrainingSessionStore.sessionsNotifier.value.where((s) {
+      if (s.status == SessionStatus.draft) return false;
+      return _selectedDog == 'All Dogs' ||
+          s.dogName.toLowerCase() == _selectedDog.toLowerCase();
+    }).toList();
+    final trainPurposeCounts = <String, int>{};
+    final trainLocCounts = <String, int>{};
+    final windowCounts = <String, int>{'Morning': 0, 'Afternoon': 0, 'Evening': 0};
+    var trainMinsSum = 0;
+    var trainTimedCount = 0;
+    for (final s in trainSessions) {
+      final act = s.title.trim().isNotEmpty ? s.title.trim() : s.purpose;
+      trainPurposeCounts[act] = (trainPurposeCounts[act] ?? 0) + 1;
+      final loc = s.location.trim().isNotEmpty ? s.location.trim() : 'Training Field';
+      trainLocCounts[loc] = (trainLocCounts[loc] ?? 0) + 1;
+      final w = s.startTime.hour < 12
+          ? 'Morning'
+          : (s.startTime.hour < 18 ? 'Afternoon' : 'Evening');
+      windowCounts[w] = (windowCounts[w] ?? 0) + 1;
+      if (s.durationMinutes != null && s.durationMinutes! > 0) {
+        trainMinsSum += s.durationMinutes!;
+        trainTimedCount += 1;
+      }
+    }
+    String topKey(Map<String, int> m, String fallback) {
+      var best = fallback;
+      var c = 0;
+      m.forEach((k, v) {
+        if (v > c) {
+          c = v;
+          best = k;
+        }
+      });
+      return best;
+    }
+    final topTrainAct = topKey(trainPurposeCounts, 'None yet');
+    final topTrainActCount = trainPurposeCounts[topTrainAct] ?? 0;
+    final topTrainLoc = topKey(trainLocCounts, 'None yet');
+    final topTrainLocCount = trainLocCounts[topTrainLoc] ?? 0;
+    final topWindow = topKey(windowCounts, 'Morning');
+    final topWindowCount = windowCounts[topWindow] ?? 0;
+    final avgTrainMins =
+        trainTimedCount > 0 ? (trainMinsSum / trainTimedCount).round() : 0;
+
+    // S&C calculations
+    final scSessions = [
+      for (final d in _scopedDogs) ...SCStore.instance.sessions(d),
+    ]..sort((a, b) => a.at.compareTo(b.at));
+    final scActCounts = <String, int>{};
+    var scMins = 0;
+    for (final sc in scSessions) {
+      final n = sc.name.trim().isNotEmpty ? sc.name.trim() : 'S&C Session';
+      scActCounts[n] = (scActCounts[n] ?? 0) + 1;
+      scMins += sc.durationMinutes ?? 0;
+    }
+    final topScAct = topKey(scActCounts, 'None yet');
+    final topScCount = scActCounts[topScAct] ?? 0;
+    final scSpanWeeks = scSessions.length > 1
+        ? math.max(1.0, scSessions.last.at.difference(scSessions.first.at).inDays / 7.0)
+        : 1.0;
+    final avgWeeklyScHours = (scMins / 60.0 / scSpanWeeks).toStringAsFixed(1);
+    final scAvgGap = scSessions.length > 1
+        ? (scSessions.last.at.difference(scSessions.first.at).inDays /
+                (scSessions.length - 1))
+            .toStringAsFixed(1)
+        : '0.0';
+
+    // Health calculations
+    final healthEvents = evs.where((e) => e.category == 'Health').toList();
+    final weights = [
+      for (final d in _scopedDogs) ...HealthStore.instance.weights(d),
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    final latestWeight = weights.isNotEmpty ? weights.first : null;
+    final pendingReminders = _scopedDogs.fold<int>(
+      0,
+      (sum, d) =>
+          sum +
+          HealthStore.instance.reminders(d).where((r) => !r.completed).length,
+    );
+    final healthTypeCounts = <String, int>{};
+    for (final h in healthEvents) {
+      healthTypeCounts[h.typeLabel] = (healthTypeCounts[h.typeLabel] ?? 0) + 1;
+    }
+    final topHealthCat = topKey(healthTypeCounts, 'None yet');
+    final topHealthCatCount = healthTypeCounts[topHealthCat] ?? 0;
+
+    // Goals calculations
+    final goals = [
+      for (final d in _scopedDogs)
+        ...GoalsStore.instance.goalsFor(d).where((g) => !g.archived),
+    ];
+    final completedGoals =
+        goals.where((g) => g.status == GoalStatus.completed).toList();
+    final activeGoals =
+        goals.where((g) => g.status == GoalStatus.active).toList();
+    final measurableGoals = goals.where((g) => g.progress != null).toList();
+    final avgGoalPct = measurableGoals.isNotEmpty
+        ? (measurableGoals.fold<double>(0, (s, g) => s + g.progress!) /
+                measurableGoals.length *
+                100)
+            .round()
+        : 0;
+
+    // Milestones & bounds
+    final milestones = evs.where((e) => e.category == 'Milestones').toList();
+    final sortedEvs = List.of(evs)..sort((a, b) => a.at.compareTo(b.at));
+    final earliestEv = sortedEvs.isNotEmpty ? sortedEvs.first : null;
+    final latestEv = sortedEvs.isNotEmpty ? sortedEvs.last : null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'INSIGHT CATEGORIES',
           style: TextStyle(
             color: _stoneGrey,
@@ -1291,29 +1590,31 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               _buildInsightItem(
                 icon: Icons.local_fire_department_outlined,
                 title: 'Current Streak',
-                subtitle: '12 consecutive recording days',
-                value: '12 Days',
+                subtitle: '$curStreak consecutive recording days',
+                value: '$curStreak Days',
                 color: _catConsistency,
               ),
               _buildInsightItem(
                 icon: Icons.emoji_events_outlined,
                 title: 'Longest Streak',
-                subtitle: 'Recorded in March 2025',
-                value: '31 Days',
+                subtitle: longestStreakEnd != null
+                    ? 'Peak ended ${_fmtShortDate(longestStreakEnd)}'
+                    : 'No streak recorded yet',
+                value: '$longestStreak Days',
                 color: _catConsistency,
               ),
               _buildInsightItem(
                 icon: Icons.calendar_today_outlined,
                 title: 'Most Consistent Month',
-                subtitle: 'Most entries ever recorded',
-                value: 'March 2025',
+                subtitle: '$bestMonthCount entries recorded',
+                value: bestMonth,
                 color: _catConsistency,
               ),
               _buildInsightItem(
                 icon: Icons.access_time,
                 title: 'Average Days Between Entries',
-                subtitle: 'Across the full Timeline history',
-                value: '1.4 Days',
+                subtitle: 'Across recorded Timeline history',
+                value: '${avgGapDays.toStringAsFixed(1)} Days',
                 color: _catConsistency,
               ),
             ],
@@ -1334,36 +1635,36 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               _buildInsightItem(
                 icon: Icons.fitness_center_outlined,
                 title: 'Most Recorded Activity',
-                subtitle: 'Field Tracking & Retrieval',
-                value: '42 Sessions',
+                subtitle: topTrainAct,
+                value: '$topTrainActCount Sessions',
                 color: _catTraining,
               ),
               _buildInsightItem(
                 icon: Icons.timer_outlined,
                 title: 'Average Session Duration',
                 subtitle: 'Calculated across recorded training sessions',
-                value: '48 Mins',
+                value: '$avgTrainMins Mins',
                 color: _catTraining,
               ),
               _buildInsightItem(
                 icon: Icons.wb_sunny_outlined,
                 title: 'Most Common Training Window',
-                subtitle: 'Saturday Mornings (08:00–10:00)',
-                value: '18 Sessions',
+                subtitle: topWindow,
+                value: '$topWindowCount Sessions',
                 color: _catTraining,
               ),
               _buildInsightItem(
                 icon: Icons.location_on_outlined,
                 title: 'Most Visited Training Location',
-                subtitle: 'Riverside Trail',
-                value: '14 Sessions',
+                subtitle: topTrainLoc,
+                value: '$topTrainLocCount Sessions',
                 color: _catTraining,
               ),
               _buildInsightItem(
                 icon: Icons.event_note_outlined,
                 title: 'Total Training Sessions',
                 subtitle: 'Recorded in Timeline history',
-                value: '86 Sessions',
+                value: '${trainSessions.length} Sessions',
                 color: _catTraining,
               ),
             ],
@@ -1385,21 +1686,21 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 icon: Icons.speed_outlined,
                 title: 'Average Weekly S&C Duration',
                 subtitle: 'Calculated across recorded S&C sessions',
-                value: '3.5 Hours',
+                value: '$avgWeeklyScHours Hours',
                 color: _catSC,
               ),
               _buildInsightItem(
                 icon: Icons.fitness_center_outlined,
                 title: 'Most Recorded S&C Activity',
-                subtitle: 'Treadmill Intervals',
-                value: '24 Sessions',
+                subtitle: topScAct,
+                value: '$topScCount Sessions',
                 color: _catSC,
               ),
               _buildInsightItem(
                 icon: Icons.calendar_today_outlined,
                 title: 'Average Days Between S&C Sessions',
                 subtitle: 'Across recorded S&C history',
-                value: '2.8 Days',
+                value: '$scAvgGap Days',
                 color: _catSC,
               ),
             ],
@@ -1421,28 +1722,32 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 icon: Icons.folder_outlined,
                 title: 'Total Health Records',
                 subtitle: 'Logged across all Health categories',
-                value: '24 Records',
+                value: '${healthEvents.length} Records',
                 color: _catHealth,
               ),
               _buildInsightItem(
                 icon: Icons.category_outlined,
                 title: 'Most Recorded Category',
-                subtitle: 'Weight & Condition Logs',
-                value: '10 Records',
+                subtitle: topHealthCat,
+                value: '$topHealthCatCount Records',
                 color: _catHealth,
               ),
               _buildInsightItem(
                 icon: Icons.scale_outlined,
                 title: 'Latest Recorded Weight',
-                subtitle: 'Logged on 14 Aug 2026',
-                value: '28.4 kg',
+                subtitle: latestWeight != null
+                    ? 'Logged on ${_fmtShortDate(latestWeight.date)}'
+                    : 'No weight logged yet',
+                value: latestWeight != null
+                    ? '${latestWeight.value} ${latestWeight.unit}'
+                    : '—',
                 color: _catHealth,
               ),
               _buildInsightItem(
                 icon: Icons.event_repeat_outlined,
-                title: 'Average Time Between Vet Visits',
-                subtitle: 'Calculated from recorded visits',
-                value: '4.2 Months',
+                title: 'Open Health Reminders',
+                subtitle: 'Pending tasks across workspace',
+                value: '$pendingReminders Pending',
                 color: _catHealth,
               ),
             ],
@@ -1463,29 +1768,29 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               _buildInsightItem(
                 icon: Icons.task_alt,
                 title: 'Goals Completed',
-                subtitle: 'Completed goals recorded in Timeline',
-                value: '18 Total',
+                subtitle: 'Completed goals recorded in workspace',
+                value: '${completedGoals.length} Total',
                 color: _catGoals,
               ),
               _buildInsightItem(
-                icon: Icons.schedule_outlined,
-                title: 'Average Goal Duration',
-                subtitle: 'Average days from creation to completion',
-                value: '32 Days',
+                icon: Icons.flag_outlined,
+                title: 'Active Goals',
+                subtitle: 'Currently tracked targets',
+                value: '${activeGoals.length} Active',
                 color: _catGoals,
               ),
               _buildInsightItem(
                 icon: Icons.timelapse_outlined,
-                title: 'Longest Goal Duration',
-                subtitle: 'Heel Work Perfection',
-                value: '94 Days',
+                title: 'Latest Target',
+                subtitle: goals.isNotEmpty ? goals.first.title : 'No goals created',
+                value: goals.isNotEmpty ? goals.first.category : '—',
                 color: _catGoals,
               ),
               _buildInsightItem(
                 icon: Icons.bolt_outlined,
-                title: 'Shortest Goal Duration',
-                subtitle: 'Crate Calmness Foundation',
-                value: '14 Days',
+                title: 'Average Goal Progress',
+                subtitle: 'Across measurable goals',
+                value: '$avgGoalPct%',
                 color: _catGoals,
               ),
             ],
@@ -1493,13 +1798,13 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
           const SizedBox(height: 10),
         ],
 
-        // 6. Milestones (5 insights)
+        // 6. Milestones (4 insights)
         if (showMilestones) ...[
           _buildCategoryAccordion(
             title: 'Milestones',
             icon: Icons.emoji_events_outlined,
             color: _catMilestone,
-            insightCount: 5,
+            insightCount: 4,
             isExpanded: _selectedCategoryFilter == 'Milestones' || (_expandedCategories['Milestones'] ?? false),
             onHeaderTap: () => _toggleCategory('Milestones'),
             items: [
@@ -1507,35 +1812,28 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                 icon: Icons.workspace_premium_outlined,
                 title: 'Total Milestones Recorded',
                 subtitle: 'Milestones logged in Timeline',
-                value: '12 Total',
+                value: '${milestones.length} Total',
                 color: _catMilestone,
               ),
               _buildInsightItem(
                 icon: Icons.outlined_flag,
                 title: 'First Timeline Record',
                 subtitle: 'Initial record logged for $_selectedDog',
-                value: '2 Jan 2022',
+                value: earliestEv != null ? _fmtShortDate(earliestEv.at) : '—',
                 color: _catMilestone,
               ),
               _buildInsightItem(
                 icon: Icons.event_available_outlined,
-                title: 'Latest Milestone Recorded',
-                subtitle: '100th Timeline Entry',
-                value: '18 Mar 2026',
+                title: 'Latest Timeline Record',
+                subtitle: latestEv != null ? latestEv.title : 'No records yet',
+                value: latestEv != null ? _fmtShortDate(latestEv.at) : '—',
                 color: _catMilestone,
               ),
               _buildInsightItem(
                 icon: Icons.numbers_outlined,
-                title: 'Session Count Milestones',
-                subtitle: '25th, 50th & 100th sessions recorded',
-                value: '3 Reached',
-                color: _catMilestone,
-              ),
-              _buildInsightItem(
-                icon: Icons.calendar_month_outlined,
-                title: 'Average Time Between Milestones',
-                subtitle: 'Across recorded Timeline history',
-                value: '3.1 Months',
+                title: 'Total Timeline Entries',
+                subtitle: 'Aggregated across modules',
+                value: '${evs.length} Entries',
                 color: _catMilestone,
               ),
             ],
@@ -1583,7 +1881,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                   UlvenikIcon.fromMaterial(icon, color: _offWhite, size: 18),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1602,7 +1900,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                       color: AppColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text(
+                    child: UText(
                       '$insightCount insights',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -1673,7 +1971,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: _offWhite,
@@ -1683,7 +1981,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1696,7 +1994,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
             ),
             Row(
               children: [
-                Text(
+                UText(
                   value,
                   style: TextStyle(
                     color: _offWhite,
@@ -1780,7 +2078,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
             size: 22,
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: isSelected ? _mint : _stoneGrey,

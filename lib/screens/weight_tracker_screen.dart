@@ -3,6 +3,7 @@ import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 
 /// Weight entry model
 class WeightRecord {
@@ -239,7 +240,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
         icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey, size: 24),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      title: Text(
+      title: UText(
         'Weight Tracker',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -272,13 +273,13 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
         ),
         // Filter button
         IconButton(
-          tooltip: 'Filters & Units',
+          tooltip: AppStrings.tr('Filters & Units'),
           icon: Icon(Icons.filter_list, color: AppColors.secondaryTextStoneGrey, size: 24),
           onPressed: _showFilterModal,
         ),
         // Add button
         IconButton(
-          tooltip: 'Add Weight Entry',
+          tooltip: AppStrings.tr('Add Weight Entry'),
           icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.accentMint, size: 26),
           onPressed: _showAddWeightModal,
         ),
@@ -358,7 +359,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
             children: [
               Icon(Icons.monitor_weight_outlined, color: AppColors.secondaryTextStoneGrey, size: 16),
               const SizedBox(width: 6),
-              Text(
+              UText(
                 'Current Weight',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -383,7 +384,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 _weightUnit,
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -409,7 +410,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                       children: [
                         Icon(Icons.flag_outlined, color: AppColors.secondaryTextStoneGrey, size: 14),
                         SizedBox(width: 4),
-                        Text(
+                        UText(
                           'TARGET',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -421,7 +422,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       '— $_weightUnit',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -441,7 +442,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                       children: [
                         Icon(Icons.trending_flat, color: AppColors.secondaryTextStoneGrey, size: 14),
                         SizedBox(width: 4),
-                        Text(
+                        UText(
                           'CHANGE',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -453,7 +454,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       '—',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -488,7 +489,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        Text(
+        UText(
           'No Weight Records Yet',
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
@@ -499,7 +500,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+          child: UText(
             'Start tracking ${_activeDog.name}’s weight to monitor changes and build a clear picture of their weight over time.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -532,7 +533,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
               children: const [
                 Icon(Icons.monitor_weight_outlined, color: Colors.white, size: 18),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Record First Weight',
                   style: TextStyle(
                     color: Colors.white,
@@ -600,7 +601,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _activeDog.name,
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -609,7 +610,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     '${_activeDog.breed} · ${_activeDog.age}',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -648,7 +649,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(
+                    UText(
                       _formatWeight(_currentWeight, includeUnit: false),
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -658,7 +659,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
+                    UText(
                       _weightUnit,
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -694,7 +695,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                         children: [
                           UlvenikIcon.fromMaterial(icon, color: color, size: 16),
                           const SizedBox(width: 4),
-                          Text(
+                          UText(
                             text,
                             style: TextStyle(
                               color: color,
@@ -793,7 +794,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -803,7 +804,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             value,
             style: TextStyle(
               color: valueColor ?? AppColors.primaryTextOffWhite,
@@ -855,7 +856,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                   ),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
+                child: UText(
                   tf,
                   style: TextStyle(
                     color: isSelected ? AppColors.accentMint : AppColors.secondaryTextStoneGrey,
@@ -953,7 +954,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'WEIGHT OVER TIME',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -964,7 +965,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
               ),
               Row(
                 children: [
-                  Text(
+                  UText(
                     'Trend',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1154,7 +1155,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
+                            UText(
                               _formatDateShort(activeRecord.dateTime).toUpperCase(),
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -1164,7 +1165,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                               ),
                             ),
                             const SizedBox(height: 3),
-                            Text(
+                            UText(
                               _formatWeight(activeRecord.weightKg),
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -1173,7 +1174,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            UText(
                               _formatDelta(activeRecord.deltaKg),
                               style: TextStyle(
                                 color: activeRecord.deltaKg < 0
@@ -1196,7 +1197,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
-                                    child: Text(
+                                    child: UText(
                                       'View Entry',
                                       style: TextStyle(
                                         color: AppColors.primaryTextOffWhite,
@@ -1237,7 +1238,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                 borderRadius: BorderRadius.circular(4),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  child: Text(
+                  child: UText(
                     _chartMonths[i].toUpperCase(),
                     style: TextStyle(
                       color: isSelected ? AppColors.accentMint : AppColors.secondaryTextStoneGrey,
@@ -1318,7 +1319,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'HISTORY',
           style: TextStyle(
             color: AppColors.secondaryTextStoneGrey,
@@ -1392,7 +1393,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _formatWeight(rec.weightKg),
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1401,7 +1402,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     _formatDateTime(rec.dateTime),
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1418,7 +1419,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                 border: Border.all(color: badgeBorder),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: Text(
+              child: UText(
                 _formatDelta(rec.deltaKg),
                 style: TextStyle(
                   color: badgeColor,
@@ -1461,7 +1462,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Select Dog',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1522,7 +1523,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   dog.name,
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
@@ -1530,7 +1531,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   '${dog.breed} · Target ${_formatWeight(dog.targetWeightKg)}',
                                   style: TextStyle(
                                     color: AppColors.secondaryTextStoneGrey,
@@ -1587,7 +1588,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Add Weight for ${_activeDog.name}',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1612,7 +1613,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                       ),
                       child: Column(
                         children: [
-                          Text(
+                          UText(
                             'WEIGHT VALUE',
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1637,7 +1638,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                 },
                               ),
                               const SizedBox(width: 20),
-                              Text(
+                              UText(
                                 '${tempWeight.toStringAsFixed(1)} $_weightUnit',
                                 style: TextStyle(
                                   color: AppColors.primaryTextOffWhite,
@@ -1664,7 +1665,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                     ),
                     const SizedBox(height: 16),
                     // BCS selector
-                    Text(
+                    UText(
                       'BODY CONDITION SCORE (1-9)',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -1683,7 +1684,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                           return Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ChoiceChip(
-                              label: Text('$score${score == 5 ? ' (Ideal)' : ''}'),
+                              label: UText('$score${score == 5 ? ' (Ideal)' : ''}'),
                               selected: isSelected,
                               selectedColor: const Color(0xFF2F5D50),
                               backgroundColor: AppColors.cardsCarbon,
@@ -1706,7 +1707,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                       controller: noteController,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: 'Notes (e.g. Weigh-in before breakfast)',
+                        hintText: AppStrings.tr('Notes (e.g. Weigh-in before breakfast)'),
                         hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                         filled: true,
                         fillColor: AppColors.cardsCarbon,
@@ -1758,7 +1759,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                             if (mounted) setState(() => _isLoaded = true);
                           });
                         },
-                        child: const Text(
+                        child: const UText(
                           'Save Weight Entry',
                           style: TextStyle(
                             color: Colors.white,
@@ -1796,7 +1797,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Weight Entry Details',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -1823,7 +1824,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           _formatWeight(record.weightKg),
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -1838,7 +1839,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: const Color(0xFF2F5D50).withValues(alpha: 0.3)),
                           ),
-                          child: Text(
+                          child: UText(
                             _formatDelta(record.deltaKg),
                             style: TextStyle(
                               color: AppColors.accentMint,
@@ -1876,25 +1877,25 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text('Delete'),
+                      label: const UText('Delete'),
                       onPressed: () {
                         showDialog(
                           context: context,
                           builder: (dialogCtx) => AlertDialog(
                             backgroundColor: AppColors.cardsCarbon,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            title: Text(
+                            title: UText(
                               'Delete Weight Entry?',
                               style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600, fontSize: 18),
                             ),
-                            content: Text(
+                            content: UText(
                               'Are you sure you want to delete this weight entry? This action cannot be undone.',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(dialogCtx),
-                                child: Text('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+                                child: UText('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
                               ),
                               ElevatedButton(
                                 onPressed: () {
@@ -1912,7 +1913,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                 ),
-                                child: const Text('Delete'),
+                                child: const UText('Delete'),
                               ),
                             ],
                           ),
@@ -1929,7 +1930,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       icon: const UlvenikIcon(UlvenikIcons.edit, size: 18, color: Colors.white),
-                      label: const Text('Edit Entry', style: TextStyle(color: Colors.white)),
+                      label: const UText('Edit Entry', style: TextStyle(color: Colors.white)),
                       onPressed: () {
                         Navigator.pop(ctx);
                         _showEditWeightModal(record);
@@ -1950,13 +1951,13 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
         ),
         const SizedBox(width: 16),
         Flexible(
-          child: Text(
+          child: UText(
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
@@ -1999,7 +2000,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'Edit Weight Entry',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -2034,7 +2035,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                           },
                         ),
                         const SizedBox(width: 20),
-                        Text(
+                        UText(
                           '${tempWeight.toStringAsFixed(1)} $_weightUnit',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -2060,7 +2061,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                     controller: noteController,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'Notes',
+                      hintText: AppStrings.tr('Notes'),
                       filled: true,
                       fillColor: AppColors.cardsCarbon,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -2082,7 +2083,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                         });
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Update Entry', style: TextStyle(color: Colors.white, fontSize: 15)),
+                      child: const UText('Update Entry', style: TextStyle(color: Colors.white, fontSize: 15)),
                     ),
                   ),
                 ],
@@ -2114,7 +2115,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'Weight Preferences',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -2130,7 +2131,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                   ),
                   const SizedBox(height: 16),
                   // Units toggle
-                  Text(
+                  UText(
                     'MEASUREMENT UNIT',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -2161,7 +2162,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             alignment: Alignment.center,
-                            child: Text(
+                            child: UText(
                               'Kilograms (kg)',
                               style: TextStyle(
                                 color: !_usePounds ? AppColors.accentMint : AppColors.secondaryTextStoneGrey,
@@ -2191,7 +2192,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             alignment: Alignment.center,
-                            child: Text(
+                            child: UText(
                               'Pounds (lbs)',
                               style: TextStyle(
                                 color: _usePounds ? AppColors.accentMint : AppColors.secondaryTextStoneGrey,
@@ -2205,7 +2206,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                   ),
                   const SizedBox(height: 20),
                   // Sort Order toggle
-                  Text(
+                  UText(
                     'HISTORY SORTING',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -2236,7 +2237,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             alignment: Alignment.center,
-                            child: Text(
+                            child: UText(
                               'Newest First',
                               style: TextStyle(
                                 color: _sortNewestFirst ? AppColors.accentMint : AppColors.secondaryTextStoneGrey,
@@ -2266,7 +2267,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             alignment: Alignment.center,
-                            child: Text(
+                            child: UText(
                               'Oldest First',
                               style: TextStyle(
                                 color: !_sortNewestFirst ? AppColors.accentMint : AppColors.secondaryTextStoneGrey,
@@ -2288,7 +2289,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Apply Preferences', style: TextStyle(color: Colors.white, fontSize: 15)),
+                      child: const UText('Apply Preferences', style: TextStyle(color: Colors.white, fontSize: 15)),
                     ),
                   ),
                 ],

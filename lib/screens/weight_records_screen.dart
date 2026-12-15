@@ -5,6 +5,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/health_chart.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 /// Weight Records for one dog: latest weight, filtered chart, newest-first
 /// history, add / edit / delete. Past dates and either unit are allowed.
@@ -77,12 +78,12 @@ class _WeightRecordsScreenState extends State<WeightRecordsScreen> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Current Weight',
+                        UText('Current Weight',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                        Text('${fmtKg(double.parse(toPrefWeight(latest!.kg).toStringAsFixed(1)))} ${prefWeightUnit()}',
+                        UText('${fmtKg(double.parse(toPrefWeight(latest!.kg).toStringAsFixed(1)))} ${prefWeightUnit()}',
                             style: TextStyle(
                                 color: AppColors.primaryTextOffWhite, fontSize: 26, fontWeight: FontWeight.w700)),
-                        Text('Recorded ${fmtDate(latest.date)}',
+                        UText('Recorded ${fmtDate(latest.date)}',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                       ]),
                     ),
@@ -97,7 +98,7 @@ class _WeightRecordsScreenState extends State<WeightRecordsScreen> {
                     height: 200,
                     child: pts.isEmpty
                         ? Center(
-                            child: Text('No weights recorded in this period.',
+                            child: UText('No weights recorded in this period.',
                                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)))
                         : TrendChart(points: pts, format: (v) => '${fmtKg(double.parse(v.toStringAsFixed(1)))} ${prefWeightUnit()}'),
                   ),
@@ -111,16 +112,16 @@ class _WeightRecordsScreenState extends State<WeightRecordsScreen> {
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('${fmtKg(double.parse(toPrefWeight(w.kg).toStringAsFixed(1)))} ${prefWeightUnit()}',
+                          UText('${fmtKg(double.parse(toPrefWeight(w.kg).toStringAsFixed(1)))} ${prefWeightUnit()}',
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 2),
-                          Text(fmtDate(w.date) + (w.time == null ? '' : ' · ${w.time}'),
+                          UText(fmtDate(w.date) + (w.time == null ? '' : ' · ${w.time}'),
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                           if (w.notes.trim().isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
-                              child: Text(w.notes,
+                              child: UText(w.notes,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
@@ -220,7 +221,7 @@ class _WeightFormState extends State<_WeightForm> {
               decoration: healthDecoration('Select time'),
               child: Row(children: [
                 Expanded(
-                  child: Text(_time ?? 'Select time',
+                  child: UText(_time ?? 'Select time',
                       style: TextStyle(
                           color: _time == null ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
                           fontSize: 14.5)),

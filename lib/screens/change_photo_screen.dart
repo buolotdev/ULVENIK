@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/change_photo_bottom_sheet.dart';
 import '../widgets/custom_snackbar.dart';
 import 'image_editor_screen.dart';
+import '../l10n/app_strings.dart';
 
 class ChangePhotoScreen extends StatefulWidget {
   final bool initialHasPhoto;
@@ -65,6 +67,14 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
       _zoom = result.zoom;
       _isCircularCrop = result.isCircularCrop;
     });
+    final s = AppSettings.instance;
+    await s.saveProfile(
+      first: s.firstName,
+      last: s.lastName,
+      display: s.displayNameRaw,
+      photo: result.assetPath,
+    );
+    if (!mounted) return;
 
     AppSnackbar.show(
       context,
@@ -102,6 +112,14 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
         _zoom = edited.zoom;
         _isCircularCrop = edited.isCircularCrop;
       });
+      final s = AppSettings.instance;
+      await s.saveProfile(
+        first: s.firstName,
+        last: s.lastName,
+        display: s.displayNameRaw,
+        photo: edited.assetPath,
+      );
+      if (!mounted) return;
       AppSnackbar.show(
         context,
         title: 'Profile Photo Updated',
@@ -118,6 +136,13 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
       _quarterTurns = 0;
       _zoom = 1.0;
     });
+    final s = AppSettings.instance;
+    s.saveProfile(
+      first: s.firstName,
+      last: s.lastName,
+      display: s.displayNameRaw,
+      photo: '',
+    );
 
     AppSnackbar.show(
       context,
@@ -165,7 +190,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                         ),
                       ),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'Handler Profile',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -222,7 +247,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text(
+                UText(
                   'Lars Viken',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -232,7 +257,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'K9 Tracking Specialist • Level 4',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -254,7 +279,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                             icon: const Icon(Icons.photo_camera_outlined,
                               size: 18,
                             ),
-                            label: const Text(
+                            label: const UText(
                               'Change Profile Photo',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -285,7 +310,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                               size: 18,
                               color: AppColors.secondaryTextStoneGrey,
                             ),
-                            label: Text(
+                            label: UText(
                               'Adjust Crop & Framing',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -307,7 +332,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                         const SizedBox(height: 24),
                         Align(
                           alignment: Alignment.centerLeft,
-                          child: Text(
+                          child: UText(
                             'RECENT LIBRARY PHOTOS',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -419,7 +444,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                             color: AppColors.primaryTextOffWhite,
                           ),
                           SizedBox(width: 8),
-                          Text(
+                          UText(
                             'Back',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -433,7 +458,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                     ),
                   ),
                 ),
-                Text(
+                UText(
                   'Profile Photo',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -476,7 +501,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                                 ),
                               ),
                               alignment: Alignment.center,
-                              child: Text(
+                              child: UText(
                                 'AK',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -513,7 +538,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                       ),
                     ),
                     const SizedBox(height: 26),
-                    Text(
+                    UText(
                       'No Profile Photo',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -523,7 +548,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    UText(
                       'Add a profile photo to personalise your\naccount.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -549,7 +574,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                             size: 18,
                             color: AppColors.secondaryTextStoneGrey,
                           ),
-                          label: Text(
+                          label: UText(
                             'Take Photo',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -592,7 +617,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                                   color: Color(0xFFC7CCC8),
                                 ),
                                 SizedBox(width: 10),
-                                Text(
+                                UText(
                                   'Choose Photo',
                                   style: TextStyle(
                                     fontFamily: 'Inter',

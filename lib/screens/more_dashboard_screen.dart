@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -35,6 +37,7 @@ import 'subscription_details_screen.dart';
 import 'terms_conditions_screen.dart';
 import 'timezone_settings_screen.dart';
 import 'whats_new_screen.dart';
+import '../l10n/app_strings.dart';
 
 class MoreDashboardScreen extends StatefulWidget {
   const MoreDashboardScreen({super.key});
@@ -83,6 +86,8 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
   @override
   void initState() {
     super.initState();
+    _syncUserFromSession();
+    _refreshUserFromServer();
     _kpiAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 750),
@@ -92,6 +97,47 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
       curve: Curves.easeOutCubic,
     );
     _kpiAnimController.forward();
+  }
+
+  void _syncUserFromSession() {
+    final u = AuthSessionStore.instance.user;
+    if (u == null) return;
+    final email = (u['email'] as String?)?.trim();
+    final display = (u['display_name'] as String?)?.trim();
+    final first = (u['first_name'] as String?)?.trim() ?? '';
+    final last = (u['last_name'] as String?)?.trim() ?? '';
+    final full = '$first $last'.trim();
+    if (email != null && email.isNotEmpty) _userEmail = email;
+    if (display != null && display.isNotEmpty) {
+      _userName = display;
+    } else if (full.isNotEmpty) {
+      _userName = full;
+    } else if (email != null && email.isNotEmpty) {
+      _userName = email.split('@').first;
+    }
+  }
+
+  Future<void> _refreshUserFromServer() async {
+    if (!AuthSessionStore.instance.isAuthenticated) return;
+    try {
+      final me = await UlvenikApiClient.instance.get('/users/me') as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        final email = (me['email'] as String?)?.trim();
+        final display = (me['display_name'] as String?)?.trim();
+        final first = (me['first_name'] as String?)?.trim() ?? '';
+        final last = (me['last_name'] as String?)?.trim() ?? '';
+        final full = '$first $last'.trim();
+        if (email != null && email.isNotEmpty) _userEmail = email;
+        if (display != null && display.isNotEmpty) {
+          _userName = display;
+        } else if (full.isNotEmpty) {
+          _userName = full;
+        } else if (email != null && email.isNotEmpty) {
+          _userName = email.split('@').first;
+        }
+      });
+    } catch (_) {}
   }
 
   @override
@@ -597,7 +643,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                     Center(
                       child: Column(
                         children: [
-                          Text(
+                          UText(
                             'Ulvenik v1.0.0',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -607,7 +653,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          UText(
                             '© Ulvenik',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -658,7 +704,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                 ),
               ),
             ),
-          Text(
+          UText(
             'More',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -704,7 +750,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: Text(
+                    child: UText(
                       _initials,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -729,7 +775,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         _userName,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -740,7 +786,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         _userEmail,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -763,7 +809,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                             width: 1,
                           ),
                         ),
-                        child: Text(
+                        child: UText(
                           _subscriptionPlan,
                           style: const TextStyle(
                             fontFamily: 'Inter',
@@ -795,7 +841,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                 ),
               ),
               onPressed: _openEditProfile,
-              child: const Text(
+              child: const UText(
                 'Edit Profile',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -908,7 +954,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
             children: [
               UlvenikIcon.fromMaterial(icon, color: _sage, size: 18),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 valueText,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -919,7 +965,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -938,7 +984,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
   Widget _buildSectionHeader(String label) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -996,7 +1042,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       title,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1007,7 +1053,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         subtitle,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1106,7 +1152,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                   children: [
                     _buildSheetHandle(),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Active Devices',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1139,7 +1185,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    UText(
                                       dev.$1,
                                       style: TextStyle(
                                         fontFamily: 'Inter',
@@ -1149,7 +1195,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                                       ),
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(
+                                    UText(
                                       dev.$2,
                                       style: TextStyle(
                                         fontFamily: 'Inter',
@@ -1175,7 +1221,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
                                       type: SnackbarType.info,
                                     );
                                   },
-                                  child: const Text(
+                                  child: const UText(
                                     'Revoke',
                                     style: TextStyle(
                                       color: _destructiveText,

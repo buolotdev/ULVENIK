@@ -6,6 +6,7 @@ import 'record_session_screen.dart';
 import 'export_screen.dart';
 import 'sc_archive_screen.dart';
 import 'sc_settings_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Session Template Model
 class SessionTemplateItem {
@@ -299,7 +300,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'SORT TEMPLATES',
               style: TextStyle(
                 color: _stoneGrey,
@@ -319,7 +320,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: UlvenikIcon.fromMaterial(opt['icon'] as IconData, color: isSel ? _mint : _stoneGrey),
-                title: Text(
+                title: UText(
                   opt['label'] as String,
                   style: TextStyle(
                     color: isSel ? _mint : _offWhite,
@@ -378,7 +379,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'FILTER BY ACTIVITY',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -393,7 +394,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       setState(() => _selectedActivityFilter = 'All Activities');
                       Navigator.pop(ctx);
                     },
-                    child: Text(
+                    child: UText(
                       'Reset Filter',
                       style: TextStyle(
                         color: _mint,
@@ -424,7 +425,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                           ? Border.all(color: _mint)
                           : _hairlineBorder,
                     ),
-                    child: Text(
+                    child: UText(
                       act,
                       style: TextStyle(
                         color: isSelected ? _offWhite : _stoneGrey,
@@ -490,7 +491,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             item.title,
                             style: TextStyle(
                               color: _offWhite,
@@ -503,7 +504,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                             children: [
                               UlvenikIcon.fromMaterial(item.activityIcon, color: _mint, size: 14),
                               const SizedBox(width: 6),
-                              Text(
+                              UText(
                                 item.activityName,
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -546,8 +547,8 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Target Duration', style: TextStyle(color: _stoneGrey, fontSize: 13)),
-                          Text('${item.durationMinutes} minutes',
+                          UText('Target Duration', style: TextStyle(color: _stoneGrey, fontSize: 13)),
+                          UText('${item.durationMinutes} minutes',
                               style: TextStyle(color: _offWhite, fontWeight: FontWeight.w600)),
                         ],
                       ),
@@ -555,8 +556,8 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Lifetime Usage', style: TextStyle(color: _stoneGrey, fontSize: 13)),
-                          Text('${item.usedCount} times',
+                          UText('Lifetime Usage', style: TextStyle(color: _stoneGrey, fontSize: 13)),
+                          UText('${item.usedCount} times',
                               style: TextStyle(color: _mint, fontWeight: FontWeight.w600)),
                         ],
                       ),
@@ -564,9 +565,9 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Default Equipment', style: TextStyle(color: _stoneGrey, fontSize: 13)),
+                          UText('Default Equipment', style: TextStyle(color: _stoneGrey, fontSize: 13)),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               item.equipment,
                               textAlign: TextAlign.end,
                               style: TextStyle(color: _offWhite, fontWeight: FontWeight.w600),
@@ -581,10 +582,10 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Custom Metrics', style: TextStyle(color: _stoneGrey, fontSize: 13)),
+                            UText('Custom Metrics', style: TextStyle(color: _stoneGrey, fontSize: 13)),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 item.customMetrics.map((m) => '${m.name} (${m.unit})').join(', '),
                                 textAlign: TextAlign.end,
                                 style: TextStyle(color: _mint, fontWeight: FontWeight.w600, fontSize: 13),
@@ -599,7 +600,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                 const SizedBox(height: 16),
 
                 if (item.notes != null) ...[
-                  Text(
+                  UText(
                     'PRESCRIPTION & NOTES',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -609,7 +610,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     item.notes!,
                     style: TextStyle(
                       color: _stoneGrey,
@@ -634,7 +635,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                           Navigator.pop(ctx);
                           _showEditTemplateDialog(item);
                         },
-                        child: Text('Edit Template', style: TextStyle(color: _offWhite)),
+                        child: UText('Edit Template', style: TextStyle(color: _offWhite)),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -655,7 +656,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                           children: [
                             UlvenikIcon(UlvenikIcons.play, size: 16),
                             SizedBox(width: 6),
-                            Text('Record Session', style: TextStyle(fontWeight: FontWeight.w600)),
+                            UText('Record Session', style: TextStyle(fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ),
@@ -710,7 +711,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'CREATE SESSION TEMPLATE',
                     style: TextStyle(
                       color: _offWhite,
@@ -721,7 +722,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   const SizedBox(height: 16),
 
                   // Template Title
-                  Text('Template Title *', style: TextStyle(color: _stoneGrey, fontSize: 12)),
+                  UText('Template Title *', style: TextStyle(color: _stoneGrey, fontSize: 12)),
                   const SizedBox(height: 6),
                   TextField(
                     controller: titleCtrl,
@@ -729,7 +730,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: _obsidian,
-                      hintText: 'e.g. Hill Sprints Power Block',
+                      hintText: AppStrings.tr('e.g. Hill Sprints Power Block'),
                       hintStyle: TextStyle(color: _stoneGrey),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: _hairlineSide),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -738,7 +739,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   const SizedBox(height: 14),
 
                   // Activity Selection
-                  Text('Activity *', style: TextStyle(color: _stoneGrey, fontSize: 12)),
+                  UText('Activity *', style: TextStyle(color: _stoneGrey, fontSize: 12)),
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -761,7 +762,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                           'Balance Board',
                           'Swimming Fitness',
                           'Hill Sprints',
-                        ].map((act) => DropdownMenuItem(value: act, child: Text(act))).toList(),
+                        ].map((act) => DropdownMenuItem(value: act, child: UText(act))).toList(),
                         onChanged: (val) {
                           if (val != null) setSheetState(() => activity = val);
                         },
@@ -771,7 +772,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   const SizedBox(height: 14),
 
                   // Target Duration
-                  Text('Target Duration (Minutes)', style: TextStyle(color: _stoneGrey, fontSize: 12)),
+                  UText('Target Duration (Minutes)', style: TextStyle(color: _stoneGrey, fontSize: 12)),
                   const SizedBox(height: 6),
                   TextField(
                     controller: durationCtrl,
@@ -780,7 +781,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: _obsidian,
-                      hintText: '20',
+                      hintText: AppStrings.tr('20'),
                       hintStyle: TextStyle(color: _stoneGrey),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: _hairlineSide),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -789,7 +790,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   const SizedBox(height: 14),
 
                   // Equipment
-                  Text('Prescribed Gear / Equipment', style: TextStyle(color: _stoneGrey, fontSize: 12)),
+                  UText('Prescribed Gear / Equipment', style: TextStyle(color: _stoneGrey, fontSize: 12)),
                   const SizedBox(height: 6),
                   TextField(
                     controller: equipCtrl,
@@ -797,7 +798,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: _obsidian,
-                      hintText: 'e.g. Tactical Harness & Drag Sled',
+                      hintText: AppStrings.tr('e.g. Tactical Harness & Drag Sled'),
                       hintStyle: TextStyle(color: _stoneGrey),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: _hairlineSide),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -806,7 +807,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   const SizedBox(height: 14),
 
                   // Notes
-                  Text('Workout Protocol / Notes', style: TextStyle(color: _stoneGrey, fontSize: 12)),
+                  UText('Workout Protocol / Notes', style: TextStyle(color: _stoneGrey, fontSize: 12)),
                   const SizedBox(height: 6),
                   TextField(
                     controller: notesCtrl,
@@ -815,7 +816,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: _obsidian,
-                      hintText: 'Reps, rest periods, pace instructions...',
+                      hintText: AppStrings.tr('Reps, rest periods, pace instructions...'),
                       hintStyle: TextStyle(color: _stoneGrey),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: _hairlineSide),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -833,7 +834,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                         side: _hairlineSide,
                         onChanged: (val) => setSheetState(() => isFavorite = val ?? false),
                       ),
-                      Text('Mark as favorite template', style: TextStyle(color: _offWhite, fontSize: 13)),
+                      UText('Mark as favorite template', style: TextStyle(color: _offWhite, fontSize: 13)),
                     ],
                   ),
                   const SizedBox(height: 18),
@@ -879,7 +880,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
 
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Save Template', style: TextStyle(fontWeight: FontWeight.w600)),
+                      child: const UText('Save Template', style: TextStyle(fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],
@@ -921,7 +922,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text('EDIT TEMPLATE', style: TextStyle(color: _offWhite, fontSize: 16, fontWeight: FontWeight.w700)),
+            UText('EDIT TEMPLATE', style: TextStyle(color: _offWhite, fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 16),
             TextField(
               controller: titleCtrl,
@@ -929,7 +930,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: _obsidian,
-                labelText: 'Template Title',
+                labelText: AppStrings.tr('Template Title'),
                 labelStyle: TextStyle(color: _stoneGrey),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: _hairlineSide),
               ),
@@ -942,7 +943,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: _obsidian,
-                labelText: 'Protocol & Notes',
+                labelText: AppStrings.tr('Protocol & Notes'),
                 labelStyle: TextStyle(color: _stoneGrey),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: _hairlineSide),
               ),
@@ -963,7 +964,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       });
                       Navigator.pop(ctx);
                     },
-                    child: const Text('Delete'),
+                    child: const UText('Delete'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -977,7 +978,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       });
                       Navigator.pop(ctx);
                     },
-                    child: const Text('Save Changes'),
+                    child: const UText('Save Changes'),
                   ),
                 ),
               ],
@@ -1007,7 +1008,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
         ),
         title: GestureDetector(
           onDoubleTap: _toggleState,
-          child: Text(
+          child: UText(
             'Session Templates',
             style: TextStyle(
               color: _offWhite,
@@ -1066,7 +1067,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       size: 18,
                     ),
                     const SizedBox(width: 10),
-                    Text(
+                    UText(
                       _isEmpty ? 'Switch to Populated State' : 'Switch to Empty State',
                       style: TextStyle(color: _offWhite, fontSize: 13),
                     ),
@@ -1079,7 +1080,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.add, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Create New Template', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Create New Template', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1089,7 +1090,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.sort, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Sort Templates', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Sort Templates', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1099,7 +1100,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   children: [
                     Icon(Icons.filter_list, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Filter by Activity', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Filter by Activity', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1109,7 +1110,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   children: [
                     Icon(Icons.file_download, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Export Templates', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('Export Templates', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1119,7 +1120,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   children: [
                     Icon(Icons.inventory_2_outlined, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('View Archive', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
+                    UText('View Archive', style: TextStyle(color: _mint, fontSize: 13, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -1129,7 +1130,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   children: [
                     Icon(Icons.settings_outlined, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('S & C Settings', style: TextStyle(color: _offWhite, fontSize: 13)),
+                    UText('S & C Settings', style: TextStyle(color: _offWhite, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1190,7 +1191,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
         style: TextStyle(color: _offWhite, fontSize: 14),
         cursorColor: _mint,
         decoration: InputDecoration(
-          hintText: 'Search templates...',
+          hintText: AppStrings.tr('Search templates...'),
           hintStyle: TextStyle(color: _stoneGrey, fontSize: 14),
           prefixIcon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 20),
           suffixIcon: Row(
@@ -1203,7 +1204,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                 ),
               IconButton(
                 icon: Icon(Icons.mic_none, color: _stoneGrey, size: 20),
-                tooltip: 'Quick Search Suggestions',
+                tooltip: AppStrings.tr('Quick Search Suggestions'),
                 onPressed: _openQuickFilterKeywords,
               ),
             ],
@@ -1230,7 +1231,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Quick Search Topics',
+              UText('Quick Search Topics',
                   style: TextStyle(color: _offWhite, fontSize: 17, fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               Wrap(
@@ -1239,7 +1240,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                 children: [
                   for (final kw in keywords)
                     ActionChip(
-                      label: Text(kw, style: TextStyle(color: _offWhite, fontSize: 13)),
+                      label: UText(kw, style: TextStyle(color: _offWhite, fontSize: 13)),
                       backgroundColor: _surfaceVariant,
                       side: BorderSide(color: AppColors.cardBorder),
                       onPressed: () {
@@ -1281,7 +1282,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        UText(
                           'TEMPLATES',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1298,7 +1299,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                             borderRadius: BorderRadius.circular(9999),
                             border: _hairlineBorder,
                           ),
-                          child: Text(
+                          child: UText(
                             '$count ${count == 1 ? "template" : "templates"}',
                             style: TextStyle(
                               color: _stoneGrey,
@@ -1329,7 +1330,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                UText(
                                   'Sort: $_currentSort',
                                   style: TextStyle(
                                     color: _stoneGrey,
@@ -1372,7 +1373,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                                     ),
                                   ),
                                 ],
-                                Text(
+                                UText(
                                   isFiltered ? 'Filtered' : 'Filter',
                                   style: TextStyle(
                                     color: isFiltered ? _offWhite : _stoneGrey,
@@ -1413,7 +1414,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    UText(
                       'Filter: $_selectedActivityFilter',
                       style: TextStyle(
                         color: _mint,
@@ -1452,12 +1453,12 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
           children: [
             Icon(Icons.search_off, color: _stoneGrey, size: 48),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No templates match search',
               style: TextStyle(color: _offWhite, fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               'No template found for "$_searchQuery"',
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
@@ -1501,7 +1502,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     item.title,
                     style: TextStyle(
                       color: _offWhite,
@@ -1540,7 +1541,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                 children: [
                   UlvenikIcon.fromMaterial(item.activityIcon, color: _mint, size: 14),
                   const SizedBox(width: 6),
-                  Text(
+                  UText(
                     item.activityName,
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1565,7 +1566,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                       borderRadius: BorderRadius.circular(4),
                       border: _hairlineBorder,
                     ),
-                    child: Text(
+                    child: UText(
                       '${cm.name} (${cm.unit})',
                       style: TextStyle(
                         color: _mint,
@@ -1580,7 +1581,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
             ],
 
             // Row 3: Usage metadata
-            Text(
+            UText(
               'Used ${item.usedCount} ${item.usedCount == 1 ? "time" : "times"} · Last used ${item.lastUsed}',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1608,7 +1609,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                   children: [
                     UlvenikIcon(UlvenikIcons.play, size: 18, color: _offWhite),
                     SizedBox(width: 8),
-                    Text(
+                    UText(
                       'Record Session',
                       style: TextStyle(
                         fontSize: 14,
@@ -1655,7 +1656,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
         const SizedBox(height: 28),
 
         // Title
-        Text(
+        UText(
           'No Templates Yet',
           style: TextStyle(
             color: _offWhite,
@@ -1670,7 +1671,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
         // Description
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+          child: UText(
             'Create your first template to quickly set up Strength & Conditioning sessions you use regularly.',
             style: TextStyle(
               color: _stoneGrey,
@@ -1701,7 +1702,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
               children: [
                 UlvenikIcon(UlvenikIcons.add, size: 18, color: _offWhite),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Create Template',
                   style: TextStyle(
                     fontSize: 14,

@@ -3,6 +3,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _TimeZoneEntry {
   final String id;
@@ -447,7 +448,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
           ),
           const SizedBox(width: 2),
           Expanded(
-            child: Text(
+            child: UText(
               'Time Zone',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -462,7 +463,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-              child: Text(
+              child: UText(
                 'Save',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -483,7 +484,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
   Widget _buildSectionLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -528,7 +529,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                     color: AppColors.cardBorder,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   _useDeviceTimeZone ? 'AUTOMATIC' : 'MANUAL',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -542,7 +543,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             active.ianaName,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -552,7 +553,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             _formatLocalTime(active),
             style: TextStyle(
               fontFamily: 'Inter',
@@ -563,7 +564,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             active.utcOffsetLabel,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -598,7 +599,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'Use Device Time Zone',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -608,7 +609,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                     ),
                   ),
                   SizedBox(height: 3),
-                  Text(
+                  UText(
                     'Ulvenik will follow the time zone set on this device',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -673,7 +674,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                hintText: 'Search city, country or time zone',
+                hintText: AppStrings.tr('Search city, country or time zone'),
                 hintStyle: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 14.5,
@@ -756,7 +757,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.cardBorder, width: 1),
         ),
-        child: Text(
+        child: UText(
           'No time zones matching "${_searchQuery.trim()}"',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -821,7 +822,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
           bottom: BorderSide(color: AppColors.cardBorder, width: 1),
         ),
       ),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -866,7 +867,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               city,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -876,7 +877,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                               ),
                             ),
                             const SizedBox(height: 3),
-                            Text(
+                            UText(
                               subtitle,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -893,7 +894,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
+                            UText(
                               localTime,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -914,7 +915,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
+                            UText(
                               localTime,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -962,7 +963,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'TIME ZONE',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -973,7 +974,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       active.ianaName,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -991,7 +992,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'CURRENT TIME',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1002,7 +1003,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       _formatLocalTime(active),
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1017,7 +1018,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
             ],
           ),
           const SizedBox(height: 18),
-          Text(
+          UText(
             'UTC OFFSET',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1028,7 +1029,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             '${active.utcOffsetLabel} · ${active.fullZoneTitle}',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1039,7 +1040,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
           ),
           const SizedBox(height: 18),
           Center(
-            child: Text(
+            child: UText(
               'Historical records remain unchanged. Only displayed\ntimes will change.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1081,7 +1082,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          child: const Text(
+          child: const UText(
             'Save Time Zone',
             style: TextStyle(
               fontFamily: 'Inter',

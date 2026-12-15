@@ -6,6 +6,7 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import 'document_viewer_screen.dart';
 import 'photo_viewer_screen.dart';
 import 'video_viewer_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum SearchMediaKind { photo, video, document }
 
@@ -383,7 +384,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Sort Search Results',
                 style: TextStyle(
                   color: _offWhite,
@@ -397,7 +398,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                 final selected = _sortBy == opt;
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(
+                  title: UText(
                     opt,
                     style: TextStyle(
                       color: selected ? AppColors.accentMint : _offWhite,
@@ -500,7 +501,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                   fontFamily: 'Inter',
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Search photos, videos, PDFs...',
+                  hintText: AppStrings.tr('Search photos, videos, PDFs...'),
                   hintStyle: TextStyle(
                     color: _stoneGrey,
                     fontSize: 14,
@@ -531,7 +532,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
           const SizedBox(width: 12),
           GestureDetector(
             onTap: () => Navigator.maybePop(context),
-            child: Text(
+            child: UText(
               'Cancel',
               style: TextStyle(
                 color: _stoneGrey,
@@ -579,7 +580,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                       color: selected ? _forest : _cardBorder,
                     ),
                   ),
-                  child: Text(
+                  child: UText(
                     chip,
                     style: TextStyle(
                       color: selected ? _offWhite : _stoneGrey,
@@ -628,7 +629,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                         color: active ? _forest : _cardBorder,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       dog,
                       style: TextStyle(
                         color: active
@@ -669,7 +670,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                         color: active ? _forest : _cardBorder,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       dt,
                       style: TextStyle(
                         color: active
@@ -707,7 +708,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   '$displayCount results',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -721,7 +722,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    UText(
                       'Sort: $_sortBy',
                       style: TextStyle(
                         color: _stoneGrey,
@@ -759,7 +760,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'RECENT SEARCHES',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -771,7 +772,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                 ),
                 GestureDetector(
                   onTap: () => setState(() => _recentSearches.clear()),
-                  child: Text(
+                  child: UText(
                     'Clear',
                     style: TextStyle(
                       color: _forest,
@@ -808,7 +809,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                           size: 14,
                         ),
                         const SizedBox(width: 5),
-                        Text(
+                        UText(
                           term,
                           style: TextStyle(
                             color: _offWhite,
@@ -850,7 +851,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                       size: 28,
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    UText(
                       item.title,
                       textAlign: TextAlign.center,
                       maxLines: 1,
@@ -872,7 +873,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                         color: _obsidian,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(
+                      child: UText(
                         'PDF',
                         style: TextStyle(
                           color: _offWhite,
@@ -967,7 +968,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                     color: Colors.black.withValues(alpha: 0.62),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Text(
+                  child: UText(
                     item.durationText!,
                     style: TextStyle(
                       color: _offWhite,
@@ -1007,7 +1008,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'RECENT SEARCHES',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1020,7 +1021,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
               if (_recentSearches.isNotEmpty)
                 GestureDetector(
                   onTap: () => setState(() => _recentSearches.clear()),
-                  child: Text(
+                  child: UText(
                     'Clear All',
                     style: TextStyle(
                       color: _forest,
@@ -1034,7 +1035,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
           ),
           const SizedBox(height: 10),
           if (_recentSearches.isEmpty)
-            Text(
+            UText(
               'No recent searches yet. Type a keyword above or pick a tag below.',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1051,7 +1052,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                   color: _stoneGrey,
                   size: 19,
                 ),
-                title: Text(
+                title: UText(
                   term,
                   style: TextStyle(
                     color: _offWhite,
@@ -1071,7 +1072,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
               ),
             ),
           const SizedBox(height: 20),
-          Text(
+          UText(
             'SUGGESTED KEYWORDS',
             style: TextStyle(
               color: _stoneGrey,
@@ -1107,7 +1108,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: _cardBorder),
                   ),
-                  child: Text(
+                  child: UText(
                     sug,
                     style: TextStyle(
                       color: _offWhite,
@@ -1137,7 +1138,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
               size: 44,
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No media found for "${_query.trim()}"',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1148,7 +1149,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               'Try adjusting your dog, category, or date filter chips.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1175,7 +1176,7 @@ class _MediaSearchScreenState extends State<MediaSearchScreen> {
                   _selectedDateFilter = 'Any Date';
                 });
               },
-              child: const Text(
+              child: const UText(
                 'Reset Filters',
                 style: TextStyle(fontFamily: 'Inter'),
               ),

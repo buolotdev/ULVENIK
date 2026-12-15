@@ -1,6 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
 import '../data/persist.dart';
+import '../l10n/app_strings.dart';
+import '../services/sync_engine.dart';
+import '../services/sync_helpers.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import 'training_session_screen.dart';
@@ -118,28 +122,58 @@ class SkillCatalogEntry {
   final List<String> exercises;
   final bool isCustom;
 
+  /// Backend record id of the skill (null for legacy local-only entries).
+  final String? id;
+
+  /// Owning dog UUID when scoped to a specific dog.
+  final String? dogId;
+
+  /// Exercise name -> backend record id.
+  final Map<String, String> exerciseIds;
+
   const SkillCatalogEntry({
     required this.skillName,
     this.exercises = const [],
     this.isCustom = false,
+    this.id,
+    this.dogId,
+    this.exerciseIds = const {},
   });
 
-  Map<String, dynamic> toJson() => {'skillName': skillName, 'exercises': exercises, 'isCustom': isCustom};
+  Map<String, dynamic> toJson() => {
+        'skillName': skillName,
+        'exercises': exercises,
+        'isCustom': isCustom,
+        'id': id,
+        'dogId': dogId,
+        'exerciseIds': exerciseIds,
+      };
   factory SkillCatalogEntry.fromJson(Map m) => SkillCatalogEntry(
         skillName: m['skillName'],
         exercises: [for (final e in (m['exercises'] as List? ?? [])) '$e'],
         isCustom: m['isCustom'] ?? false,
+        id: m['id'] as String?,
+        dogId: m['dogId'] as String?,
+        exerciseIds: {
+          for (final e in ((m['exerciseIds'] as Map?) ?? {}).entries) '${e.key}': '${e.value}',
+        },
       );
 
   SkillCatalogEntry copyWith({
     String? skillName,
     List<String>? exercises,
     bool? isCustom,
+    String? id,
+    String? dogId,
+    Map<String, String>? exerciseIds,
   }) {
     return SkillCatalogEntry(
       skillName: skillName ?? this.skillName,
       exercises: exercises ?? this.exercises,
       isCustom: isCustom ?? this.isCustom,
+      id: id ?? this.id,
+      dogId: dogId ?? this.dogId,
+      exerciseIds: exerciseIds ?? this.exerciseIds,
     );
   }
 }
@@ -167,6 +201,7 @@ class TrainingSession {
   final int? videoCount;
   final String? thumbnailUrl;
   final Color dogColor;
+  final int recordVersion;
 
   const TrainingSession({
     required this.id,
@@ -191,6 +226,7 @@ class TrainingSession {
     this.videoCount,
     this.thumbnailUrl,
     required this.dogColor,
+    this.recordVersion = 1,
   });
 
   static Map<String, int>? _tod(TimeOfDay? t) => t == null ? null : {'h': t.hour, 'm': t.minute};
@@ -219,6 +255,7 @@ class TrainingSession {
         'videoCount': videoCount,
         'thumbnailUrl': thumbnailUrl,
         'dogColor': dogColor.toARGB32(),
+        'recordVersion': recordVersion,
       };
 
   factory TrainingSession.fromJson(Map m) => TrainingSession(
@@ -244,6 +281,7 @@ class TrainingSession {
         videoCount: m['videoCount'],
         thumbnailUrl: m['thumbnailUrl'],
         dogColor: Color(m['dogColor'] ?? 0xFF7A8F7A),
+        recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
       );
 
   /// Duration in minutes recorded by the user (either entered directly or
@@ -934,7 +972,7 @@ class TrainingSessionStore {
       ValueNotifier<List<TrainingSession>>(_defaultSessions());
 
   static final ValueNotifier<List<SkillCatalogEntry>> skillCatalogNotifier =
-      ValueNotifier<List<SkillCatalogEntry>>(_defaultCatalog());
+      ValueNotifier<List<SkillCatalogEntry>>(const <SkillCatalogEntry>[]);
 
   static bool _loading = false;
 
@@ -950,7 +988,12 @@ class TrainingSessionStore {
       }
       final cj = await Persist.read('store.skillCatalog');
       if (cj is List && cj.isNotEmpty) {
-        skillCatalogNotifier.value = [for (final m in cj.cast<Map>()) SkillCatalogEntry.fromJson(m)];
+        // Drop the old illustrative starter catalog; keep only real records
+        // (synced from the account or created by the user).
+        skillCatalogNotifier.value = [
+          for (final m in cj.cast<Map>())
+            if (m['id'] != null || m['isCustom'] == true) SkillCatalogEntry.fromJson(m),
+        ];
       }
     } catch (_) {
     } finally {
@@ -978,30 +1021,148 @@ class TrainingSessionStore {
   static void upsertSession(TrainingSession session) {
     final current = List<TrainingSession>.from(sessionsNotifier.value);
     final idx = current.indexWhere((s) => s.id == session.id);
-    if (idx >= 0) {
+    final existed = idx >= 0;
+    if (existed) {
       current[idx] = session;
     } else {
       current.insert(0, session);
     }
     sessionsNotifier.value = current;
     _saveSessions();
+
+    final dogId = DogsStore.instance.dogIdForName(session.dogName);
+    if (isValidUuid(session.id) && dogId != null) {
+      final dt = DateTime(
+        session.date.year,
+        session.date.month,
+        session.date.day,
+        session.startTime.hour,
+        session.startTime.minute,
+      );
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'session',
+        recordId: session.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? session.recordVersion : 0,
+        payload: {
+          'dogId': dogId,
+          'sessionType': 'TRAINING',
+          'name': session.title,
+          'sessionDate': dt.toUtc().toIso8601String(),
+          'durationMinutes': session.durationMinutes,
+          'location': session.location,
+          'notes': session.notes,
+          'isDraft': session.status == SessionStatus.draft,
+          'structuredEntries': [
+            for (final sk in session.recordedSkills) sk.toJson(),
+          ],
+        },
+      );
+    }
   }
 
   static void deleteSession(String sessionId) {
+    final existing = findById(sessionId);
     sessionsNotifier.value = sessionsNotifier.value
         .where((s) => s.id != sessionId)
         .toList(growable: false);
     _saveSessions();
+    if (existing != null && isValidUuid(sessionId)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'session',
+        recordId: sessionId,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
+  }
+
+  static void applyCloudDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      sessionsNotifier.value = sessionsNotifier.value
+          .where((s) => s.id != recordId)
+          .toList(growable: false);
+      _saveSessions();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null || '${rec['sessionType'] ?? ''}'.toUpperCase() != 'TRAINING') {
+      return;
+    }
+    final dogName = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final dt = parseSyncDate(rec['sessionDate']) ?? DateTime.now();
+    final isDraft = (rec['isDraft'] as bool?) ?? false;
+    final rawEntries = rec['structuredEntries'];
+    final skills = [
+      for (final s in (rawEntries is List ? rawEntries : const []).whereType<Map>())
+        RecordedSkillEntry.fromJson(s),
+    ];
+    final start = TimeOfDay(hour: dt.hour, minute: dt.minute);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final hh = start.hour.toString().padLeft(2, '0');
+    final mm = start.minute.toString().padLeft(2, '0');
+    final label = isDraft
+        ? '${dt.day} ${months[dt.month - 1]} · Incomplete'
+        : '${dt.day} ${months[dt.month - 1]} · $hh:$mm';
+    final item = TrainingSession(
+      id: recordId,
+      dogName: dogName,
+      dogInitial: dogName.isNotEmpty ? dogName[0].toUpperCase() : 'D',
+      title: (rec['name'] as String?) ?? 'Training Session',
+      dateLabel: label,
+      date: DateTime(dt.year, dt.month, dt.day),
+      startTime: start,
+      recordedDurationMinutes: (rec['durationMinutes'] as num?)?.toInt(),
+      status: isDraft ? SessionStatus.draft : SessionStatus.completed,
+      recordedSkills: skills,
+      location: (rec['location'] as String?) ?? 'Home Training Field',
+      notes: (rec['notes'] as String?) ?? '',
+      dogColor: AppColors.secondarySage,
+      recordVersion: version,
+    );
+    final current = List<TrainingSession>.from(sessionsNotifier.value);
+    final idx = current.indexWhere((s) => s.id == recordId);
+    if (idx >= 0) {
+      current[idx] = item;
+    } else {
+      current.insert(0, item);
+    }
+    sessionsNotifier.value = current;
+    _saveSessions();
+  }
+
+  /// Returns skills scoped to [dogName] (matching its backend dogId, or all
+  /// entries if the dog has no UUID or running an unbacked test harness).
+  static List<SkillCatalogEntry> catalogForDog(String? dogName) {
+    final dogId = (dogName == null || dogName.trim().isEmpty)
+        ? null
+        : DogsStore.instance.dogIdForName(dogName);
+    if (dogId == null) return skillCatalogNotifier.value;
+    return [
+      for (final e in skillCatalogNotifier.value)
+        if (e.dogId == null || e.dogId == dogId) e,
+    ];
   }
 
   /// Registers a user-created custom skill in the shared catalog so it can be
   /// selected in future sessions and calculated identically to starter skills.
-  static SkillCatalogEntry registerCustomSkill(String rawSkillName) {
+  static SkillCatalogEntry registerCustomSkill(
+    String rawSkillName, {
+    String? dogName,
+  }) {
     final trimmed = rawSkillName.trim();
     final key = normalizeTrainingKey(trimmed);
+    final dogId = (dogName == null || dogName.trim().isEmpty)
+        ? null
+        : DogsStore.instance.dogIdForName(dogName);
     final current = List<SkillCatalogEntry>.from(skillCatalogNotifier.value);
     final existingIdx = current.indexWhere(
-      (e) => normalizeTrainingKey(e.skillName) == key,
+      (e) =>
+          normalizeTrainingKey(e.skillName) == key &&
+          (dogId == null || e.dogId == null || e.dogId == dogId),
     );
     if (existingIdx >= 0) {
       return current[existingIdx];
@@ -1010,28 +1171,194 @@ class TrainingSessionStore {
       skillName: trimmed,
       exercises: const [],
       isCustom: true,
+      id: newSyncUuid(),
+      dogId: dogId,
     );
     current.add(created);
     skillCatalogNotifier.value = current;
     _saveCatalog();
+    _pushSkillExercise(created.id!, 'SKILL', trimmed, null, dogId: dogId);
     return created;
+  }
+
+  static void _pushSkillExercise(
+    String id,
+    String kind,
+    String name,
+    String? skillId, {
+    String? dogId,
+    String actionType = 'CREATE',
+    int baseVersion = 0,
+  }) {
+    if (!isValidUuid(id)) return;
+    SyncEngine.instance.enqueueMutation(
+      entityType: 'skill_exercise',
+      recordId: id,
+      actionType: actionType,
+      baseVersion: baseVersion,
+      payload: {
+        if (dogId != null && isValidUuid(dogId)) 'dogId': dogId,
+        'kind': kind,
+        'name': name,
+        if (skillId != null && isValidUuid(skillId)) 'skillId': skillId,
+      },
+    );
+  }
+
+  /// Applies a cloud `skill_exercise` record (core skill or exercise) created
+  /// on any device (e.g. the web app) into the shared skill catalog.
+  static void applySkillExerciseDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    final current = List<SkillCatalogEntry>.from(skillCatalogNotifier.value);
+
+    if (change['is_deleted'] == true) {
+      for (var i = 0; i < current.length; i++) {
+        final e = current[i];
+        if (e.id == recordId) {
+          current.removeAt(i);
+          skillCatalogNotifier.value = current;
+          _saveCatalog();
+          return;
+        }
+        final exName = e.exerciseIds.entries.where((x) => x.value == recordId).firstOrNull?.key;
+        if (exName != null) {
+          current[i] = e.copyWith(
+            exercises: [for (final x in e.exercises) if (x != exName) x],
+            exerciseIds: {
+              for (final x in e.exerciseIds.entries) if (x.key != exName) x.key: x.value,
+            },
+          );
+          skillCatalogNotifier.value = current;
+          _saveCatalog();
+          return;
+        }
+      }
+      return;
+    }
+
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    if (rec['isArchived'] == true) {
+      applySkillExerciseDelta({'record_id': recordId, 'is_deleted': true});
+      return;
+    }
+    final name = ((rec['name'] as String?) ?? '').trim();
+    if (name.isEmpty) return;
+    final isExercise = '${rec['kind'] ?? 'SKILL'}'.toUpperCase() == 'EXERCISE';
+    final skillId = rec['skillId'] as String?;
+    final dogId = rec['dogId'] as String?;
+
+    if (!isExercise) {
+      final idx = current.indexWhere((e) => e.id == recordId);
+      if (idx >= 0) {
+        current[idx] = current[idx].copyWith(skillName: name, dogId: dogId);
+      } else {
+        final byName = current.indexWhere(
+          (e) =>
+              e.id == null &&
+              normalizeTrainingKey(e.skillName) == normalizeTrainingKey(name) &&
+              (dogId == null || e.dogId == null || e.dogId == dogId),
+        );
+        if (byName >= 0) {
+          current[byName] = current[byName].copyWith(id: recordId, dogId: dogId, isCustom: true);
+        } else {
+          current.add(SkillCatalogEntry(skillName: name, isCustom: true, id: recordId, dogId: dogId));
+        }
+      }
+      // If an unlinked exercise was pulled earlier for this dog's sole skill,
+      // attach it if General Exercises exists for that dog and only 1 real skill exists.
+      if (dogId != null) {
+        final dogSkills = [
+          for (final s in current)
+            if (s.dogId == dogId && s.id != null) s,
+        ];
+        final genIdx = current.indexWhere(
+          (e) => e.id == null && e.skillName == 'General Exercises' && e.dogId == dogId,
+        );
+        if (dogSkills.length == 1 && genIdx >= 0) {
+          final targetIdx = current.indexWhere((e) => e.id == dogSkills.first.id);
+          final gen = current[genIdx];
+          if (targetIdx >= 0 && targetIdx != genIdx) {
+            final t = current[targetIdx];
+            current[targetIdx] = t.copyWith(
+              exercises: {...t.exercises, ...gen.exercises}.toList(),
+              exerciseIds: {...t.exerciseIds, ...gen.exerciseIds},
+            );
+            current.removeAt(genIdx);
+          }
+        }
+      }
+    } else {
+      // Remove this exercise from any entry it currently sits under.
+      for (var i = 0; i < current.length; i++) {
+        final e = current[i];
+        final oldName = e.exerciseIds.entries.where((x) => x.value == recordId).firstOrNull?.key;
+        if (oldName != null) {
+          current[i] = e.copyWith(
+            exercises: [for (final x in e.exercises) if (x != oldName) x],
+            exerciseIds: {
+              for (final x in e.exerciseIds.entries) if (x.key != oldName) x.key: x.value,
+            },
+          );
+        }
+      }
+      var target = skillId == null ? -1 : current.indexWhere((e) => e.id == skillId);
+      if (target < 0 && dogId != null) {
+        // Fallback when server lacks skillId and the dog has exactly one skill.
+        final dogSkillIndices = [
+          for (var i = 0; i < current.length; i++)
+            if (current[i].dogId == dogId && current[i].id != null) i,
+        ];
+        if (dogSkillIndices.length == 1) {
+          target = dogSkillIndices.first;
+        }
+      }
+      if (target < 0) {
+        const general = 'General Exercises';
+        target = current.indexWhere(
+          (e) => e.skillName == general && e.id == null && e.dogId == dogId,
+        );
+        if (target < 0) {
+          current.add(SkillCatalogEntry(skillName: general, isCustom: true, dogId: dogId));
+          target = current.length - 1;
+        }
+      }
+      final entry = current[target];
+      current[target] = entry.copyWith(
+        exercises: [...entry.exercises.where((x) => x != name), name],
+        exerciseIds: {...entry.exerciseIds, name: recordId},
+      );
+    }
+    // Drop any empty neutral group.
+    current.removeWhere(
+      (e) => e.id == null && e.skillName == 'General Exercises' && e.exercises.isEmpty,
+    );
+    skillCatalogNotifier.value = current;
+    _saveCatalog();
   }
 
   /// Registers a user-created custom exercise under [rawSkillName] (creating
   /// the skill entry if custom) without duplicating existing exercises.
   static void registerCustomExercise(
     String rawSkillName,
-    String rawExerciseName,
-  ) {
+    String rawExerciseName, {
+    String? dogName,
+  }) {
     final skillTrimmed = rawSkillName.trim();
     final exTrimmed = rawExerciseName.trim();
     if (skillTrimmed.isEmpty || exTrimmed.isEmpty) return;
 
     final skillKey = normalizeTrainingKey(skillTrimmed);
     final exKey = normalizeTrainingKey(exTrimmed);
+    final dogId = (dogName == null || dogName.trim().isEmpty)
+        ? null
+        : DogsStore.instance.dogIdForName(dogName);
     final current = List<SkillCatalogEntry>.from(skillCatalogNotifier.value);
     final idx = current.indexWhere(
-      (e) => normalizeTrainingKey(e.skillName) == skillKey,
+      (e) =>
+          normalizeTrainingKey(e.skillName) == skillKey &&
+          (dogId == null || e.dogId == null || e.dogId == dogId),
     );
     if (idx >= 0) {
       final entry = current[idx];
@@ -1039,28 +1366,38 @@ class TrainingSessionStore {
         (ex) => normalizeTrainingKey(ex) == exKey,
       );
       if (!alreadyExists) {
+        final exId = newSyncUuid();
         current[idx] = entry.copyWith(
           exercises: [...entry.exercises, exTrimmed],
+          exerciseIds: {...entry.exerciseIds, exTrimmed: exId},
         );
         skillCatalogNotifier.value = current;
         _saveCatalog();
+        _pushSkillExercise(exId, 'EXERCISE', exTrimmed, entry.id, dogId: dogId ?? entry.dogId);
       }
     } else {
+      final skillId = newSyncUuid();
+      final exId = newSyncUuid();
       current.add(
         SkillCatalogEntry(
           skillName: skillTrimmed,
           exercises: [exTrimmed],
           isCustom: true,
+          id: skillId,
+          dogId: dogId,
+          exerciseIds: {exTrimmed: exId},
         ),
       );
       skillCatalogNotifier.value = current;
       _saveCatalog();
+      _pushSkillExercise(skillId, 'SKILL', skillTrimmed, null, dogId: dogId);
+      _pushSkillExercise(exId, 'EXERCISE', exTrimmed, skillId, dogId: dogId);
     }
   }
 
-  static List<String> exercisesForSkill(String skillName) {
+  static List<String> exercisesForSkill(String skillName, {String? dogName}) {
     final key = normalizeTrainingKey(skillName);
-    for (final entry in skillCatalogNotifier.value) {
+    for (final entry in catalogForDog(dogName)) {
       if (normalizeTrainingKey(entry.skillName) == key) {
         return entry.exercises;
       }
@@ -1131,8 +1468,6 @@ class _TrainingScreenState extends State<TrainingScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
-  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
   @override
   void initState() {
     super.initState();
@@ -1190,42 +1525,43 @@ class _TrainingScreenState extends State<TrainingScreen> {
   String _cardMeta(TrainingSession s) {
     final d = _recordedAt(s);
     final hm = '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-    return [s.dogName, '${d.day} ${_months[d.month - 1]}', hm, ?s.duration].join(' · ');
+    return [s.dogName, '${d.day} ${AppStrings.monthShort(d.month, context)}', hm, ?s.duration].join(' · ');
   }
 
   // ── Actions ───────────────────────────────────────────────────────────────
   void _showNewSessionSheet() => openNewTrainingSession(context);
 
-  void _openSandC() {
-    showModalBottomSheet<void>(
+  Future<void> _openSandC() async {
+    final picked = await showModalBottomSheet<DogInfo>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: AppColors.cardsCarbon,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => DogPickerSheet(
         selected: '',
         hasTrainerPack: _availableFilters.contains('Client Dogs'),
-        onSelected: (dog) {
-          Navigator.pop(ctx);
-          Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => DogProfileScreen(dogName: dog.name, initialTab: 'S&C'),
-          ));
-        },
+        onSelected: (dog) => Navigator.pop(ctx, dog),
       ),
     );
+    if (picked == null || !mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => DogProfileScreen(dogName: picked.name, initialTab: 'S&C'),
+    ));
   }
 
   void _openDraft(TrainingSession draft) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => TrainingSessionScreen(session: draft)));
   }
 
-  void _continueDraft(List<TrainingSession> drafts) {
+  Future<void> _continueDraft(List<TrainingSession> drafts) async {
     if (drafts.length == 1) {
       _openDraft(drafts.first);
       return;
     }
-    showModalBottomSheet<void>(
+    final picked = await showModalBottomSheet<TrainingSession>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: AppColors.cardsCarbon,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
@@ -1236,27 +1572,26 @@ class _TrainingScreenState extends State<TrainingScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             children: [
-              Text('Choose a Draft',
+              Text(ctx.tr('Choose a Draft'),
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               for (final d in drafts)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: UlvenikIcon(UlvenikIcons.play, size: 22, color: AppColors.secondarySage),
-                  title: Text(d.title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
-                  subtitle: Text('${d.dogName} · ${_cardMeta(d).split(' · ').skip(1).take(2).join(' · ')}',
+                  title: UText(d.title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
+                  subtitle: UText('${d.dogName} · ${_cardMeta(d).split(' · ').skip(1).take(2).join(' · ')}',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                   trailing: UlvenikIcon(UlvenikIcons.details, size: 18, color: AppColors.secondaryTextStoneGrey),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _openDraft(d);
-                  },
+                  onTap: () => Navigator.pop(ctx, d),
                 ),
             ],
           ),
         ),
       ),
     );
+    if (picked == null || !mounted) return;
+    _openDraft(picked);
   }
 
   void _openPeriodSheet() {
@@ -1268,13 +1603,13 @@ class _TrainingScreenState extends State<TrainingScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Select Time Period',
+            Text(ctx.tr('Select Time Period'),
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             for (final p in _TrainingPeriod.values)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(_periodLabel(p), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+                title: Text(ctx.tr(_periodLabel(p)), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
                 trailing: _period == p ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                 onTap: () {
                   setState(() => _period = p);
@@ -1383,11 +1718,11 @@ class _TrainingScreenState extends State<TrainingScreen> {
       child: GestureDetector(
         onDoubleTap: () => setState(() => _hasData = !_hasData),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text('Training Sessions',
+          Text(context.tr('Training Sessions'),
               style: TextStyle(
                   color: AppColors.primaryTextOffWhite, fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
           const SizedBox(height: 4),
-          Text(_dogFilterName ?? (_selectedFilter == 'All Dogs' ? 'Across all dogs' : _selectedFilter),
+          UText(_dogFilterName ?? (_selectedFilter == 'All Dogs' ? context.tr('Across all dogs') : context.tr(_selectedFilter)),
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 15)),
         ]),
       ),
@@ -1401,7 +1736,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         controller: _searchController,
         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
         decoration: InputDecoration(
-          hintText: 'Search sessions, dogs or skills...',
+          hintText: context.tr('Search sessions, dogs or skills...'),
           hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14.5),
           filled: true,
           fillColor: AppColors.cardsCarbon,
@@ -1414,7 +1749,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           suffixIcon: _searchQuery.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Clear search',
+                  tooltip: context.tr('Clear search'),
                   icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
                   onPressed: _searchController.clear,
                 ),
@@ -1432,7 +1767,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
     return Wrap(spacing: 8, runSpacing: 10, children: [
       if (_dogFilterName != null)
         InputChip(
-          label: Text('Dog: $_dogFilterName', style: TextStyle(color: AppColors.onForestGreen, fontSize: 13)),
+          label: Text(context.tr('Dog: $_dogFilterName'), style: TextStyle(color: AppColors.onForestGreen, fontSize: 13)),
           backgroundColor: AppColors.primaryForestGreen,
           deleteIconColor: AppColors.onForestGreen,
           onDeleted: () => setState(() => _dogFilterName = null),
@@ -1440,7 +1775,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         ),
       for (var i = 0; i < _availableFilters.length; i++)
         _Pill(
-          label: _availableFilters[i],
+          label: context.tr(_availableFilters[i]),
           selected: _activeFilter == i,
           onTap: () => setState(() => _activeFilter = i),
         ),
@@ -1457,8 +1792,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             UlvenikIcon(UlvenikIcons.calendar, size: 15, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(width: 6),
-            Text('Date Range · ${_periodLabel(_period)}',
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
+            Flexible(
+              child: Text(context.tr('Date Range · ${_periodLabel(_period)}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
+            ),
             if (!isLifetime)
               InkWell(
                 customBorder: const CircleBorder(),
@@ -1477,7 +1816,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   Widget _buildSessionListHeader() {
     return Row(children: [
       Expanded(
-        child: Text('Recent Sessions',
+        child: Text(context.tr('Recent Sessions'),
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 20, fontWeight: FontWeight.w600)),
       ),
       TextButton.icon(
@@ -1487,7 +1826,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           duration: const Duration(milliseconds: 250),
           child: UlvenikIcon(UlvenikIcons.sort, size: 16, color: AppColors.secondaryTextStoneGrey),
         ),
-        label: Text(_sortNewest ? 'Newest First' : 'Oldest First',
+        label: UText(_sortNewest ? context.tr('Newest First') : context.tr('Oldest First'),
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
       ),
     ]);
@@ -1498,7 +1837,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 36),
         child: Column(children: [
-          Text('No sessions match your search or filters.',
+          Text(context.tr('No sessions match your search or filters.'),
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
           const SizedBox(height: 8),
           TextButton(
@@ -1508,7 +1847,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               _period = _TrainingPeriod.lifetime;
               _searchController.clear();
             }),
-            child: Text('Clear Filters', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            child: Text(context.tr('Clear Filters'), style: TextStyle(color: AppColors.primaryTextOffWhite)),
           ),
         ]),
       );
@@ -1531,10 +1870,10 @@ class _TrainingScreenState extends State<TrainingScreen> {
       child: Column(children: [
         UlvenikIcon(UlvenikIcons.training, size: 36, color: AppColors.secondarySage),
         const SizedBox(height: 16),
-        Text('No sessions yet',
+        Text(context.tr('No sessions yet'),
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
-        Text("Record your first session to start building your dog's training history.",
+        Text(context.tr("Record your first session to start building your dog's training history."),
             textAlign: TextAlign.center, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.5)),
       ]),
     );
@@ -1567,7 +1906,7 @@ class _ActionRow extends StatelessWidget {
             UlvenikIcon(icon, size: 22, color: primary ? AppColors.onForestGreen : AppColors.accentMint),
             const SizedBox(width: 12),
             Flexible(
-              child: Text(label,
+              child: Text(context.tr(label),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: primary ? AppColors.onForestGreen : AppColors.primaryTextOffWhite,
@@ -1599,7 +1938,7 @@ class _Pill extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: selected ? AppColors.primaryForestGreen : AppColors.cardBorder),
           ),
-          child: Text(label,
+          child: UText(label,
               style: TextStyle(
                 color: selected ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey,
                 fontSize: 13,
@@ -1629,10 +1968,10 @@ class _SessionCard extends StatelessWidget {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title,
+                  UText(title,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15.5, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  Text(meta, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                  UText(meta, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                 ]),
               ),
               UlvenikIcon(UlvenikIcons.details, size: 18, color: AppColors.secondaryTextStoneGrey),
@@ -1659,17 +1998,27 @@ String defaultTrainingSessionTitle(DateTime d) =>
 ///
 /// When [dogName] is supplied that dog is preselected and the dog picker is
 /// skipped; otherwise the user chooses the dog first.
-void openNewTrainingSession(
+Future<void> openNewTrainingSession(
   BuildContext context, {
   String? dogName,
   String dogCategory = 'My Dogs',
-}) {
+}) async {
   if (dogName == null) {
-    showModalBottomSheet(
+    final selected = await showModalBottomSheet<TrainingSession>(
       context: context,
+      useRootNavigator: true,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => _NewSessionSheet(),
+      builder: (_) => _NewSessionSheet(),
+    );
+    if (selected == null || !context.mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TrainingSessionScreen(
+          session: selected,
+          isNewSession: true,
+        ),
+      ),
     );
     return;
   }
@@ -1678,7 +2027,7 @@ void openNewTrainingSession(
     MaterialPageRoute(
       builder: (_) => TrainingSessionScreen(
         session: TrainingSession(
-          id: 'session_${now.microsecondsSinceEpoch}',
+          id: newSyncUuid(),
           dogName: dogName,
           dogInitial: dogName.isEmpty ? '?' : dogName[0].toUpperCase(),
           dogCategory: dogCategory,
@@ -1707,43 +2056,20 @@ class _NewSessionSheet extends StatefulWidget {
 class _NewSessionSheetState extends State<_NewSessionSheet> {
   Map<String, dynamic>? _selectedDog;
 
-  final List<Map<String, dynamic>> _dogs = [
-    {
-      'name': 'Cooper',
-      'initial': 'C',
-      'breed': 'Border Collie',
-      'category': 'My Dogs',
-      'color': AppColors.secondarySage,
-    },
-    {
-      'name': 'Jax',
-      'initial': 'J',
-      'breed': 'Belgian Malinois',
-      'category': 'My Dogs',
-      'color': AppColors.infoAlpineBlue,
-    },
-    {
-      'name': 'Lady',
-      'initial': 'L',
-      'breed': 'Labrador Retriever',
-      'category': 'My Dogs',
-      'color': AppColors.secondarySage,
-    },
-    {
-      'name': 'Rex',
-      'initial': 'R',
-      'breed': 'German Shepherd',
-      'category': 'My Dogs',
-      'color': AppColors.secondarySage,
-    },
-    {
-      'name': 'Murphy',
-      'initial': 'M',
-      'breed': 'Working Cocker Spaniel',
-      'category': 'Client Dogs',
-      'color': AppColors.secondarySage,
-    },
-  ];
+  List<Map<String, dynamic>> get _dogs {
+    final live = DogsStore.instance.all;
+    if (live.isEmpty) return const [];
+    return [
+      for (final d in live.reversed)
+        {
+          'name': d.name,
+          'initial': d.name.isNotEmpty ? d.name[0].toUpperCase() : 'D',
+          'breed': d.breed,
+          'category': d.isClient ? 'Client Dogs' : 'My Dogs',
+          'color': d.isClient ? AppColors.infoAlpineBlue : AppColors.secondarySage,
+        },
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1780,7 +2106,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text(
+                UText(
                   'New Training Session',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -1789,7 +2115,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'Select the dog for this session',
                   style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey, fontSize: 14),
@@ -1829,7 +2155,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                               shape: BoxShape.circle,
                             ),
                             child: Center(
-                              child: Text(
+                              child: UText(
                                 dog['initial'] as String,
                                 style: TextStyle(
                                   color: dog['color'] as Color,
@@ -1843,7 +2169,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 dog['name'] as String,
                                 style: TextStyle(
                                   color: AppColors.primaryTextOffWhite,
@@ -1851,7 +2177,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              Text(
+                              UText(
                                 dog['breed'] as String,
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -1881,7 +2207,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                             final now = DateTime.now();
                             final start = TimeOfDay.now();
                             final newSession = TrainingSession(
-                              id: 'session_${now.microsecondsSinceEpoch}',
+                              id: newSyncUuid(),
                               dogName: dog['name'] as String,
                               dogInitial: dog['initial'] as String,
                               dogCategory: dog['category'] as String,
@@ -1894,16 +2220,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                               notes: '',
                               dogColor: dog['color'] as Color,
                             );
-                            final navigator = Navigator.of(context);
-                            navigator.pop();
-                            navigator.push(
-                              MaterialPageRoute(
-                                builder: (_) => TrainingSessionScreen(
-                                  session: newSession,
-                                  isNewSession: true,
-                                ),
-                              ),
-                            );
+                            Navigator.of(context).pop(newSession);
                           },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryForestGreen,
@@ -1915,7 +2232,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                           borderRadius: BorderRadius.circular(12)),
                       elevation: 0,
                     ),
-                    child: Text(
+                    child: UText(
                       _selectedDog == null
                           ? 'Select a Dog to Continue'
                           : 'Start Session with ${_selectedDog!['name']} →',

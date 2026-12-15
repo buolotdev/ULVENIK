@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import 'activity_insights_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Screen representing "Activity Goals" covering both:
 /// 1. Populated State (Line 151 in Handover Doc)
@@ -181,7 +182,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Create New Goal',
                 style: TextStyle(
                   color: _offWhite,
@@ -190,7 +191,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 'Track performance targets for ${widget.activityName}',
                 style: TextStyle(color: _stoneGrey, fontSize: 13),
               ),
@@ -201,9 +202,9 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                 controller: titleCtrl,
                 style: TextStyle(color: _offWhite, fontSize: 15),
                 decoration: InputDecoration(
-                  labelText: 'Goal Title',
+                  labelText: AppStrings.tr('Goal Title'),
                   labelStyle: TextStyle(color: _stoneGrey),
-                  hintText: 'e.g. Reach 45-Minute Continuous Swim',
+                  hintText: AppStrings.tr('e.g. Reach 45-Minute Continuous Swim'),
                   hintStyle: TextStyle(color: _stoneGrey.withValues(alpha: 0.5)),
                   filled: true,
                   fillColor: _obsidian,
@@ -224,7 +225,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                       keyboardType: TextInputType.number,
                       style: TextStyle(color: _offWhite, fontSize: 15),
                       decoration: InputDecoration(
-                        labelText: 'Target Number',
+                        labelText: AppStrings.tr('Target Number'),
                         labelStyle: TextStyle(color: _stoneGrey),
                         filled: true,
                         fillColor: _obsidian,
@@ -251,13 +252,13 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                           style: TextStyle(color: _offWhite, fontSize: 14),
                           items: const [
                             DropdownMenuItem(
-                                value: 'Sessions', child: Text('Sessions')),
+                                value: 'Sessions', child: UText('Sessions')),
                             DropdownMenuItem(
-                                value: 'minutes', child: Text('Minutes')),
+                                value: 'minutes', child: UText('Minutes')),
                             DropdownMenuItem(
-                                value: 'km', child: Text('Kilometers')),
+                                value: 'km', child: UText('Kilometers')),
                             DropdownMenuItem(
-                                value: 'weeks', child: Text('Weeks')),
+                                value: 'weeks', child: UText('Weeks')),
                           ],
                           onChanged: (val) {
                             if (val != null) {
@@ -301,11 +302,11 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                           UlvenikIcon(UlvenikIcons.calendar,
                               color: _stoneGrey, size: 16),
                           SizedBox(width: 8),
-                          Text('Target Date',
+                          UText('Target Date',
                               style: TextStyle(color: _stoneGrey, fontSize: 13)),
                         ],
                       ),
-                      Text(
+                      UText(
                         '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
                         style:
                             TextStyle(color: _offWhite, fontWeight: FontWeight.w600),
@@ -366,7 +367,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                       type: SnackbarType.success,
                     );
                   },
-                  child: const Text(
+                  child: const UText(
                     'Create Goal',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
@@ -407,7 +408,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
+                  child: UText(
                     goal.title,
                     style: TextStyle(
                       color: _offWhite,
@@ -420,7 +421,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
               ],
             ),
             const SizedBox(height: 6),
-            Text(goal.targetDate,
+            UText(goal.targetDate,
                 style: TextStyle(color: _stoneGrey, fontSize: 13)),
             const SizedBox(height: 20),
 
@@ -438,10 +439,10 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('CURRENT PROGRESS',
+                      UText('CURRENT PROGRESS',
                           style: TextStyle(color: _stoneGrey, fontSize: 11)),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         '${goal.current} / ${goal.target} ${goal.unit}',
                         style: TextStyle(
                           color: _offWhite,
@@ -451,7 +452,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                       ),
                     ],
                   ),
-                  Text(
+                  UText(
                     '${(goal.ratio * 100).toInt()}%',
                     style: TextStyle(
                       color: _mint,
@@ -486,7 +487,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                         type: SnackbarType.success,
                       );
                     },
-                    child: Text('+1 ${goal.unit}'),
+                    child: UText('+1 ${goal.unit}'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -517,7 +518,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                         type: SnackbarType.success,
                       );
                     },
-                    child: const Text('Mark Complete'),
+                    child: const UText('Mark Complete'),
                   ),
                 ),
               ],
@@ -560,7 +561,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'COMPLETED GOALS (${_completedGoals.length})',
                     style: TextStyle(
                       color: _offWhite,
@@ -593,7 +594,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   cg.title,
                                   style: TextStyle(
                                     color: _offWhite,
@@ -601,7 +602,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                Text(
+                                UText(
                                   cg.date,
                                   style: TextStyle(
                                     color: _stoneGrey,
@@ -614,7 +615,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text(
+                              UText(
                                 cg.achievement,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -658,14 +659,14 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
         leading: IconButton(
           icon: UlvenikIcon(UlvenikIcons.back, color: _offWhite, size: 24),
           onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: 'Back',
+          tooltip: AppStrings.tr('Back'),
         ),
         title: GestureDetector(
           onDoubleTap: _toggleState,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              UText(
                 'Activity Goals',
                 style: TextStyle(
                   color: _offWhite,
@@ -673,7 +674,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Text(
+              UText(
                 widget.activityName,
                 style: TextStyle(
                   color: _stoneGrey,
@@ -731,7 +732,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                       size: 18,
                     ),
                     const SizedBox(width: 10),
-                    Text(
+                    UText(
                       _isEmpty ? 'View Populated State' : 'View Empty State',
                       style: TextStyle(color: _offWhite),
                     ),
@@ -744,7 +745,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                     SizedBox(width: 10),
-                    Text('Activity Insights', style: TextStyle(color: _offWhite, fontWeight: FontWeight.w600)),
+                    UText('Activity Insights', style: TextStyle(color: _offWhite, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -754,7 +755,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.add, color: _offWhite, size: 18),
                     SizedBox(width: 10),
-                    Text('Create Goal', style: TextStyle(color: _offWhite)),
+                    UText('Create Goal', style: TextStyle(color: _offWhite)),
                   ],
                 ),
               ),
@@ -794,7 +795,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
         const SizedBox(height: 24),
 
         // 2. Active Goals Section Header
-        Text(
+        UText(
           'ACTIVE GOALS',
           style: TextStyle(
             color: _stoneGrey,
@@ -813,7 +814,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
         const SizedBox(height: 16),
 
         // 4. Completed Goals Section Header
-        Text(
+        UText(
           'COMPLETED GOALS',
           style: TextStyle(
             color: _stoneGrey,
@@ -834,7 +835,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              UText(
                 'View All Completed',
                 style: TextStyle(
                   color: _forest,
@@ -905,7 +906,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
+        UText(
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -916,7 +917,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: valueColor,
@@ -951,7 +952,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         goal.title,
                         style: TextStyle(
                           color: _offWhite,
@@ -960,7 +961,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         goal.targetDate,
                         style: TextStyle(
                           color: _stoneGrey,
@@ -1010,7 +1011,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   'PROGRESS',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -1019,7 +1020,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                     letterSpacing: 0.05,
                   ),
                 ),
-                Text(
+                UText(
                   '${goal.current} / ${goal.target} ${goal.unit}',
                   style: TextStyle(
                     color: _offWhite,
@@ -1046,7 +1047,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
             ? null
             : Border.all(color: _stoneGrey.withValues(alpha: 0.5)),
       ),
-      child: Text(
+      child: UText(
         status,
         style: TextStyle(
           color: isInProgress ? _offWhite : _stoneGrey,
@@ -1085,7 +1086,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             cg.title,
                             style: TextStyle(
                               color: _stoneGrey,
@@ -1094,7 +1095,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          UText(
                             cg.date,
                             style: TextStyle(
                               color: _stoneGrey.withValues(alpha: 0.7),
@@ -1107,7 +1108,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
+                        UText(
                           cg.achievement,
                           style: TextStyle(
                             color: _offWhite,
@@ -1141,7 +1142,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
         borderRadius: BorderRadius.circular(9999),
         border: Border.all(color: _stoneGrey.withValues(alpha: 0.4)),
       ),
-      child: Text(
+      child: UText(
         'COMPLETED',
         style: TextStyle(
           color: _stoneGrey,
@@ -1221,7 +1222,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
         const SizedBox(height: 22),
 
         // 3. Headline
-        Text(
+        UText(
           'No Goals Created',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -1235,7 +1236,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
         // 4. Subtitle Description
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+          child: UText(
             'Set your first goal for this activity and track your progress over time.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1266,7 +1267,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
               children: [
                 UlvenikIcon(UlvenikIcons.add, size: 20),
                 SizedBox(width: 8),
-                Text(
+                UText(
                   'Create Goal',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
@@ -1282,7 +1283,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
+        UText(
           title,
           textAlign: TextAlign.center,
           style: TextStyle(

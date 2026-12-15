@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 enum _RecordType { training, health, media, reports, goals }
 
@@ -88,91 +89,9 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
     'VIEW ONLY',
   ];
 
-  late final List<_SharedRecordItem> _records = [
-    _SharedRecordItem(
-      id: 'sr_1',
-      type: _RecordType.training,
-      typeLabel: 'TRAINING SESSION',
-      title: 'Week 4 Focus & Decoy Engagement',
-      dogLabel: 'Murphy',
-      shareState: _ShareState.active,
-      permissionLevel: 'FULL ACCESS',
-      dateMeta: 'Shared 14 Nov',
-      sharedBy: 'Shared by You',
-      summary:
-          'Structured 45-minute IGP decoy threshold session log including 3 neutral pass intervals, marker timing splits, and handler notes.',
-    ),
-    _SharedRecordItem(
-      id: 'sr_2',
-      type: _RecordType.health,
-      typeLabel: 'HEALTH RECORD',
-      title: 'Post-Agility Stifle Palpation & Recovery',
-      dogLabel: 'Murphy',
-      shareState: _ShareState.active,
-      permissionLevel: 'VIEW ONLY',
-      dateMeta: 'Shared 12 Nov',
-      sharedBy: 'Shared by Client',
-      summary:
-          'Veterinary physiotherapy clearance note confirming symmetrical right hind-limb extension prior to A-frame progression.',
-    ),
-    _SharedRecordItem(
-      id: 'sr_3',
-      type: _RecordType.media,
-      typeLabel: 'VIDEO ANALYSIS',
-      title: 'Morning Decoy Pass & Bite Threshold',
-      dogLabel: 'Murphy',
-      shareState: _ShareState.active,
-      permissionLevel: 'COMMENT',
-      dateMeta: 'Shared 10 Nov',
-      sharedBy: 'Shared by Client',
-      summary:
-          'Annotated 1080p field clip (01:24) with frame-accurate timestamps at 00:28 and 00:54 highlighting loose-leash recovery.',
-    ),
-    _SharedRecordItem(
-      id: 'sr_4',
-      type: _RecordType.reports,
-      typeLabel: 'PROGRESS REPORT',
-      title: 'Q4 IGP Tracking & Drive Assessment',
-      dogLabel: 'Rex & Murphy',
-      shareState: _ShareState.pending,
-      permissionLevel: 'EDIT',
-      dateMeta: 'Invited 08 Nov',
-      sharedBy: 'Shared by You',
-      summary:
-          'Quarterly scent-pad accuracy, corner precision, and article indication benchmark report awaiting client co-sign.',
-    ),
-    _SharedRecordItem(
-      id: 'sr_5',
-      type: _RecordType.goals,
-      typeLabel: 'GOAL TARGET',
-      title: 'Complete 20 Neutral Decoy Passes Under 15m',
-      dogLabel: 'Murphy',
-      shareState: _ShareState.expired,
-      permissionLevel: 'VIEW ONLY',
-      dateMeta: 'Expired 01 Nov',
-      sharedBy: 'Shared by You',
-      summary:
-          '30-day reactivity milestone target completed at 20/20 clean passes. Share link auto-expired on 01 Nov.',
-    ),
-  ];
+  final List<_SharedRecordItem> _records = [];
 
-  late final List<_SharingHistoryEntry> _history = [
-    const _SharingHistoryEntry(
-      title: 'Record Shared',
-      subtitle: 'Sarah Mitchell shared Week 4 Training Plan',
-      timestamp: '14 Nov · 09:32',
-    ),
-    const _SharingHistoryEntry(
-      title: 'Permission Changed',
-      subtitle: 'Updated Stifle Health Record to View Only',
-      timestamp: '12 Nov · 14:15',
-    ),
-    const _SharingHistoryEntry(
-      title: 'Invitation Accepted',
-      subtitle: 'Emma Johnson accepted access to Decoy Video',
-      timestamp: '10 Nov · 11:20',
-    ),
-  ];
+  final List<_SharingHistoryEntry> _history = [];
 
   @override
   void dispose() {
@@ -272,7 +191,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
       SnackBar(
         backgroundColor: _cardBg,
         behavior: SnackBarBehavior.floating,
-        content: Text(
+        content: UText(
           wasActive
               ? 'Stopped sharing "${item.title}"'
               : 'Re-shared "${item.title}" with Emma Johnson',
@@ -319,7 +238,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                         UlvenikIcon.fromMaterial(_recordIcon(item.type), color: _sage, size: 17),
                         const SizedBox(width: 7),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             item.typeLabel,
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -333,7 +252,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Text(
+                    UText(
                       item.title,
                       style: GoogleFonts.inter(
                         color: _textPrimary,
@@ -343,7 +262,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    UText(
                       '${item.dogLabel}  ·  ${item.dateMeta}  ·  ${item.sharedBy}',
                       style: GoogleFonts.inter(
                         color: _sage,
@@ -351,7 +270,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       item.summary,
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -360,7 +279,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    Text(
+                    UText(
                       'ACCESS PERMISSION LEVEL',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -406,7 +325,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                     : AppColors.cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               perm,
                               style: GoogleFonts.inter(
                                 color: selected ? _mint : _textSecondary,
@@ -423,7 +342,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Actively Shared with Emma Johnson',
                         style: GoogleFonts.inter(
                           color: _textPrimary,
@@ -431,7 +350,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      subtitle: Text(
+                      subtitle: UText(
                         isShared
                             ? 'Client can currently view this record in portal'
                             : 'Access revoked or expired',
@@ -459,7 +378,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(
+                        child: UText(
                           'Done',
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
@@ -510,7 +429,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter Shared Records',
                           style: GoogleFonts.inter(
                             color: _textPrimary,
@@ -526,7 +445,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                             });
                             Navigator.of(ctx).pop();
                           },
-                          child: Text(
+                          child: UText(
                             'Reset',
                             style: GoogleFonts.inter(
                               color: _mint,
@@ -537,7 +456,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    UText(
                       'SHARED DIRECTION',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -577,7 +496,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                     : AppColors.cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               pair.$2,
                               style: GoogleFonts.inter(
                                 color: selected ? _mint : _textSecondary,
@@ -593,7 +512,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Show Active Access Only',
                         style: GoogleFonts.inter(
                           color: _textPrimary,
@@ -620,7 +539,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(
+                        child: UText(
                           'Apply Filter',
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
@@ -675,7 +594,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Share Record with Emma Johnson',
                       style: GoogleFonts.inter(
                         color: _textPrimary,
@@ -688,8 +607,8 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       controller: titleCtrl,
                       style: GoogleFonts.inter(color: _textPrimary, fontSize: 14.5),
                       decoration: InputDecoration(
-                        labelText: 'Record Title',
-                        hintText: 'e.g. Week 5 Long-Line Recall Video',
+                        labelText: AppStrings.tr('Record Title'),
+                        hintText: AppStrings.tr('e.g. Week 5 Long-Line Recall Video'),
                         labelStyle: GoogleFonts.inter(color: _textSecondary),
                         hintStyle: GoogleFonts.inter(
                           color: _textSecondary.withValues(alpha: 0.55),
@@ -715,7 +634,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       'RECORD TYPE',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -755,7 +674,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                     : AppColors.cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               pair.$2,
                               style: GoogleFonts.inter(
                                 color: selected ? _mint : _textSecondary,
@@ -779,7 +698,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                               fontSize: 13.5,
                             ),
                             decoration: InputDecoration(
-                              labelText: 'Dog',
+                              labelText: AppStrings.tr('Dog'),
                               labelStyle:
                                   GoogleFonts.inter(color: _textSecondary),
                               filled: true,
@@ -792,7 +711,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                 .map(
                                   (d) => DropdownMenuItem(
                                     value: d,
-                                    child: Text(d),
+                                    child: UText(d),
                                   ),
                                 )
                                 .toList(),
@@ -813,7 +732,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                               fontSize: 13.5,
                             ),
                             decoration: InputDecoration(
-                              labelText: 'Access',
+                              labelText: AppStrings.tr('Access'),
                               labelStyle:
                                   GoogleFonts.inter(color: _textSecondary),
                               filled: true,
@@ -826,7 +745,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                 .map(
                                   (p) => DropdownMenuItem(
                                     value: p,
-                                    child: Text(p),
+                                    child: UText(p),
                                   ),
                                 )
                                 .toList(),
@@ -891,7 +810,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                           });
                           Navigator.of(ctx).pop();
                         },
-                        child: Text(
+                        child: UText(
                           'Share Record Now',
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
@@ -939,7 +858,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Consolidated Shared Report',
                   style: GoogleFonts.inter(
                     color: _textPrimary,
@@ -948,7 +867,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   'Includes ${activeShared.length} currently active shared records for Emma Johnson (${activeShared.map((e) => e.dogLabel).toSet().join(", ")}).',
                   style: GoogleFonts.inter(
                     color: _textSecondary,
@@ -977,7 +896,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                           UlvenikIcon.fromMaterial(_recordIcon(item.type), color: _sage, size: 16),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               item.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -988,7 +907,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                               ),
                             ),
                           ),
-                          Text(
+                          UText(
                             item.permissionLevel,
                             style: GoogleFonts.inter(
                               color: _mint,
@@ -1020,7 +939,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                         SnackBar(
                           backgroundColor: _cardBg,
                           behavior: SnackBarBehavior.floating,
-                          content: Text(
+                          content: UText(
                             'Generated PDF packet with ${activeShared.length} shared records for Emma Johnson.',
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -1031,7 +950,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       );
                     },
                     icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                    label: Text(
+                    label: UText(
                       'Export & Send Consolidated PDF',
                       style: GoogleFonts.inter(
                         fontWeight: FontWeight.w600,
@@ -1075,7 +994,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Full Sharing Audit Log',
                   style: GoogleFonts.inter(
                     color: _textPrimary,
@@ -1102,7 +1021,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  UText(
                                     entry.title,
                                     style: GoogleFonts.inter(
                                       color: _textPrimary,
@@ -1111,7 +1030,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 3),
-                                  Text(
+                                  UText(
                                     entry.subtitle,
                                     style: GoogleFonts.inter(
                                       color: _textSecondary,
@@ -1121,7 +1040,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                 ],
                               ),
                             ),
-                            Text(
+                            UText(
                               entry.timestamp,
                               style: GoogleFonts.inter(
                                 color: _textSecondary,
@@ -1166,7 +1085,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
             _buildTopBar(),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 120),
                 children: [
                   _buildSearchBar(),
                   const SizedBox(height: 16),
@@ -1175,7 +1094,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'SHARED RECORDS (${visible.length})',
                         style: GoogleFonts.inter(
                           color: _textSecondary,
@@ -1186,10 +1105,10 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                       ),
                       GestureDetector(
                         onTap: _showFilterSheet,
-                        child: Text(
+                        child: UText(
                           _hasExtraFilter
                               ? 'Filter active · Tap to edit'
-                              : 'Filtered by Emma Johnson',
+                              : 'All clients',
                           style: GoogleFonts.inter(
                             color: _hasExtraFilter ? _mint : _textSecondary,
                             fontSize: 11.5,
@@ -1199,16 +1118,50 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  ...visible.map(
-                    (item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 13),
-                      child: _buildSwipeableRecordCard(item),
+                  if (visible.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: _cardBg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(Icons.folder_shared_outlined, color: _sage, size: 32),
+                          const SizedBox(height: 10),
+                          UText(
+                            _records.isEmpty
+                                ? 'No shared records yet'
+                                : 'No matching shared records',
+                            style: GoogleFonts.inter(
+                              color: _textPrimary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          UText(
+                            'Shared training sessions, health records, and progress reports will appear here.',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.inter(
+                              color: _textSecondary,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else ...[
+                    ...visible.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 13),
+                        child: _buildSwipeableRecordCard(item),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  _buildSwipePreview(
-                    visible.isNotEmpty ? visible.first : _records.first,
-                  ),
+                    const SizedBox(height: 16),
+                    _buildSwipePreview(visible.first),
+                  ],
                   const SizedBox(height: 24),
                   _buildSharingHistorySection(),
                   const SizedBox(height: 24),
@@ -1235,23 +1188,27 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
       child: Row(
         children: [
           IconButton(
+            visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: UlvenikIcon(UlvenikIcons.back,
               color: _textPrimary,
-              size: 25,
+              size: 24,
             ),
           ),
-          const Expanded(child: SizedBox()),
-          Text(
-            'Shared Records',
-            style: GoogleFonts.inter(
-              color: _textPrimary,
-              fontSize: 17.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+          Expanded(
+            child: UText(
+              'Shared Records',
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.inter(
+                color: _textPrimary,
+                fontSize: 17.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
-          const Expanded(child: SizedBox()),
           IconButton(
             visualDensity: VisualDensity.compact,
             onPressed: () => _searchFocusNode.requestFocus(),
@@ -1326,7 +1283,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                   isDense: true,
                   contentPadding: EdgeInsets.zero,
                   border: InputBorder.none,
-                  hintText: 'Search shared records...',
+                  hintText: AppStrings.tr('Search shared records...'),
                   hintStyle: GoogleFonts.inter(
                     color: _textSecondary,
                     fontSize: 14.5,
@@ -1343,7 +1300,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
               _searchFocusNode.unfocus();
               setState(() {});
             },
-            child: Text(
+            child: UText(
               'Cancel',
               style: GoogleFonts.inter(
                 color: _textSecondary,
@@ -1382,7 +1339,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                   width: 1.1,
                 ),
               ),
-              child: Text(
+              child: UText(
                 chip,
                 style: GoogleFonts.inter(
                   color: selected ? _mint : _textSecondary,
@@ -1493,7 +1450,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                 UlvenikIcon.fromMaterial(_recordIcon(item.type), color: _sage, size: 16),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     item.typeLabel,
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -1507,7 +1464,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               item.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1531,7 +1488,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                 children: [
                   UlvenikIcon(UlvenikIcons.dogs, size: 11.5, color: _sage),
                   const SizedBox(width: 6),
-                  Text(
+                  UText(
                     item.dogLabel,
                     style: GoogleFonts.inter(
                       color: _textSecondary,
@@ -1550,7 +1507,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                 _buildPermPill(item.permissionLevel),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     '${item.dateMeta}  •  ${item.sharedBy}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1579,7 +1536,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: _forest.withValues(alpha: 0.85)),
           ),
-          child: Text(
+          child: UText(
             'ACTIVE',
             style: GoogleFonts.inter(
               color: _mint,
@@ -1596,7 +1553,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
             color: AppColors.surfaceElevated,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(
+          child: UText(
             'PENDING',
             style: GoogleFonts.inter(
               color: _textSecondary,
@@ -1613,7 +1570,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
             color: _crimson.withValues(alpha: 0.24),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(
+          child: UText(
             'EXPIRED',
             style: GoogleFonts.inter(
               color: _coralText,
@@ -1640,7 +1597,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
         borderRadius: BorderRadius.circular(12),
         border: isFull ? Border.all(color: _forest) : null,
       ),
-      child: Text(
+      child: UText(
         perm,
         style: GoogleFonts.inter(
           color: (isFull || isEdit)
@@ -1678,7 +1635,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: iconColor, size: 17),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               style: GoogleFonts.inter(
                 color: textColor,
@@ -1700,7 +1657,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'SWIPE GESTURE PREVIEW',
               style: GoogleFonts.inter(
                 color: _textSecondary,
@@ -1709,7 +1666,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                 letterSpacing: 1.0,
               ),
             ),
-            Text(
+            UText(
               'Swipe left on cards',
               style: GoogleFonts.inter(
                 color: _sage,
@@ -1730,7 +1687,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
             children: [
               const SizedBox(width: 14),
               Expanded(
-                child: Text(
+                child: UText(
                   'Swipe left reveals\noptions...',
                   style: GoogleFonts.inter(
                     color: _textSecondary,
@@ -1779,18 +1736,23 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'SHARING HISTORY',
-              style: GoogleFonts.inter(
-                color: _textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
+            Expanded(
+              child: UText(
+                'SHARING HISTORY',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                  color: _textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             GestureDetector(
               onTap: _showFullHistorySheet,
-              child: Text(
+              child: UText(
                 'View Full History',
                 style: GoogleFonts.inter(
                   color: _sage,
@@ -1849,7 +1811,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    UText(
                                       entry.title,
                                       style: GoogleFonts.inter(
                                         color: _textPrimary,
@@ -1858,7 +1820,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                       ),
                                     ),
                                     const SizedBox(height: 5),
-                                    Text(
+                                    UText(
                                       entry.subtitle,
                                       style: GoogleFonts.inter(
                                         color: _textSecondary,
@@ -1870,7 +1832,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(
+                              UText(
                                 entry.timestamp,
                                 style: GoogleFonts.inter(
                                   color: _textSecondary,
@@ -1896,7 +1858,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'REPORTS',
           style: GoogleFonts.inter(
             color: _textSecondary,
@@ -1939,7 +1901,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Generate Shared Report',
                           style: GoogleFonts.inter(
                             color: _textPrimary,
@@ -1948,8 +1910,8 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          'Creates a consolidated report containing only records currently shared with Emma Johnson.',
+                        UText(
+                          'Creates a consolidated report containing only records currently shared with this client.',
                           style: GoogleFonts.inter(
                             color: _textSecondary,
                             fontSize: 12.5,
@@ -1975,7 +1937,7 @@ class _SharedRecordsScreenState extends State<SharedRecordsScreen> {
                     ),
                   ),
                   onPressed: _showGenerateSharedReportSheet,
-                  child: Text(
+                  child: UText(
                     'Generate Shared Report',
                     style: GoogleFonts.inter(
                       fontSize: 14,

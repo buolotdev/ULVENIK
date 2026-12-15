@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'activity_library_screen.dart';
 import '../widgets/custom_snackbar.dart';
+import '../l10n/app_strings.dart';
 
 class CreateActivityScreen extends StatefulWidget {
   const CreateActivityScreen({super.key});
@@ -192,7 +193,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   ),
                   Expanded(
                     child: Center(
-                      child: Text(
+                      child: UText(
                         'Create Activity',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -209,7 +210,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                     icon: Icon(Icons.refresh, color: _stoneGrey, size: 20),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    tooltip: 'Reset form',
+                    tooltip: AppStrings.tr('Reset form'),
                     onPressed: () {
                       _nameController.clear();
                       _descController.clear();
@@ -282,7 +283,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'Activity Name',
           style: TextStyle(
             color: _offWhite,
@@ -308,7 +309,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
             ),
             decoration: InputDecoration(
               counterText: '',
-              hintText: 'Enter activity name',
+              hintText: AppStrings.tr('Enter activity name'),
               hintStyle: TextStyle(
                 color: _stoneGrey,
                 fontSize: 14,
@@ -336,7 +337,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'A short, memorable name',
               style: TextStyle(
                 color: _stoneGrey,
@@ -344,7 +345,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 fontWeight: FontWeight.w400,
               ),
             ),
-            Text(
+            UText(
               '$currentLength/100',
               style: TextStyle(
                 color: _stoneGrey,
@@ -368,7 +369,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
       children: [
         RichText(
           text: TextSpan(
-            text: 'Description ',
+            text: AppStrings.tr('Description '),
             style: TextStyle(
               color: _offWhite,
               fontSize: 13,
@@ -376,7 +377,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
             ),
             children: [
               TextSpan(
-                text: '(Optional)',
+                text: AppStrings.tr('(Optional)'),
                 style: TextStyle(
                   color: _stoneGrey,
                   fontSize: 13,
@@ -405,7 +406,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
             ),
             decoration: InputDecoration(
               counterText: '',
-              hintText: 'Add a description for this activity',
+              hintText: AppStrings.tr('Add a description for this activity'),
               hintStyle: TextStyle(
                 color: _stoneGrey,
                 fontSize: 14,
@@ -423,7 +424,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
         const SizedBox(height: 4),
         Align(
           alignment: Alignment.centerRight,
-          child: Text(
+          child: UText(
             '$currentLength/500',
             style: TextStyle(
               color: _stoneGrey,
@@ -458,7 +459,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'Activity Icon',
           style: TextStyle(
             color: _offWhite,
@@ -496,7 +497,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                         controller: _iconSearchController,
                         style: TextStyle(color: _offWhite, fontSize: 13),
                         decoration: InputDecoration(
-                          hintText: 'Search icons...',
+                          hintText: AppStrings.tr('Search icons...'),
                           hintStyle: TextStyle(color: _stoneGrey, fontSize: 13),
                           border: InputBorder.none,
                           isDense: true,
@@ -515,7 +516,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
               const SizedBox(height: 14),
 
               // Recently Used Header
-              Text(
+              UText(
                 _iconSearchQuery.isEmpty ? 'RECENTLY USED' : 'SEARCH RESULTS',
                 style: TextStyle(
                   color: _stoneGrey,
@@ -577,7 +578,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      UText(
                         'Browse all icons',
                         style: TextStyle(
                           color: _sage,
@@ -605,7 +606,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           'Activity Colour',
           style: TextStyle(
             color: _offWhite,
@@ -680,7 +681,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      UText(
                         'Custom colour',
                         style: TextStyle(
                           color: _sage,
@@ -715,7 +716,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
+              child: UText(
                 'Custom Metrics (Optional)',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -728,7 +729,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
             ),
             if (_customMetrics.isNotEmpty) ...[
               const SizedBox(width: 8),
-              Text(
+              UText(
                 countLabel,
                 style: TextStyle(
                   color: _mint,
@@ -740,7 +741,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
           ],
         ),
         const SizedBox(height: 6),
-        Text(
+        UText(
           'Create whatever you want to track for this particular activity (e.g. Distance — metres, Load — kg, Incline — %).',
           style: TextStyle(
             color: _stoneGrey,
@@ -764,7 +765,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 Center(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
+                    child: UText(
                       'No custom metrics added yet. Tap "+ Add Metric" to create metrics specific to this activity.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -801,7 +802,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             '${metric.name} — ${metric.unit}',
                             style: TextStyle(
                               color: _offWhite,
@@ -813,7 +814,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                         IconButton(
                           icon: Icon(Icons.close,
                               size: 18, color: _stoneGrey),
-                          tooltip: 'Remove metric',
+                          tooltip: AppStrings.tr('Remove metric'),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                           onPressed: () {
@@ -841,7 +842,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   ),
                   onPressed: _showAddMetricSheet,
                   icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-                  label: const Text(
+                  label: const UText(
                     '+ Add Metric',
                     style: TextStyle(
                       fontSize: 13,
@@ -905,7 +906,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'Add Custom Metric',
                         style: TextStyle(
                           color: _offWhite,
@@ -922,7 +923,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     'Define the metric name and unit you want to track for this activity.',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -933,7 +934,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   const SizedBox(height: 18),
 
                   // Metric Name Field
-                  Text(
+                  UText(
                     'Metric Name',
                     style: TextStyle(
                       color: _offWhite,
@@ -946,7 +947,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                     controller: nameCtrl,
                     style: TextStyle(color: _offWhite, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'e.g. Distance, Load, Speed, Incline',
+                      hintText: AppStrings.tr('e.g. Distance, Load, Speed, Incline'),
                       hintStyle: TextStyle(color: _stoneGrey, fontSize: 13),
                       filled: true,
                       fillColor: _surfaceHigh,
@@ -976,7 +977,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ActionChip(
-                            label: Text(suggestion),
+                            label: UText(suggestion),
                             labelStyle: TextStyle(
                               color: _mint,
                               fontSize: 12,
@@ -999,7 +1000,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   const SizedBox(height: 18),
 
                   // Metric Unit Field
-                  Text(
+                  UText(
                     'Unit',
                     style: TextStyle(
                       color: _offWhite,
@@ -1012,7 +1013,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                     controller: unitCtrl,
                     style: TextStyle(color: _offWhite, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'e.g. metres, mph, %, cm, kg, reps',
+                      hintText: AppStrings.tr('e.g. metres, mph, %, cm, kg, reps'),
                       hintStyle: TextStyle(color: _stoneGrey, fontSize: 13),
                       filled: true,
                       fillColor: _surfaceHigh,
@@ -1042,7 +1043,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ActionChip(
-                            label: Text(suggestion),
+                            label: UText(suggestion),
                             labelStyle: TextStyle(
                               color: _sage,
                               fontSize: 12,
@@ -1117,7 +1118,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Add Metric',
                         style: TextStyle(
                           fontSize: 15,
@@ -1157,7 +1158,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 size: 22,
               ),
               const SizedBox(width: 12),
-              Text(
+              UText(
                 'Add to Favourites',
                 style: TextStyle(
                   color: _offWhite,
@@ -1205,7 +1206,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          UText(
             _isFormValid
                 ? 'Ready to create activity'
                 : 'Enter an activity name to continue',
@@ -1231,7 +1232,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 ),
                 elevation: _isFormValid ? 3 : 0,
               ),
-              child: const Text(
+              child: const UText(
                 'Create Activity',
                 style: TextStyle(
                   fontSize: 18,
@@ -1283,7 +1284,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Select Activity Icon',
                     style: TextStyle(
                       color: _offWhite,
@@ -1306,7 +1307,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                       decoration: InputDecoration(
                         prefixIcon:
                             UlvenikIcon(UlvenikIcons.search, size: 18, color: _stoneGrey),
-                        hintText: 'Search canine exercise icons...',
+                        hintText: AppStrings.tr('Search canine exercise icons...'),
                         hintStyle: TextStyle(color: _stoneGrey, fontSize: 13),
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.symmetric(vertical: 11),
@@ -1368,7 +1369,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                                   size: 26,
                                 ),
                                 const SizedBox(height: 6),
-                                Text(
+                                UText(
                                   name,
                                   style: TextStyle(
                                     color: isSelected ? _offWhite : _stoneGrey,
@@ -1423,7 +1424,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Choose Custom Colour',
                 style: TextStyle(
                   color: _offWhite,
@@ -1432,7 +1433,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 'Select an athletic accent colour for charts, badges, and activity logs',
                 style: TextStyle(
                   color: _stoneGrey,

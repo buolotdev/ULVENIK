@@ -5,6 +5,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _BugAttachment {
   final String id;
@@ -196,10 +197,15 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
           ),
           child: SafeArea(
             top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                 const SizedBox(height: 10),
                 Center(
                   child: Container(
@@ -213,7 +219,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(20, 16, 20, 10),
-                  child: Text(
+                  child: UText(
                     'Select Bug Category',
                     style: TextStyle(
                       color: _offWhite,
@@ -241,7 +247,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: UText(
                               title,
                               style: TextStyle(
                                 color: selected ? _mint : _offWhite,
@@ -263,7 +269,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(color: _cardBorder),
                             ),
-                            child: Text(
+                            child: UText(
                               severity,
                               style: TextStyle(
                                 color: _stoneGrey,
@@ -287,6 +293,8 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                 const SizedBox(height: 8),
               ],
             ),
+              ),
+            ),
           ),
         );
       },
@@ -306,6 +314,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
 
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
@@ -316,12 +325,16 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
           ),
           child: SafeArea(
             top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                   Center(
                     child: Container(
                       width: 36,
@@ -333,7 +346,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Add Bug Attachment',
                     style: TextStyle(
                       color: _offWhite,
@@ -343,7 +356,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     'Attach screenshots, screen recordings, or crash logs',
                     style: TextStyle(
                       color: _stoneGrey,
@@ -392,7 +405,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
+                                child: UText(
                                   '${item.name}  ·  ${item.sizeLabel}',
                                   style: TextStyle(
                                     color: exists ? _stoneGrey : _offWhite,
@@ -402,7 +415,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                                   ),
                                 ),
                               ),
-                              Text(
+                              UText(
                                 exists ? 'Added' : 'Attach',
                                 style: TextStyle(
                                   color: exists ? _stoneGrey : _mint,
@@ -421,6 +434,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
               ),
             ),
           ),
+        ),
         );
       },
     );
@@ -506,16 +520,21 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                     ),
                     splashRadius: 20,
                   ),
-                  Text(
-                    'Report a Bug',
-                    style: TextStyle(
-                      color: _offWhite,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
-                      fontFamily: 'Inter',
+                  Expanded(
+                    child: UText(
+                      'Report a Bug',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _offWhite,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        fontFamily: 'Inter',
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 12),
                 ],
               ),
             ),
@@ -547,7 +566,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           ),
                           SizedBox(width: 8),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               'Found something that isn\'t working?',
                               style: TextStyle(
                                 color: _offWhite,
@@ -560,7 +579,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                         ],
                       ),
                       SizedBox(height: 12),
-                      Text(
+                      UText(
                         'Help us improve Ulvenik by reporting the issue below. The more detail you provide, the faster we can investigate.',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -589,7 +608,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                     children: [
                       Padding(
                         padding: EdgeInsets.fromLTRB(16, 14, 16, 12),
-                        child: Text(
+                        child: UText(
                           'Bug Category',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -610,7 +629,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: UText(
                                   _selectedCategory ?? 'Select a category',
                                   style: TextStyle(
                                     color: _offWhite,
@@ -652,7 +671,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Bug Title',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -677,7 +696,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           isDense: true,
                           contentPadding: const EdgeInsets.only(bottom: 8),
                           counterText: '',
-                          hintText: 'Briefly describe the issue',
+                          hintText: AppStrings.tr('Briefly describe the issue'),
                           hintStyle: TextStyle(
                             color: _stoneGrey.withValues(alpha: 0.55),
                             fontSize: 15,
@@ -696,7 +715,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: Text(
+                        child: UText(
                           '${_titleController.text.length} / 100',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -729,7 +748,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'What happened?',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -758,7 +777,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           contentPadding: const EdgeInsets.only(bottom: 8),
                           counterText: '',
                           hintText:
-                              'Tell us exactly what happened. Include what you expected and what actually occurred.',
+                              AppStrings.tr('Tell us exactly what happened. Include what you expected and what actually occurred.'),
                           hintStyle: TextStyle(
                             color: _stoneGrey.withValues(alpha: 0.55),
                             fontSize: 15,
@@ -778,7 +797,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: Text(
+                        child: UText(
                           '${_formatWithCommas(_descriptionController.text.length)} / 5,000',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -815,14 +834,14 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           ),
                           children: [
                             TextSpan(
-                              text: 'Steps to Reproduce',
+                              text: AppStrings.tr('Steps to Reproduce'),
                               style: TextStyle(
                                 color: _offWhite,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             TextSpan(
-                              text: ' · Optional',
+                              text: AppStrings.tr(' · Optional'),
                               style: TextStyle(
                                 color: _stoneGrey.withValues(alpha: 0.7),
                                 fontWeight: FontWeight.w400,
@@ -871,7 +890,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: Text(
+                        child: UText(
                           '${_formatWithCommas(_stepsController.text.length)} / 2,000',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -918,7 +937,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                                     size: 18,
                                   ),
                                   SizedBox(width: 8),
-                                  Text(
+                                  UText(
                                     'Add Attachment',
                                     style: TextStyle(
                                       color: _stoneGrey,
@@ -934,7 +953,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Text(
+                      UText(
                         'Screenshots, recordings or documents',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -985,7 +1004,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                                             ),
                                           ),
                                           TextSpan(
-                                            text: '   ${att.sizeLabel}',
+                                            text: AppStrings.tr('   ${att.sizeLabel}'),
                                             style: TextStyle(
                                               color: _stoneGrey,
                                               fontSize: 12.5,
@@ -1050,7 +1069,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    UText(
                                       'Include Diagnostic Information',
                                       style: TextStyle(
                                         color: _offWhite,
@@ -1060,7 +1079,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                                       ),
                                     ),
                                     SizedBox(height: 3),
-                                    Text(
+                                    UText(
                                       'Helps the team investigate and reproduce the issue',
                                       style: TextStyle(
                                         color: _stoneGrey,
@@ -1177,7 +1196,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           color: _offWhite,
                         ),
                         SizedBox(width: 10),
-                        Text(
+                        UText(
                           'Submit Bug Report',
                           style: TextStyle(
                             color: _offWhite,
@@ -1231,7 +1250,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Bug Report Submitted',
                           style: TextStyle(
                             color: _offWhite,
@@ -1241,7 +1260,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           'Issue $_submittedBugId · Routed to QA & Engineering',
                           style: TextStyle(
                             color: _mint,
@@ -1301,7 +1320,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                         ),
                       ),
                       icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: const Text('Copy Bug ID'),
+                      label: const UText('Copy Bug ID'),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1317,7 +1336,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Report Another'),
+                      child: const UText('Report Another'),
                     ),
                   ),
                 ],
@@ -1335,7 +1354,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
       children: [
         SizedBox(
           width: 100,
-          child: Text(
+          child: UText(
             label,
             style: TextStyle(
               color: _stoneGrey,
@@ -1345,7 +1364,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
           ),
         ),
         Expanded(
-          child: Text(
+          child: UText(
             value,
             style: TextStyle(
               color: _offWhite,
@@ -1360,7 +1379,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
   }
 
   Widget _buildSectionHeader(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: _stoneGrey,
@@ -1382,21 +1401,27 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: _stoneGrey,
-              fontSize: 13.5,
-              fontFamily: 'Inter',
+          Expanded(
+            child: UText(
+              label,
+              style: TextStyle(
+                color: _stoneGrey,
+                fontSize: 13.5,
+                fontFamily: 'Inter',
+              ),
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              color: _offWhite,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w500,
-              fontFamily: monospace ? 'monospace' : 'Inter',
+          const SizedBox(width: 12),
+          Flexible(
+            child: UText(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: _offWhite,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+                fontFamily: monospace ? 'monospace' : 'Inter',
+              ),
             ),
           ),
         ],

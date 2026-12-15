@@ -17,6 +17,7 @@ import 'session_records_screen.dart';
 import 'shared_records_screen.dart';
 import 'edit_client_screen.dart';
 import 'trainer_dashboard_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _TrainerNoteEntry {
   final String id;
@@ -84,13 +85,13 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _dogsSectionKey = GlobalKey();
 
-  bool _isFavourite = true;
+  bool _isFavourite = false;
   int? _selectedStatIndex;
   int _selectedWeekBar = 5;
 
   static const List<String> _weekLabels = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'];
-  static const List<double> _weekAdherence = [0.58, 0.66, 0.74, 0.70, 0.84, 0.92];
-  static const List<int> _weekSessions = [6, 7, 8, 7, 9, 10];
+  static const List<double> _weekAdherence = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+  static const List<int> _weekSessions = [0, 0, 0, 0, 0, 0];
 
   final Map<String, bool> _permissions = {
     'Training Sessions': true,
@@ -101,31 +102,9 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
   };
   final List<_TrainerNoteEntry> _trainerNotes = [];
 
-  late final List<_ClientHomeworkTask> _homeworkItems = [
-    _ClientHomeworkTask(
-      id: 'hw_1',
-      title: 'Recall Foundation Practice',
-      dogName: 'Murphy',
-      dueText: 'Due Tomorrow',
-      status: 'IN PROGRESS',
-    ),
-    _ClientHomeworkTask(
-      id: 'hw_2',
-      title: 'Loose Lead Consistency',
-      dogName: 'Bella',
-      dueText: 'Due in 3 days',
-      status: 'IN PROGRESS',
-    ),
-    _ClientHomeworkTask(
-      id: 'hw_3',
-      title: 'Place Training',
-      dogName: 'Murphy',
-      dueText: '2 days overdue',
-      status: 'OVERDUE',
-    ),
-  ];
+  final List<_ClientHomeworkTask> _homeworkItems = [];
 
-  final int _reportsGenerated = 2;
+  final int _reportsGenerated = 0;
 
   @override
   void initState() {
@@ -234,7 +213,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     '${client.firstName}\'s Homework (${_homeworkItems.length})',
                     style: TextStyle(
                       color: _textPrimary,
@@ -250,7 +229,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                         _toggleHomeworkStatus(hw);
                         setModalState(() {});
                       },
-                      title: Text(
+                      title: UText(
                         hw.title,
                         style: TextStyle(
                           color: _textPrimary,
@@ -258,7 +237,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      subtitle: Text(
+                      subtitle: UText(
                         '${hw.dogName} · ${hw.dueText}',
                         style: TextStyle(
                           color: _textSecondary,
@@ -273,7 +252,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                     controller: titleCtrl,
                     style: TextStyle(color: _textPrimary, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'Assign new homework task...',
+                      hintText: AppStrings.tr('Assign new homework task...'),
                       hintStyle: TextStyle(color: _textSecondary),
                       filled: true,
                       fillColor: _tileBg,
@@ -300,7 +279,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                           return Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: ChoiceChip(
-                              label: Text(d.name),
+                              label: UText(d.name),
                               selected: active,
                               selectedColor: _forest.withValues(alpha: 0.25),
                               backgroundColor: _tileBg,
@@ -348,7 +327,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text('Assign Task'),
+                        child: const UText('Assign Task'),
                       ),
                     ],
                   ),
@@ -401,7 +380,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: _border),
           ),
-          title: Text(
+          title: UText(
             'Delete ${client.fullName}?',
             style: TextStyle(
               color: _textPrimary,
@@ -409,14 +388,14 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
               fontWeight: FontWeight.w700,
             ),
           ),
-          content: Text(
+          content: UText(
             'This removes the client from your Trainer Pack directory while preserving dogs on their personal owner accounts.',
             style: TextStyle(color: _textSecondary, fontSize: 13.5),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(color: _textSecondary),
               ),
@@ -432,7 +411,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                 foregroundColor: _textPrimary,
                 elevation: 0,
               ),
-              child: const Text('Delete Client'),
+              child: const UText('Delete Client'),
             ),
           ],
         );
@@ -510,7 +489,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
             visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: UlvenikIcon(UlvenikIcons.back,
@@ -521,7 +500,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(left: 28),
-              child: Text(
+              child: UText(
                 client.fullName,
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -537,7 +516,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             ),
           ),
           IconButton(
-            tooltip: 'Favourite Client',
+            tooltip: AppStrings.tr('Favourite Client'),
             visualDensity: VisualDensity.compact,
             onPressed: () {
               setState(() => _isFavourite = !_isFavourite);
@@ -557,7 +536,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             ),
           ),
           IconButton(
-            tooltip: 'Client Options',
+            tooltip: AppStrings.tr('Client Options'),
             visualDensity: VisualDensity.compact,
             onPressed: () => _showOverflowClientActions(client),
             icon: UlvenikIcon(UlvenikIcons.more,
@@ -624,7 +603,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Add Trainer Note',
                     style: TextStyle(
                       color: _textPrimary,
@@ -638,7 +617,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                     controller: titleCtrl,
                     style: TextStyle(color: _textPrimary, fontSize: 13.5),
                     decoration: InputDecoration(
-                      labelText: 'Note Title',
+                      labelText: AppStrings.tr('Note Title'),
                       labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
                       filled: true,
                       fillColor: const Color(0xFF21272A),
@@ -654,7 +633,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                     maxLines: 3,
                     style: TextStyle(color: _textPrimary, fontSize: 13.5),
                     decoration: InputDecoration(
-                      labelText: 'Note Content',
+                      labelText: AppStrings.tr('Note Content'),
                       labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
                       filled: true,
                       fillColor: const Color(0xFF21272A),
@@ -672,7 +651,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                         children: [
                           Icon(Icons.lock_outline_rounded, color: _sage, size: 16),
                           SizedBox(width: 6),
-                          Text(
+                          UText(
                             'Private Note (trainer only)',
                             style: TextStyle(color: _textSecondary, fontSize: 12.5),
                           ),
@@ -720,7 +699,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Save Note'),
+                      child: const UText('Save Note'),
                     ),
                   ),
                 ],
@@ -733,7 +712,9 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
   }
 
   Widget _buildKpiGrid(TrainerClient client) {
-    final dogCount = client.dogs.isNotEmpty ? client.dogs.length : 2;
+    final dogCount = client.dogs.length;
+    final homeworkDueCount =
+        _homeworkItems.where((h) => h.status != 'COMPLETED').length;
     return Column(
       children: [
         Row(
@@ -748,7 +729,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             const SizedBox(width: 10),
             Expanded(
               child: _buildKpiBox(
-                value: '3',
+                value: '0',
                 label: 'ACTIVE GOALS',
                 onTap: () {
                   Navigator.of(context).push(
@@ -764,7 +745,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
           children: [
             Expanded(
               child: _buildKpiBox(
-                value: '2',
+                value: '$homeworkDueCount',
                 label: 'HOMEWORK DUE',
                 onTap: () => _showHomeworkSheet(client),
               ),
@@ -772,7 +753,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             const SizedBox(width: 10),
             Expanded(
               child: _buildKpiBox(
-                value: '8',
+                value: '${client.lessonsCompleted}',
                 label: 'SESSIONS TOTAL',
                 onTap: () => _openSessionRecords(client),
               ),
@@ -801,7 +782,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _textPrimary,
@@ -811,7 +792,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: _textSecondary,
@@ -853,7 +834,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
               border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
             ),
             alignment: Alignment.center,
-            child: Text(
+            child: UText(
               client.initials,
               style: TextStyle(
                 color: _textPrimary,
@@ -864,7 +845,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             ),
           ),
           const SizedBox(height: 14),
-          Text(
+          UText(
             client.fullName,
             style: TextStyle(
               color: _textPrimary,
@@ -887,19 +868,26 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                 ),
               ),
               const SizedBox(width: 5),
-              const Text(
-                'Connected to Ulvenik',
-                style: TextStyle(
-                  color: _greenText,
-                  fontSize: 12,
-                  fontFamily: 'Inter',
+              const Flexible(
+                child: UText(
+                  'Connected to Ulvenik',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _greenText,
+                    fontSize: 12,
+                    fontFamily: 'Inter',
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            'Client since  ·  Linked ',
+          UText(
+            [
+              if (client.joinedLabel.trim().isNotEmpty) client.joinedLabel.trim(),
+              '${client.dogs.length} ${client.dogs.length == 1 ? 'dog' : 'dogs'} linked',
+            ].join('  ·  '),
             style: TextStyle(
               color: _textSecondary,
               fontSize: 12,
@@ -919,8 +907,10 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                 const UlvenikIcon(UlvenikIcons.calendar, color: _greenText, size: 13.5),
                 const SizedBox(width: 7),
                 Expanded(
-                  child: Text(
-                    'Next Session · ',
+                  child: UText(
+                    client.nextSessionLabel.trim().isNotEmpty
+                        ? 'Next Session · ${client.nextSessionLabel.trim()}'
+                        : 'No upcoming session scheduled',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -937,7 +927,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                     color: _forest.withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: Text(
+                  child: UText(
                     statusBadgeText,
                     style: const TextStyle(
                       color: _greenText,
@@ -963,7 +953,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                 children: [
                   Icon(Icons.phone_outlined, color: _sage, size: 14),
                   const SizedBox(width: 5),
-                  Text(
+                  UText(
                     displayPhone,
                     style: TextStyle(
                       color: _textSecondary,
@@ -973,7 +963,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                   ),
                 ],
               ),
-              Text(
+              UText(
                 '·',
                 style: TextStyle(color: _textSecondary, fontSize: 13),
               ),
@@ -982,7 +972,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                 children: [
                   Icon(Icons.mail_outline_rounded, color: _sage, size: 14),
                   const SizedBox(width: 5),
-                  Text(
+                  UText(
                     displayEmail,
                     style: TextStyle(
                       color: _textSecondary,
@@ -1057,7 +1047,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             children: [
               UlvenikIcon.fromMaterial(icon, color: _sage, size: 16),
               const SizedBox(width: 7),
-              Text(
+              UText(
                 label,
                 style: TextStyle(
                   color: _textPrimary,
@@ -1074,12 +1064,15 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
   }
 
   Widget _buildMetadataGridCard(TrainerClient client) {
-    final isEmma = client.id == 'c_emma';
-    final memberSince = isEmma
-        ? 'Jul 2026'
-        : client.joinedLabel.replaceFirst('Joined ', '');
-    final nextSess = isEmma ? 'Thu 10:00' : client.nextSessionLabel;
-    final lastAct = isEmma ? 'Yesterday' : client.lastActivityLabel;
+    final memberSince = client.joinedLabel.trim().isNotEmpty
+        ? client.joinedLabel.replaceFirst('Joined ', '').trim()
+        : '—';
+    final nextSess = client.nextSessionLabel.trim().isNotEmpty
+        ? client.nextSessionLabel.trim()
+        : '—';
+    final lastAct = client.lastActivityLabel.trim().isNotEmpty
+        ? client.lastActivityLabel.trim()
+        : '—';
 
     return Container(
       decoration: BoxDecoration(
@@ -1117,12 +1110,12 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                 Expanded(
                   child: _buildMetaCell(
                     'Emerg. Contact',
-                    'On File',
+                    'Not added',
                     onTap: () {
                       AppSnackbar.show(
                         context,
                         title: 'Emergency Contact',
-                        message: 'Mark Johnson (Partner) · +44 7700 900455',
+                        message: 'No emergency contact added for this client yet.',
                         type: SnackbarType.info,
                       );
                     },
@@ -1132,12 +1125,12 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                 Expanded(
                   child: _buildMetaCell(
                     'Vet Practice',
-                    'On File',
+                    'Not added',
                     onTap: () {
                       AppSnackbar.show(
                         context,
                         title: 'Registered Vet Practice',
-                        message: 'Chelmsford Veterinary Referrals · On File',
+                        message: 'No vet practice added for this client yet.',
                         type: SnackbarType.info,
                       );
                     },
@@ -1159,7 +1152,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1170,7 +1163,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
               ),
             ),
             const SizedBox(height: 5),
-            Text(
+            UText(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1188,7 +1181,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
   }
 
   Widget _buildSectionTitle(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _textSecondary,
@@ -1280,7 +1273,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             children: [
               UlvenikIcon.fromMaterial(icon, color: _sage, size: 19),
               const SizedBox(height: 6),
-              Text(
+              UText(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1301,15 +1294,17 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
   Widget _buildStatisticsSection() {
     final p = _curvedAnim.value;
     final completedHwCount = _homeworkItems
-            .where((h) => h.status == 'COMPLETED')
-            .length +
-        11;
+        .where((h) => h.status == 'COMPLETED')
+        .length;
+    final totalSessions = TrainerPackStore.clientsNotifier.value.isEmpty
+        ? 0
+        : TrainerPackStore.findClient(widget.clientId).lessonsCompleted;
     final stats = [
-      ('${(47 * p).round()}', 'Training Sessions'),
-      ('${((_homeworkItems.length + 11) * p).round()}', 'Homework Assigned'),
+      ('${(totalSessions * p).round()}', 'Training Sessions'),
+      ('${(_homeworkItems.length * p).round()}', 'Homework Assigned'),
       ('${(completedHwCount * p).round()}', 'Homework Completed'),
-      ('${(5 * p).round()}', 'Goals Achieved'),
-      ('${(3 * p).round()}', 'Active Goals'),
+      ('0', 'Goals Achieved'),
+      ('0', 'Active Goals'),
       ('${(_reportsGenerated * p).round()}', 'Reports Generated'),
     ];
 
@@ -1361,7 +1356,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(
+                          child: UText(
                             '6-Week Activity & Adherence',
                             style: TextStyle(
                               color: _textPrimary,
@@ -1374,7 +1369,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        UText(
                           '${_weekLabels[_selectedWeekBar]}: ${_weekSessions[_selectedWeekBar]} logs · $adherencePct%',
                           style: const TextStyle(
                             color: _greenText,
@@ -1403,8 +1398,8 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                           onTapDown: (d) => handleTouch(d.localPosition.dx),
                           onHorizontalDragUpdate: (d) =>
                               handleTouch(d.localPosition.dx),
-                          child: SizedBox(
-                            height: 52,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 58),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children:
@@ -1422,6 +1417,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                           : 8,
                                     ),
                                     child: Column(
+                                      mainAxisSize: MainAxisSize.min,
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         AnimatedContainer(
@@ -1441,7 +1437,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                           ),
                                         ),
                                         const SizedBox(height: 5),
-                                        Text(
+                                        UText(
                                           _weekLabels[i],
                                           style: TextStyle(
                                             color: isSelected
@@ -1491,7 +1487,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _textPrimary,
@@ -1501,7 +1497,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: isSelected ? _mintBright : _textSecondary,
@@ -1516,25 +1512,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
   }
 
   Widget _buildDogsSection(TrainerClient client) {
-    final isEmma = client.id == 'c_emma';
-    final displayDogs = isEmma
-        ? const [
-            TrainerClientDog(
-              id: 'd_murphy',
-              name: 'Murphy',
-              breed: 'Golden Retr.',
-              ageLabel: '3 Yrs',
-              focusArea: 'IGP',
-            ),
-            TrainerClientDog(
-              id: 'd_bella_emma',
-              name: 'Bella',
-              breed: 'Border Collie',
-              ageLabel: '5 Yrs',
-              focusArea: 'Agility',
-            ),
-          ]
-        : client.dogs;
+    final displayDogs = client.dogs;
 
     return Column(
       key: _dogsSectionKey,
@@ -1546,7 +1524,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             _buildSectionTitle('LINKED DOGS'),
             GestureDetector(
               onTap: () => _openClientDogs(client),
-              child: const Text(
+              child: const UText(
                 'View All',
                 style: TextStyle(
                   color: _greenText,
@@ -1568,7 +1546,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: _border),
             ),
-            child: Text(
+            child: UText(
               'No dogs linked to this client yet.',
               style: TextStyle(color: _textSecondary, fontSize: 13),
             ),
@@ -1577,8 +1555,8 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
           Row(
             children: List.generate(math.min(2, displayDogs.length), (i) {
               final dog = displayDogs[i];
-              final showIgpTag = i == 0;
-              final lastText = i == 0 ? 'Last · Yesterday' : 'Last · 2d ago';
+              final focusLabel = dog.focusArea.trim();
+              final lastText = '${dog.sessionsCompleted} sessions';
               return Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
@@ -1613,7 +1591,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: Text(
+                                        child: UText(
                                           dog.name,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -1625,7 +1603,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                           ),
                                         ),
                                       ),
-                                      if (showIgpTag)
+                                      if (focusLabel.isNotEmpty)
                                         Container(
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 7,
@@ -1638,8 +1616,8 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                             border:
                                                 Border.all(color: _border),
                                           ),
-                                          child: Text(
-                                            'IGP',
+                                          child: UText(
+                                            focusLabel,
                                             style: TextStyle(
                                               color: _textSecondary,
                                               fontSize: 9.5,
@@ -1650,7 +1628,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
+                                  UText(
                                     '${dog.breed} · ${dog.ageLabel}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1666,7 +1644,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Expanded(
-                                        child: Text(
+                                        child: UText(
                                           lastText,
                                           style: TextStyle(
                                             color: _textSecondary,
@@ -1736,7 +1714,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                   Row(
                                     children: [
                                       Flexible(
-                                        child: Text(
+                                        child: UText(
                                           hw.title,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -1760,7 +1738,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                               BorderRadius.circular(6),
                                           border: Border.all(color: _border),
                                         ),
-                                        child: Text(
+                                        child: UText(
                                           hw.dogName,
                                           style: TextStyle(
                                             color: _textSecondary,
@@ -1774,7 +1752,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                   const SizedBox(height: 6),
                                   Row(
                                     children: [
-                                      Text(
+                                      UText(
                                         hw.dueText,
                                         style: TextStyle(
                                           color: dueColor,
@@ -1816,13 +1794,17 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: const [
-                      Text(
-                        'View All Homework',
-                        style: TextStyle(
-                          color: _greenText,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
+                      Flexible(
+                        child: UText(
+                          'View All Homework',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _greenText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'Inter',
+                          ),
                         ),
                       ),
                       SizedBox(width: 5),
@@ -1856,7 +1838,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
               : _forest.withValues(alpha: 0.5),
         ),
       ),
-      child: Text(
+      child: UText(
         status,
         style: TextStyle(
           color: isOverdue ? _destructiveText : _greenText,
@@ -1879,7 +1861,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             _buildSectionTitle('TRAINER NOTES'),
             GestureDetector(
               onTap: _showAddTrainerNoteSheet,
-              child: const Text(
+              child: const UText(
                 'Add Note',
                 style: TextStyle(
                   color: _mintBright,
@@ -1914,7 +1896,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Text(
+                            child: UText(
                               'No trainer notes added yet',
                               style: TextStyle(
                                 color: _textSecondary,
@@ -1930,7 +1912,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                             children: [
                               UlvenikIcon(UlvenikIcons.add, size: 16, color: _greenText),
                               SizedBox(width: 4),
-                              Text(
+                              UText(
                                 'Add',
                                 style: TextStyle(
                                   color: _greenText,
@@ -1963,7 +1945,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                     const SizedBox(width: 6),
                                   ],
                                   Expanded(
-                                    child: Text(
+                                    child: UText(
                                       note.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -1987,7 +1969,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                         borderRadius: BorderRadius.circular(4),
                                         border: Border.all(color: _border),
                                       ),
-                                      child: Text(
+                                      child: UText(
                                         'Private',
                                         style: TextStyle(
                                           color: _textSecondary,
@@ -2000,7 +1982,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                               ),
                               if (note.content.isNotEmpty) ...[
                                 const SizedBox(height: 5),
-                                Text(
+                                UText(
                                   note.content,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -2023,7 +2005,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: const [
-                        Text(
+                        UText(
                           'View All Notes',
                           style: TextStyle(
                             color: _greenText,
@@ -2057,7 +2039,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                       ),
                       SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           'Notes are private and never visible to the client.',
                           style: TextStyle(
                             color: _textSecondary,
@@ -2104,7 +2086,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
               borderRadius: BorderRadius.circular(16),
               side: BorderSide(color: _border),
             ),
-            title: Text(
+            title: UText(
               'Archive ${client.fullName}?',
               style: TextStyle(
                 color: _textPrimary,
@@ -2112,14 +2094,14 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                 fontWeight: FontWeight.w700,
               ),
             ),
-            content: Text(
+            content: UText(
               'Are you sure you want to archive ${client.fullName}? Their profile, dogs and session history will move to archived clients and can be restored at any time.',
               style: TextStyle(color: _textSecondary, fontSize: 13.5),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: Text(
+                child: UText(
                   'Cancel',
                   style: TextStyle(color: _textSecondary),
                 ),
@@ -2131,7 +2113,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                   foregroundColor: _textPrimary,
                   elevation: 0,
                 ),
-                child: const Text('Archive Client'),
+                child: const UText('Archive Client'),
               ),
             ],
           );
@@ -2198,7 +2180,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 item.key,
                                 style: TextStyle(
                                   color:
@@ -2211,7 +2193,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                                 ),
                               ),
                             ),
-                            Text(
+                            UText(
                               _permissionAccessLabel(item.key, allowed),
                               style: TextStyle(
                                 color: allowed ? _textSecondary : const Color(0xFFD97777),
@@ -2238,13 +2220,17 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: const [
-                      Text(
-                        'Manage Permissions',
-                        style: TextStyle(
-                          color: _greenText,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
+                      Flexible(
+                        child: UText(
+                          'Manage Permissions',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _greenText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'Inter',
+                          ),
                         ),
                       ),
                       SizedBox(width: 5),
@@ -2398,15 +2384,20 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 14.5,
-                fontWeight: FontWeight.w500,
-                fontFamily: 'Inter',
+            Expanded(
+              child: UText(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'Inter',
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             UlvenikIcon.fromMaterial(icon, color: iconColor, size: 18),
           ],
         ),

@@ -7,6 +7,7 @@ import 'body_condition_screen.dart';
 import 'health_log_screen.dart';
 import 'reproductive_health_screen.dart';
 import 'weight_records_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Health Records: the approved 12 categories, six rows of two, always
 /// visible. Scoped to the dog whose profile is open.
@@ -58,7 +59,7 @@ class HealthRecordsHubScreen extends StatelessWidget {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Icon(c.$1, color: kHealthGreen, size: 22),
                         const Spacer(),
-                        Text(c.$2,
+                        UText(c.$2,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

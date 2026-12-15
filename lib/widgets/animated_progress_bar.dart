@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../l10n/app_strings.dart';
 
 /// Progress bar that animates from 0 to [value] when it first appears.
 class AnimatedProgressBar extends StatelessWidget {
@@ -74,7 +75,7 @@ class AnimatedPercentText extends StatelessWidget {
       tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
       duration: total,
       curve: Interval(delayFraction, 1, curve: Curves.easeOutCubic),
-      builder: (context, v, _) => Text('${(v * 100).round()}%', style: style),
+      builder: (context, v, _) => UText('${(v * 100).round()}%', style: style),
     );
   }
 }

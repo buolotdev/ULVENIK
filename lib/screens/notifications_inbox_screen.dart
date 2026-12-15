@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
+import '../data/goals_store.dart';
 import '../data/health_store.dart';
 import '../data/persist.dart';
-import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/health_ui.dart';
+import 'goal_details_screen.dart';
 import 'health_reminders_list_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Read / archived state for inbox items, saved on the device.
 class InboxState extends ChangeNotifier {
@@ -30,17 +33,93 @@ class InboxState extends ChangeNotifier {
     Persist.write('store.inbox', {'read': read.toList(), 'archived': archived.toList()});
     notifyListeners();
   }
+
+  /// Derives inbox items using the same window and categories as Web (`notifications.ts`):
+  /// active Health Reminders due now or within the next 7 days across all dogs
+  /// (including Client Dogs), plus overdue active goals.
+  static List<InboxItem> buildInboxItems([DateTime? clockNow]) {
+    final now = clockNow ?? DateTime.now();
+    final horizon = now.add(const Duration(days: 7));
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final out = <InboxItem>[];
+    final seenReminderIds = <String>{};
+    final seenGoalIds = <String>{};
+
+    for (final dog in DogsStore.instance.all) {
+      for (final r in HealthStore.instance.reminders(dog.name)) {
+        if (r.completed || r.due.isAfter(horizon)) continue;
+        if (!seenReminderIds.add(r.id)) continue;
+        final isOverdue = r.due.isBefore(now);
+        final statusLabel = isOverdue ? 'Overdue' : 'Scheduled';
+        out.add(
+          InboxItem(
+            id: 'rem:${r.id}',
+            title: r.title,
+            subtitle: '${dog.name} · ${r.type.label} · $statusLabel',
+            whenLabel: reminderWhen(r),
+            at: r.due,
+            isOverdue: isOverdue,
+            open: (context) => HealthReminderForm(dogName: dog.name, entry: r),
+          ),
+        );
+      }
+
+      for (final g in GoalsStore.instance.goalsFor(dog.name)) {
+        if (g.archived || g.status != GoalStatus.active || g.dueDate == null) {
+          continue;
+        }
+        final dueLocal = g.dueDate!.toLocal();
+        final dueDay = DateTime(dueLocal.year, dueLocal.month, dueLocal.day);
+        if (!dueDay.isBefore(todayStart)) continue;
+        if (!seenGoalIds.add(g.id)) continue;
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        final dateStr = '${dueLocal.day} ${months[dueLocal.month - 1]} ${dueLocal.year}';
+        out.add(
+          InboxItem(
+            id: 'goal:${g.id}',
+            title: g.title,
+            subtitle: '${dog.name} · ${g.category} · Overdue Goal',
+            whenLabel: dateStr,
+            at: dueLocal,
+            isOverdue: true,
+            open: (_) => GoalDetailsScreen.fromGoal(g),
+          ),
+        );
+      }
+    }
+
+    out.sort((a, b) => b.at.compareTo(a.at));
+    return out;
+  }
+
+  int unreadCount([DateTime? clockNow]) {
+    final items = buildInboxItems(clockNow);
+    return items.where((i) => !archived.contains(i.id) && !read.contains(i.id)).length;
+  }
 }
 
-class _Item {
+class InboxItem {
   final String id;
-  final String dog;
-  final HealthReminder reminder;
-  _Item(this.id, this.dog, this.reminder);
+  final String title;
+  final String subtitle;
+  final String whenLabel;
+  final DateTime at;
+  final bool isOverdue;
+  final Widget Function(BuildContext) open;
+
+  const InboxItem({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.whenLabel,
+    required this.at,
+    required this.isOverdue,
+    required this.open,
+  });
 }
 
-/// Notifications Inbox: reminders that have come due. Only items that really
-/// reached their time appear — a future reminder is never shown as received.
+/// Notifications Inbox: matches Web notifications for due/upcoming (7d) Health
+/// Reminders and overdue Goals across all active dogs (My Dogs + Client Dogs).
 /// Reading or archiving a notice never completes the reminder behind it.
 class NotificationsInboxScreen extends StatefulWidget {
   const NotificationsInboxScreen({super.key});
@@ -59,12 +138,16 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
     super.initState();
     _inbox.addListener(_r);
     HealthStore.instance.addListener(_r);
+    DogsStore.instance.addListener(_r);
+    GoalsStore.instance.addListener(_r);
   }
 
   @override
   void dispose() {
     _inbox.removeListener(_r);
     HealthStore.instance.removeListener(_r);
+    DogsStore.instance.removeListener(_r);
+    GoalsStore.instance.removeListener(_r);
     super.dispose();
   }
 
@@ -72,22 +155,9 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
     if (mounted) setState(() {});
   }
 
-  List<_Item> _items() {
-    final now = DateTime.now();
-    final out = <_Item>[];
-    for (final dog in TimelineStore.dogNames()) {
-      for (final r in HealthStore.instance.reminders(dog)) {
-        if (r.completed || r.due.isAfter(now)) continue;
-        out.add(_Item('rem:${r.id}', dog, r));
-      }
-    }
-    out.sort((a, b) => b.reminder.due.compareTo(a.reminder.due));
-    return out;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final all = _items();
+    final all = InboxState.buildInboxItems();
     final active = all.where((i) => !_inbox.archived.contains(i.id)).toList();
     final archived = all.where((i) => _inbox.archived.contains(i.id)).toList();
     final unread = active.where((i) => !_inbox.read.contains(i.id)).length;
@@ -100,7 +170,7 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
         if (unread > 0 && !_showArchived)
           TextButton(
             onPressed: () => _inbox.change(() => _inbox.read.addAll(active.map((i) => i.id))),
-            child: Text('Mark all as read', style: TextStyle(color: AppColors.primaryForestGreen, fontSize: 13)),
+            child: UText('Mark all as read', style: TextStyle(color: AppColors.primaryForestGreen, fontSize: 13)),
           ),
       ],
       body: ListView(
@@ -131,7 +201,7 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
               child: HealthCard(
                 onTap: () {
                   _inbox.change(() => _inbox.read.add(i.id));
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => HealthReminderForm(dogName: i.dog, entry: i.reminder)));
+                  Navigator.push(context, MaterialPageRoute(builder: i.open));
                 },
                 padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
                 child: Row(children: [
@@ -144,16 +214,20 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
                     ),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(i.reminder.title,
+                      UText(i.title,
                           style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                      Text('${i.dog} · ${i.reminder.type.label}',
+                      UText(i.subtitle,
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                      Text(reminderWhen(i.reminder), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                      UText(i.whenLabel,
+                          style: TextStyle(
+                            color: i.isOverdue ? AppColors.destructiveText : AppColors.secondaryTextStoneGrey,
+                            fontSize: 12.5,
+                          )),
                     ]),
                   ),
                   PopupMenuButton<String>(
                     color: AppColors.cardsCarbon,
-                    tooltip: 'More',
+                    tooltip: AppStrings.tr('More'),
                     onSelected: (v) => _inbox.change(() {
                       if (v == 'read') {
                         _inbox.read.contains(i.id) ? _inbox.read.remove(i.id) : _inbox.read.add(i.id);
@@ -166,11 +240,11 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
                     itemBuilder: (_) => [
                       PopupMenuItem(
                           value: 'read',
-                          child: Text(_inbox.read.contains(i.id) ? 'Mark as unread' : 'Mark as read',
+                          child: UText(_inbox.read.contains(i.id) ? 'Mark as unread' : 'Mark as read',
                               style: TextStyle(color: AppColors.primaryTextOffWhite))),
                       PopupMenuItem(
                           value: 'archive',
-                          child: Text(_inbox.archived.contains(i.id) ? 'Restore notification' : 'Archive notification',
+                          child: UText(_inbox.archived.contains(i.id) ? 'Restore notification' : 'Archive notification',
                               style: TextStyle(color: AppColors.primaryTextOffWhite))),
                     ],
                   ),

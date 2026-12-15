@@ -3,6 +3,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _CountryEntry {
   final String code;
@@ -348,7 +349,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
           ),
           const SizedBox(width: 2),
           Expanded(
-            child: Text(
+            child: UText(
               'Country or Region',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -363,7 +364,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-              child: Text(
+              child: UText(
                 'Continue',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -384,7 +385,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
   Widget _buildSectionLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -419,7 +420,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       current.name,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -429,7 +430,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       current.regionSubtitle,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -454,7 +455,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                     width: 1,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   'CURRENT',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -486,7 +487,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Previewing ${selected.name} (${selected.code})',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -496,7 +497,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           selected.registryPreview,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -551,7 +552,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                hintText: 'Search countries or regions',
+                hintText: AppStrings.tr('Search countries or regions'),
                 hintStyle: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 14.5,
@@ -609,7 +610,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                     const _StGeorgeCrossFlag(),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Device Region detected: United Kingdom',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -646,7 +647,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
               size: 26,
             ),
             const SizedBox(height: 10),
-            Text(
+            UText(
               'No countries matching "${_searchQuery.trim()}"',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -730,7 +731,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               entry.name,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -740,7 +741,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            UText(
                               entry.code,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -791,7 +792,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   horizontal: 4,
                   vertical: 1.5,
                 ),
-                child: Text(
+                child: UText(
                   letter,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -840,7 +841,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
+              child: const UText(
                 'Continue',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -851,7 +852,7 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          UText(
             'Changing country will not affect your language, units, or time zone.',
             textAlign: TextAlign.center,
             style: TextStyle(

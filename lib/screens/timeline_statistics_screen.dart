@@ -1,4 +1,12 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
+import '../data/goals_store.dart';
+import '../data/health_store.dart';
+import '../data/media_store.dart';
+import '../data/sc_store.dart';
+import '../data/sport_store.dart';
+import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -9,6 +17,8 @@ import 'timeline_favourites_screen.dart';
 import 'timeline_archive_screen.dart';
 import 'timeline_settings_screen.dart';
 import 'timeline_insights_screen.dart';
+import 'training_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Timeline Statistics Screen
 /// Figma Frames:
@@ -22,7 +32,7 @@ class TimelineStatisticsScreen extends StatefulWidget {
   const TimelineStatisticsScreen({
     super.key,
     this.initialEmpty = false,
-    this.initialDog = 'Koda',
+    this.initialDog = 'All Dogs',
     this.hasSportPack = false,
   });
 
@@ -63,30 +73,13 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
   late Animation<double> _pulseAnim;
 
   // Interactive Chart States
-  int _activeMonthIndex = 7; // August
+  int _activeMonthIndex = DateTime.now().month - 1;
   int _activePieSlice = -1;
 
   // Empty State Week Navigator
-  DateTime _emptyStateWeekStart = DateTime(2026, 10, 12);
-
-  // Dog Metadata
-  final Map<String, Map<String, String>> _dogsMeta = {
-    'Koda': {
-      'breed': 'Border Collie',
-      'age': '3 Years',
-      'handler': 'Erik Voss',
-    },
-    'Atlas': {
-      'breed': 'German Shepherd',
-      'age': '4 Years',
-      'handler': 'Erik Voss',
-    },
-    'Nova': {
-      'breed': 'Belgian Malinois',
-      'age': '2 Years',
-      'handler': 'Erik Voss',
-    },
-  };
+  DateTime _emptyStateWeekStart = DateTime.now().subtract(
+    Duration(days: DateTime.now().weekday - 1),
+  );
 
   final List<String> _timeframes = [
     'All Time',
@@ -100,7 +93,14 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
   void initState() {
     super.initState();
     _isEmpty = widget.initialEmpty;
-    _currentDog = widget.initialDog;
+    final dogs = DogsStore.instance.all;
+    if (widget.initialDog == 'All Dogs' ||
+        widget.initialDog == 'Koda' ||
+        dogs.every((d) => d.name.toLowerCase() != widget.initialDog.toLowerCase())) {
+      _currentDog = 'All Dogs';
+    } else {
+      _currentDog = widget.initialDog;
+    }
     _hasSportPack = widget.hasSportPack;
     _selectedTimeframe = 'This Year';
 
@@ -125,6 +125,67 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
     );
   }
 
+  List<TimelineEvent> get _dogEvents {
+    final dogParam = _currentDog == 'All Dogs' ? null : _currentDog;
+    return TimelineStore.instance.events(dog: dogParam);
+  }
+
+  List<TimelineEvent> get _filteredEvents {
+    final now = DateTime.now();
+    final all = _dogEvents;
+    return switch (_selectedTimeframe) {
+      'This Month' => all
+          .where((e) => e.at.year == now.year && e.at.month == now.month)
+          .toList(),
+      'This Year' => all.where((e) => e.at.year == now.year).toList(),
+      'Last Year' => all.where((e) => e.at.year == now.year - 1).toList(),
+      _ => all,
+    };
+  }
+
+  String _dogSubtitle() {
+    final dogs = DogsStore.instance.all;
+    if (_currentDog == 'All Dogs') {
+      return dogs.isEmpty
+          ? 'No dogs added yet'
+          : '${dogs.length} synced dog ${dogs.length == 1 ? 'profile' : 'profiles'}';
+    }
+    final d = dogs
+        .where((x) => x.name.toLowerCase() == _currentDog.toLowerCase())
+        .firstOrNull;
+    if (d == null) return 'Synced Profile';
+    return '${d.breed} · ${d.age} · ${d.isClient ? 'Client Dog' : 'My Dog'}';
+  }
+
+  ({int current, int longest}) _computeStreaks(List<TimelineEvent> events) {
+    final daySet = <DateTime>{
+      for (final e in events) DateTime(e.at.year, e.at.month, e.at.day),
+    };
+    if (daySet.isEmpty) return (current: 0, longest: 0);
+    final sorted = daySet.toList()..sort();
+    var longest = 0;
+    var run = 0;
+    for (var i = 0; i < sorted.length; i++) {
+      if (i == 0 || sorted[i].difference(sorted[i - 1]).inDays != 1) {
+        run = 1;
+      } else {
+        run += 1;
+      }
+      if (run > longest) longest = run;
+    }
+    final now = DateTime.now();
+    var cursor = DateTime(now.year, now.month, now.day);
+    if (!daySet.contains(cursor)) {
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    var cur = 0;
+    while (daySet.contains(cursor)) {
+      cur += 1;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return (current: cur, longest: longest);
+  }
+
   @override
   void dispose() {
     _chartAnimController.dispose();
@@ -137,9 +198,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
     setState(() {
       _selectedTimeframe = tf;
       if (tf == 'This Month') {
-        _activeMonthIndex = 9; // October
-      } else {
-        _activeMonthIndex = 7; // August peak
+        _activeMonthIndex = DateTime.now().month - 1;
       }
     });
     _chartAnimController.reset();
@@ -157,6 +216,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
   }
 
   void _showDogSelectorModal() {
+    final dogs = DogsStore.instance.all;
     showModalBottomSheet(
       context: context,
       backgroundColor: _carbon,
@@ -164,7 +224,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -173,7 +233,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  UText(
                     'Select Canine Profile',
                     style: TextStyle(
                       color: _whiteText,
@@ -188,60 +248,73 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 ],
               ),
               const SizedBox(height: 12),
-              ..._dogsMeta.entries.map((entry) {
-                final dog = entry.key;
-                final meta = entry.value;
-                final isSelected = dog == _currentDog;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: isSelected ? _forestGreen.withValues(alpha: 0.25) : _obsidian,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isSelected ? _mint : _carbonBorder,
-                      width: isSelected ? 1.5 : 1,
-                    ),
-                  ),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: isSelected ? _forestGreen : _carbon,
-                      child: UlvenikIcon(UlvenikIcons.dogs,
-                        color: isSelected ? _mint : _stoneGrey,
-                        size: 20,
-                      ),
-                    ),
-                    title: Text(
-                      dog,
-                      style: TextStyle(
-                        color: isSelected ? _whiteText : _stoneGrey,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    subtitle: Text(
-                      '${meta['breed']} · ${meta['age']} · ${meta['handler']}',
-                      style: TextStyle(color: _stoneGrey, fontSize: 12),
-                    ),
-                    trailing: isSelected
-                        ? UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
-                        : null,
-                    onTap: () {
-                      setState(() {
-                        _currentDog = dog;
-                        // Atlas demonstrates empty state; Koda has populated records
-                        if (dog == 'Atlas') {
-                          _isEmpty = true;
-                        } else {
-                          _isEmpty = false;
-                        }
-                      });
-                      Navigator.pop(ctx);
-                    },
-                  ),
-                );
-              }),
+              _buildDogOptionTile(
+                ctx: ctx,
+                dogName: 'All Dogs',
+                subtitle: '${dogs.length} synced profiles',
+                isSelected: _currentDog == 'All Dogs',
+              ),
+              ...dogs.map(
+                (d) => _buildDogOptionTile(
+                  ctx: ctx,
+                  dogName: d.name,
+                  subtitle: '${d.breed} · ${d.age} · ${d.isClient ? 'Client Dog' : 'My Dog'}',
+                  isSelected: d.name == _currentDog,
+                ),
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildDogOptionTile({
+    required BuildContext ctx,
+    required String dogName,
+    required String subtitle,
+    required bool isSelected,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: isSelected ? _forestGreen.withValues(alpha: 0.25) : _obsidian,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isSelected ? _mint : _carbonBorder,
+          width: isSelected ? 1.5 : 1,
+        ),
+      ),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: isSelected ? _forestGreen : _carbon,
+          child: UlvenikIcon(
+            UlvenikIcons.dogs,
+            color: isSelected ? _mint : _stoneGrey,
+            size: 20,
+          ),
+        ),
+        title: UText(
+          dogName,
+          style: TextStyle(
+            color: isSelected ? _whiteText : _stoneGrey,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        subtitle: UText(
+          subtitle,
+          style: TextStyle(color: _stoneGrey, fontSize: 12),
+        ),
+        trailing: isSelected
+            ? UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
+            : null,
+        onTap: () {
+          setState(() {
+            _currentDog = dogName;
+            _isEmpty = false;
+          });
+          Navigator.pop(ctx);
+        },
       ),
     );
   }
@@ -271,7 +344,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                     child: UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 24),
                   ),
                   const SizedBox(width: 14),
-                  Text(
+                  UText(
                     'About Timeline Statistics',
                     style: TextStyle(
                       color: _whiteText,
@@ -282,7 +355,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 ],
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Ulvenik automatically compiles training logs, veterinary health visits, strength & conditioning sets, and competition performances into quantitative telemetry.',
                 style: TextStyle(color: _stoneGrey, fontSize: 14, height: 1.45),
               ),
@@ -303,7 +376,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Got it', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const UText('Got it', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -320,7 +393,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
         children: [
           UlvenikIcon.fromMaterial(icon, color: _mint, size: 18),
           const SizedBox(width: 10),
-          Text(title, style: TextStyle(color: _whiteText, fontSize: 13)),
+          UText(title, style: TextStyle(color: _whiteText, fontSize: 13)),
         ],
       ),
     );
@@ -331,7 +404,22 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
     return Scaffold(
       backgroundColor: _obsidian,
       appBar: _buildAppBar(),
-      body: _isEmpty ? _buildEmptyState() : _buildPopulatedState(),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([
+          DogsStore.instance,
+          TrainingSessionStore.sessionsNotifier,
+          SCStore.instance,
+          SportStore.instance,
+          HealthStore.instance,
+          GoalsStore.instance,
+          MediaStore.instance,
+          TimelineStore.instance,
+        ]),
+        builder: (context, _) {
+          final showEmpty = _isEmpty || _dogEvents.isEmpty;
+          return showEmpty ? _buildEmptyState() : _buildPopulatedState();
+        },
+      ),
       bottomNavigationBar: _buildBottomNav(),
     );
   }
@@ -347,7 +435,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
         icon: UlvenikIcon(UlvenikIcons.back, color: _whiteText, size: 22),
         onPressed: () => Navigator.pop(context),
       ),
-      title: Text(
+      title: UText(
         'Timeline Statistics',
         style: TextStyle(
           color: _mint,
@@ -389,7 +477,9 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
             } else if (val == 'insights') {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const TimelineInsightsScreen()),
+                MaterialPageRoute(
+                  builder: (_) => TimelineInsightsScreen(initialDog: _currentDog),
+                ),
               );
             } else if (val == 'export') {
               Navigator.push(
@@ -419,7 +509,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                     size: 18,
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  UText(
                     _isEmpty ? 'Show Populated State' : 'Show Empty State',
                     style: TextStyle(color: _whiteText, fontSize: 13),
                   ),
@@ -432,7 +522,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 children: [
                   Icon(Icons.favorite, color: Color(0xFFB8920A), size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Favourites', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Timeline Favourites', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -442,7 +532,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 children: [
                   Icon(Icons.archive_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Archive', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Timeline Archive', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -452,7 +542,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 children: [
                   Icon(Icons.settings_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Settings', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Timeline Settings', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -462,7 +552,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 children: [
                   Icon(Icons.lightbulb_outline, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Insights', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Timeline Insights', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -472,7 +562,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 children: [
                   Icon(Icons.file_download_outlined, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Export', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Timeline Export', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -482,7 +572,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.dogs, color: _stoneGrey, size: 18),
                   SizedBox(width: 10),
-                  Text('Switch Dog Profile', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Switch Dog Profile', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -492,7 +582,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.calendar, color: _stoneGrey, size: 18),
                   SizedBox(width: 10),
-                  Text('Open Timeline Calendar', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('Open Timeline Calendar', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -502,7 +592,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 children: [
                   Icon(Icons.info_outline, color: _stoneGrey, size: 18),
                   SizedBox(width: 10),
-                  Text('About Timeline', style: TextStyle(color: _whiteText, fontSize: 13)),
+                  UText('About Timeline', style: TextStyle(color: _whiteText, fontSize: 13)),
                 ],
               ),
             ),
@@ -523,8 +613,6 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
   // POPULATED STATE (Line 183 - Figma Node 780:6164)
   // -------------------------------------------------------------
   Widget _buildPopulatedState() {
-    final meta = _dogsMeta[_currentDog] ?? _dogsMeta['Koda']!;
-
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.only(bottom: 24),
@@ -544,7 +632,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         _currentDog,
                         style: TextStyle(
                           color: _whiteText,
@@ -556,8 +644,8 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        '${meta['breed']} · ${meta['age']} · ${meta['handler']}',
+                      UText(
+                        _dogSubtitle(),
                         style: TextStyle(
                           color: _stoneGrey,
                           fontSize: 13,
@@ -584,7 +672,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                       children: [
                         Icon(Icons.swap_horiz, color: _mint, size: 16),
                         SizedBox(width: 4),
-                        Text(
+                        UText(
                           'Switch',
                           style: TextStyle(
                             color: _mint,
@@ -650,7 +738,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                     width: 1,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   tf,
                   style: TextStyle(
                     color: isSelected ? Colors.white : _stoneGrey,
@@ -670,62 +758,107 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
   // OVERVIEW ROW: BENTO METRIC CARDS
   // -------------------------------------------------------------
   Widget _buildOverviewMetricCards() {
-    // Dynamic values based on timeframe
-    final String totalEvents = _selectedTimeframe == 'This Month' ? '74' : '847';
-    final String streak = '14';
-    final String thirdMetric = _selectedTimeframe == 'This Month' ? '31' : '312';
-    final String thirdLabel = _selectedTimeframe == 'This Month' ? 'THIS MONTH' : 'THIS YEAR';
-    final String thirdBadge = _selectedTimeframe == 'This Month' ? '+8% vs last mo' : '+18% vs last year';
+    final all = _dogEvents;
+    final filtered = _filteredEvents;
+    final now = DateTime.now();
+    final weekStart = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday - 1));
+    final thisWeekCount =
+        all.where((e) => !e.at.isBefore(weekStart)).length;
+    final streaks = _computeStreaks(all);
+
+    final thisMonthCount =
+        all.where((e) => e.at.year == now.year && e.at.month == now.month).length;
+    final prevMonthDate = DateTime(now.year, now.month - 1, 1);
+    final prevMonthCount = all
+        .where((e) =>
+            e.at.year == prevMonthDate.year && e.at.month == prevMonthDate.month)
+        .length;
+    final thisYearCount = all.where((e) => e.at.year == now.year).length;
+    final lastYearCount = all.where((e) => e.at.year == now.year - 1).length;
+
+    String deltaStr(int cur, int prev, String suffix) {
+      if (cur == 0 && prev == 0) return '0% $suffix';
+      if (prev <= 0) return '+100% $suffix';
+      final pct = (((cur - prev) / prev) * 100).round();
+      return '${pct >= 0 ? '+' : ''}$pct% $suffix';
+    }
+
+    final totalEvents = '${filtered.length}';
+    final streak = '${streaks.current}';
+    final thirdMetric =
+        _selectedTimeframe == 'This Month' ? '$thisMonthCount' : '$thisYearCount';
+    final thirdLabel =
+        _selectedTimeframe == 'This Month' ? 'THIS MONTH' : 'THIS YEAR';
+    final thirdBadge = _selectedTimeframe == 'This Month'
+        ? deltaStr(thisMonthCount, prevMonthCount, 'vs last mo')
+        : deltaStr(thisYearCount, lastYearCount, 'vs last year');
+
+    var totalMins = 0;
+    var timedSessions = 0;
+    for (final e in filtered) {
+      if (e.minutes != null && e.minutes! > 0) {
+        totalMins += e.minutes!;
+        timedSessions += 1;
+      }
+    }
+    final durMetric = totalMins >= 60
+        ? '${totalMins ~/ 60}h'
+        : '${totalMins}m';
+    final avgMins = timedSessions > 0 ? (totalMins / timedSessions).round() : 0;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          // Card 1: TOTAL EVENTS
-          _buildBentoCard(
-            icon: Icons.calendar_month_outlined,
-            iconColor: _mint,
-            metric: totalEvents,
-            label: 'TOTAL EVENTS',
-            badgeText: '+12 this week',
-            badgeTextColor: _mint,
-          ),
-          const SizedBox(width: 12),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Card 1: TOTAL EVENTS
+            _buildBentoCard(
+              icon: Icons.calendar_month_outlined,
+              iconColor: _mint,
+              metric: totalEvents,
+              label: 'TOTAL EVENTS',
+              badgeText: '+$thisWeekCount this week',
+              badgeTextColor: _mint,
+            ),
+            const SizedBox(width: 12),
 
-          // Card 2: DAY STREAK
-          _buildBentoCard(
-            icon: Icons.local_fire_department_outlined,
-            iconColor: _catHealth,
-            metric: streak,
-            label: 'DAY STREAK',
-            badgeText: 'Longest: 31 days',
-            badgeTextColor: _stoneGrey,
-          ),
-          const SizedBox(width: 12),
+            // Card 2: DAY STREAK
+            _buildBentoCard(
+              icon: Icons.local_fire_department_outlined,
+              iconColor: _catHealth,
+              metric: streak,
+              label: 'DAY STREAK',
+              badgeText: 'Longest: ${streaks.longest} days',
+              badgeTextColor: _stoneGrey,
+            ),
+            const SizedBox(width: 12),
 
-          // Card 3: THIS YEAR / THIS MONTH
-          _buildBentoCard(
-            icon: Icons.calendar_today_outlined,
-            iconColor: _mint,
-            metric: thirdMetric,
-            label: thirdLabel,
-            badgeText: thirdBadge,
-            badgeTextColor: _mint,
-          ),
-          const SizedBox(width: 12),
+            // Card 3: THIS YEAR / THIS MONTH
+            _buildBentoCard(
+              icon: Icons.calendar_today_outlined,
+              iconColor: _mint,
+              metric: thirdMetric,
+              label: thirdLabel,
+              badgeText: thirdBadge,
+              badgeTextColor: _mint,
+            ),
+            const SizedBox(width: 12),
 
-          // Card 4: TOTAL DURATION
-          _buildBentoCard(
-            icon: Icons.timer_outlined,
-            iconColor: _catTraining,
-            metric: '98h',
-            label: 'TOTAL DURATION',
-            badgeText: 'Avg 46m / session',
-            badgeTextColor: _stoneGrey,
-          ),
-        ],
+            // Card 4: TOTAL DURATION
+            _buildBentoCard(
+              icon: Icons.timer_outlined,
+              iconColor: _catTraining,
+              metric: durMetric,
+              label: 'TOTAL DURATION',
+              badgeText: 'Avg ${avgMins}m / session',
+              badgeTextColor: _stoneGrey,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -748,27 +881,36 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          UlvenikIcon.fromMaterial(icon, color: iconColor, size: 20),
-          const SizedBox(height: 12),
-          Text(
-            metric,
-            style: TextStyle(
-              color: _whiteText,
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: _stoneGrey,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              UlvenikIcon.fromMaterial(icon, color: iconColor, size: 20),
+              const SizedBox(height: 12),
+              UText(
+                metric,
+                style: TextStyle(
+                  color: _whiteText,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 4),
+              UText(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: _stoneGrey,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           Container(
@@ -777,7 +919,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
               color: _cardBadgeBg,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Text(
+            child: UText(
               badgeText,
               style: TextStyle(
                 color: badgeTextColor,
@@ -797,23 +939,26 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
   // ACTIVITY OVER TIME CARD (Interactive Animated Spline Area Chart)
   // -------------------------------------------------------------
   Widget _buildActivityChartCard() {
-    // Months data representation
-    final List<Map<String, dynamic>> monthlyPoints = [
-      {'month': 'Jan', 'x': 0.0, 'events': 14},
-      {'month': 'Feb', 'x': 1.0, 'events': 18},
-      {'month': 'Mar', 'x': 2.0, 'events': 22},
-      {'month': 'Apr', 'x': 3.0, 'events': 19},
-      {'month': 'May', 'x': 4.0, 'events': 32},
-      {'month': 'Jun', 'x': 5.0, 'events': 48},
-      {'month': 'Jul', 'x': 6.0, 'events': 52},
-      {'month': 'Aug', 'x': 7.0, 'events': 58}, // Active highlight
-      {'month': 'Sep', 'x': 8.0, 'events': 16},
-      {'month': 'Oct', 'x': 9.0, 'events': 34},
-      {'month': 'Nov', 'x': 10.0, 'events': 78},
-      {'month': 'Dec', 'x': 11.0, 'events': 42},
+    const monthNames = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
     ];
+    final targetYear = _selectedTimeframe == 'Last Year'
+        ? DateTime.now().year - 1
+        : DateTime.now().year;
+    final counts = List<int>.filled(12, 0);
+    for (final e in _dogEvents) {
+      if (_selectedTimeframe == 'All Time' || e.at.year == targetYear) {
+        counts[(e.at.month - 1).clamp(0, 11)] += 1;
+      }
+    }
+    final monthlyPoints = List<Map<String, dynamic>>.generate(12, (i) {
+      return {'month': monthNames[i], 'x': i.toDouble(), 'events': counts[i]};
+    });
+    final peakCount = counts.fold<int>(0, (m, c) => math.max(m, c));
+    final maxY = math.max(5.0, (peakCount * 1.25).ceilToDouble());
 
-    final activePoint = monthlyPoints[_activeMonthIndex];
+    final activePoint = monthlyPoints[_activeMonthIndex.clamp(0, 11)];
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -830,7 +975,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: UText(
                   'ACTIVITY OVER TIME',
                   style: TextStyle(
                     color: _stoneGrey,
@@ -862,7 +1007,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                       ),
                     ),
                     const SizedBox(width: 5),
-                    Text(
+                    UText(
                       '${activePoint['events']} Events (${activePoint['month']})',
                       style: TextStyle(
                         color: _whiteText,
@@ -896,7 +1041,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                         minX: 0,
                         maxX: 11,
                         minY: 0,
-                        maxY: 90,
+                        maxY: maxY,
                         gridData: const FlGridData(show: false),
                         titlesData: FlTitlesData(
                           topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -939,7 +1084,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                                 final mIdx = spot.x.toInt().clamp(0, 11);
                                 final monthName = monthlyPoints[mIdx]['month'];
                                 return LineTooltipItem(
-                                  '$monthName 2026\n',
+                                  '$monthName $targetYear\n',
                                   TextStyle(
                                     color: _stoneGrey,
                                     fontSize: 10,
@@ -947,7 +1092,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                                   ),
                                   children: [
                                     TextSpan(
-                                      text: '${spot.y.toInt()} Events',
+                                      text: AppStrings.tr('${spot.y.toInt()} Events'),
                                       style: TextStyle(
                                         color: _whiteText,
                                         fontSize: 13,
@@ -1016,50 +1161,6 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                         ],
                       ),
                     ),
-
-                    // Floating Tooltip Badge (Figma Style positioned above August peak)
-                    if (_activeMonthIndex == 7)
-                      Positioned(
-                        top: 4,
-                        right: 48,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: _carbon,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: _carbonBorder),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.4),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'August 2026',
-                                style: TextStyle(
-                                  color: _stoneGrey,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                '58 Events',
-                                style: TextStyle(
-                                  color: _whiteText,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
                   ],
                 );
               },
@@ -1073,7 +1174,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
   Widget _buildXAxisLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: Text(
+      child: UText(
         text,
         style: TextStyle(
           color: _stoneGrey,
@@ -1088,25 +1189,94 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
   // CATEGORY BREAKDOWN CARD (Figma Donut Chart + Legend)
   // -------------------------------------------------------------
   Widget _buildCategoryBreakdownCard() {
+    final filtered = _filteredEvents;
+    int countCat(String cat) =>
+        filtered.where((e) => e.category == cat).length;
+
+    final dogsList = _currentDog == 'All Dogs'
+        ? DogsStore.instance.all.map((d) => d.name).toList()
+        : [_currentDog];
+    final mediaCount = dogsList.fold<int>(
+      0,
+      (sum, d) => sum + MediaStore.instance.items(d).length,
+    );
+
+    final trainingCount = countCat('Training');
+    final scCount = countCat('S&C');
+    final healthCount = countCat('Health');
+    final goalsCount = countCat('Goals') + countCat('Milestones');
+    final sportCount = countCat('Sport');
+    final showComp = _hasSportPack || sportCount > 0;
+
+    final total = trainingCount +
+        scCount +
+        healthCount +
+        goalsCount +
+        mediaCount +
+        (showComp ? sportCount : 0);
+
+    String pctStr(int c) =>
+        total > 0 ? '${((c / total) * 100).round()}%' : '0%';
+
     final items = <Map<String, dynamic>>[
-      {'label': 'Training', 'value': 42.0, 'pct': '42%', 'color': _catTraining},
-      {'label': 'S&C', 'value': 22.0, 'pct': '22%', 'color': _catSC},
-      {'label': 'Health', 'value': 16.0, 'pct': '16%', 'color': _catHealth},
+      {
+        'label': 'Training',
+        'value': trainingCount.toDouble(),
+        'pct': pctStr(trainingCount),
+        'color': _catTraining,
+      },
+      {
+        'label': 'S&C',
+        'value': scCount.toDouble(),
+        'pct': pctStr(scCount),
+        'color': _catSC,
+      },
+      {
+        'label': 'Health',
+        'value': healthCount.toDouble(),
+        'pct': pctStr(healthCount),
+        'color': _catHealth,
+      },
       {
         'label': 'Goals',
-        'value': _hasSportPack ? 8.0 : 12.0,
-        'pct': _hasSportPack ? '8%' : '12%',
+        'value': goalsCount.toDouble(),
+        'pct': pctStr(goalsCount),
         'color': _catGoals,
       },
       {
         'label': 'Media',
-        'value': _hasSportPack ? 4.0 : 8.0,
-        'pct': _hasSportPack ? '4%' : '8%',
+        'value': mediaCount.toDouble(),
+        'pct': pctStr(mediaCount),
         'color': _catMedia,
       },
-      if (_hasSportPack)
-        {'label': 'Competition', 'value': 8.0, 'pct': '8%', 'color': _catComp},
+      if (showComp)
+        {
+          'label': 'Competition',
+          'value': sportCount.toDouble(),
+          'pct': pctStr(sportCount),
+          'color': _catComp,
+        },
     ];
+
+    final nonZero = items.where((x) => (x['value'] as double) > 0).toList();
+    final pieSections = nonZero.isEmpty
+        ? [
+            PieChartSectionData(
+              color: _carbonBorder,
+              value: 1.0,
+              showTitle: false,
+              radius: 17,
+            ),
+          ]
+        : List.generate(items.length, (i) {
+            final val = items[i]['value'] as double;
+            return PieChartSectionData(
+              color: items[i]['color'] as Color,
+              value: val > 0 ? val : 0.0,
+              showTitle: false,
+              radius: _activePieSlice == i ? 22 : 17,
+            );
+          }).where((s) => s.value > 0).toList();
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -1119,7 +1289,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             'CATEGORY BREAKDOWN',
             style: TextStyle(
               color: _stoneGrey,
@@ -1158,22 +1328,14 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                             }
                           },
                         ),
-                        sections: List.generate(items.length, (i) {
-                          final item = items[i];
-                          return PieChartSectionData(
-                            color: item['color'] as Color,
-                            value: item['value'] as double,
-                            showTitle: false,
-                            radius: _activePieSlice == i ? 22 : 17,
-                          );
-                        }),
+                        sections: pieSections,
                       ),
                     ),
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          '847',
+                        UText(
+                          '$total',
                           style: TextStyle(
                             color: _whiteText,
                             fontSize: 20,
@@ -1181,7 +1343,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                             letterSpacing: -0.5,
                           ),
                         ),
-                        Text(
+                        UText(
                           'Events',
                           style: TextStyle(
                             color: _stoneGrey,
@@ -1247,7 +1409,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: UText(
                 label,
                 style: TextStyle(
                   color: isSelected ? _mint : _whiteText,
@@ -1256,7 +1418,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 ),
               ),
             ),
-            Text(
+            UText(
               percent,
               style: TextStyle(
                 color: isSelected ? _whiteText : _stoneGrey,
@@ -1301,7 +1463,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text(
+                UText(
                   'No Statistics Yet',
                   style: TextStyle(
                     color: _whiteText,
@@ -1312,7 +1474,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 const SizedBox(height: 8),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
+                  child: UText(
                     'Timeline statistics will appear once you start recording events for $_currentDog.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -1348,7 +1510,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                       children: [
                         UlvenikIcon(UlvenikIcons.add, color: Colors.white, size: 18),
                         SizedBox(width: 8),
-                        Text(
+                        UText(
                           'Add a Record',
                           style: TextStyle(
                             fontSize: 14,
@@ -1389,7 +1551,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
         ),
         Column(
           children: [
-            Text(
+            UText(
               'This Week',
               style: TextStyle(
                 color: _whiteText,
@@ -1398,7 +1560,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
               ),
             ),
             const SizedBox(height: 2),
-            Text(
+            UText(
               '${_formatDate(_emptyStateWeekStart)} - ${_formatDate(_emptyStateWeekStart.add(const Duration(days: 6)))}',
               style: TextStyle(
                 color: _stoneGrey,
@@ -1540,7 +1702,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
             size: 22,
           ),
           const SizedBox(height: 3),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: isActive ? _mint : _stoneGrey,

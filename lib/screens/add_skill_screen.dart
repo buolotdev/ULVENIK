@@ -7,9 +7,11 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/photo_picker.dart';
 import 'package:image_picker/image_picker.dart' show ImageSource;
 import 'training_screen.dart';
+import '../l10n/app_strings.dart';
 
 class AddSkillScreen extends StatefulWidget {
-  const AddSkillScreen({super.key});
+  final String? dogName;
+  const AddSkillScreen({super.key, this.dogName});
 
   @override
   State<AddSkillScreen> createState() => _AddSkillScreenState();
@@ -88,7 +90,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                   size: 24,
                 ),
               ),
-              Text(
+              UText(
                 'Discard Changes?',
                 style: TextStyle(
                   fontSize: 18,
@@ -97,7 +99,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              UText(
                 'You have unsaved changes to this skill. If you leave now, your changes won’t be saved.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -120,7 +122,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
+                  child: const UText(
                     'Continue Editing',
                     style: TextStyle(
                       fontSize: 15,
@@ -145,7 +147,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                       side: BorderSide(color: AppColors.cardBorder),
                     ),
                   ),
-                  child: const Text(
+                  child: const UText(
                     'Discard Changes',
                     style: TextStyle(
                       color: Color(0xFFE07070),
@@ -179,7 +181,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
       return;
     }
     _saving = true;
-    TrainingSessionStore.registerCustomSkill(createdName);
+    TrainingSessionStore.registerCustomSkill(createdName, dogName: widget.dogName);
     AppSnackbar.show(context, message: 'Skill saved', type: SnackbarType.success);
     Navigator.pop(context, createdName);
   }
@@ -217,7 +219,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                       alignment: Alignment.centerLeft,
                       child: GestureDetector(
                         onTap: _handleCancel,
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(
                             color: AppColors.primaryForestGreen,
@@ -227,7 +229,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                         ),
                       ),
                     ),
-                    Text(
+                    UText(
                       'New Skill',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -317,7 +319,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text(
+                      UText(
                         'Optional. You can crop, zoom and reposition before saving. If you skip this, the dog’s profile photo is used.',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4),
                       ),
@@ -351,7 +353,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                         children: [
                           UlvenikIcon(UlvenikIcons.save, color: AppColors.primaryTextOffWhite, size: 20),
                           SizedBox(width: 8),
-                          Text(
+                          UText(
                             'Save Skill',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -387,7 +389,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (label != null) ...[
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
@@ -408,13 +410,13 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(text,
+        UText(text,
             style: TextStyle(
                 color: AppColors.primaryTextOffWhite,
                 fontSize: 13,
                 fontWeight: FontWeight.w500)),
         if (optional)
-          Text('Optional',
+          UText('Optional',
               style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
       ],
@@ -497,7 +499,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                       ? AppColors.primaryForestGreen
                       : AppColors.primaryTextOffWhite),
               const SizedBox(width: 6),
-              Text(
+              UText(
                 label,
                 style: TextStyle(
                   fontSize: 13,

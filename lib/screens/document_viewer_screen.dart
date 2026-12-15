@@ -3,6 +3,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class DocumentPageContent {
   final int pageNumber;
@@ -538,7 +539,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: _cardBorder),
         ),
-        title: Text(
+        title: UText(
           'Edit Document Notes',
           style: TextStyle(
             color: _offWhite,
@@ -558,7 +559,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
           decoration: InputDecoration(
             filled: true,
             fillColor: _obsidian,
-            hintText: 'Add clinical or handler notes...',
+            hintText: AppStrings.tr('Add clinical or handler notes...'),
             hintStyle: TextStyle(color: _stoneGrey),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -577,7 +578,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
+            child: UText(
               'Cancel',
               style: TextStyle(color: _stoneGrey, fontFamily: 'Inter'),
             ),
@@ -603,7 +604,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                 type: SnackbarType.success,
               );
             },
-            child: const Text('Save', style: TextStyle(fontFamily: 'Inter')),
+            child: const UText('Save', style: TextStyle(fontFamily: 'Inter')),
           ),
         ],
       ),
@@ -628,7 +629,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           '${_currentDoc.headerTitle} · Page ${page.pageNumber}/${_currentDoc.pages.length}',
                           style: TextStyle(
                             color: _offWhite,
@@ -709,7 +710,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _currentDoc.linkedRecordTitle,
                           style: TextStyle(
                             color: _offWhite,
@@ -719,7 +720,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Text(
+                        UText(
                           _currentDoc.linkedRecordSub,
                           style: TextStyle(
                             color: _stoneGrey,
@@ -748,7 +749,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              UText(
                                 m.key,
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -756,7 +757,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                                   fontFamily: 'Inter',
                                 ),
                               ),
-                              Text(
+                              UText(
                                 m.value,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -785,7 +786,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text(
+                  child: const UText(
                     'Done',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
@@ -823,7 +824,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
             children: [
               ListTile(
                 leading: UlvenikIcon(UlvenikIcons.search, color: _offWhite),
-                title: Text(
+                title: UText(
                   'Search in Document',
                   style: TextStyle(color: _offWhite, fontFamily: 'Inter'),
                 ),
@@ -839,7 +840,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                       : Icons.bookmark_border_rounded,
                   color: _favGold,
                 ),
-                title: Text(
+                title: UText(
                   _isCurrentPageBookmarked
                       ? 'Remove Bookmark (Page ${_pageIndex + 1})'
                       : 'Bookmark Page ${_pageIndex + 1}',
@@ -847,7 +848,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                 ),
                 subtitle: docBookmarks.isEmpty
                     ? null
-                    : Text(
+                    : UText(
                         'Bookmarked pages: ${docBookmarks.map((p) => p + 1).join(', ')}',
                         style: TextStyle(
                           color: _stoneGrey,
@@ -862,7 +863,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
               ),
               ListTile(
                 leading: UlvenikIcon(UlvenikIcons.edit, color: _offWhite),
-                title: Text(
+                title: UText(
                   'Edit Notes',
                   style: TextStyle(color: _offWhite, fontFamily: 'Inter'),
                 ),
@@ -873,7 +874,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
               ),
               ListTile(
                 leading: Icon(Icons.print_outlined, color: _offWhite),
-                title: Text(
+                title: UText(
                   'Export & Print Certified PDF',
                   style: TextStyle(color: _offWhite, fontFamily: 'Inter'),
                 ),
@@ -902,7 +903,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: _cardBorder),
         ),
-        title: Text(
+        title: UText(
           'Delete Document?',
           style: TextStyle(
             color: _offWhite,
@@ -911,7 +912,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
             fontFamily: 'Inter',
           ),
         ),
-        content: Text(
+        content: UText(
           'Remove "${_currentDoc.headerTitle}" from Media Library? Linked clinical metrics remain intact.',
           style: TextStyle(
             color: _stoneGrey,
@@ -922,7 +923,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
+            child: UText(
               'Cancel',
               style: TextStyle(color: _stoneGrey, fontFamily: 'Inter'),
             ),
@@ -944,7 +945,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                 type: SnackbarType.warning,
               );
             },
-            child: const Text('Delete', style: TextStyle(fontFamily: 'Inter')),
+            child: const UText('Delete', style: TextStyle(fontFamily: 'Inter')),
           ),
         ],
       ),
@@ -990,7 +991,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                         _buildSectionLabel('NOTES'),
                         GestureDetector(
                           onTap: _showEditNotesDialog,
-                          child: Text(
+                          child: UText(
                             'Edit',
                             style: TextStyle(
                               color: AppColors.accentMint,
@@ -1052,7 +1053,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                   ),
                 ),
                 Expanded(
-                  child: Text(
+                  child: UText(
                     _currentDoc.headerTitle,
                     textAlign: TextAlign.center,
                     maxLines: 1,
@@ -1066,7 +1067,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Search in document',
+                  tooltip: AppStrings.tr('Search in document'),
                   onPressed: () {
                     setState(() {
                       _showSearchBar = !_showSearchBar;
@@ -1082,7 +1083,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'More options',
+                  tooltip: AppStrings.tr('More options'),
                   onPressed: _showMoreMenu,
                   icon: UlvenikIcon(UlvenikIcons.overflowMenu,
                     color: _offWhite,
@@ -1180,7 +1181,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                                 size: 13,
                               ),
                               const SizedBox(width: 3),
-                              Text(
+                              UText(
                                 '${(_zoomLevel * 100).round()}%',
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1234,7 +1235,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                         color: AppColors.cardBorder,
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       '${_pageIndex + 1} of $totalPages',
                       style: TextStyle(
                         color: _offWhite,
@@ -1290,7 +1291,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                     color: _forest,
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
+                  child: const UText(
                     'ULVENIK DOC · PDF',
                     style: TextStyle(
                       color: Colors.white,
@@ -1302,7 +1303,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                   ),
                 ),
                 const Spacer(),
-                Text(
+                UText(
                   'PAGE ${page.pageNumber}',
                   style: const TextStyle(
                     color: Color(0xFF5A6560),
@@ -1352,7 +1353,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           entry.key.toUpperCase(),
                           style: const TextStyle(
                             color: Color(0xFF63706A),
@@ -1426,12 +1427,12 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
   }) {
     final q = _searchQuery.trim();
     if (q.isEmpty) {
-      return Text(text, style: baseStyle);
+      return UText(text, style: baseStyle);
     }
     final lowerText = text.toLowerCase();
     final lowerQ = q.toLowerCase();
     if (!lowerText.contains(lowerQ)) {
-      return Text(text, style: baseStyle);
+      return UText(text, style: baseStyle);
     }
 
     final spans = <TextSpan>[];
@@ -1497,7 +1498,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                       fontFamily: 'Inter',
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Find text across all pages...',
+                      hintText: AppStrings.tr('Find text across all pages...'),
                       hintStyle: TextStyle(
                         color: _stoneGrey,
                         fontSize: 12.5,
@@ -1540,7 +1541,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 _searchQuery.trim().isEmpty
                     ? '0/0'
                     : (matches.isEmpty
@@ -1608,7 +1609,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                           color: active ? _forest : _cardBorder,
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         term,
                         style: TextStyle(
                           color: active ? AppColors.accentMint : _stoneGrey,
@@ -1660,7 +1661,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      UText(
                         'Page ${idx + 1}',
                         style: TextStyle(
                           color: isSelected ? _offWhite : _stoneGrey,
@@ -1700,7 +1701,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             _currentDoc.cardTitle,
             style: TextStyle(
               color: _offWhite,
@@ -1740,7 +1741,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 _currentDoc.formatAndSize,
                 style: TextStyle(
                   color: _stoneGrey,
@@ -1755,7 +1756,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                     color: _alpineBlue.withValues(alpha: 0.9),
                   ),
                   const SizedBox(width: 4),
-                  Text(
+                  UText(
                     'Verified PDF',
                     style: TextStyle(
                       color: _alpineBlue,
@@ -1777,7 +1778,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             color: _stoneGrey,
@@ -1788,7 +1789,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        UText(
           value,
           style: TextStyle(
             color: _offWhite,
@@ -1894,7 +1895,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: iconColor, size: 21),
             const SizedBox(height: 5),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: _stoneGrey,
@@ -1910,7 +1911,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: _stoneGrey,
@@ -1943,7 +1944,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     _currentDoc.linkedRecordTitle,
                     style: TextStyle(
                       color: _offWhite,
@@ -1953,7 +1954,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     _currentDoc.linkedRecordSub,
                     style: TextStyle(
                       color: _stoneGrey,
@@ -1983,7 +1984,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: _cardBorder),
       ),
-      child: Text(
+      child: UText(
         _currentDoc.notes,
         style: TextStyle(
           color: _offWhite,
@@ -2022,7 +2023,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                 color: isSelected ? _forest : _cardBorder,
               ),
             ),
-            child: Text(
+            child: UText(
               tag,
               style: TextStyle(
                 color: isSelected ? AppColors.accentMint : _offWhite,
@@ -2080,7 +2081,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                           color: _forest.withValues(alpha: 0.28),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text(
+                        child: const UText(
                           'PDF',
                           style: TextStyle(
                             color: Color(0xFF95D3BB),
@@ -2098,7 +2099,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                     ],
                   ),
                   const Spacer(),
-                  Text(
+                  UText(
                     doc.headerTitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -2111,7 +2112,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  UText(
                     doc.shortDate,
                     style: TextStyle(
                       color: _stoneGrey,

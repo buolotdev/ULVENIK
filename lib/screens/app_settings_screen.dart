@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
+import '../l10n/app_strings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -71,7 +73,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   String _dateFormat = 'DD/MM/YYYY';
   String _timeFormat = '24-hour';
   String _startOfWeek = 'Monday';
-  String _language = 'English';
+  String _language = AppSettings.instance.language;
 
   // Privacy & Security
   bool _biometricsEnabled = true;
@@ -208,7 +210,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text(
+                    child: const UText(
                       'Save Account Details',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -234,7 +236,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       size: 17,
                       color: _mint,
                     ),
-                    label: Text(
+                    label: UText(
                       'Open Full Profile Page',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -420,17 +422,21 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               child: Column(
                 children: [
                   for (final lang in const [
-                    'English',
+                    'Use device language',
                     'English (United Kingdom)',
+                    'English (United States)',
                     'Deutsch',
-                    'Dansk',
-                    'Norsk',
+                    'Español',
+                    'Français',
                     'Svenska',
                   ])
                     _buildOptionRadioTile(
                       label: lang,
-                      selected: _language == lang,
-                      onTap: () {
+                      selected: (AppSettings.instance.language == lang) ||
+                          (_language == lang),
+                      onTap: () async {
+                        await AppSettings.instance.setLanguage(lang);
+                        if (!mounted) return;
                         setState(() => _language = lang);
                         setModalState(() {});
                       },
@@ -501,7 +507,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         size: 17,
                         color: _mint,
                       ),
-                      label: Text(
+                      label: UText(
                         'Configure Two-Factor Authentication',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -570,7 +576,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   device.name,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -580,7 +586,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   device.details,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -602,7 +608,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                                     .withValues(alpha: 0.22),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text(
+                              child: UText(
                                 'CURRENT',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -628,7 +634,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                                   type: SnackbarType.info,
                                 );
                               },
-                              child: const Text(
+                              child: const UText(
                                 'Revoke',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -825,7 +831,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: Text(
+                    child: UText(
                       buttonLabel,
                       style: const TextStyle(
                         fontFamily: 'Inter',
@@ -858,7 +864,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 isLegal
                     ? 'Your training logs, dog health records, and client workspace data remain encrypted in transit and at rest. Ulvenik never sells personal or canine telemetry data.'
                     : 'Ulvenik is crafted for handlers, sport dog competitors, and professional trainers to track training progression, canine conditioning, and health history.',
@@ -882,7 +888,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     );
                   },
                   icon: Icon(Icons.code_rounded, size: 17, color: _mint),
-                  label: Text(
+                  label: UText(
                     'View Open Source Licences',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -935,7 +941,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: Text(
+                  child: UText(
                     'Cancel',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -978,7 +984,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text(
+                  child: const UText(
                     'Reset Defaults',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1018,7 +1024,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: Text(
+                  child: UText(
                     'Cancel',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1053,7 +1059,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text(
+                  child: const UText(
                     'Clear Cache',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1092,7 +1098,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: Text(
+                  child: UText(
                     'Stay Signed In',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1120,7 +1126,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text(
+                  child: const UText(
                     'Sign Out',
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1206,11 +1212,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         color: AppColors.secondaryTextStoneGrey,
                         size: 26,
                       ),
-                      tooltip: 'Back',
+                      tooltip: AppStrings.tr('Back'),
                     ),
                     const SizedBox(width: 4),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         'Settings',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1234,7 +1240,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                           _searchFocusNode.requestFocus();
                         }
                       },
-                      tooltip: 'Search Settings',
+                      tooltip: AppStrings.tr('Search Settings'),
                       icon: UlvenikIcon(UlvenikIcons.search,
                         color: _showSearch
                             ? _mint
@@ -1283,7 +1289,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         ),
                         cursorColor: _mint,
                         decoration: InputDecoration(
-                          hintText: 'Search Settings...',
+                          hintText: AppStrings.tr('Search Settings...'),
                           hintStyle: TextStyle(
                             fontFamily: 'Inter',
                             color: AppColors.secondaryTextStoneGrey,
@@ -1345,8 +1351,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 ),
                 _buildSettingsRow(
                   icon: Icons.language_rounded,
-                  title: 'Language',
-                  subtitle: _language,
+                  title: context.tr('Language'),
+                  subtitle: context.tr(_language),
                   onTap: _openLanguageSheet,
                 ),
               ]),
@@ -1514,7 +1520,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       border: Border.all(color: AppColors.cardBorder),
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: const UText(
                       'Sign Out',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1529,7 +1535,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             ],
             const SizedBox(height: 28),
             Center(
-              child: Text(
+              child: UText(
                 'Ulvenik · v1.0.0 · © 2025 Ulvenik Ltd',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1574,7 +1580,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Text(
+                child: UText(
                   _initials,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1589,7 +1595,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       _userName,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1600,7 +1606,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    UText(
                       _userEmail,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1623,7 +1629,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                               .withValues(alpha: 0.45),
                         ),
                       ),
-                      child: Text(
+                      child: UText(
                         _userSubscriptionLabel.toUpperCase(),
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1651,7 +1657,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   Widget _buildSectionHeader(String label) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Text(
+      child: UText(
         label,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -1710,7 +1716,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       title,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1721,7 +1727,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         subtitle,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1783,7 +1789,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       title,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -1802,7 +1808,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   ),
                 ],
               ),
-              Text(
+              UText(
                 subtitle,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1827,7 +1833,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           label,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1880,7 +1886,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         child: Row(
           children: [
             Expanded(
-              child: Text(
+              child: UText(
                 label,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -1917,7 +1923,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   label,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1927,7 +1933,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                UText(
                   subtitle,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1958,7 +1964,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        UText(
           title,
           style: TextStyle(
             fontFamily: 'Inter',
@@ -1993,7 +1999,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: Text(
+                    child: UText(
                       opt,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -2103,7 +2109,7 @@ class _StorageSyncSheetBodyState extends State<_StorageSyncSheetBody>
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       'Storage & Sync',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -2122,7 +2128,7 @@ class _StorageSyncSheetBodyState extends State<_StorageSyncSheetBody>
                   ),
                 ],
               ),
-              Text(
+              UText(
                 '${widget.usedGb.toStringAsFixed(1)} GB of 10 GB ${widget.subscriptionLabel} Cloud · Last synced $_syncedLabel',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -2198,7 +2204,7 @@ class _StorageSyncSheetBodyState extends State<_StorageSyncSheetBody>
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text(
+                          UText(
                             '${segments[i].$1} (${segments[i].$2.toStringAsFixed(2)} GB)',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -2223,7 +2229,7 @@ class _StorageSyncSheetBodyState extends State<_StorageSyncSheetBody>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Sync Large Videos on Wi-Fi Only',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -2233,7 +2239,7 @@ class _StorageSyncSheetBodyState extends State<_StorageSyncSheetBody>
                           ),
                         ),
                         SizedBox(height: 2),
-                        Text(
+                        UText(
                           'Pause HD video uploads on mobile data',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -2282,7 +2288,7 @@ class _StorageSyncSheetBodyState extends State<_StorageSyncSheetBody>
                           ),
                         )
                       : const Icon(Icons.sync_rounded, size: 18),
-                  label: Text(
+                  label: UText(
                     _syncing ? 'Syncing Workspace...' : 'Sync Now',
                     style: const TextStyle(
                       fontFamily: 'Inter',

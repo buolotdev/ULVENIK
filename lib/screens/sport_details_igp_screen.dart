@@ -10,6 +10,7 @@ import 'competitions_overview_screen.dart';
 import 'create_sport_screen.dart';
 import 'record_competition_result_screen.dart';
 import 'sport_pack_overview_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _SportSkillRowData {
   final String name;
@@ -280,7 +281,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   leading: UlvenikIcon(UlvenikIcons.edit,
                     color: AppColors.primaryTextOffWhite,
                   ),
-                  title: Text(
+                  title: UText(
                     'Edit Sport',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -300,7 +301,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                         : Icons.archive_outlined,
                     color: AppColors.infoAlpineBlue,
                   ),
-                  title: Text(
+                  title: UText(
                     sport.isArchived ? 'Restore Sport' : 'Archive Sport',
                     style: TextStyle(
                       color: AppColors.primaryTextOffWhite,
@@ -317,7 +318,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   leading: const Icon(Icons.delete_outline_rounded,
                     color: Color(0xFFB55454),
                   ),
-                  title: const Text(
+                  title: const UText(
                     'Delete Sport',
                     style: TextStyle(
                       color: Color(0xFFB55454),
@@ -364,7 +365,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'CREATE SPORT SKILL',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -415,7 +416,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                   : AppColors.cardBorder,
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             phase,
                             style: TextStyle(
                               color: active
@@ -485,7 +486,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Save Skill',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -529,7 +530,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'RECORD TRAINING SESSION',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -566,7 +567,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                   : AppColors.cardBorder,
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             sk.name,
                             style: TextStyle(
                               color: active
@@ -585,7 +586,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'Session Duration',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -594,7 +595,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                           fontFamily: 'Inter',
                         ),
                       ),
-                      Text(
+                      UText(
                         '$durationMinutes min',
                         style: TextStyle(
                           color: AppColors.accentMint,
@@ -671,7 +672,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Record Session',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -713,7 +714,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 'ADD UPCOMING COMPETITION',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -761,7 +762,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                           ),
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Log Past Result',
                         style: TextStyle(
                           fontSize: 13,
@@ -816,7 +817,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Add Entry',
                         style: TextStyle(
                           fontSize: 13,
@@ -860,7 +861,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'ADD QUALIFICATION OR AWARD',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -896,7 +897,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                     : AppColors.cardBorder,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               kind,
                               style: TextStyle(
                                 color: active
@@ -963,7 +964,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                           type: SnackbarType.success,
                         );
                       },
-                      child: const Text(
+                      child: const UText(
                         'Save Honour',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -1002,7 +1003,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              UText(
                 _notesText.isEmpty ? 'ADD SPORT NOTE' : 'EDIT SPORT NOTES',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1023,7 +1024,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   fontFamily: 'Inter',
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Add any additional notes about this sport…',
+                  hintText: AppStrings.tr('Add any additional notes about this sport…'),
                   hintStyle: TextStyle(
                     color: AppColors.secondaryTextStoneGrey,
                     fontSize: 13.5,
@@ -1065,7 +1066,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                       type: SnackbarType.success,
                     );
                   },
-                  child: Text(
+                  child: UText(
                     _notesText.isEmpty ? 'Add Note' : 'Save Notes',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
@@ -1152,7 +1153,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: AppColors.cardBorder),
           ),
-          title: Text(
+          title: UText(
             'Delete ${sport.name}?',
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -1161,7 +1162,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
               fontFamily: 'Inter',
             ),
           ),
-          content: Text(
+          content: UText(
             'This removes the sport workspace from your active Sport Pack list. Past timeline logs remain preserved.',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1173,7 +1174,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -1203,7 +1204,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   Navigator.of(context).pop();
                 }
               },
-              child: const Text(
+              child: const UText(
                 'Delete',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
@@ -1312,7 +1313,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                         onTap: () {
                           setState(() => _showAllSkills = !_showAllSkills);
                         },
-                        child: Text(
+                        child: UText(
                           _showAllSkills
                               ? 'Show Top 3 Skills ↑'
                               : 'View All $skillsTotal Skills →',
@@ -1345,7 +1346,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                             ),
                           );
                         },
-                        child: Text(
+                        child: UText(
                           'View All $competitionsTotal Competitions →',
                           style: TextStyle(
                             color: AppColors.accentMint,
@@ -1377,7 +1378,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                             UlvenikIcon(UlvenikIcons.rewards, color: AppColors.favouriteGold, size: 22),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 'Titles, qualifications, awards & personal bests',
                                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600),
                               ),
@@ -1411,7 +1412,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                         _buildSectionLabel('NOTES'),
                         GestureDetector(
                           onTap: _openEditNotesDialog,
-                          child: Text(
+                          child: UText(
                             _notesText.isEmpty ? 'Add Note' : 'Edit',
                             style: TextStyle(
                               color: AppColors.primaryForestGreen,
@@ -1441,7 +1442,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              UText(
                                 'No notes added',
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -1456,7 +1457,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                     color: AppColors.primaryForestGreen,
                                   ),
                                   SizedBox(width: 4),
-                                  Text(
+                                  UText(
                                     'Add Note',
                                     style: TextStyle(
                                       color: AppColors.primaryForestGreen,
@@ -1482,7 +1483,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: AppColors.cardBorder),
                           ),
-                          child: Text(
+                          child: UText(
                             _notesText,
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -1533,11 +1534,11 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
               color: AppColors.secondaryTextStoneGrey,
               size: 22,
             ),
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           Expanded(
             child: Center(
-              child: Text(
+              child: UText(
                 'Sport Details',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -1554,7 +1555,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
               color: AppColors.secondaryTextStoneGrey,
               size: 22,
             ),
-            tooltip: 'More Options',
+            tooltip: AppStrings.tr('More Options'),
           ),
         ],
       ),
@@ -1562,7 +1563,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
   }
 
   Widget _buildSectionLabel(String text) {
-    return Text(
+    return UText(
       text,
       style: TextStyle(
         color: AppColors.secondaryTextStoneGrey,
@@ -1601,7 +1602,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Text(
+                child: UText(
                   badgeCode,
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -1616,7 +1617,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       sport.name,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -1626,7 +1627,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       '$orgShort  •  $levelText',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -1647,7 +1648,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                         : AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(
+                  child: UText(
                     isActive ? 'Active' : 'Archived',
                     style: TextStyle(
                       color: isActive
@@ -1672,7 +1673,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                UText(
                   '${sport.sessionsCount} Sessions',
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
@@ -1682,7 +1683,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
+                UText(
                   '12d Streak',
                   style: TextStyle(
                     color: AppColors.accentMint,
@@ -1693,7 +1694,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                 ),
                 const SizedBox(width: 6),
                 Flexible(
-                  child: Text(
+                  child: UText(
                     'Last: ${sport.lastTrained}',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -1714,7 +1715,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
             child: ElevatedButton.icon(
               onPressed: _openRecordSessionSheet,
               icon: const UlvenikIcon(UlvenikIcons.play, size: 20),
-              label: const Text(
+              label: const UText(
                 'Record Training Session',
                 style: TextStyle(
                   fontSize: 14.5,
@@ -1789,7 +1790,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          UText(
             left,
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -1797,7 +1798,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
               fontFamily: 'Inter',
             ),
           ),
-          Text(
+          UText(
             right,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -1826,7 +1827,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: '$leftNum ',
+                  text: AppStrings.tr('$leftNum '),
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
                     fontSize: 16,
@@ -1849,7 +1850,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: '$rightNum ',
+                  text: AppStrings.tr('$rightNum '),
                   style: TextStyle(
                     color: AppColors.primaryTextOffWhite,
                     fontSize: 16,
@@ -1907,7 +1908,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               sk.name,
                               style: TextStyle(
                                 color: AppColors.primaryTextOffWhite,
@@ -1917,7 +1918,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            UText(
                               '${sk.exercises} Exercises · ${sk.sessions} Sessions · Last: ${sk.lastTrained}',
                               style: TextStyle(
                                 color: AppColors.secondaryTextStoneGrey,
@@ -2009,7 +2010,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                             spacing: 8,
                             runSpacing: 4,
                             children: [
-                              Text(
+                              UText(
                                 comp.title,
                                 style: TextStyle(
                                   color: AppColors.primaryTextOffWhite,
@@ -2027,7 +2028,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                   color: AppColors.surfaceElevated,
                                   borderRadius: BorderRadius.circular(14),
                                 ),
-                                child: Text(
+                                child: UText(
                                   pillLabel,
                                   style: const TextStyle(
                                     color: Color(0xFFB6CCB5),
@@ -2040,7 +2041,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                             ],
                           ),
                           const SizedBox(height: 5),
-                          Text(
+                          UText(
                             '${comp.date} · $shortLocation',
                             style: TextStyle(
                               color: AppColors.secondaryTextStoneGrey,
@@ -2101,7 +2102,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UText(
                       g.$1,
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -2111,7 +2112,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                       ),
                     ),
                   ),
-                  Text(
+                  UText(
                     '${(g.$3 * 100).round()}%',
                     style: TextStyle(
                       color: AppColors.accentMint,
@@ -2123,7 +2124,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                 ],
               ),
               const SizedBox(height: 4),
-              Text(
+              UText(
                 g.$2,
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -2142,7 +2143,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              UText(
                 g.$4,
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
@@ -2196,7 +2197,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                       ),
                       const SizedBox(width: 9),
                       Flexible(
-                        child: Text(
+                        child: UText(
                           q.title,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -2218,7 +2219,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                               AppColors.infoAlpineBlue.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text(
+                        child: UText(
                           q.sportTag,
                           style: TextStyle(
                             color: AppColors.infoAlpineBlue,
@@ -2229,7 +2230,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                         ),
                       ),
                       const Spacer(),
-                      Text(
+                      UText(
                         q.date,
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,
@@ -2339,7 +2340,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UText(
                           '${activePoint.trialName} · ${activePoint.total}/300',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -2354,7 +2355,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                         GestureDetector(
                           onTap: () =>
                               setState(() => _selectedPhaseIndex = -1),
-                          child: Text(
+                          child: UText(
                             'All Sections',
                             style: TextStyle(
                               color: AppColors.infoAlpineBlue,
@@ -2395,7 +2396,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                     highlighted: _selectedPhaseIndex == idx,
                                   ),
                                   child: Center(
-                                    child: Text(
+                                    child: UText(
                                       '${(entry.$3 * _chartAnim.value).round()}',
                                       style: TextStyle(
                                         color: AppColors.primaryTextOffWhite,
@@ -2408,7 +2409,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Text(
+                              UText(
                                 entry.$1,
                                 style: TextStyle(
                                   color: AppColors.primaryTextOffWhite,
@@ -2417,7 +2418,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                   fontFamily: 'Inter',
                                 ),
                               ),
-                              Text(
+                              UText(
                                 entry.$2,
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -2434,7 +2435,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                   const SizedBox(height: 16),
                   Container(height: 1, color: AppColors.cardBorder),
                   const SizedBox(height: 12),
-                  Text(
+                  UText(
                     'Score Progression · Tap any trial bar to inspect phases',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -2478,7 +2479,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                Text(
+                                UText(
                                   '$metricVal',
                                   style: TextStyle(
                                     color: selected
@@ -2510,7 +2511,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                Text(
+                                UText(
                                   pt.label,
                                   style: TextStyle(
                                     color: selected
@@ -2548,7 +2549,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             value,
             style: TextStyle(
               color: AppColors.primaryTextOffWhite,
@@ -2558,7 +2559,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
             ),
           ),
           const SizedBox(height: 5),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
@@ -2623,7 +2624,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
                       ),
                       const SizedBox(width: 13),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           item.$2,
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -2698,7 +2699,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
         child: Row(
           children: [
             Expanded(
-              child: Text(
+              child: UText(
                 label,
                 style: TextStyle(
                   color: color,

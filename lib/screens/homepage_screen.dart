@@ -1,10 +1,19 @@
 import 'home_widgets.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../data/sample_data.dart';
+import '../data/app_settings.dart';
+import '../data/dogs_store.dart';
+import '../data/health_store.dart';
+import '../data/sc_store.dart';
+import '../data/sport_store.dart';
+import '../l10n/app_strings.dart';
+import '../services/auth_session_store.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import 'dog_profile_screen.dart';
+import 'health_reminders_list_screen.dart';
+import 'sc_session_details_screen.dart';
 import 'training_screen.dart';
 import 'record_session_screen.dart';
 import 'global_calendar_screen.dart';
@@ -54,45 +63,62 @@ class HomeGreetings {
 
   /// The greeting for this app session. Uses [firstName] when available,
   /// otherwise natural name-free wording ("Ready to work?").
-  static String current({String? firstName}) {
+  static String current({String? firstName, BuildContext? context}) {
     if (_current == null) advance();
     final template = all[_current!];
     final name = firstName?.trim() ?? '';
-    if (name.isNotEmpty) return template.replaceAll('{Name}', name);
-    return template.replaceAll(', {Name}', '');
+    final key = name.isNotEmpty ? template : template.replaceAll(', {Name}', '');
+    final localized = AppStrings.tr(key, context: context);
+    return name.isNotEmpty ? localized.replaceAll('{Name}', name) : localized;
   }
 }
 
-enum _SessionKind { training, sc }
+enum _SessionKind { training, sc, sport, reminder }
 
 class _HomeSession {
+  final String? id;
   final String dog;
   final String title;
   final _SessionKind kind;
   final DateTime when;
   final Duration? duration;
   final bool completed;
-  final String? photo;
+  final HealthReminder? reminder;
 
   const _HomeSession({
+    this.id,
     required this.dog,
     required this.title,
     required this.kind,
     required this.when,
     this.duration,
     this.completed = false,
-    this.photo,
+    this.reminder,
   });
 
-  String get kindLabel => kind == _SessionKind.training ? 'Training' : 'S&C';
+  String get kindLabel => switch (kind) {
+        _SessionKind.training => 'Training',
+        _SessionKind.sc => 'S&C',
+        _SessionKind.sport => 'Sport',
+        _SessionKind.reminder => 'Reminder',
+      };
 }
 
 class _UpcomingItem {
+  final String? id;
   final String title;
-  final String category; // Training / S&C / Reminder
+  final String category; // Training / S&C / Reminder / Competition
   final String? dog;
   final DateTime when;
-  const _UpcomingItem({required this.title, required this.category, required this.when, this.dog});
+  final HealthReminder? reminder;
+  const _UpcomingItem({
+    this.id,
+    required this.title,
+    required this.category,
+    required this.when,
+    this.dog,
+    this.reminder,
+  });
 }
 
 class HomepageScreen extends StatefulWidget {
@@ -106,78 +132,224 @@ class HomepageScreen extends StatefulWidget {
 }
 
 class _HomepageScreenState extends State<HomepageScreen> {
-  // Demo toggle for review (double-tap the date): empty vs populated account.
-  bool _hasData = false;
+  final List<_UpcomingItem> _scheduledExtras = [];
 
-  static const String _firstName = 'James';
-  static const String _initials = 'JC';
+  String get _firstName {
+    final user = AuthSessionStore.instance.user;
+    final fn = (user?['first_name'] ?? user?['firstName'] ?? '').toString().trim();
+    if (fn.isNotEmpty) return fn;
+    final dn = (user?['display_name'] ?? user?['displayName'] ?? AppSettings.instance.displayName)
+        .toString()
+        .trim();
+    if (dn.isNotEmpty) return dn.split(RegExp(r'\s+')).first;
+    final email = (user?['email'] ?? '').toString().trim();
+    if (email.contains('@')) {
+      final local = email.split('@').first;
+      if (local.isNotEmpty) {
+        return local[0].toUpperCase() + local.substring(1);
+      }
+    }
+    return 'Handler';
+  }
+
+  String get _initials {
+    final user = AuthSessionStore.instance.user;
+    final fn = (user?['first_name'] ?? user?['firstName'] ?? '').toString().trim();
+    final ln = (user?['last_name'] ?? user?['lastName'] ?? '').toString().trim();
+    if (fn.isNotEmpty && ln.isNotEmpty) {
+      return '${fn[0]}${ln[0]}'.toUpperCase();
+    }
+    final dn = (user?['display_name'] ?? user?['displayName'] ?? AppSettings.instance.displayName)
+        .toString()
+        .trim();
+    if (dn.isNotEmpty) {
+      final parts = dn.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+      if (parts.length >= 2) return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      if (parts.isNotEmpty) return parts[0][0].toUpperCase();
+    }
+    final first = _firstName;
+    return first.isNotEmpty ? first[0].toUpperCase() : 'U';
+  }
 
   static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  static const _longMonths = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
-  static const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-  late final DateTime _now = DateTime.now();
+  DateTime get _now => DateTime.now();
   DateTime get _today => DateTime(_now.year, _now.month, _now.day);
+  bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+  DateTime _dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  // Sample records for the populated demo state. Figures on this screen are
-  // calculated from these lists, so they stay consistent with each other.
-  late final List<_HomeSession> _todaySessions = [
-    _HomeSession(
-      dog: 'Murphy', title: 'Recall Foundations', kind: _SessionKind.training,
-      when: _today.add(const Duration(hours: 8, minutes: 30)),
-      duration: const Duration(minutes: 25), completed: true,
-    ),
-    _HomeSession(
-      dog: 'Atlas', title: 'Hill Conditioning', kind: _SessionKind.sc,
-      when: _today.add(const Duration(hours: 17)),
-    ),
-  ];
+  List<_HomeSession> _liveTodayItems(DateTime now) {
+    final activeDogNames = {for (final d in DogsStore.instance.all) d.name};
+    final out = <_HomeSession>[];
+    final seen = <String>{};
 
-  late final List<_HomeSession> _completedHistory = [
-    _todaySessions.first.copyWithPhoto('assets/images/calendar_dog_thumb.jpg'),
-    _HomeSession(
-      dog: 'Atlas', title: 'Cavaletti Poles', kind: _SessionKind.sc,
-      when: _today.subtract(const Duration(days: 1)).add(const Duration(hours: 18, minutes: 10)),
-      duration: const Duration(minutes: 30), completed: true,
-      photo: 'assets/images/photo_viewer_1.jpg',
-    ),
-    _HomeSession(
-      dog: 'Murphy', title: 'Focused Heelwork', kind: _SessionKind.training,
-      when: _today.subtract(const Duration(days: 2)).add(const Duration(hours: 7, minutes: 45)),
-      duration: const Duration(minutes: 20), completed: true,
-      photo: 'assets/images/calendar_dog_thumb.jpg',
-    ),
-    _HomeSession(
-      dog: 'Atlas', title: 'Tracking Field Work', kind: _SessionKind.training,
-      when: _today.subtract(const Duration(days: 9)).add(const Duration(hours: 9)),
-      duration: const Duration(minutes: 40), completed: true,
-      photo: 'assets/images/photo_viewer_2.jpg',
-    ),
-  ];
+    for (final s in TrainingSessionStore.sessionsNotifier.value) {
+      if (s.status == SessionStatus.draft) continue;
+      if (activeDogNames.isNotEmpty && !activeDogNames.contains(s.dogName)) continue;
+      final when = DateTime(s.date.year, s.date.month, s.date.day, s.startTime.hour, s.startTime.minute);
+      if (!_sameDay(when, now)) continue;
+      if (!seen.add('tr:${s.id}')) continue;
+      out.add(_HomeSession(
+        id: s.id,
+        dog: s.dogName,
+        title: s.title,
+        kind: _SessionKind.training,
+        when: when,
+        duration: s.durationMinutes != null ? Duration(minutes: s.durationMinutes!) : null,
+        completed: true,
+      ));
+    }
 
-  late final List<_UpcomingItem> _upcoming = [
-    _UpcomingItem(title: 'Hill Conditioning', category: 'S&C', dog: 'Atlas', when: _today.add(const Duration(hours: 17))),
-    _UpcomingItem(title: 'Recall Through Distractions', category: 'Training', dog: 'Murphy',
-        when: _today.add(const Duration(days: 1, hours: 9))),
-    _UpcomingItem(title: 'Book annual vaccination', category: 'Reminder', dog: 'Murphy',
-        when: _today.add(const Duration(days: 3, hours: 12))),
-  ]..sort((a, b) => a.when.compareTo(b.when));
+    for (final dog in DogsStore.instance.all) {
+      for (final s in SCStore.instance.sessions(dog.name)) {
+        if (!_sameDay(s.at, now)) continue;
+        if (!seen.add('sc:${s.id}')) continue;
+        out.add(_HomeSession(
+          id: s.id,
+          dog: dog.name,
+          title: s.name,
+          kind: _SessionKind.sc,
+          when: s.at,
+          duration: s.durationMinutes != null ? Duration(minutes: s.durationMinutes!) : null,
+          completed: true,
+        ));
+      }
+      for (final s in SportStore.instance.sessions(dog.name)) {
+        if (!_sameDay(s.at, now)) continue;
+        if (!seen.add('sp:${s.id}')) continue;
+        out.add(_HomeSession(
+          id: s.id,
+          dog: dog.name,
+          title: s.name,
+          kind: _SessionKind.sport,
+          when: s.at,
+          duration: s.durationMinutes != null ? Duration(minutes: s.durationMinutes!) : null,
+          completed: true,
+        ));
+      }
+      for (final r in HealthStore.instance.reminders(dog.name)) {
+        if (!_sameDay(r.due, now)) continue;
+        if (!seen.add('rem:${r.id}')) continue;
+        out.add(_HomeSession(
+          id: r.id,
+          dog: dog.name,
+          title: r.title,
+          kind: _SessionKind.reminder,
+          when: r.due,
+          completed: r.completed,
+          reminder: r,
+        ));
+      }
+    }
+
+    out.sort((a, b) => a.when.compareTo(b.when));
+    return out;
+  }
+
+  List<_UpcomingItem> _liveUpcomingItems(DateTime now) {
+    final today = _dayOnly(now);
+    final out = <_UpcomingItem>[];
+    final seen = <String>{};
+
+    for (final dog in DogsStore.instance.all) {
+      for (final r in HealthStore.instance.reminders(dog.name)) {
+        if (r.completed || !_dayOnly(r.due).isAfter(today)) continue;
+        if (!seen.add('rem:${r.id}')) continue;
+        out.add(_UpcomingItem(
+          id: r.id,
+          title: r.title,
+          category: 'Reminder',
+          dog: dog.name,
+          when: r.due,
+          reminder: r,
+        ));
+      }
+      for (final c in SportStore.instance.competitions(dog.name)) {
+        if (!c.isUpcoming || !_dayOnly(c.date).isAfter(today)) continue;
+        if (!seen.add('comp:${c.id}')) continue;
+        out.add(_UpcomingItem(
+          id: c.id,
+          title: c.name,
+          category: 'Competition',
+          dog: dog.name,
+          when: c.date,
+        ));
+      }
+    }
+
+    for (final u in _scheduledExtras) {
+      if (u.when.isAfter(now)) out.add(u);
+    }
+
+    out.sort((a, b) => a.when.compareTo(b.when));
+    return out;
+  }
+
+  List<_HomeSession> _liveCompletedSessions() {
+    final activeDogNames = {for (final d in DogsStore.instance.all) d.name};
+    final out = <_HomeSession>[];
+    final seen = <String>{};
+
+    for (final s in TrainingSessionStore.sessionsNotifier.value) {
+      if (s.status == SessionStatus.draft) continue;
+      if (activeDogNames.isNotEmpty && !activeDogNames.contains(s.dogName)) continue;
+      if (!seen.add('tr:${s.id}')) continue;
+      final when = DateTime(s.date.year, s.date.month, s.date.day, s.startTime.hour, s.startTime.minute);
+      out.add(_HomeSession(
+        id: s.id,
+        dog: s.dogName,
+        title: s.title,
+        kind: _SessionKind.training,
+        when: when,
+        duration: s.durationMinutes != null ? Duration(minutes: s.durationMinutes!) : null,
+        completed: true,
+      ));
+    }
+
+    for (final dog in DogsStore.instance.all) {
+      for (final s in SCStore.instance.sessions(dog.name)) {
+        if (!seen.add('sc:${s.id}')) continue;
+        out.add(_HomeSession(
+          id: s.id,
+          dog: dog.name,
+          title: s.name,
+          kind: _SessionKind.sc,
+          when: s.at,
+          duration: s.durationMinutes != null ? Duration(minutes: s.durationMinutes!) : null,
+          completed: true,
+        ));
+      }
+      for (final s in SportStore.instance.sessions(dog.name)) {
+        if (!seen.add('sp:${s.id}')) continue;
+        out.add(_HomeSession(
+          id: s.id,
+          dog: dog.name,
+          title: s.name,
+          kind: _SessionKind.sport,
+          when: s.at,
+          duration: s.durationMinutes != null ? Duration(minutes: s.durationMinutes!) : null,
+          completed: true,
+        ));
+      }
+    }
+
+    out.sort((a, b) => b.when.compareTo(a.when));
+    return out;
+  }
 
   // ── Helpers ─────────────────────────────────────────────────────────────
   String _two(int n) => n.toString().padLeft(2, '0');
   String _time(DateTime d) => '${_two(d.hour)}:${_two(d.minute)}';
-  String _longDate(DateTime d) => '${_weekdays[d.weekday - 1]}, ${d.day} ${_longMonths[d.month - 1]}';
+  String _longDate(DateTime d) =>
+      '${AppStrings.weekdayLong(d.weekday, context)}, ${d.day} ${AppStrings.monthLong(d.month, context)}';
 
   String _relativeDay(DateTime d) {
     final day = DateTime(d.year, d.month, d.day);
     final diff = day.difference(_today).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Tomorrow';
-    if (diff == -1) return 'Yesterday';
-    return '${d.day} ${_months[d.month - 1]}';
+    if (diff == 0) return context.tr('Today');
+    if (diff == 1) return context.tr('Tomorrow');
+    if (diff == -1) return context.tr('Yesterday');
+    return '${d.day} ${AppStrings.monthShort(d.month, context)}';
   }
 
   String _duration(Duration d) {
@@ -191,306 +363,207 @@ class _HomepageScreenState extends State<HomepageScreen> {
   void _push(Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 
   // ── Actions ─────────────────────────────────────────────────────────────
-  void _openSessionChooser({required bool quickLog}) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.cardsCarbon,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _SheetHandle(),
-              Text(
-                quickLog ? 'Quick Log' : 'Start Session',
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                quickLog
-                    ? 'Record a session you have already completed. No timer needed.'
-                    : 'Choose the type of session to record.',
-                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
-              ),
-              const SizedBox(height: 12),
-              _SheetOption(
-                icon: UlvenikIcons.training,
-                title: 'Training',
-                subtitle: 'Your skills and exercises',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  openNewTrainingSession(context);
-                },
-              ),
-              _SheetOption(
-                icon: UlvenikIcons.strengthConditioning,
-                title: 'Strength & Conditioning',
-                subtitle: 'Your S&C activities',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _push(const RecordSessionScreen(startWithActivity: false));
-                },
-              ),
-              if (widget.hasSportPack)
-                _SheetOption(
-                  icon: UlvenikIcons.goals,
-                  title: 'Sport',
-                  subtitle: 'Your sports, skills and exercises',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    openNewTrainingSession(context);
-                  },
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _openAddToSchedule() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.cardsCarbon,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _SheetHandle(),
-              Text('Add to Schedule',
-                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              Text('Plan a session or set a reminder.',
-                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
-              const SizedBox(height: 12),
-              for (final opt in const [
-                (UlvenikIcons.training, 'Training', 'Schedule your skills and exercises'),
-                (UlvenikIcons.strengthConditioning, 'S&C', 'Schedule your S&C activities'),
-                (UlvenikIcons.notifications, 'Custom Reminder', 'Anything else you want to remember'),
-              ])
-                _SheetOption(
-                  icon: opt.$1,
-                  title: opt.$2,
-                  subtitle: opt.$3,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _openScheduleEntrySheet(
-                      opt.$2 == 'Custom Reminder' ? 'Reminder' : opt.$2,
-                    );
-                  },
-                ),
-              const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    _push(GlobalCalendarScreen(hasSportPack: widget.hasSportPack));
-                  },
-                  child: Text(
-                    'Open Full Calendar',
-                    style: TextStyle(color: AppColors.accentMint, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _openScheduleEntrySheet(String defaultCategory) {
-    final titleCtrl = TextEditingController();
-    final dogs = [for (final d in SampleData.dogs) d.name];
-    String? selectedDog = dogs.isNotEmpty ? dogs.first : null;
-    DateTime pickedDate = _today.add(const Duration(days: 1));
-    TimeOfDay pickedTime = const TimeOfDay(hour: 9, minute: 0);
-
-    showModalBottomSheet<void>(
+  Future<void> _openSessionChooser({required bool quickLog}) async {
+    final chosen = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.cardsCarbon,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(20, 12, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const _SheetHandle(),
-                Text('Schedule $defaultCategory',
-                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: titleCtrl,
-                  autofocus: true,
-                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-                  decoration: InputDecoration(
-                    hintText: defaultCategory == 'Reminder'
-                        ? 'e.g. Book annual check-up'
-                        : 'e.g. Heelwork in distractions',
-                    hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
-                    filled: true,
-                    fillColor: AppColors.backgroundObsidian,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.cardBorder),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.cardBorder),
-                    ),
-                  ),
+                UText(
+                  quickLog ? ctx.tr('Quick Log') : ctx.tr('Start Session'),
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600),
                 ),
-                if (dogs.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      for (final d in dogs)
-                        ChoiceChip(
-                          label: Text(d),
-                          selected: selectedDog == d,
-                          showCheckmark: false,
-                          onSelected: (_) => setSheet(() => selectedDog = d),
-                          backgroundColor: AppColors.backgroundObsidian,
-                          selectedColor: AppColors.primaryForestGreen,
-                          labelStyle: TextStyle(
-                            color: selectedDog == d ? AppColors.onForestGreen : AppColors.secondaryTextStoneGrey,
-                            fontSize: 12.5,
-                          ),
-                          side: BorderSide(color: AppColors.cardBorder),
-                        ),
-                    ],
-                  ),
-                ],
+                const SizedBox(height: 4),
+                UText(
+                  quickLog
+                      ? ctx.tr('Record a session you have already completed. No timer needed.')
+                      : ctx.tr('Choose the type of session to record.'),
+                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
+                ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          final d = await showDatePicker(
-                            context: ctx,
-                            initialDate: pickedDate,
-                            firstDate: _today,
-                            lastDate: _today.add(const Duration(days: 365 * 2)),
-                          );
-                          if (d != null) setSheet(() => pickedDate = d);
-                        },
-                        icon: const Icon(Icons.calendar_today_outlined, size: 16),
-                        label: Text('${pickedDate.day} ${_months[pickedDate.month - 1]}'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primaryTextOffWhite,
-                          side: BorderSide(color: AppColors.cardBorder),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          final t = await showTimePicker(context: ctx, initialTime: pickedTime);
-                          if (t != null) setSheet(() => pickedTime = t);
-                        },
-                        icon: const Icon(Icons.access_time, size: 16),
-                        label: Text('${_two(pickedTime.hour)}:${_two(pickedTime.minute)}'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primaryTextOffWhite,
-                          side: BorderSide(color: AppColors.cardBorder),
-                        ),
-                      ),
-                    ),
-                  ],
+                _SheetOption(
+                  icon: UlvenikIcons.training,
+                  title: 'Training',
+                  subtitle: 'Your skills and exercises',
+                  onTap: () => Navigator.pop(ctx, 'training'),
                 ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () {
-                    final title = titleCtrl.text.trim().isEmpty
-                        ? (defaultCategory == 'Reminder' ? 'Custom Reminder' : '$defaultCategory Session')
-                        : titleCtrl.text.trim();
-                    final when = DateTime(
-                      pickedDate.year,
-                      pickedDate.month,
-                      pickedDate.day,
-                      pickedTime.hour,
-                      pickedTime.minute,
-                    );
-                    setState(() {
-                      _hasData = true;
-                      _upcoming.add(_UpcomingItem(
-                        title: title,
-                        category: defaultCategory,
-                        dog: selectedDog,
-                        when: when,
-                      ));
-                      _upcoming.sort((a, b) => a.when.compareTo(b.when));
-                    });
-                    Navigator.pop(ctx);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryForestGreen,
-                    foregroundColor: AppColors.onForestGreen,
-                    minimumSize: const Size(double.infinity, 46),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                _SheetOption(
+                  icon: UlvenikIcons.strengthConditioning,
+                  title: 'Strength & Conditioning',
+                  subtitle: 'Your S&C activities',
+                  onTap: () => Navigator.pop(ctx, 'sc'),
+                ),
+                if (widget.hasSportPack)
+                  _SheetOption(
+                    icon: UlvenikIcons.goals,
+                    title: 'Sport',
+                    subtitle: 'Your sports, skills and exercises',
+                    onTap: () => Navigator.pop(ctx, 'sport'),
                   ),
-                  child: const Text('Save to Schedule', style: TextStyle(fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || chosen == null) return;
+    if (chosen == 'sc') {
+      _push(const RecordSessionScreen(startWithActivity: false));
+    } else {
+      openNewTrainingSession(context);
+    }
+  }
+
+  Future<void> _openAddToSchedule() async {
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _SheetHandle(),
+                Text(ctx.tr('Add to Schedule'),
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text(ctx.tr('Plan a session or set a reminder.'),
+                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                const SizedBox(height: 12),
+                for (final opt in const [
+                  (UlvenikIcons.training, 'Training', 'Schedule your skills and exercises'),
+                  (UlvenikIcons.strengthConditioning, 'S&C', 'Schedule your S&C activities'),
+                  (UlvenikIcons.notifications, 'Custom Reminder', 'Anything else you want to remember'),
+                ])
+                  _SheetOption(
+                    icon: opt.$1,
+                    title: opt.$2,
+                    subtitle: opt.$3,
+                    onTap: () => Navigator.pop(
+                      ctx,
+                      opt.$2 == 'Custom Reminder' ? 'Reminder' : opt.$2,
+                    ),
+                  ),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx, '__calendar__'),
+                    child: Text(
+                      ctx.tr('Open Full Calendar'),
+                      style: TextStyle(color: AppColors.accentMint, fontWeight: FontWeight.w600),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
         ),
       ),
-    ).whenComplete(titleCtrl.dispose);
+    );
+    if (!mounted || chosen == null) return;
+    if (chosen == '__calendar__') {
+      _push(GlobalCalendarScreen(hasSportPack: widget.hasSportPack));
+      return;
+    }
+    await _openScheduleEntrySheet(chosen);
+  }
+
+  Future<void> _openScheduleEntrySheet(String defaultCategory) async {
+    final dogs = [for (final d in DogsStore.instance.all) d.name];
+    final item = await showModalBottomSheet<_UpcomingItem>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => _ScheduleEntrySheet(
+        defaultCategory: defaultCategory,
+        dogs: dogs,
+        today: _today,
+        months: _months,
+      ),
+    );
+    if (!mounted || item == null) return;
+    if (item.category == 'Reminder' && item.dog != null && item.dog!.isNotEmpty) {
+      final rem = HealthReminder(
+        id: HealthStore.instance.newId(),
+        title: item.title,
+        due: item.when,
+        hasTime: true,
+        type: ReminderType.other,
+      );
+      HealthStore.instance.saveReminder(item.dog!, rem);
+    } else {
+      setState(() {
+        _scheduledExtras.add(item);
+        _scheduledExtras.sort((a, b) => a.when.compareTo(b.when));
+      });
+    }
   }
 
   // ── Build ───────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.backgroundObsidian,
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 48),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeader(),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 8),
-                    _buildGreeting(),
-                    const SizedBox(height: 24),
-                    _buildActions(),
-                    const SizedBox(height: 32),
-                    _buildToday(),
-                    const SizedBox(height: 32),
-                    _buildUpcoming(),
-                    const SizedBox(height: 32),
-                    _buildRecentActivity(),
-                    const SizedBox(height: 32),
-                    _buildInsights(),
-                    const SizedBox(height: 24),
-                    const HomeWidgetsSection(),
-                  ],
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        AuthSessionStore.instance,
+        AppSettings.instance,
+        DogsStore.instance,
+        TrainingSessionStore.sessionsNotifier,
+        SCStore.instance,
+        SportStore.instance,
+        HealthStore.instance,
+      ]),
+      builder: (context, _) => Scaffold(
+        backgroundColor: AppColors.backgroundObsidian,
+        body: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 48),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 8),
+                      _buildGreeting(),
+                      const SizedBox(height: 24),
+                      _buildActions(),
+                      const SizedBox(height: 32),
+                      _buildToday(),
+                      const SizedBox(height: 32),
+                      _buildUpcoming(),
+                      const SizedBox(height: 32),
+                      _buildRecentActivity(),
+                      const SizedBox(height: 32),
+                      _buildInsights(),
+                      const SizedBox(height: 24),
+                      const HomeWidgetsSection(),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -521,7 +594,7 @@ class _HomepageScreenState extends State<HomepageScreen> {
                     color: AppColors.primaryForestGreen.withValues(alpha: 0.25),
                     border: Border.all(color: AppColors.cardBorder),
                   ),
-                  child: Text(
+                  child: UText(
                     _initials,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600),
                   ),
@@ -538,16 +611,13 @@ class _HomepageScreenState extends State<HomepageScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onDoubleTap: () => setState(() => _hasData = !_hasData),
-          child: Text(
-            _longDate(_now),
-            style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500),
-          ),
+        UText(
+          _longDate(_now),
+          style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 6),
         Text(
-          HomeGreetings.current(firstName: _firstName),
+          HomeGreetings.current(firstName: _firstName, context: context),
           style: TextStyle(
             color: AppColors.primaryTextOffWhite,
             fontSize: 26,
@@ -587,7 +657,7 @@ class _HomepageScreenState extends State<HomepageScreen> {
 
   // ── Today ───────────────────────────────────────────────────────────────
   Widget _buildToday() {
-    final items = _hasData ? ([..._todaySessions]..sort((a, b) => a.when.compareTo(b.when))) : <_HomeSession>[];
+    final items = _liveTodayItems(_now);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -601,21 +671,64 @@ class _HomepageScreenState extends State<HomepageScreen> {
         else
           for (final s in items) ...[
             _ListCard(
-              onTap: s.completed
-                  ? () => _push(const TrainingScreen())
-                  : () => s.kind == _SessionKind.training
-                      ? openNewTrainingSession(context, dogName: s.dog)
-                      : _push(const RecordSessionScreen(startWithActivity: false)),
-              leading: _IconBox(icon: s.kind == _SessionKind.training ? UlvenikIcons.training : UlvenikIcons.strengthConditioning),
+              onTap: () {
+                if (s.kind == _SessionKind.reminder && s.reminder != null) {
+                  _push(HealthReminderForm(dogName: s.dog, entry: s.reminder!));
+                } else if (s.kind == _SessionKind.sc && s.id != null) {
+                  _push(SCSessionDetailsScreen(dogName: s.dog, sessionId: s.id!));
+                } else if (s.kind == _SessionKind.sport) {
+                  _push(DogProfileScreen(dogName: s.dog, initialTab: 'Sport'));
+                } else {
+                  _push(DogProfileScreen(dogName: s.dog, initialTab: 'Training'));
+                }
+              },
+              leading: _IconBox(
+                icon: switch (s.kind) {
+                  _SessionKind.training => UlvenikIcons.training,
+                  _SessionKind.sc => UlvenikIcons.strengthConditioning,
+                  _SessionKind.sport => UlvenikIcons.goals,
+                  _SessionKind.reminder => UlvenikIcons.health,
+                },
+              ),
               title: s.title,
-              subtitle: '${s.dog} · ${s.kindLabel} · ${_time(s.when)}',
+              subtitle: '${s.dog} · ${context.tr(s.kindLabel)} · ${_time(s.when)}',
               trailing: s.completed
-                  ? const Row(mainAxisSize: MainAxisSize.min, children: [
-                      UlvenikIcon(UlvenikIcons.completed, size: 18, color: Color(0xFF6FBF8E)),
-                      SizedBox(width: 6),
-                      Text('Completed', style: TextStyle(color: Color(0xFF6FBF8E), fontSize: 12, fontWeight: FontWeight.w600)),
+                  ? Row(mainAxisSize: MainAxisSize.min, children: [
+                      const UlvenikIcon(UlvenikIcons.completed, size: 18, color: Color(0xFF6FBF8E)),
+                      const SizedBox(width: 6),
+                      Text(context.tr('Completed'), style: const TextStyle(color: Color(0xFF6FBF8E), fontSize: 12, fontWeight: FontWeight.w600)),
                     ])
-                  : Text('Planned', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                  : (s.kind == _SessionKind.reminder && s.reminder != null
+                      ? OutlinedButton(
+                          onPressed: () {
+                            final r = s.reminder!;
+                            HealthStore.instance.saveReminder(
+                              s.dog,
+                              HealthReminder(
+                                id: r.id,
+                                title: r.title,
+                                due: r.due,
+                                hasTime: r.hasTime,
+                                type: r.type,
+                                repeat: r.repeat,
+                                linkedRecord: r.linkedRecord,
+                                notes: r.notes,
+                                notify: r.notify,
+                                completed: true,
+                                recordVersion: r.recordVersion,
+                              ),
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF6FBF8E),
+                            side: const BorderSide(color: Color(0xFF3E836B)),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            minimumSize: const Size(0, 32),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          child: Text(context.tr('Done'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        )
+                      : Text(context.tr('Planned'), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12))),
             ),
             const SizedBox(height: 8),
           ],
@@ -625,14 +738,14 @@ class _HomepageScreenState extends State<HomepageScreen> {
 
   // ── Upcoming ────────────────────────────────────────────────────────────
   Widget _buildUpcoming() {
-    final items = _hasData ? _upcoming.where((u) => u.when.isAfter(_now)).toList() : <_UpcomingItem>[];
+    final items = _liveUpcomingItems(_now);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SectionHeader(
           title: 'Upcoming',
           trailing: IconButton(
-            tooltip: 'Add to Schedule',
+            tooltip: context.tr('Add to Schedule'),
             onPressed: _openAddToSchedule,
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             icon: UlvenikIcon(UlvenikIcons.add, size: 22, color: AppColors.primaryTextOffWhite),
@@ -643,23 +756,30 @@ class _HomepageScreenState extends State<HomepageScreen> {
         else
           for (final u in items) ...[
             _ListCard(
-              onTap: () => _push(GlobalCalendarScreen(hasSportPack: widget.hasSportPack)),
+              onTap: () {
+                if (u.reminder != null && u.dog != null) {
+                  _push(HealthReminderForm(dogName: u.dog!, entry: u.reminder!));
+                } else {
+                  _push(GlobalCalendarScreen(hasSportPack: widget.hasSportPack));
+                }
+              },
               leading: _IconBox(
                 icon: switch (u.category) {
                   'Training' => UlvenikIcons.training,
                   'S&C' => UlvenikIcons.strengthConditioning,
+                  'Competition' => UlvenikIcons.goals,
                   _ => UlvenikIcons.notifications,
                 },
               ),
               title: u.title,
-              subtitle: [if (u.dog != null) u.dog!, u.category].join(' · '),
+              subtitle: [if (u.dog != null) u.dog!, context.tr(u.category)].join(' · '),
               trailing: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(_relativeDay(u.when),
+                  UText(_relativeDay(u.when),
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5, fontWeight: FontWeight.w600)),
-                  Text(_time(u.when), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                  UText(_time(u.when), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                 ],
               ),
             ),
@@ -671,9 +791,8 @@ class _HomepageScreenState extends State<HomepageScreen> {
 
   // ── Recent Activity ─────────────────────────────────────────────────────
   Widget _buildRecentActivity() {
-    final recent = _hasData
-        ? ([..._completedHistory.where((s) => s.completed)]..sort((a, b) => b.when.compareTo(a.when))).take(3).toList()
-        : <_HomeSession>[];
+    final completed = _liveCompletedSessions();
+    final recent = completed.take(3).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -686,12 +805,20 @@ class _HomepageScreenState extends State<HomepageScreen> {
         else
           for (final s in recent) ...[
             _ListCard(
-              onTap: () => _push(const TrainingScreen()),
-              leading: _DogThumb(photo: s.photo, name: s.dog),
+              onTap: () {
+                if (s.kind == _SessionKind.sc && s.id != null) {
+                  _push(SCSessionDetailsScreen(dogName: s.dog, sessionId: s.id!));
+                } else if (s.kind == _SessionKind.sport) {
+                  _push(DogProfileScreen(dogName: s.dog, initialTab: 'Sport'));
+                } else {
+                  _push(DogProfileScreen(dogName: s.dog, initialTab: 'Training'));
+                }
+              },
+              leading: _DogThumb(dog: DogsStore.instance.dogNamed(s.dog)),
               title: s.title,
               subtitle: [
                 s.dog,
-                s.kindLabel,
+                context.tr(s.kindLabel),
                 _relativeDay(s.when),
                 if (s.duration != null) _duration(s.duration!),
               ].join(' · '),
@@ -706,11 +833,13 @@ class _HomepageScreenState extends State<HomepageScreen> {
   // ── Insights ────────────────────────────────────────────────────────────
   Widget _buildInsights() {
     // Current Monday–Sunday week.
-    final weekStart = _today.subtract(Duration(days: _today.weekday - 1));
+    final now = _now;
+    final today = _dayOnly(now);
+    final weekStart = today.subtract(Duration(days: today.weekday - 1));
     final weekEnd = weekStart.add(const Duration(days: 7));
-    final thisWeek = _hasData
-        ? _completedHistory.where((s) => s.completed && !s.when.isBefore(weekStart) && s.when.isBefore(weekEnd)).toList()
-        : <_HomeSession>[];
+    final thisWeek = _liveCompletedSessions()
+        .where((s) => !s.when.isBefore(weekStart) && s.when.isBefore(weekEnd))
+        .toList();
     final activeDays = thisWeek.map((s) => DateTime(s.when.year, s.when.month, s.when.day)).toSet().length;
     final recorded = thisWeek.where((s) => s.duration != null).toList();
     final totalTime = recorded.fold<Duration>(Duration.zero, (a, s) => a + s.duration!);
@@ -725,7 +854,7 @@ class _HomepageScreenState extends State<HomepageScreen> {
             onTap: () => _push(TimelineStatisticsScreen(hasSportPack: widget.hasSportPack)),
           ),
         ),
-        if (!_hasData)
+        if (thisWeek.isEmpty)
           const _EmptyCard(
             icon: UlvenikIcons.progress,
             message: 'No sessions this week yet',
@@ -733,29 +862,26 @@ class _HomepageScreenState extends State<HomepageScreen> {
             compact: true,
           )
         else
-          Row(
-            children: [
-              Expanded(child: _StatTile(label: 'Sessions This Week', value: '${thisWeek.length}')),
-              const SizedBox(width: 8),
-              Expanded(child: _StatTile(label: 'Active Days', value: '$activeDays')),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _StatTile(
-                  label: 'Training Time',
-                  value: recorded.isEmpty ? '—' : _duration(totalTime),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _StatTile(label: 'Sessions This Week', value: '${thisWeek.length}')),
+                const SizedBox(width: 8),
+                Expanded(child: _StatTile(label: 'Active Days', value: '$activeDays')),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _StatTile(
+                    label: 'Training Time',
+                    value: recorded.isEmpty ? '—' : _duration(totalTime),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
       ],
     );
   }
-}
-
-extension on _HomeSession {
-  _HomeSession copyWithPhoto(String photo) => _HomeSession(
-        dog: dog, title: title, kind: kind, when: when, duration: duration, completed: completed, photo: photo,
-      );
 }
 
 // ── Shared pieces ─────────────────────────────────────────────────────────
@@ -774,7 +900,7 @@ class _SectionHeader extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(title,
+              child: Text(context.tr(title),
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             ),
             ?trailing,
@@ -798,7 +924,7 @@ class _TextAction extends StatelessWidget {
         foregroundColor: AppColors.primaryTextOffWhite.withValues(alpha: 0.85),
         padding: const EdgeInsets.symmetric(horizontal: 8),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+      child: Text(context.tr(label), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
     );
   }
 }
@@ -828,7 +954,7 @@ class _ActionCard extends StatelessWidget {
             children: [
               UlvenikIcon(icon, size: 28, color: AppColors.primaryTextOffWhite),
               const SizedBox(height: 10),
-              Text(title,
+              Text(context.tr(title),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, fontWeight: FontWeight.w600)),
             ],
@@ -859,12 +985,12 @@ class _EmptyCard extends StatelessWidget {
         children: [
           UlvenikIcon(icon, size: compact ? 26 : 32, color: AppColors.secondarySage),
           const SizedBox(height: 12),
-          Text(message,
+          Text(context.tr(message),
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w500)),
           if (submessage != null) ...[
             const SizedBox(height: 4),
-            Text(submessage!,
+            Text(context.tr(submessage!),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
           ],
@@ -904,12 +1030,12 @@ class _ListCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
+                    UText(title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 3),
-                    Text(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                    UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                   ],
                 ),
               ),
@@ -942,9 +1068,8 @@ class _IconBox extends StatelessWidget {
 }
 
 class _DogThumb extends StatelessWidget {
-  final String? photo;
-  final String name;
-  const _DogThumb({required this.photo, required this.name});
+  final DogInfo dog;
+  const _DogThumb({required this.dog});
 
   @override
   Widget build(BuildContext context) {
@@ -953,14 +1078,15 @@ class _DogThumb extends StatelessWidget {
       alignment: Alignment.center,
       child: UlvenikIcon(UlvenikIcons.dogs, size: 20, color: AppColors.secondarySage),
     );
+    final provider = dog.photoProvider;
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: SizedBox(
         width: 44,
         height: 44,
-        child: photo == null
+        child: provider == null
             ? fallback
-            : Image.asset(photo!, fit: BoxFit.cover, cacheWidth: 132, semanticLabel: name, errorBuilder: (_, _, _) => fallback),
+            : Image(image: provider, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback),
       ),
     );
   }
@@ -983,11 +1109,11 @@ class _StatTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value,
+          UText(value,
               maxLines: 1,
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 22, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text(label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12, height: 1.25)),
+          Text(context.tr(label), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12, height: 1.25)),
         ],
       ),
     );
@@ -1022,10 +1148,201 @@ class _SheetOption extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: _IconBox(icon: icon),
-      title: Text(title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+      title: Text(context.tr(title), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+      subtitle: Text(context.tr(subtitle), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
       trailing: UlvenikIcon(UlvenikIcons.details, size: 18, color: AppColors.secondaryTextStoneGrey),
       onTap: onTap,
+    );
+  }
+}
+
+class _ScheduleEntrySheet extends StatefulWidget {
+  final String defaultCategory;
+  final List<String> dogs;
+  final DateTime today;
+  final List<String> months;
+
+  const _ScheduleEntrySheet({
+    required this.defaultCategory,
+    required this.dogs,
+    required this.today,
+    required this.months,
+  });
+
+  @override
+  State<_ScheduleEntrySheet> createState() => _ScheduleEntrySheetState();
+}
+
+class _ScheduleEntrySheetState extends State<_ScheduleEntrySheet> {
+  late final TextEditingController _titleCtrl;
+  String? _selectedDog;
+  late DateTime _pickedDate;
+  TimeOfDay _pickedTime = const TimeOfDay(hour: 9, minute: 0);
+
+  @override
+  void initState() {
+    super.initState();
+    _titleCtrl = TextEditingController();
+    _selectedDog = widget.dogs.isNotEmpty ? widget.dogs.first : null;
+    _pickedDate = widget.today.add(const Duration(days: 1));
+  }
+
+  @override
+  void dispose() {
+    _titleCtrl.dispose();
+    super.dispose();
+  }
+
+  String _two(int n) => n.toString().padLeft(2, '0');
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final maxH = MediaQuery.sizeOf(context).height * 0.8;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxH),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _SheetHandle(),
+                UText(
+                  'Schedule ${widget.defaultCategory}',
+                  style: TextStyle(
+                    color: AppColors.primaryTextOffWhite,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _titleCtrl,
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+                  decoration: InputDecoration(
+                    hintText: widget.defaultCategory == 'Reminder'
+                        ? 'e.g. Book annual check-up'
+                        : 'e.g. Heelwork in distractions',
+                    hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                    filled: true,
+                    fillColor: AppColors.backgroundObsidian,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: AppColors.cardBorder),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: AppColors.cardBorder),
+                    ),
+                  ),
+                ),
+                if (widget.dogs.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final d in widget.dogs)
+                        ChoiceChip(
+                          label: UText(d),
+                          selected: _selectedDog == d,
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() => _selectedDog = d),
+                          backgroundColor: AppColors.backgroundObsidian,
+                          selectedColor: AppColors.primaryForestGreen,
+                          labelStyle: TextStyle(
+                            color: _selectedDog == d
+                                ? AppColors.onForestGreen
+                                : AppColors.secondaryTextStoneGrey,
+                            fontSize: 12.5,
+                          ),
+                          side: BorderSide(color: AppColors.cardBorder),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final d = await showDatePicker(
+                            context: context,
+                            initialDate: _pickedDate,
+                            firstDate: widget.today,
+                            lastDate: widget.today.add(const Duration(days: 365 * 2)),
+                          );
+                          if (d != null && mounted) setState(() => _pickedDate = d);
+                        },
+                        icon: const Icon(Icons.calendar_today_outlined, size: 16),
+                        label: UText('${_pickedDate.day} ${widget.months[_pickedDate.month - 1]}'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primaryTextOffWhite,
+                          side: BorderSide(color: AppColors.cardBorder),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final t = await showTimePicker(context: context, initialTime: _pickedTime);
+                          if (t != null && mounted) setState(() => _pickedTime = t);
+                        },
+                        icon: const Icon(Icons.access_time, size: 16),
+                        label: UText('${_two(_pickedTime.hour)}:${_two(_pickedTime.minute)}'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primaryTextOffWhite,
+                          side: BorderSide(color: AppColors.cardBorder),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    final title = _titleCtrl.text.trim().isEmpty
+                        ? (widget.defaultCategory == 'Reminder'
+                            ? 'Custom Reminder'
+                            : '${widget.defaultCategory} Session')
+                        : _titleCtrl.text.trim();
+                    final when = DateTime(
+                      _pickedDate.year,
+                      _pickedDate.month,
+                      _pickedDate.day,
+                      _pickedTime.hour,
+                      _pickedTime.minute,
+                    );
+                    Navigator.pop(
+                      context,
+                      _UpcomingItem(
+                        title: title,
+                        category: widget.defaultCategory,
+                        dog: _selectedDog,
+                        when: when,
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryForestGreen,
+                    foregroundColor: AppColors.onForestGreen,
+                    minimumSize: const Size(double.infinity, 46),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const UText('Save to Schedule', style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

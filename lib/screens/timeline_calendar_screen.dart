@@ -9,6 +9,7 @@ import 'timeline_search_screen.dart';
 import 'record_session_screen.dart';
 import 'add_health_record_screen.dart';
 import 'timeline_statistics_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Calendar View Mode (Batch 6 - Lines 179, 180, 181)
 enum CalendarViewMode { month, week, day }
@@ -487,7 +488,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         icon: UlvenikIcon(UlvenikIcons.back, color: _mint, size: 22),
         onPressed: () => Navigator.maybePop(context),
       ),
-      title: Text(
+      title: UText(
         'Timeline Calendar',
         style: TextStyle(
           color: _offWhite,
@@ -505,7 +506,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
             foregroundColor: _mint,
             padding: const EdgeInsets.symmetric(horizontal: 12),
           ),
-          child: Text(
+          child: UText(
             'Today',
             style: TextStyle(
               fontSize: 14,
@@ -517,7 +518,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         // Filter / Search Shortcut
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.search, color: _stoneGrey, size: 20),
-          tooltip: 'Search Timeline',
+          tooltip: AppStrings.tr('Search Timeline'),
           onPressed: () {
             Navigator.push(
               context,
@@ -530,7 +531,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         // Timeline Statistics Shortcut
         IconButton(
           icon: UlvenikIcon(UlvenikIcons.progress, color: _stoneGrey, size: 20),
-          tooltip: 'Timeline Statistics',
+          tooltip: AppStrings.tr('Timeline Statistics'),
           onPressed: () {
             Navigator.push(
               context,
@@ -578,7 +579,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Statistics',
+                  UText('Timeline Statistics',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -589,7 +590,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.dogs, color: _mint, size: 18),
                   const SizedBox(width: 10),
-                  Text('Dog: $_selectedDog',
+                  UText('Dog: $_selectedDog',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -600,7 +601,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 children: [
                   Icon(Icons.tune, color: _mint, size: 18),
                   SizedBox(width: 10),
-                  Text('Timeline Filters',
+                  UText('Timeline Filters',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -611,7 +612,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 children: [
                   UlvenikIcon(UlvenikIcons.calendar, color: _alpineBlue, size: 18),
                   SizedBox(width: 10),
-                  Text('View 14 Aug (Populated)',
+                  UText('View 14 Aug (Populated)',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -622,7 +623,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 children: [
                   Icon(Icons.event_busy, color: _errorLight, size: 18),
                   SizedBox(width: 10),
-                  Text('View 20 Aug (Empty State)',
+                  UText('View 20 Aug (Empty State)',
                       style: TextStyle(color: _offWhite, fontSize: 13)),
                 ],
               ),
@@ -691,7 +692,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 : null,
           ),
           child: Center(
-            child: Text(
+            child: UText(
               label,
               style: TextStyle(
                 color: isSelected ? _offWhite : _muted,
@@ -727,7 +728,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 monthName,
                 style: TextStyle(
                   color: _offWhite,
@@ -762,7 +763,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
             children: ['M', 'T', 'W', 'T', 'F', 'S', 'S']
                 .map((d) => Expanded(
                       child: Center(
-                        child: Text(
+                        child: UText(
                           d,
                           style: TextStyle(
                             color: _muted,
@@ -839,7 +840,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           '$dayNumber',
                           style: TextStyle(
                             color: isSelected
@@ -899,7 +900,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
+              child: UText(
                 '$dayLabel Summary',
                 style: TextStyle(
                   color: _offWhite,
@@ -916,7 +917,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
               onTap: () => _switchViewMode(CalendarViewMode.day),
               child: Row(
                 children: [
-                  Text(
+                  UText(
                     'Full Day View',
                     style: TextStyle(
                       color: _mint,
@@ -1040,7 +1041,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
+                UText(
                   label,
                   style: TextStyle(
                     color: _muted,
@@ -1052,7 +1053,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
               ],
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               countText,
               style: TextStyle(
                 color: count == null ? _muted : _offWhite,
@@ -1092,7 +1093,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
               child: Icon(Icons.event_busy, color: _mint, size: 22),
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               'No Events Recorded',
               style: TextStyle(
                 color: _offWhite,
@@ -1101,7 +1102,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               'Nothing was recorded for this date. Keep building your dog’s journey by adding a new record.',
               textAlign: TextAlign.center,
               style: TextStyle(color: _muted, fontSize: 13),
@@ -1176,7 +1177,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         title,
                         style: TextStyle(
                           color: _offWhite,
@@ -1185,7 +1186,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
+                      UText(
                         category,
                         style: TextStyle(
                           color: _muted,
@@ -1233,7 +1234,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 splashRadius: 18,
                 visualDensity: VisualDensity.compact,
               ),
-              Text(
+              UText(
                 weekRangeText,
                 style: TextStyle(
                   color: _muted,
@@ -1270,7 +1271,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                   onTap: () => _selectDate(dayDate),
                   child: Column(
                     children: [
-                      Text(
+                      UText(
                         dayAbbr,
                         style: TextStyle(
                           color: isSelected ? _mint : _muted,
@@ -1294,7 +1295,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                               shape: BoxShape.circle,
                             ),
                             alignment: Alignment.center,
-                            child: Text(
+                            child: UText(
                               '${dayDate.day}',
                               style: TextStyle(
                                 color: isSelected
@@ -1321,7 +1322,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                                   border: Border.all(
                                       color: _borderHairline, width: 0.5),
                                 ),
-                                child: Text(
+                                child: UText(
                                   '$eventCount',
                                   style: TextStyle(
                                     color: _offWhite,
@@ -1390,7 +1391,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 headerTitle,
                 style: TextStyle(
                   color: _offWhite,
@@ -1398,7 +1399,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              Text(
+              UText(
                 '$total Events',
                 style: TextStyle(
                   color: _muted,
@@ -1430,7 +1431,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 text: '10:30 - Core Stability & Proprioception',
               ),
           ] else
-            Text(
+            UText(
               'No scheduled entries for this day.',
               style: TextStyle(color: _muted, fontSize: 12),
             ),
@@ -1452,7 +1453,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
+          child: UText(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1475,7 +1476,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'Details',
               style: TextStyle(
                 color: _offWhite,
@@ -1485,7 +1486,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
             ),
             TextButton(
               onPressed: () => _switchViewMode(CalendarViewMode.day),
-              child: Text('Open in Day View',
+              child: UText('Open in Day View',
                   style: TextStyle(color: _mint, fontSize: 13)),
             ),
           ],
@@ -1500,7 +1501,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
               border: Border.all(color: _borderHairline),
             ),
             child: Center(
-              child: Text(
+              child: UText(
                 'No events for this date.',
                 style: TextStyle(color: _muted, fontSize: 13),
               ),
@@ -1518,7 +1519,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                     _weekDetailsExpanded = !_weekDetailsExpanded;
                   });
                 },
-                child: Text(
+                child: UText(
                   _weekDetailsExpanded
                       ? 'Show fewer events'
                       : 'View ${events.length - 3} more events',
@@ -1586,7 +1587,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             category,
                             style: TextStyle(
                               color: color,
@@ -1595,7 +1596,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                               letterSpacing: 0.5,
                             ),
                           ),
-                          Text(
+                          UText(
                             time,
                             style: TextStyle(
                               color: _muted,
@@ -1605,7 +1606,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         title,
                         style: TextStyle(
                           color: _offWhite,
@@ -1619,7 +1620,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                           Icon(Icons.location_on,
                               color: _muted, size: 14),
                           const SizedBox(width: 4),
-                          Text(
+                          UText(
                             location,
                             style: TextStyle(
                               color: _stoneGrey,
@@ -1667,7 +1668,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
           ),
           Row(
             children: [
-              Text(
+              UText(
                 '$dayNum $monthStr $yearStr',
                 style: TextStyle(
                   color: _offWhite,
@@ -1685,7 +1686,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                     color: _forest,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(
+                  child: UText(
                     'TODAY',
                     style: TextStyle(
                       color: _mint,
@@ -1726,7 +1727,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
             children: [
               UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 20),
               SizedBox(width: 8),
-              Text(
+              UText(
                 'Daily Summary',
                 style: TextStyle(
                   color: _offWhite,
@@ -1772,7 +1773,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: _muted,
@@ -1782,7 +1783,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          UText(
             countStr,
             style: TextStyle(
               color: count == null ? _muted : _offWhite,
@@ -1820,7 +1821,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
               child: Icon(Icons.event_busy, color: _mint, size: 22),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'No Events Recorded',
               style: TextStyle(
                 color: _offWhite,
@@ -1829,7 +1830,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
               ),
             ),
             const SizedBox(height: 8),
-            Text(
+            UText(
               'Nothing was recorded for this date. Keep building your dog’s journey by adding a new record.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1850,7 +1851,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
-              child: const Text('View Previous Events',
+              child: const UText('View Previous Events',
                   style: TextStyle(fontWeight: FontWeight.w600)),
             ),
             const SizedBox(height: 16),
@@ -1966,7 +1967,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 time,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1975,7 +1976,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              UText(
                                 duration,
                                 style: TextStyle(
                                   color: _muted,
@@ -1996,7 +1997,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                                 children: [
                                   UlvenikIcon.fromMaterial(icon, color: color, size: 14),
                                   const SizedBox(width: 6),
-                                  Text(
+                                  UText(
                                     category,
                                     style: TextStyle(
                                       color: color,
@@ -2008,7 +2009,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              UText(
                                 title,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -2017,7 +2018,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              UText(
                                 desc,
                                 style: TextStyle(
                                   color: _stoneGrey,
@@ -2100,7 +2101,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 color: Colors.black.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: Text(
+              child: UText(
                 duration,
                 style: TextStyle(
                   color: _offWhite,
@@ -2137,7 +2138,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                     UlvenikIcon(UlvenikIcons.progress, color: _mint, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         title,
                         style: TextStyle(
                           color: _offWhite,
@@ -2152,7 +2153,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              UText(
                 _viewMode == CalendarViewMode.month
                     ? '4 Weeks'
                     : _viewMode == CalendarViewMode.week
@@ -2238,7 +2239,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                             }
                             return Padding(
                               padding: const EdgeInsets.only(top: 6),
-                              child: Text(
+                              child: UText(
                                 text,
                                 style: TextStyle(
                                   color: _muted,
@@ -2366,7 +2367,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 4),
-        Text(
+        UText(
           label,
           style: TextStyle(color: _muted, fontSize: 10),
         ),
@@ -2390,7 +2391,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       ),
-      child: Text(
+      child: UText(
         label,
         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       ),
@@ -2464,7 +2465,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            UText(
               'Select Dog Calendar',
               style: TextStyle(
                 color: _offWhite,
@@ -2509,16 +2510,16 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: _forest,
-          child: Text(
+          child: UText(
             name.substring(0, 1),
             style: TextStyle(
                 color: _mint, fontWeight: FontWeight.bold, fontSize: 14),
           ),
         ),
-        title: Text(name,
+        title: UText(name,
             style: TextStyle(
                 color: _offWhite, fontWeight: FontWeight.w600, fontSize: 14)),
-        subtitle: Text(breed,
+        subtitle: UText(breed,
             style: TextStyle(color: _stoneGrey, fontSize: 12)),
         trailing: isSelected
             ? UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20)
@@ -2556,7 +2557,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            UText(
               'Quick Log for Date',
               style: TextStyle(
                 color: _offWhite,
@@ -2565,7 +2566,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               '${_selectedDate.day} ${_monthAbbr(_selectedDate.month)} ${_selectedDate.year} · $_selectedDog',
               style: TextStyle(color: _stoneGrey, fontSize: 13),
             ),
@@ -2581,9 +2582,9 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 child: UlvenikIcon(UlvenikIcons.exercises,
                     color: _alpineBlue, size: 20),
               ),
-              title: Text('Training Session',
+              title: UText('Training Session',
                   style: TextStyle(color: _offWhite, fontSize: 14)),
-              subtitle: Text('Record drills, tracking, or obedience',
+              subtitle: UText('Record drills, tracking, or obedience',
                   style: TextStyle(color: _muted, fontSize: 12)),
               onTap: () {
                 Navigator.pop(ctx);
@@ -2601,9 +2602,9 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
                 child:
                     UlvenikIcon(UlvenikIcons.health, color: _errorLight, size: 20),
               ),
-              title: Text('Health Record',
+              title: UText('Health Record',
                   style: TextStyle(color: _offWhite, fontSize: 14)),
-              subtitle: Text('Log vet visit, vaccine, or medication',
+              subtitle: UText('Log vet visit, vaccine, or medication',
                   style: TextStyle(color: _muted, fontSize: 12)),
               onTap: () {
                 Navigator.pop(ctx);
@@ -2665,7 +2666,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
             size: 22,
           ),
           const SizedBox(height: 3),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: isActive ? _mint : _muted,

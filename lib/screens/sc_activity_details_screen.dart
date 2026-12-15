@@ -7,6 +7,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'sc_activity_form_screen.dart';
 import 'sc_record_session_screen.dart';
 import 'sc_session_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Activity Details: name, description, tracked measurements and the sessions
 /// this activity was recorded in (newest first). No Update Progress: progress
@@ -25,10 +26,10 @@ class SCActivityDetailsScreen extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Archive Activity?',
+            UText('Archive Activity?',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            Text(
+            UText(
               'This activity will be removed from your active library. Your session history, measurements and statistics will be preserved, and you can restore it at any time.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.4),
@@ -42,7 +43,7 @@ class SCActivityDetailsScreen extends StatelessWidget {
                 onPressed: () => Navigator.pop(ctx, false),
                 style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14), side: BorderSide(color: AppColors.cardBorder)),
-                child: Text('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                child: UText('Cancel', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               ),
             ),
           ]),
@@ -80,7 +81,7 @@ class SCActivityDetailsScreen extends StatelessWidget {
           title: 'Activity Details',
           actions: [
             IconButton(
-              tooltip: 'More',
+              tooltip: AppStrings.tr('More'),
               icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -92,7 +93,7 @@ class SCActivityDetailsScreen extends StatelessWidget {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       ListTile(
                         leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                        title: Text('Edit Activity', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Edit Activity', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           Navigator.push(
@@ -102,7 +103,7 @@ class SCActivityDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
-                        title: Text('Archive Activity', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        title: UText('Archive Activity', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
                           _archive(context, a);
@@ -110,7 +111,7 @@ class SCActivityDetailsScreen extends StatelessWidget {
                       ),
                       ListTile(
                         leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                        title: Text('Delete Activity', style: TextStyle(color: AppColors.destructiveText)),
+                        title: UText('Delete Activity', style: TextStyle(color: AppColors.destructiveText)),
                         onTap: () {
                           Navigator.pop(ctx);
                           _delete(context, a);
@@ -125,11 +126,11 @@ class SCActivityDetailsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              Text(a.name,
+              UText(a.name,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 26, fontWeight: FontWeight.w700)),
               if (a.description.trim().isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(a.description,
+                UText(a.description,
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.45)),
               ],
               if (a.measures.isNotEmpty) ...[
@@ -144,7 +145,7 @@ class SCActivityDetailsScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: AppColors.cardBorder),
                         ),
-                        child: Text(
+                        child: UText(
                           (a.units[m] ?? '').isEmpty ? m.label : '${m.label} (${a.units[m]})',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
                         ),
@@ -178,18 +179,18 @@ class SCActivityDetailsScreen extends StatelessWidget {
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(s.name,
+                          UText(s.name,
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 2),
-                          Text(fmtDate(s.at),
+                          UText(fmtDate(s.at),
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                           Builder(builder: (_) {
                             final e = s.entries.firstWhere((x) => x.activityId == a.id);
                             if (e.values.isEmpty) return const SizedBox.shrink();
                             return Padding(
                               padding: const EdgeInsets.only(top: 4),
-                              child: Text(
+                              child: UText(
                                 [
                                   for (final m in SCMeasure.values)
                                     if (e.values.containsKey(m)) '${m.label}: ${scFormatValue(e.values[m]!)}',

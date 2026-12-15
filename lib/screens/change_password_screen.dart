@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../services/api_client.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -191,20 +193,46 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
     FocusScope.of(context).unfocus();
     setState(() => _isUpdating = true);
-    await Future<void>.delayed(const Duration(milliseconds: 650));
-    if (!mounted) return;
+    try {
+      await UlvenikApiClient.instance.post(
+        '/auth/change-password',
+        body: {
+          'currentPassword': _currentPass,
+          'newPassword': _newPass,
+        },
+      );
+      if (!mounted) return;
 
-    final revokedOthers = _signOutOtherDevices;
-    setState(() {
-      _isUpdating = false;
-      _passwordUpdatedSuccess = true;
-      _currentPasswordController.clear();
-      _confirmPasswordController.clear();
-      _obscureNew = true;
-    });
+      final revokedOthers = _signOutOtherDevices;
+      setState(() {
+        _isUpdating = false;
+        _passwordUpdatedSuccess = true;
+        _currentPasswordController.clear();
+        _confirmPasswordController.clear();
+        _obscureNew = true;
+      });
 
-    if (!mounted) return;
-    _showPasswordUpdatedSheet(revokedOthers: revokedOthers);
+      if (!mounted) return;
+      _showPasswordUpdatedSheet(revokedOthers: revokedOthers);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _isUpdating = false);
+      AppSnackbar.show(
+        context,
+        title: e.isNetworkError ? 'Server Unreachable' : 'Update Failed',
+        message: e.message,
+        type: SnackbarType.error,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isUpdating = false);
+      AppSnackbar.show(
+        context,
+        title: 'Update Failed',
+        message: 'Could not update your password right now. Please try again.',
+        type: SnackbarType.error,
+      );
+    }
   }
 
   void _showPasswordUpdatedSheet({required bool revokedOthers}) {
@@ -253,7 +281,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          UText(
                             'Password Updated',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -263,7 +291,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             ),
                           ),
                           SizedBox(height: 2),
-                          Text(
+                          UText(
                             'Security credentials rotated just now',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -277,7 +305,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Text(
+                UText(
                   revokedOthers
                       ? 'Your new password is active and 2 other signed-in devices have been signed out. All dog workspaces, training logs, and subscriptions remain untouched.'
                       : 'Your new password is now active across your Ulvenik account. All dog workspaces, training logs, and subscriptions remain untouched.',
@@ -305,7 +333,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       Navigator.of(sheetCtx).pop();
                       Navigator.of(context).maybePop(true);
                     },
-                    child: const Text(
+                    child: const UText(
                       'Done',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -346,7 +374,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     const SizedBox(height: 28),
                     Padding(
                       padding: EdgeInsets.only(left: 2),
-                      child: Text(
+                      child: UText(
                         'CHANGE PASSWORD',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -374,7 +402,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             vertical: 8,
                           ),
                         ),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -418,7 +446,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           ),
           const SizedBox(width: 4),
           Expanded(
-            child: Text(
+            child: UText(
               'Change Password',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -451,7 +479,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        Text(
+        UText(
           'Keep Your Account Secure',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -465,7 +493,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         const SizedBox(height: 10),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+          child: UText(
             "Choose a strong password that you don't use anywhere else.",
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -495,7 +523,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 1. Current Password
-          Text(
+          UText(
             'Current Password',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -519,7 +547,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'New Password',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -531,7 +559,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               GestureDetector(
                 onTap: _cycleSuggestedPassword,
                 behavior: HitTestBehavior.opaque,
-                child: const Text(
+                child: const UText(
                   'Suggest Strong',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -555,7 +583,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           ),
           if (_isSameAsCurrent) ...[
             const SizedBox(height: 6),
-            const Text(
+            const UText(
               'New password must be different from your current password.',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -587,7 +615,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
-            child: Text(
+            child: UText(
               _strengthLabel,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -618,7 +646,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'Confirm New Password',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -628,7 +656,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 ),
               ),
               if (_confirmPass.isNotEmpty)
-                Text(
+                UText(
                   _passwordsMatch ? 'Matches' : 'Does not match',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -666,7 +694,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Sign out of all other devices',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -676,7 +704,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       _signOutOtherDevices
                           ? '2 other active sessions (iPad Air M2, Web) will be signed out.'
                           : "You'll need to sign in again on your other devices.",
@@ -789,7 +817,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
+          child: UText(
             text,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -825,7 +853,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           ),
           SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: UText(
               'Changing your password does not affect your dogs, training records or subscriptions.',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -866,7 +894,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   valueColor: AlwaysStoppedAnimation<Color>(_offWhite),
                 ),
               )
-            : Text(
+            : UText(
                 'Update Password',
                 style: TextStyle(
                   fontFamily: 'Inter',

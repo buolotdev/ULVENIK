@@ -6,6 +6,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'activity_details_screen.dart';
 import 'create_activity_screen.dart';
 import '../widgets/custom_snackbar.dart';
+import '../l10n/app_strings.dart';
 
 class CustomActivityMetric {
   final String id;
@@ -418,7 +419,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            UText(
               'Filter by Category',
               style: TextStyle(
                 color: _offWhite,
@@ -432,7 +433,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                       _selectedCategory == null) ||
                   cat == _selectedCategory;
               return ListTile(
-                title: Text(
+                title: UText(
                   cat,
                   style: TextStyle(
                     color: isSelected ? _mint : _offWhite,
@@ -471,7 +472,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
           icon: UlvenikIcon(UlvenikIcons.back, color: _mint),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text(
+        title: UText(
           'ACTIVITY LIBRARY',
           style: TextStyle(
             color: _offWhite,
@@ -548,7 +549,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
               ),
             ),
             const SizedBox(height: 24),
-            Text(
+            UText(
               'No Activities Created',
               style: TextStyle(
                 color: _offWhite,
@@ -558,7 +559,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            Text(
+            UText(
               "Create your first Strength & Conditioning activity to start building your dog’s personalised activity library.",
               style: TextStyle(
                 color: _muted,
@@ -586,7 +587,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                   children: [
                     UlvenikIcon(UlvenikIcons.add, size: 20),
                     SizedBox(width: 8),
-                    Text(
+                    UText(
                       'Create Activity',
                       style: TextStyle(
                         fontSize: 15,
@@ -664,7 +665,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
         controller: _searchController,
         style: TextStyle(color: _offWhite, fontSize: 14),
         decoration: InputDecoration(
-          hintText: 'Search activities...',
+          hintText: AppStrings.tr('Search activities...'),
           hintStyle: TextStyle(color: _muted, fontSize: 14),
           prefixIcon: UlvenikIcon(UlvenikIcons.search, color: _mint, size: 20),
           suffixIcon: _searchQuery.isNotEmpty
@@ -710,7 +711,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                     borderRadius: BorderRadius.circular(20),
                     border: isSelected ? null : _hairlineBorder,
                   ),
-                  child: Text(
+                  child: UText(
                     f,
                     style: TextStyle(
                       color: isSelected ? _offWhite : _offWhite,
@@ -741,7 +742,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  UText(
                     _selectedCategory ?? 'Filter',
                     style: TextStyle(
                       color: _mint,
@@ -782,7 +783,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     'ACTIVITY VOLUME BREAKDOWN',
                     style: TextStyle(
                       color: _muted,
@@ -792,7 +793,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                     ),
                   ),
                   SizedBox(height: 2),
-                  Text(
+                  UText(
                     'Completed Sessions',
                     style: TextStyle(
                       color: _offWhite,
@@ -812,7 +813,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                   children: [
                     Icon(Icons.touch_app, color: _mint, size: 14),
                     SizedBox(width: 4),
-                    Text(
+                    UText(
                       'Interactive',
                       style: TextStyle(
                         color: _mint,
@@ -852,7 +853,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                             ),
                             children: [
                               TextSpan(
-                                text: '${rod.toY.round()} sessions',
+                                text: AppStrings.tr('${rod.toY.round()} sessions'),
                                 style: TextStyle(
                                   color: _offWhite,
                                   fontSize: 11,
@@ -885,7 +886,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                           reservedSize: 28,
                           getTitlesWidget: (val, meta) {
                             if (val % 20 == 0 && val > 0) {
-                              return Text(
+                              return UText(
                                 '${val.toInt()}',
                                 style: TextStyle(
                                     color: _muted, fontSize: 10),
@@ -908,7 +909,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                             final shortName = words.first;
                             return Padding(
                               padding: const EdgeInsets.only(top: 6),
-                              child: Text(
+                              child: UText(
                                 shortName.length > 6
                                     ? shortName.substring(0, 5)
                                     : shortName,
@@ -976,7 +977,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
   // FAVOURITES CONTAINER
   // ------------------------------------------
   Widget _buildSectionHeader(String title) {
-    return Text(
+    return UText(
       title,
       style: TextStyle(
         color: _muted,
@@ -1036,7 +1037,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
-                              child: Text(
+                              child: UText(
                                 act.name,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1056,7 +1057,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                             ),
                           ],
                         ),
-                        Text(
+                        UText(
                           act.description,
                           style: TextStyle(
                             color: _muted,
@@ -1070,7 +1071,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                           runSpacing: 4,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(
+                            UText(
                               '${act.sessionCount} Sessions · Last: ${act.lastTrained}',
                               style: const TextStyle(
                                 color: _textVariant,
@@ -1099,7 +1100,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        UText(
           'ALL ACTIVITIES',
           style: TextStyle(
             color: _muted,
@@ -1108,7 +1109,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
             letterSpacing: 0.8,
           ),
         ),
-        Text(
+        UText(
           '$count Activities',
           style: TextStyle(
             color: _muted,
@@ -1129,7 +1130,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
           border: _hairlineBorder,
         ),
         child: Center(
-          child: Text(
+          child: UText(
             'No activities match your filters',
             style: TextStyle(color: _muted, fontSize: 13),
           ),
@@ -1180,7 +1181,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           act.name,
                           style: TextStyle(
                             color: _offWhite,
@@ -1195,7 +1196,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                           runSpacing: 4,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(
+                            UText(
                               '${act.sessionCount} Sessions · Last: ${act.lastTrained}',
                               style: const TextStyle(
                                 color: _textVariant,

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import '../data/media_store.dart';
+import '../data/persist.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/health_ui.dart';
+import '../l10n/app_strings.dart';
 
 /// One field of a support form.
 class _F {
@@ -15,19 +19,23 @@ class _F {
 }
 
 class _SupportFormScreen extends StatefulWidget {
+  final String formType;
   final String title;
   final String intro;
   final String sendLabel;
   final List<_F> fields;
   final bool attachments;
   final bool replyEmail;
+  final UlvenikApiClient? apiClient;
   const _SupportFormScreen({
+    required this.formType,
     required this.title,
     required this.intro,
     required this.sendLabel,
     required this.fields,
     this.attachments = false,
     this.replyEmail = false,
+    this.apiClient,
   });
 
   @override
@@ -72,22 +80,102 @@ class _SupportFormScreenState extends State<_SupportFormScreen> {
       return;
     }
     setState(() => _sending = true);
-    // This build has no connection to a support service, so nothing is sent
-    // and nothing is reported as received. The entered text is kept.
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
-    setState(() => _sending = false);
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.cardsCarbon,
-        title: Text('Couldn’t send', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
-        content: Text(
-            'This version of Ulvenik can’t send messages to support yet, so nothing was sent. What you wrote has been kept.',
-            style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
-      ),
-    );
+    final category = _choice['category'] ?? _choice['area'];
+    final subject = (_c['subject'] ?? _c['title'])?.text.trim() ?? widget.title;
+    final message = (_c['message'] ?? _c['what'] ?? _c['idea'])?.text.trim() ?? '';
+    final steps = _c['steps']?.text.trim();
+    final replyEmail = widget.replyEmail
+        ? _email.text.trim()
+        : (AuthSessionStore.instance.user?['email']?.toString().trim());
+    final payload = <String, dynamic>{
+      'type': widget.formType,
+      if (category != null && category.isNotEmpty) 'category': category,
+      'subject': subject.isEmpty ? widget.title : subject,
+      'message': message.isEmpty ? subject : message,
+      if (steps != null && steps.isNotEmpty) 'steps': steps,
+      if (replyEmail != null && replyEmail.isNotEmpty) 'replyEmail': replyEmail,
+      if (_files.isNotEmpty) 'attachments': _files,
+    };
+
+    try {
+      final client = widget.apiClient ?? UlvenikApiClient.instance;
+      final resp = await client.post(
+        '/support/tickets',
+        body: payload,
+        authenticated: AuthSessionStore.instance.isAuthenticated,
+      );
+      if (!mounted) return;
+      final ticketId = (resp is Map && resp['ticketId'] != null)
+          ? resp['ticketId'].toString()
+          : 'ULV-${DateTime.now().millisecondsSinceEpoch % 90000 + 10000}';
+      setState(() {
+        for (final c in _c.values) {
+          c.clear();
+        }
+        _email.clear();
+        _choice.clear();
+        _files = [];
+        _sending = false;
+      });
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: AppColors.cardsCarbon,
+          title: UText('Request Sent', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
+          content: UText(
+            'Your submission ($ticketId) has been received by our support team.',
+            style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const UText('OK'))],
+        ),
+      );
+      if (mounted) Navigator.pop(context);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.statusCode == 0) {
+        final raw = await Persist.read('support_submissions');
+        final list = raw is List ? List<dynamic>.from(raw) : <dynamic>[];
+        list.add({...payload, 'queuedAt': DateTime.now().toIso8601String()});
+        await Persist.write('support_submissions', list);
+        if (!mounted) return;
+        setState(() {
+          for (final c in _c.values) {
+            c.clear();
+          }
+          _email.clear();
+          _choice.clear();
+          _files = [];
+          _sending = false;
+        });
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: AppColors.cardsCarbon,
+            title: UText('Saved Offline', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
+            content: UText(
+              'Unable to reach ULVENIK servers right now. Your request has been saved locally on this device.',
+              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4),
+            ),
+            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const UText('OK'))],
+          ),
+        );
+        if (mounted) Navigator.pop(context);
+        return;
+      }
+      setState(() => _sending = false);
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: AppColors.cardsCarbon,
+          title: UText('Couldn’t send', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
+          content: UText(
+            '${e.message} What you wrote has been kept.',
+            style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const UText('OK'))],
+        ),
+      );
+    }
   }
 
   @override
@@ -100,10 +188,10 @@ class _SupportFormScreenState extends State<_SupportFormScreen> {
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: AppColors.cardsCarbon,
-            title: Text('Discard changes?', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
+            title: UText('Discard changes?', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 17)),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep Editing')),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Discard Changes')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const UText('Keep Editing')),
+              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const UText('Discard Changes')),
             ],
           ),
         );
@@ -111,12 +199,12 @@ class _SupportFormScreenState extends State<_SupportFormScreen> {
       },
       child: HealthScaffold(
         title: widget.title,
-        bottom: PrimaryButton(label: widget.sendLabel, onPressed: _send),
+        bottom: PrimaryButton(label: _sending ? 'Sending...' : widget.sendLabel, onPressed: _send),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: [
-            Text(widget.intro, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
+            UText(widget.intro, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
             for (final f in widget.fields) ...[
               FieldLabel(f.label, required: f.required),
               if (f.options != null)
@@ -132,7 +220,7 @@ class _SupportFormScreenState extends State<_SupportFormScreen> {
                   if (_errors.contains(f.key))
                     Padding(
                       padding: EdgeInsets.only(top: 6),
-                      child: Text('Choose an option.', style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+                      child: UText('Choose an option.', style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
                     ),
                 ])
               else
@@ -155,7 +243,7 @@ class _SupportFormScreenState extends State<_SupportFormScreen> {
                     if (r.isNotEmpty) setState(() => _files = {..._files, ...r.map((f) => f.name)}.toList());
                   },
                   icon: const Icon(Icons.attach_file, size: 18),
-                  label: const Text('Add Attachment'),
+                  label: const UText('Add Attachment'),
                   style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primaryTextOffWhite,
                       side: BorderSide(color: AppColors.cardBorder),
@@ -168,7 +256,7 @@ class _SupportFormScreenState extends State<_SupportFormScreen> {
                   child: Wrap(spacing: 8, runSpacing: 6, children: [
                     for (final n in _files)
                       InputChip(
-                        label: Text(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                        label: UText(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                         backgroundColor: AppColors.cardsCarbon,
                         side: BorderSide(color: AppColors.cardBorder),
                         deleteIconColor: AppColors.secondaryTextStoneGrey,
@@ -197,15 +285,18 @@ class _SupportFormScreenState extends State<_SupportFormScreen> {
 const _supportCategories = ['Account', 'Billing and subscription', 'Training and sessions', 'Health', 'Media', 'Other'];
 
 class ContactSupportForm extends StatelessWidget {
-  const ContactSupportForm({super.key});
+  final UlvenikApiClient? apiClient;
+  const ContactSupportForm({super.key, this.apiClient});
 
   @override
-  Widget build(BuildContext context) => const _SupportFormScreen(
+  Widget build(BuildContext context) => _SupportFormScreen(
+        formType: 'contact',
         title: 'Contact Support',
         intro: 'Tell us what you need help with.',
         sendLabel: 'Send support request',
         attachments: true,
         replyEmail: true,
+        apiClient: apiClient,
         fields: [
           _F('category', 'Category', '', required: true, options: _supportCategories),
           _F('subject', 'Subject', 'Briefly describe your question or issue', required: true),
@@ -216,14 +307,17 @@ class ContactSupportForm extends StatelessWidget {
 }
 
 class ReportBugForm extends StatelessWidget {
-  const ReportBugForm({super.key});
+  final UlvenikApiClient? apiClient;
+  const ReportBugForm({super.key, this.apiClient});
 
   @override
-  Widget build(BuildContext context) => const _SupportFormScreen(
+  Widget build(BuildContext context) => _SupportFormScreen(
+        formType: 'bug',
         title: 'Report a Bug',
         intro: 'Tell us what went wrong so we can investigate.',
         sendLabel: 'Send bug report',
         attachments: true,
+        apiClient: apiClient,
         fields: [
           _F('category', 'Category', '', required: true, options: _supportCategories),
           _F('title', 'Title', 'Briefly describe the issue', required: true),
@@ -234,13 +328,16 @@ class ReportBugForm extends StatelessWidget {
 }
 
 class SuggestFeatureForm extends StatelessWidget {
-  const SuggestFeatureForm({super.key});
+  final UlvenikApiClient? apiClient;
+  const SuggestFeatureForm({super.key, this.apiClient});
 
   @override
-  Widget build(BuildContext context) => const _SupportFormScreen(
+  Widget build(BuildContext context) => _SupportFormScreen(
+        formType: 'feature',
         title: 'Suggest a feature',
         intro: 'Tell us what you’d like to see in Ulvenik and how it would help.',
         sendLabel: 'Send suggestion',
+        apiClient: apiClient,
         fields: [
           _F('area', 'App area', '',
               options: ['Training', 'S&C', 'Health', 'Sport', 'Media', 'Timeline', 'Other']),

@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
 
 
+import '../l10n/app_strings.dart';
 class DogSettingProfile {
   final String name;
   final String breed;
@@ -165,7 +166,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
             const UlvenikIcon(UlvenikIcons.completed, color: _mint, size: 20),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: UText(
                 'Settings saved successfully for ${_dog.name}',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -205,7 +206,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Configure Health Settings For',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -253,7 +254,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 dog.name,
                                 style: TextStyle(
                                   color: isSelected ? _mint : AppColors.primaryTextOffWhite,
@@ -261,7 +262,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                                   fontSize: 15,
                                 ),
                               ),
-                              Text(
+                              UText(
                                 '${dog.breed} · ${dog.age}',
                                 style: TextStyle(
                                   color: AppColors.secondaryTextStoneGrey,
@@ -309,7 +310,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              UText(
                 'Select Weight Unit',
                 style: TextStyle(
                   color: AppColors.primaryTextOffWhite,
@@ -368,7 +369,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     title,
                     style: TextStyle(
                       color: isSelected ? _mint : AppColors.primaryTextOffWhite,
@@ -377,7 +378,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  UText(
                     subtitle,
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
@@ -443,7 +444,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
         icon: UlvenikIcon(UlvenikIcons.back, color: _sage),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      title: Text(
+      title: UText(
         'Health Settings',
         style: TextStyle(
           color: AppColors.primaryTextOffWhite,
@@ -466,7 +467,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                     : Colors.transparent,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              child: Text(
+              child: UText(
                 'Save',
                 style: TextStyle(
                   fontSize: 14,
@@ -524,7 +525,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _dog.name,
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -533,7 +534,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           '${_dog.breed} · ${_dog.age}',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -557,7 +558,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                 top: BorderSide(color: AppColors.cardBorder),
               ),
             ),
-            child: Text(
+            child: UText(
               'Settings apply to this dog only',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -575,7 +576,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           color: AppColors.secondaryTextStoneGrey,
@@ -607,7 +608,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'Weight Unit',
                       style: TextStyle(
                         color: AppColors.primaryTextOffWhite,
@@ -616,7 +617,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    UText(
                       _weightUnit == 'kg' ? 'Kilograms (kg)' : 'Pounds (lbs)',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -671,7 +672,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UText(
                       'IDEAL BODY CONDITION CORRIDOR',
                       style: TextStyle(
                         color: AppColors.secondaryTextStoneGrey,
@@ -688,7 +689,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                       alignment: Alignment.centerLeft,
                       child: Row(
                         children: [
-                          Text(
+                          UText(
                             'Target: ${_targetWeight.toStringAsFixed(1)} $unit',
                             style: TextStyle(
                               color: AppColors.primaryTextOffWhite,
@@ -703,7 +704,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                               color: _forest.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: Text(
+                            child: UText(
                               '±${_targetTolerance.toStringAsFixed(1)}$unit',
                               style: const TextStyle(color: _mint, fontSize: 11, fontWeight: FontWeight.bold),
                             ),
@@ -767,7 +768,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                               const TextStyle(color: _mint, fontWeight: FontWeight.bold, fontSize: 12),
                               children: [
                                 TextSpan(
-                                  text: '${spot.y.toStringAsFixed(1)} $unit',
+                                  text: AppStrings.tr('${spot.y.toStringAsFixed(1)} $unit'),
                                   style: TextStyle(
                                     color: AppColors.primaryTextOffWhite,
                                     fontSize: 12,
@@ -809,7 +810,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                           showTitles: true,
                           reservedSize: 36,
                           interval: unit == 'lbs' ? 4 : 2,
-                          getTitlesWidget: (val, meta) => Text(
+                          getTitlesWidget: (val, meta) => UText(
                             '${val.toInt()}$unit',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10),
                           ),
@@ -826,7 +827,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                             final isSel = idx == _selectedChartPointIndex;
                             return Padding(
                               padding: const EdgeInsets.only(top: 6),
-                              child: Text(
+                              child: UText(
                                 months[idx],
                                 style: TextStyle(
                                   color: isSel ? _mint : AppColors.secondaryTextStoneGrey,
@@ -883,7 +884,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: Text(
+                child: UText(
                   'Min Safe: ${minSafe.toStringAsFixed(1)}$unit',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
                   maxLines: 1,
@@ -892,7 +893,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
               ),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
+                child: UText(
                   'Max Healthy: ${maxSafe.toStringAsFixed(1)}$unit',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
                   maxLines: 1,
@@ -921,11 +922,11 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
             activeTrackColor: _forest,
             inactiveTrackColor: const Color(0xFF272B29),
             secondary: UlvenikIcon(UlvenikIcons.notifications, color: _sage, size: 22),
-            title: Text(
+            title: UText(
               'Health Notifications',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w500),
             ),
-            subtitle: Text(
+            subtitle: UText(
               'Turn health reminders and notifications on or off',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
             ),
@@ -950,7 +951,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           'Default Reminder Time',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
@@ -959,14 +960,14 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        UText(
                           'Preferred default time for Health reminders',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
                         ),
                       ],
                     ),
                   ),
-                  Text(
+                  UText(
                     _defaultReminderTime.format(context),
                     style: const TextStyle(color: _mint, fontWeight: FontWeight.w600, fontSize: 14),
                   ),
@@ -989,7 +990,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Medication Advance Alert',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -998,7 +999,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         _medLeadTime,
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                       ),
@@ -1011,10 +1012,10 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                   dropdownColor: _carbon,
                   style: const TextStyle(color: _mint, fontWeight: FontWeight.w600, fontSize: 13),
                   items: const [
-                    DropdownMenuItem(value: 'At dose time', child: Text('At dose time')),
-                    DropdownMenuItem(value: '15 minutes before', child: Text('15 min before')),
-                    DropdownMenuItem(value: '30 minutes before', child: Text('30 min before')),
-                    DropdownMenuItem(value: '1 hour before', child: Text('1 hour before')),
+                    DropdownMenuItem(value: 'At dose time', child: UText('At dose time')),
+                    DropdownMenuItem(value: '15 minutes before', child: UText('15 min before')),
+                    DropdownMenuItem(value: '30 minutes before', child: UText('30 min before')),
+                    DropdownMenuItem(value: '1 hour before', child: UText('1 hour before')),
                   ],
                   onChanged: (val) {
                     if (val != null) {
@@ -1039,7 +1040,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UText(
                         'Vaccine Expiry Warning',
                         style: TextStyle(
                           color: AppColors.primaryTextOffWhite,
@@ -1048,7 +1049,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      UText(
                         _vaxWarningLead,
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                       ),
@@ -1061,9 +1062,9 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
                   dropdownColor: _carbon,
                   style: const TextStyle(color: _mint, fontWeight: FontWeight.w600, fontSize: 13),
                   items: const [
-                    DropdownMenuItem(value: '7 days before', child: Text('7 days before')),
-                    DropdownMenuItem(value: '14 days before', child: Text('14 days before')),
-                    DropdownMenuItem(value: '30 days before', child: Text('30 days before')),
+                    DropdownMenuItem(value: '7 days before', child: UText('7 days before')),
+                    DropdownMenuItem(value: '14 days before', child: UText('14 days before')),
+                    DropdownMenuItem(value: '30 days before', child: UText('30 days before')),
                   ],
                   onChanged: (val) {
                     if (val != null) {
@@ -1083,11 +1084,11 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
             activeTrackColor: _forest,
             inactiveTrackColor: const Color(0xFF272B29),
             secondary: Icon(Icons.nightlight_round_outlined, color: _sage, size: 22),
-            title: Text(
+            title: UText(
               'Quiet Hours (10 PM - 7 AM)',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w500),
             ),
-            subtitle: Text(
+            subtitle: UText(
               'Mute non-urgent health alarms at night',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
             ),
@@ -1105,11 +1106,11 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
             activeTrackColor: _forest,
             inactiveTrackColor: const Color(0xFF272B29),
             secondary: Icon(Icons.volume_up_outlined, color: _sage, size: 22),
-            title: Text(
+            title: UText(
               'Audible Health Chimes',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w500),
             ),
-            subtitle: Text(
+            subtitle: UText(
               'Play custom Nordic chime for dosage alarms',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12),
             ),
@@ -1162,7 +1163,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
             size: 22,
           ),
           const SizedBox(height: 2),
-          Text(
+          UText(
             label,
             style: TextStyle(
               color: isSelected ? _mint : AppColors.secondaryTextStoneGrey,

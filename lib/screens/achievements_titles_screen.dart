@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'certificates_documents_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum _AccordionSection {
   titles,
@@ -530,12 +531,12 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
               size: 28,
             ),
             splashRadius: 22,
-            tooltip: 'Back',
+            tooltip: AppStrings.tr('Back'),
           ),
           const SizedBox(width: 28),
           Expanded(
             child: Center(
-              child: Text(
+              child: UText(
                 'Achievements & Titles',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -555,7 +556,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
               color: _hasActiveFilter ? _mint : _offWhite,
               size: 22,
             ),
-            tooltip: 'Filter achievements',
+            tooltip: AppStrings.tr('Filter achievements'),
           ),
           IconButton(
             onPressed: _openSortSheet,
@@ -563,7 +564,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
               color: _sortMode != 'Newest First' ? _mint : _stone,
               size: 22,
             ),
-            tooltip: 'Sort achievements',
+            tooltip: AppStrings.tr('Sort achievements'),
           ),
         ],
       ),
@@ -588,7 +589,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
           Icon(Icons.tune_rounded, color: _mint, size: 16),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: UText(
               labels.join('  ·  '),
               style: TextStyle(
                 color: _offWhite,
@@ -606,7 +607,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                 _sortMode = 'Newest First';
               });
             },
-            child: Text(
+            child: UText(
               'Reset',
               style: TextStyle(
                 color: _mint,
@@ -716,7 +717,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            UText(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -730,7 +731,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            UText(
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -777,7 +778,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                   UlvenikIcon.fromMaterial(leadingIcon, color: _stone, size: 19),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: UText(
                       title,
                       style: TextStyle(
                         color: _offWhite,
@@ -797,7 +798,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
+                    child: UText(
                       '$badgeCount',
                       style: TextStyle(
                         color: _stone,
@@ -823,7 +824,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
             if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: Text(
+                child: UText(
                   'No matching $title records under active filter.',
                   style: TextStyle(
                     color: _stone,
@@ -853,7 +854,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
               Container(height: 1, color: _border),
               TextButton(
                 onPressed: () => setState(() => _showAllTitles = false),
-                child: Text(
+                child: UText(
                   'Collapse earlier foundational title',
                   style: TextStyle(
                     color: _mint,
@@ -898,7 +899,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     item.code,
                     style: TextStyle(
                       color: _offWhite,
@@ -909,7 +910,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     item.eventName,
                     style: TextStyle(
                       color: _stone,
@@ -923,7 +924,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                     spacing: 7,
                     runSpacing: 4,
                     children: [
-                      Text(
+                      UText(
                         item.dateLabel,
                         style: TextStyle(
                           color: _muted,
@@ -958,7 +959,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                 size: 13,
                               ),
                               SizedBox(width: 4),
-                              Text(
+                              UText(
                                 'Certificate',
                                 style: TextStyle(
                                   color: _greenAccent,
@@ -1019,7 +1020,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
             children: [
               UlvenikIcon(UlvenikIcons.add, color: _greenAccent, size: 20),
               SizedBox(width: 8),
-              Text(
+              UText(
                 'Add Custom Achievement',
                 style: TextStyle(
                   color: _greenAccent,
@@ -1054,7 +1055,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
               Icon(Icons.ios_share_rounded, color: _stone, size: 19),
               SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: UText(
                   'Generate Achievement Report',
                   style: TextStyle(
                     color: _offWhite,
@@ -1130,7 +1131,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              UText(
                                 item.code,
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1140,7 +1141,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              Text(
+                              UText(
                                 '${item.eventName} · ${item.dateLabel}',
                                 style: TextStyle(
                                   color: _stone,
@@ -1164,7 +1165,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'Judge: ${item.judge}',
                             style: TextStyle(
                               color: _stone,
@@ -1172,7 +1173,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                               fontFamily: 'Inter',
                             ),
                           ),
-                          Text(
+                          UText(
                             item.sport,
                             style: TextStyle(
                               color: _alpineBlue,
@@ -1186,7 +1187,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                     ),
                     if (phases.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      Text(
+                      UText(
                         'PHASE BREAKDOWN (TAP BAR TO INSPECT)',
                         style: TextStyle(
                           color: _stone,
@@ -1222,7 +1223,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
+                                    UText(
                                       p.$1,
                                       style: TextStyle(
                                         color: active ? _offWhite : _stone,
@@ -1231,7 +1232,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                         fontFamily: 'Inter',
                                       ),
                                     ),
-                                    Text(
+                                    UText(
                                       '${p.$2} / ${p.$3}',
                                       style: TextStyle(
                                         color: _offWhite,
@@ -1284,7 +1285,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                           ),
                         ),
                         icon: const UlvenikIcon(UlvenikIcons.completed, size: 18),
-                        label: Text(
+                        label: UText(
                           item.hasCertificate
                               ? 'Share Verified Title & Certificate'
                               : 'Share Official Title Summary',
@@ -1334,7 +1335,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Filter Achievements & Titles',
                       style: TextStyle(
                         color: _offWhite,
@@ -1366,7 +1367,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                 color: active ? _mint : _border,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               sp,
                               style: TextStyle(
                                 color: active ? _offWhite : _stone,
@@ -1387,7 +1388,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       value: tempCert,
                       activeThumbColor: _offWhite,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Has Linked Certificate Only',
                         style: TextStyle(
                           color: _offWhite,
@@ -1402,7 +1403,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       value: tempAllTitles,
                       activeThumbColor: _offWhite,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Show Foundational BH-VT Title in List',
                         style: TextStyle(
                           color: _offWhite,
@@ -1432,7 +1433,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Apply Filters'),
+                        child: const UText('Apply Filters'),
                       ),
                     ),
                   ],
@@ -1478,7 +1479,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Sort Achievements',
                   style: TextStyle(
                     color: _offWhite,
@@ -1492,7 +1493,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                   final sel = _sortMode == m;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
+                    title: UText(
                       m,
                       style: TextStyle(
                         color: sel ? _mint : _offWhite,
@@ -1559,7 +1560,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
+                      UText(
                         'Add Custom Achievement',
                         style: TextStyle(
                           color: _offWhite,
@@ -1597,7 +1598,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                   color: active ? _mint : _border,
                                 ),
                               ),
-                              child: Text(
+                              child: UText(
                                 pair.$2,
                                 style: TextStyle(
                                   color: active ? _offWhite : _stone,
@@ -1621,8 +1622,8 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                           fontFamily: 'Inter',
                         ),
                         decoration: InputDecoration(
-                          labelText: 'Title / Achievement Name *',
-                          hintText: 'e.g. FH2, Nordic Champion, Clean Sweep',
+                          labelText: AppStrings.tr('Title / Achievement Name *'),
+                          hintText: AppStrings.tr('e.g. FH2, Nordic Champion, Clean Sweep'),
                           labelStyle: TextStyle(color: _stone),
                           hintStyle: TextStyle(color: _muted),
                           filled: true,
@@ -1646,7 +1647,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                           fontFamily: 'Inter',
                         ),
                         decoration: InputDecoration(
-                          labelText: 'Competition / Trial Event',
+                          labelText: AppStrings.tr('Competition / Trial Event'),
                           labelStyle: TextStyle(color: _stone),
                           filled: true,
                           fillColor: _bg,
@@ -1673,7 +1674,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                 fontFamily: 'Inter',
                               ),
                               decoration: InputDecoration(
-                                labelText: 'Sport',
+                                labelText: AppStrings.tr('Sport'),
                                 labelStyle: TextStyle(color: _stone),
                                 filled: true,
                                 fillColor: _bg,
@@ -1685,7 +1686,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                   .map(
                                     (s) => DropdownMenuItem(
                                       value: s,
-                                      child: Text(s),
+                                      child: UText(s),
                                     ),
                                   )
                                   .toList(),
@@ -1702,7 +1703,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                               contentPadding: EdgeInsets.zero,
                               value: hasCert,
                               activeColor: _forest,
-                              title: Text(
+                              title: UText(
                                 'Certificate',
                                 style: TextStyle(
                                   color: _offWhite,
@@ -1776,7 +1777,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
+                          child: const UText(
                             'Save Custom Achievement',
                             style: TextStyle(
                               fontSize: 14.5,
@@ -1827,7 +1828,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       'Generate Achievement Report',
                       style: TextStyle(
                         color: _offWhite,
@@ -1837,7 +1838,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       'Includes $_titlesDisplayCount Titles · $_qualsDisplayCount Qualifications · $_awardsDisplayCount Awards · Highest: ${_titles.first.code}',
                       style: TextStyle(
                         color: _stone,
@@ -1883,7 +1884,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
-                                  child: Text(
+                                  child: UText(
                                     fmt,
                                     style: TextStyle(
                                       color: _offWhite,
@@ -1921,7 +1922,7 @@ class _AchievementsTitlesScreenState extends State<AchievementsTitlesScreen>
                           ),
                         ),
                         icon: const Icon(Icons.ios_share_rounded, size: 18),
-                        label: const Text(
+                        label: const UText(
                           'Export & Share Report',
                           style: TextStyle(
                             fontSize: 14.5,

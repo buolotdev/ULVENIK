@@ -1,5 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/widgets.dart';
+import 'package:uuid/uuid.dart';
+import '../services/sync_engine.dart';
+import '../services/sync_helpers.dart';
+import 'media_store.dart';
 import 'persist.dart';
 
 /// Saved framing for a wide cover photo, stored relative to the frame size.
@@ -27,8 +32,9 @@ class DogInfo {
   String breed;
   String age;
   String sex;
-  String? photoUrl; // seeded sample photo
+  String? photoUrl; // seeded sample photo or backend signed cover URL
   String? localPhotoPath; // a photo the user picked, takes priority
+  String? heroMediaId; // synced Media UUID on the shared backend
   DogCoverCrop coverCrop;
   DateTime? lastActive;
   bool isClient;
@@ -36,6 +42,7 @@ class DogInfo {
   int sessionCount;
   int totalMinutes; // sum of recorded session durations only
   bool archived;
+  int recordVersion;
 
   DogInfo({
     required this.id,
@@ -45,6 +52,7 @@ class DogInfo {
     required this.sex,
     this.photoUrl,
     this.localPhotoPath,
+    this.heroMediaId,
     this.coverCrop = DogCoverCrop.none,
     this.lastActive,
     this.isClient = false,
@@ -52,14 +60,19 @@ class DogInfo {
     this.sessionCount = 0,
     this.totalMinutes = 0,
     this.archived = false,
+    this.recordVersion = 1,
   });
 
   /// "Breed · age · sex", the approved secondary line on dog cards.
   String get details => '$breed · $age · $sex';
 
-  /// The photo to show: a user-picked photo first, else the seeded one.
+  /// The photo to show: a user-picked photo first, else the seeded or cloud one.
   ImageProvider? get photoProvider {
-    if (localPhotoPath != null && localPhotoPath!.isNotEmpty) return FileImage(File(localPhotoPath!));
+    if (localPhotoPath != null &&
+        localPhotoPath!.isNotEmpty &&
+        (File(localPhotoPath!).existsSync() || photoUrl == null || photoUrl!.isEmpty)) {
+      return FileImage(File(localPhotoPath!));
+    }
     if (photoUrl != null && photoUrl!.isNotEmpty) {
       return photoUrl!.startsWith('assets/') ? AssetImage(photoUrl!) : NetworkImage(photoUrl!);
     }
@@ -74,6 +87,7 @@ class DogInfo {
         'sex': sex,
         'photoUrl': photoUrl,
         'localPhotoPath': localPhotoPath,
+        'heroMediaId': heroMediaId,
         'coverCrop': coverCrop.toJson(),
         'lastActive': lastActive?.toIso8601String(),
         'isClient': isClient,
@@ -81,6 +95,7 @@ class DogInfo {
         'sessionCount': sessionCount,
         'totalMinutes': totalMinutes,
         'archived': archived,
+        'recordVersion': recordVersion,
       };
 
   factory DogInfo.fromJson(Map m) => DogInfo(
@@ -91,6 +106,7 @@ class DogInfo {
         sex: m['sex'],
         photoUrl: m['photoUrl'],
         localPhotoPath: m['localPhotoPath'],
+        heroMediaId: m['heroMediaId'],
         coverCrop: m['coverCrop'] is Map ? DogCoverCrop.fromJson(m['coverCrop'] as Map) : DogCoverCrop.none,
         lastActive: DateTime.tryParse('${m['lastActive'] ?? ''}'),
         isClient: m['isClient'] ?? false,
@@ -98,6 +114,7 @@ class DogInfo {
         sessionCount: m['sessionCount'] ?? 0,
         totalMinutes: m['totalMinutes'] ?? 0,
         archived: m['archived'] ?? false,
+        recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
       );
 }
 
@@ -105,9 +122,12 @@ class DogsStore extends ChangeNotifier {
   DogsStore._();
   static final DogsStore instance = DogsStore._();
 
+  static const _uuid = Uuid();
   final List<DogInfo> _dogs = [];
-  int _seq = 0;
-  String _newId() => 'dog${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
+  final Set<String> _uploadingCoverIds = {};
+  final Map<String, String> _pendingCoverUploadIds = {};
+  final Set<String> _failedCoverPaths = {};
+  String _newId() => _uuid.v4();
 
   Future<void> load() async {
     final j = await Persist.read('store.dogs');
@@ -115,10 +135,38 @@ class DogsStore extends ChangeNotifier {
       _dogs
         ..clear()
         ..addAll([for (final m in j.cast<Map>()) DogInfo.fromJson(m)]);
+      final hadDummy = _dogs.any(_isIllustrativeSeedDog);
+      if (hadDummy) {
+        _dogs.removeWhere(_isIllustrativeSeedDog);
+        _save();
+      }
     } else {
-      _seedOnce();
+      _dogs.clear();
     }
     notifyListeners();
+  }
+
+  static bool _isIllustrativeSeedDog(DogInfo d) {
+    if (d.localPhotoPath != null && d.localPhotoPath!.isNotEmpty) return false;
+    if (d.archived || d.recordVersion != 1) return false;
+    if (d.photoUrl != null && d.photoUrl!.startsWith('assets/images/')) {
+      return switch (d.name) {
+        'Murphy' => d.breed == 'Golden Retriever' && d.photoUrl == 'assets/images/calendar_dog_thumb.jpg',
+        'Bella' => d.breed == 'Belgian Malinois' && d.photoUrl == 'assets/images/photo_viewer_1.jpg',
+        'Luna' => d.breed == 'Border Collie' && d.photoUrl == 'assets/images/photo_viewer_2.jpg',
+        'Axel' => d.breed == 'Dutch Shepherd' && d.photoUrl == 'assets/images/calendar_hero_banner.jpg',
+        _ => false,
+      };
+    }
+    if (d.photoUrl == null && d.sessionCount == 0 && d.totalMinutes == 0) {
+      return switch (d.name) {
+        'Monty' => d.breed == 'Mixed Breed' && d.age == '1 yr' && d.sex == 'Male' && !d.isClient,
+        'Nova' => d.breed == 'German Shepherd' && d.age == '6 mos' && d.sex == 'Female' && !d.isClient,
+        'Bailey' => d.breed == 'Labrador Retriever' && d.age == '3 yrs' && d.sex == 'Female' && d.isClient && d.ownerName == 'Olivia Reed',
+        _ => false,
+      };
+    }
+    return false;
   }
 
   void _save() => Persist.write('store.dogs', [for (final d in _dogs) d.toJson()]);
@@ -133,6 +181,26 @@ class DogsStore extends ChangeNotifier {
   List<DogInfo> get clientDogs => all.where((d) => d.isClient).toList();
   List<DogInfo> get archivedDogs => _dogs.where((d) => d.archived).toList();
 
+  /// Resolves a dog's UUID by display name for foreign-key sync payloads.
+  String? dogIdForName(String name) {
+    final clean = name.trim().toLowerCase();
+    for (final d in _dogs) {
+      if (d.name.trim().toLowerCase() == clean && isValidUuid(d.id)) {
+        return d.id;
+      }
+    }
+    return null;
+  }
+
+  /// Resolves a dog's display name from a cloud UUID delta.
+  String dogNameForId(String? dogId, {String fallback = 'Dog'}) {
+    if (dogId == null || dogId.isEmpty) return fallback;
+    for (final d in _dogs) {
+      if (d.id == dogId) return d.name;
+    }
+    return _dogs.isNotEmpty ? _dogs.first.name : fallback;
+  }
+
   DogInfo dogNamed(String name) {
     final clean = name.trim().toLowerCase();
     return _dogs.firstWhere(
@@ -143,12 +211,9 @@ class DogsStore extends ChangeNotifier {
         return DogInfo(
           id: 'fallback_$name',
           name: name,
-          breed: 'Golden Retriever',
-          age: '2 yrs',
-          sex: 'Male',
-          photoUrl: 'assets/images/calendar_dog_thumb.jpg',
-          sessionCount: 128,
-          totalMinutes: 2520,
+          breed: '',
+          age: '',
+          sex: '',
         );
       },
     );
@@ -176,22 +241,113 @@ class DogsStore extends ChangeNotifier {
     );
     _dogs.add(dog);
     _touch();
+    SyncEngine.instance.enqueueMutation(
+      entityType: 'dog',
+      recordId: dog.id,
+      actionType: 'CREATE',
+      baseVersion: 0,
+      payload: _toSyncPayload(dog),
+    );
+    if (localPhotoPath != null && localPhotoPath.isNotEmpty) {
+      unawaited(_uploadAndSyncCoverPhoto(dog, localPhotoPath));
+    }
     return dog;
   }
 
   void setPhoto(DogInfo d, String path) {
     d.localPhotoPath = path;
+    d.heroMediaId = null;
+    _pendingCoverUploadIds.remove(d.id);
+    _failedCoverPaths.removeWhere((k) => k.startsWith('${d.id}:'));
     _touch();
+    unawaited(_uploadAndSyncCoverPhoto(d, path));
+  }
+
+  Future<void> _uploadAndSyncCoverPhoto(DogInfo d, String path) async {
+    final failKey = '${d.id}:$path';
+    if (_uploadingCoverIds.contains(d.id) || _failedCoverPaths.contains(failKey)) {
+      return;
+    }
+    _uploadingCoverIds.add(d.id);
+    try {
+      final uploadId = _pendingCoverUploadIds.putIfAbsent(d.id, () => _newId());
+      final uploaded = await MediaStore.instance.uploadLocalFile(
+        filePath: path,
+        id: uploadId,
+        dogId: isValidUuid(d.id) ? d.id : null,
+        title: '${d.name} Cover',
+      );
+      if (uploaded == null) {
+        _failedCoverPaths.add(failKey);
+        return;
+      }
+      final prevHero = d.heroMediaId;
+      d.heroMediaId = uploaded.mediaId;
+      _pendingCoverUploadIds.remove(d.id);
+      if (uploaded.signedUrl != null && uploaded.signedUrl!.isNotEmpty) {
+        d.photoUrl = uploaded.signedUrl;
+      }
+      _touch();
+      if (isValidUuid(d.id)) {
+        await SyncEngine.instance.enqueueMutation(
+          entityType: 'dog',
+          recordId: d.id,
+          actionType: 'UPDATE',
+          baseVersion: d.recordVersion,
+          payload: {'heroMediaId': uploaded.mediaId},
+          baseSnapshot: {'heroMediaId': prevHero},
+        );
+      }
+    } finally {
+      _uploadingCoverIds.remove(d.id);
+    }
+  }
+
+  /// Reconciles local-only cover photos to backend and refreshes signed cover
+  /// URLs for cloud-synced dogs so Web and Mobile display identical covers.
+  Future<void> syncCoverPhotosWithBackend() async {
+    for (final d in List.of(_dogs)) {
+      if (!d.archived &&
+          d.localPhotoPath != null &&
+          d.localPhotoPath!.isNotEmpty &&
+          (d.heroMediaId == null || d.heroMediaId!.isEmpty)) {
+        await _uploadAndSyncCoverPhoto(d, d.localPhotoPath!);
+      } else if (d.heroMediaId != null && d.heroMediaId!.isNotEmpty) {
+        final url = await MediaStore.instance.fetchSignedMediaUrl(d.heroMediaId!);
+        if (url != null && url.isNotEmpty && url != d.photoUrl) {
+          d.photoUrl = url;
+          _touch();
+        }
+      }
+    }
   }
 
   void setCoverCrop(DogInfo d, DogCoverCrop crop) {
+    final prevCrop = d.coverCrop.toJson();
     d.coverCrop = crop;
     _touch();
+    SyncEngine.instance.enqueueMutation(
+      entityType: 'dog',
+      recordId: d.id,
+      actionType: 'UPDATE',
+      baseVersion: d.recordVersion,
+      payload: {'coverCrop': crop.toJson()},
+      baseSnapshot: {'coverCrop': prevCrop},
+    );
   }
 
   void setArchived(DogInfo d, bool v) {
+    final prev = d.archived;
     d.archived = v;
     _touch();
+    SyncEngine.instance.enqueueMutation(
+      entityType: 'dog',
+      recordId: d.id,
+      actionType: 'ARCHIVE',
+      baseVersion: d.recordVersion,
+      payload: {'isArchived': v},
+      baseSnapshot: {'isArchived': prev},
+    );
   }
 
   void updateDog(
@@ -201,52 +357,115 @@ class DogsStore extends ChangeNotifier {
     String? age,
     String? sex,
   }) {
+    final baseSnap = <String, dynamic>{
+      'name': d.name,
+      'breed': d.breed,
+      'ageLabel': d.age,
+      'sex': d.sex,
+    };
     if (name != null && name.trim().isNotEmpty) d.name = name.trim();
     if (breed != null && breed.trim().isNotEmpty) d.breed = breed.trim();
     if (age != null && age.trim().isNotEmpty) d.age = age.trim();
     if (sex != null && sex.trim().isNotEmpty) d.sex = sex.trim();
     _touch();
+    SyncEngine.instance.enqueueMutation(
+      entityType: 'dog',
+      recordId: d.id,
+      actionType: 'UPDATE',
+      baseVersion: d.recordVersion,
+      payload: {
+        'name': d.name,
+        'breed': d.breed,
+        'ageLabel': d.age,
+        'sex': d.sex,
+      },
+      baseSnapshot: baseSnap,
+    );
   }
 
   void delete(String id) {
+    final existing = _dogs.where((d) => d.id == id).firstOrNull;
     _dogs.removeWhere((d) => d.id == id);
+    _touch();
+    if (existing != null) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'dog',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
+  }
+
+  /// Applies an incremental cloud delta from `/api/v1/sync/pull` (including soft-delete tombstones).
+  void applyCloudDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      _dogs.removeWhere((d) => d.id == recordId);
+      _touch();
+      return;
+    }
+
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final idx = _dogs.indexWhere((d) => d.id == recordId);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final cloudHeroId = rec['heroMediaId'] as String?;
+
+    if (idx >= 0) {
+      final d = _dogs[idx];
+      d.name = (rec['name'] as String?) ?? d.name;
+      d.breed = (rec['breed'] as String?) ?? d.breed;
+      d.age = (rec['ageLabel'] as String?) ?? d.age;
+      d.sex = (rec['sex'] as String?) ?? d.sex;
+      d.archived = (rec['isArchived'] as bool?) ?? d.archived;
+      d.isClient = (rec['isClientDog'] as bool?) ?? d.isClient;
+      d.ownerName = rec['externalOwnerName'] as String?;
+      if (cloudHeroId != null && cloudHeroId.isNotEmpty) {
+        if (d.heroMediaId != cloudHeroId) {
+          d.heroMediaId = cloudHeroId;
+          d.localPhotoPath = null;
+        }
+      } else if (rec.containsKey('heroMediaId') && cloudHeroId == null && d.heroMediaId != null) {
+        d.heroMediaId = null;
+        d.photoUrl = null;
+      }
+      if (rec['coverCrop'] is Map) {
+        d.coverCrop = DogCoverCrop.fromJson(rec['coverCrop'] as Map);
+      }
+      d.recordVersion = version;
+    } else {
+      _dogs.add(
+        DogInfo(
+          id: recordId,
+          name: (rec['name'] as String?) ?? 'Dog',
+          breed: (rec['breed'] as String?) ?? '',
+          age: (rec['ageLabel'] as String?) ?? '',
+          sex: (rec['sex'] as String?) ?? '',
+          heroMediaId: cloudHeroId,
+          isClient: (rec['isClientDog'] as bool?) ?? false,
+          ownerName: rec['externalOwnerName'] as String?,
+          archived: (rec['isArchived'] as bool?) ?? false,
+          coverCrop: rec['coverCrop'] is Map
+              ? DogCoverCrop.fromJson(rec['coverCrop'] as Map)
+              : DogCoverCrop.none,
+          recordVersion: version,
+        ),
+      );
+    }
     _touch();
   }
 
-  /// The illustrative starting dogs, seeded once when nothing has been saved
-  /// yet (e.g. a fresh install). Never re-added once the user has any dogs.
-  void _seedOnce() {
-    _dogs.addAll([
-      DogInfo(
-        id: _newId(), name: 'Murphy', breed: 'Golden Retriever', age: '4 yrs', sex: 'Male',
-        photoUrl: 'assets/images/calendar_dog_thumb.jpg',
-        lastActive: DateTime.now().subtract(const Duration(hours: 2)),
-        sessionCount: 128, totalMinutes: 2520,
-      ),
-      DogInfo(
-        id: _newId(), name: 'Bella', breed: 'Belgian Malinois', age: '2 yrs', sex: 'Female',
-        photoUrl: 'assets/images/photo_viewer_1.jpg',
-        lastActive: DateTime.now().subtract(const Duration(days: 1)),
-        sessionCount: 64, totalMinutes: 1310,
-      ),
-      DogInfo(id: _newId(), name: 'Monty', breed: 'Mixed Breed', age: '1 yr', sex: 'Male'),
-      DogInfo(
-        id: _newId(), name: 'Luna', breed: 'Border Collie', age: '5 yrs', sex: 'Female',
-        photoUrl: 'assets/images/photo_viewer_2.jpg',
-        lastActive: DateTime.now().subtract(const Duration(days: 3)),
-      ),
-      DogInfo(
-        id: _newId(), name: 'Axel', breed: 'Dutch Shepherd', age: '3 yrs', sex: 'Male',
-        photoUrl: 'assets/images/calendar_hero_banner.jpg',
-        lastActive: DateTime.now().subtract(const Duration(days: 7)),
-      ),
-      DogInfo(id: _newId(), name: 'Nova', breed: 'German Shepherd', age: '6 mos', sex: 'Female'),
-      DogInfo(
-        id: _newId(), name: 'Bailey', breed: 'Labrador Retriever', age: '3 yrs', sex: 'Female',
-        isClient: true, ownerName: 'Olivia Reed',
-        lastActive: DateTime.now().subtract(const Duration(days: 2)),
-      ),
-    ]);
-    _save();
-  }
+  Map<String, dynamic> _toSyncPayload(DogInfo d) => {
+        'name': d.name,
+        'breed': d.breed,
+        'ageLabel': d.age,
+        'sex': d.sex,
+        if (d.heroMediaId != null && isValidUuid(d.heroMediaId!)) 'heroMediaId': d.heroMediaId,
+        'coverCrop': d.coverCrop.toJson(),
+        'isClientDog': d.isClient,
+        'externalOwnerName': d.ownerName,
+        'isArchived': d.archived,
+      };
 }

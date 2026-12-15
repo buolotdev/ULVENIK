@@ -17,6 +17,7 @@ import 'trainer_analytics_screen.dart';
 import 'trainer_notifications_screen.dart';
 import 'trainer_profile_screen.dart';
 import 'trainer_workspace_settings_screen.dart';
+import '../l10n/app_strings.dart';
 
 class TrainerBusinessProfile {
   final String businessName;
@@ -271,462 +272,21 @@ class TrainerPackStore {
   static final ValueNotifier<TrainerBusinessProfile> businessNotifier =
       ValueNotifier<TrainerBusinessProfile>(
     const TrainerBusinessProfile(
-      businessName: 'Take the Lead Essex',
-      trainerName: 'Liv Old',
-      tagline: 'Precision Working Dog & Companion Coaching',
-      credentials: 'IMDT Accredited · Guild of Dog Trainers · Canine First Aid',
-      email: 'liv@takethelead-essex.co.uk',
-      phone: '+44 7700 900418',
-      website: 'www.takethelead-essex.co.uk',
-      location: 'Chelmsford, Essex, UK',
-      bio:
-          'Evidence-led 1-to-1 obedience, gundog foundations, and sport dog preparation across Chelmsford and wider Essex.',
-      specialisms: [
-        'Obedience & Recall',
-        'Working Gundogs',
-        'IGP Foundations',
-        'Reactivity Rehab',
-        'Puppy Development',
-      ],
+      businessName: '',
+      trainerName: '',
+      tagline: '',
+      credentials: '',
+      email: '',
+      phone: '',
+      website: '',
+      location: '',
+      bio: '',
+      specialisms: [],
     ),
   );
 
   static final ValueNotifier<List<TrainerClient>> clientsNotifier =
-      ValueNotifier<List<TrainerClient>>([
-    const TrainerClient(
-      id: 'c_emma',
-      fullName: 'Emma Johnson',
-      email: 'emma.johnson@outlook.com',
-      phone: '+44 7712 448910',
-      location: 'Chelmsford, Essex',
-      status: 'Active',
-      programme: '6-Week Advanced Obedience & Recall',
-      joinedLabel: 'Joined Sep 2026',
-      nextSessionLabel: 'Today · 09:00',
-      lastActivityLabel: '1h ago',
-      internalNotes:
-          'Highly consistent handler. Prefers structured written homework checklists after field sessions.',
-      lessonsCompleted: 11,
-      lessonsRemaining: 4,
-      dogs: [
-        TrainerClientDog(
-          id: 'd_murphy',
-          name: 'Murphy',
-          breed: 'Working Cocker Spaniel',
-          ageLabel: '2 yrs 4 mos',
-          sexLabel: 'Male · Neutered',
-          weightLabel: '14.8 kg',
-          status: 'Active',
-          focusArea: 'Off-Lead Whistle Recall & Steadiness',
-          sessionsCompleted: 18,
-          activeGoals: 4,
-          homeworkAssigned: 3,
-          progressRatio: 0.84,
-          medicalAlert: 'Sensitive to poultry treats — use venison/fish only',
-          weeklyAdherence: [0.70, 0.82, 0.78, 0.92, 0.88, 0.85, 0.94],
-        ),
-        TrainerClientDog(
-          id: 'd_bramble',
-          name: 'Bramble',
-          breed: 'English Springer Spaniel',
-          ageLabel: '11 mos',
-          sexLabel: 'Female · Intact',
-          weightLabel: '15.2 kg',
-          status: 'Active',
-          focusArea: 'Loose-Lead Foundations',
-          sessionsCompleted: 6,
-          activeGoals: 2,
-          homeworkAssigned: 1,
-          progressRatio: 0.62,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_james',
-      fullName: 'James Harlow',
-      email: 'j.harlow@btinternet.com',
-      phone: '+44 7845 302190',
-      location: 'Brentwood, Essex',
-      status: 'Active',
-      programme: '1-to-1 Recall & Impulse Control',
-      joinedLabel: 'Joined Oct 2026',
-      nextSessionLabel: 'Today · 11:30',
-      lastActivityLabel: '3h ago',
-      internalNotes:
-          'Emergency vet contact still needed on profile. Uploading weekly recall clips reliably.',
-      lessonsCompleted: 5,
-      lessonsRemaining: 3,
-      dogs: [
-        TrainerClientDog(
-          id: 'd_bella_james',
-          name: 'Bella',
-          breed: 'Labrador Retriever',
-          ageLabel: '1 yr 8 mos',
-          sexLabel: 'Female · Spayed',
-          weightLabel: '26.5 kg',
-          status: 'Active',
-          focusArea: 'High-Distraction Recall',
-          sessionsCompleted: 9,
-          activeGoals: 3,
-          homeworkAssigned: 2,
-          progressRatio: 0.71,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_sarah',
-      fullName: 'Sarah & Bella',
-      email: 'sarah.mitchell@gmail.com',
-      phone: '+44 7901 662314',
-      location: 'Maldon, Essex',
-      status: 'Active',
-      programme: 'Puppy Confidence & Socialisation',
-      joinedLabel: 'Joined Nov 2026',
-      nextSessionLabel: 'Thu · 14:00',
-      lastActivityLabel: '1h ago',
-      internalNotes:
-          'Accepted client portal invitation today. Initial assessment booked for Thursday afternoon.',
-      lessonsCompleted: 1,
-      lessonsRemaining: 5,
-      dogs: [
-        TrainerClientDog(
-          id: 'd_bella_sarah',
-          name: 'Bella',
-          breed: 'Golden Retriever',
-          ageLabel: '6 mos',
-          sexLabel: 'Female · Intact',
-          weightLabel: '17.4 kg',
-          status: 'Active',
-          focusArea: 'Settling & Calm Greetings',
-          sessionsCompleted: 2,
-          activeGoals: 3,
-          homeworkAssigned: 1,
-          progressRatio: 0.45,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_oliver',
-      fullName: 'Oliver Grant',
-      email: 'oliver.grant@ukmail.co.uk',
-      phone: '+44 7799 118420',
-      location: 'Colchester, Essex',
-      status: 'Active',
-      programme: 'IGP Track & Heelwork Block',
-      joinedLabel: 'Joined Aug 2026',
-      nextSessionLabel: 'Fri · 08:30',
-      lastActivityLabel: 'Yesterday',
-      internalNotes: 'Preparing Rex for spring club BH-VT trial.',
-      lessonsCompleted: 16,
-      lessonsRemaining: 4,
-      dogs: [
-        TrainerClientDog(
-          id: 'd_rex',
-          name: 'Rex',
-          breed: 'German Shepherd',
-          ageLabel: '3 yrs 1 mo',
-          weightLabel: '34.0 kg',
-          focusArea: 'IGP Heelwork & Article Indication',
-          progressRatio: 0.89,
-        ),
-        TrainerClientDog(
-          id: 'd_kaia',
-          name: 'Kaia',
-          breed: 'Belgian Malinois',
-          ageLabel: '1 yr 5 mos',
-          sexLabel: 'Female · Intact',
-          weightLabel: '25.1 kg',
-          focusArea: 'Engagement & Grip Development',
-          progressRatio: 0.76,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_hannah',
-      fullName: 'Hannah Brooks',
-      email: 'hannah.brooks@icloud.com',
-      phone: '+44 7732 554098',
-      location: 'Billericay, Essex',
-      status: 'Active',
-      programme: 'Reactivity Decompression Plan',
-      joinedLabel: 'Joined Jul 2026',
-      nextSessionLabel: 'Sat · 10:00',
-      lastActivityLabel: '2d ago',
-      internalNotes: 'Great threshold progress around joggers.',
-      dogs: [
-        TrainerClientDog(
-          id: 'd_archie',
-          name: 'Archie',
-          breed: 'Border Collie',
-          ageLabel: '2 yrs 9 mos',
-          weightLabel: '19.6 kg',
-          focusArea: 'Neutrality Around Dogs',
-          progressRatio: 0.74,
-        ),
-        TrainerClientDog(
-          id: 'd_pip',
-          name: 'Pip',
-          breed: 'Border Terrier',
-          ageLabel: '5 yrs',
-          weightLabel: '8.9 kg',
-          focusArea: 'Recall Around Wildlife',
-          progressRatio: 0.81,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_daniel',
-      fullName: 'Daniel Mercer',
-      email: 'dmercer@mercerconsulting.co.uk',
-      phone: '+44 7811 290844',
-      location: 'Shenfield, Essex',
-      status: 'Active',
-      programme: 'Gundog Whistle & Retrieve',
-      joinedLabel: 'Joined Jun 2026',
-      nextSessionLabel: 'Mon · 09:30',
-      lastActivityLabel: '2d ago',
-      internalNotes: 'Stop whistle crisp at 40 metres.',
-      dogs: [
-        TrainerClientDog(
-          id: 'd_tarka',
-          name: 'Tarka',
-          breed: 'Labrador Retriever',
-          ageLabel: '3 yrs',
-          weightLabel: '29.0 kg',
-          focusArea: 'Blind Retrieves & Directional Casts',
-          progressRatio: 0.88,
-        ),
-        TrainerClientDog(
-          id: 'd_wren',
-          name: 'Wren',
-          breed: 'Working Cocker Spaniel',
-          ageLabel: '1 yr 2 mos',
-          sexLabel: 'Female · Intact',
-          weightLabel: '12.7 kg',
-          focusArea: 'Quartering Pattern',
-          progressRatio: 0.67,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_chloe',
-      fullName: 'Chloe Bennett',
-      email: 'chloe.b@gmail.com',
-      phone: '+44 7766 809123',
-      location: 'Witham, Essex',
-      status: 'Active',
-      programme: 'Adolescent Focus Package',
-      joinedLabel: 'Joined Oct 2026',
-      nextSessionLabel: 'Tue · 16:00',
-      lastActivityLabel: '3d ago',
-      internalNotes: 'Working on doorway manners and calm car exits.',
-      dogs: [
-        TrainerClientDog(
-          id: 'd_milo_c',
-          name: 'Milo',
-          breed: 'Vizsla',
-          ageLabel: '14 mos',
-          weightLabel: '24.2 kg',
-          focusArea: 'Impulse Control & Settle',
-          progressRatio: 0.64,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_marcus',
-      fullName: 'Marcus Reid',
-      email: 'marcus.reid@proton.me',
-      phone: '+44 7922 340911',
-      location: 'Braintree, Essex',
-      status: 'Active',
-      programme: 'Urban Heelwork & Public Access',
-      joinedLabel: 'Joined Sep 2026',
-      nextSessionLabel: 'Wed · 11:00',
-      lastActivityLabel: '4d ago',
-      internalNotes: 'Cafe settle homework 100% completed.',
-      dogs: [
-        TrainerClientDog(
-          id: 'd_odin',
-          name: 'Odin',
-          breed: 'Dobermann',
-          ageLabel: '2 yrs 2 mos',
-          weightLabel: '36.5 kg',
-          focusArea: 'Town Centre Neutrality',
-          progressRatio: 0.79,
-        ),
-        TrainerClientDog(
-          id: 'd_freya',
-          name: 'Freya',
-          breed: 'Dobermann',
-          ageLabel: '4 yrs',
-          sexLabel: 'Female · Spayed',
-          weightLabel: '31.2 kg',
-          focusArea: 'Distance Down-Stay',
-          progressRatio: 0.91,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_lucy',
-      fullName: 'Lucy Pembroke',
-      email: 'lucy.pembroke@yahoo.co.uk',
-      phone: '+44 7708 991204',
-      location: 'Danbury, Essex',
-      status: 'Active',
-      programme: 'Agility Handling & Contacts',
-      joinedLabel: 'Joined May 2026',
-      nextSessionLabel: 'Thu · 17:30',
-      lastActivityLabel: '4d ago',
-      internalNotes: '2-on-2-off contact behaviour solid.',
-      dogs: [
-        TrainerClientDog(
-          id: 'd_ziggy',
-          name: 'Ziggy',
-          breed: 'Shetland Sheepdog',
-          ageLabel: '3 yrs 6 mos',
-          weightLabel: '9.4 kg',
-          focusArea: 'Weave Pole Entries',
-          progressRatio: 0.86,
-        ),
-        TrainerClientDog(
-          id: 'd_nova',
-          name: 'Nova',
-          breed: 'Border Collie',
-          ageLabel: '1 yr 9 mos',
-          sexLabel: 'Female · Intact',
-          weightLabel: '16.8 kg',
-          focusArea: 'Running Dogwalk Prep',
-          progressRatio: 0.73,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_sam',
-      fullName: 'Sam Whitaker',
-      email: 'sam.whitaker@outlook.com',
-      phone: '+44 7854 712039',
-      location: 'Ingatestone, Essex',
-      status: 'Active',
-      programme: 'Scentwork & Mantrailing',
-      joinedLabel: 'Joined Aug 2026',
-      nextSessionLabel: 'Sat · 13:00',
-      lastActivityLabel: '5d ago',
-      internalNotes: 'Passive indication on clove & gun oil clean.',
-      dogs: [
-        TrainerClientDog(
-          id: 'd_barney',
-          name: 'Barney',
-          breed: 'Basset Fauve de Bretagne',
-          ageLabel: '4 yrs 1 mo',
-          weightLabel: '16.5 kg',
-          focusArea: 'Vehicle Exterior Searches',
-          progressRatio: 0.82,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_priya',
-      fullName: 'Priya Nair',
-      email: 'priya.nair@nhs.net',
-      phone: '+44 7740 618290',
-      location: 'Chelmsford, Essex',
-      status: 'Active',
-      programme: 'Confidence & Vet Handling',
-      joinedLabel: 'Joined Sep 2026',
-      nextSessionLabel: 'Sun · 10:30',
-      lastActivityLabel: '5d ago',
-      internalNotes: 'Chin-rest cooperative care progressing well.',
-      dogs: [
-        TrainerClientDog(
-          id: 'd_kobi',
-          name: 'Kobi',
-          breed: 'Australian Shepherd',
-          ageLabel: '2 yrs',
-          weightLabel: '22.8 kg',
-          focusArea: 'Cooperative Muzzle & Grooming',
-          progressRatio: 0.77,
-        ),
-        TrainerClientDog(
-          id: 'd_ruki',
-          name: 'Ruki',
-          breed: 'Miniature Poodle',
-          ageLabel: '5 yrs',
-          sexLabel: 'Female · Spayed',
-          weightLabel: '7.6 kg',
-          focusArea: 'Confidence on Surfaces',
-          progressRatio: 0.85,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_tom',
-      fullName: 'Tom Aldridge',
-      email: 'tom.aldridge@gmail.com',
-      phone: '+44 7988 450122',
-      location: 'writtle, Essex',
-      status: 'Active',
-      programme: 'Working Retriever Prep',
-      joinedLabel: 'Joined Apr 2026',
-      nextSessionLabel: 'Next Tue · 08:00',
-      lastActivityLabel: '6d ago',
-      internalNotes: 'Water entries and cold game delivery steady.',
-      dogs: [
-        TrainerClientDog(
-          id: 'd_moss',
-          name: 'Moss',
-          breed: 'Labrador Retriever',
-          ageLabel: '3 yrs 8 mos',
-          weightLabel: '30.5 kg',
-          focusArea: 'Water Work & Steadiness',
-          progressRatio: 0.92,
-        ),
-        TrainerClientDog(
-          id: 'd_fern',
-          name: 'Fern',
-          breed: 'Flatcoated Retriever',
-          ageLabel: '2 yrs 1 mo',
-          sexLabel: 'Female · Intact',
-          weightLabel: '27.4 kg',
-          focusArea: 'Memory Retrieves',
-          progressRatio: 0.80,
-        ),
-        TrainerClientDog(
-          id: 'd_reed',
-          name: 'Reed',
-          breed: 'Labrador Retriever',
-          ageLabel: '9 mos',
-          weightLabel: '23.0 kg',
-          focusArea: 'Placeboard Foundations',
-          progressRatio: 0.58,
-        ),
-      ],
-    ),
-    const TrainerClient(
-      id: 'c_nina_paused',
-      fullName: 'Nina Kowalski',
-      email: 'nina.k@gmail.com',
-      phone: '+44 7719 882310',
-      location: 'South Woodham Ferrers',
-      status: 'Paused',
-      programme: 'Post-Op Hydro & Calm Enrichment',
-      joinedLabel: 'Joined Mar 2026',
-      nextSessionLabel: 'Paused until Dec',
-      lastActivityLabel: '2w ago',
-      portalConnected: false,
-      internalNotes: 'Temporarily paused for 4 weeks post-TPLO clearance.',
-      dogs: [
-        TrainerClientDog(
-          id: 'd_loki',
-          name: 'Loki',
-          breed: 'Weimaraner',
-          ageLabel: '4 yrs',
-          status: 'Paused',
-          focusArea: 'Scent Enrichment & Crate Calm',
-          progressRatio: 0.69,
-        ),
-      ],
-    ),
-  ]);
+      ValueNotifier<List<TrainerClient>>([]);
 
   static int get activeClientCount =>
       clientsNotifier.value.where((c) => c.status == 'Active').length;
@@ -742,7 +302,23 @@ class TrainerPackStore {
         if (c.id == clientId) return c;
       }
     }
-    return list.first;
+    if (list.isNotEmpty) return list.first;
+    return const TrainerClient(
+      id: '',
+      fullName: 'Client',
+      email: '',
+      phone: '',
+      location: '',
+      status: 'Active',
+      programme: '',
+      joinedLabel: '',
+      nextSessionLabel: '',
+      lastActivityLabel: '',
+      internalNotes: '',
+      lessonsCompleted: 0,
+      lessonsRemaining: 0,
+      dogs: [],
+    );
   }
 
   static (TrainerClient, TrainerClientDog) findClientAndDog({
@@ -761,10 +337,10 @@ class TrainerPackStore {
     final dog = client.dogs.isNotEmpty
         ? client.dogs.first
         : const TrainerClientDog(
-            id: 'd_default',
-            name: 'Murphy',
-            breed: 'Working Cocker Spaniel',
-            ageLabel: '2 yrs 4 mos',
+            id: '',
+            name: 'Dog',
+            breed: '',
+            ageLabel: '',
           );
     return (client, dog);
   }
@@ -886,9 +462,9 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
   final ScrollController _scrollController = ScrollController();
 
   String _searchQuery = '';
-  bool _hasUnreadNotifications = true;
-  int _hwAssignedCount = 14;
-  int _selectedDayIndex = 3; // Default highlights Thursday ('T') per Figma
+  bool _hasUnreadNotifications = false;
+  int _hwAssignedCount = 0;
+  int _selectedDayIndex = 3; // Thursday
 
   static const List<String> _dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   static const List<String> _dayFullNames = [
@@ -900,103 +476,14 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
     'Saturday',
     'Sunday',
   ];
-  static const List<int> _weeklyLessonsByDay = [1, 2, 1, 2, 1, 1, 0];
-  static const List<double> _weeklyBarHeights = [
-    0.42,
-    0.72,
-    0.58,
-    0.78,
-    0.74,
-    0.34,
-    0.14,
-  ];
+  static const List<int> _weeklyLessonsByDay = [0, 0, 0, 0, 0, 0, 0];
+  static const List<double> _weeklyBarHeights = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 
-  late final List<_AttentionItem> _attentionItems = [
-    _AttentionItem(
-      id: 'att_hw',
-      title: '3 Homework Assignments Pending Review',
-      subtitle: 'Murphy · Emma Johnson',
-      timeAgo: '2 hours ago',
-      dotColor: _forest,
-      icon: Icons.assignment_outlined,
-      clientId: 'c_emma',
-      dogId: 'd_murphy',
-    ),
-    _AttentionItem(
-      id: 'att_inc',
-      title: 'Incomplete client profile',
-      subtitle: 'James Harlow',
-      timeAgo: 'Yesterday',
-      dotColor: _sage,
-      icon: Icons.person_outline_rounded,
-      clientId: 'c_james',
-      dogId: 'd_bella_james',
-      opensEditClient: true,
-    ),
-    _AttentionItem(
-      id: 'att_inv',
-      title: 'New client invitation accepted',
-      subtitle: 'Sarah & Bella',
-      timeAgo: '1 hour ago',
-      dotColor: _forest,
-      icon: Icons.check_circle_outline_rounded,
-      clientId: 'c_sarah',
-      dogId: 'd_bella_sarah',
-    ),
-  ];
+  final List<_AttentionItem> _attentionItems = [];
 
-  late final List<_ScheduleLesson> _todaySchedule = [
-    _ScheduleLesson(
-      id: 'sch_1',
-      time: '09:00',
-      clientDogTitle: 'Emma · Murphy',
-      sessionType: 'Obedience Session',
-      locationLabel: 'Chelmsford Training Ground',
-      hasLocationPin: true,
-      clientId: 'c_emma',
-      dogId: 'd_murphy',
-      status: 'CONFIRMED',
-    ),
-    _ScheduleLesson(
-      id: 'sch_2',
-      time: '11:30',
-      clientDogTitle: 'James · Bella',
-      sessionType: 'Recall Session',
-      locationLabel: 'Private Session',
-      hasLocationPin: false,
-      clientId: 'c_james',
-      dogId: 'd_bella_james',
-      status: 'UPCOMING',
-    ),
-  ];
+  final List<_ScheduleLesson> _todaySchedule = [];
 
-  late final List<_RecentActivityEntry> _recentActivity = [
-    const _RecentActivityEntry(
-      id: 'act_1',
-      text: 'Emma completed Recall Homework',
-      dogName: 'Murphy',
-      timeAgo: '1h ago',
-      clientId: 'c_emma',
-      dogId: 'd_murphy',
-    ),
-    const _RecentActivityEntry(
-      id: 'act_2',
-      text: 'James uploaded a training video',
-      dogName: 'Bella',
-      timeAgo: '3h ago',
-      clientId: 'c_james',
-      dogId: 'd_bella_james',
-    ),
-    const _RecentActivityEntry(
-      id: 'act_3',
-      text: 'Murphy achieved a Personal Best',
-      dogName: 'Murphy',
-      timeAgo: 'Yesterday',
-      hasPersonalBestStar: true,
-      clientId: 'c_emma',
-      dogId: 'd_murphy',
-    ),
-  ];
+  final List<_RecentActivityEntry> _recentActivity = [];
 
   @override
   void initState() {
@@ -1147,7 +634,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   item.title,
                   style: TextStyle(
                     color: _textPrimary,
@@ -1157,7 +644,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   '${item.subtitle} · ${item.timeAgo}',
                   style: TextStyle(
                     color: _textSecondary,
@@ -1183,7 +670,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                           ),
                         ),
                         icon: const Icon(Icons.person_outline, size: 17),
-                        label: const Text('Client Profile'),
+                        label: const UText('Client Profile'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -1206,7 +693,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                           ),
                         ),
                         icon: const UlvenikIcon(UlvenikIcons.dogs, size: 17),
-                        label: const Text('Dog Profile'),
+                        label: const UText('Dog Profile'),
                       ),
                     ),
                   ],
@@ -1229,7 +716,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                           ),
                         ),
                         icon: const Icon(Icons.sticky_note_2_outlined, size: 17),
-                        label: const Text('Client Notes'),
+                        label: const UText('Client Notes'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -1264,7 +751,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                               : Icons.check_rounded,
                           size: 17,
                         ),
-                        label: Text(
+                        label: UText(
                           item.resolved ? 'Reopen' : 'Mark Reviewed',
                         ),
                       ),
@@ -1307,7 +794,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    Text(
+                    UText(
                       lesson.time,
                       style: TextStyle(
                         color: _mintBright,
@@ -1318,7 +805,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         lesson.clientDogTitle,
                         style: TextStyle(
                           color: _textPrimary,
@@ -1332,7 +819,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(
+                UText(
                   '${lesson.sessionType} · ${lesson.locationLabel}',
                   style: TextStyle(
                     color: _textSecondary,
@@ -1365,7 +852,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                       ),
                     ),
                     icon: const UlvenikIcon(UlvenikIcons.play, size: 20),
-                    label: const Text(
+                    label: const UText(
                       'Record Session',
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
@@ -1388,7 +875,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Client Profile'),
+                        child: const UText('Client Profile'),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1406,7 +893,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Dog Profile'),
+                        child: const UText('Dog Profile'),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1428,7 +915,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: Text(
+                        child: UText(
                           lesson.status == 'CONFIRMED' ? 'Complete' : 'Confirm',
                         ),
                       ),
@@ -1473,7 +960,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Record Client Session',
                   style: TextStyle(
                     color: _textPrimary,
@@ -1483,7 +970,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   'Select a client & dog to begin live session recording',
                   style: TextStyle(
                     color: _textSecondary,
@@ -1509,7 +996,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     },
                     leading: CircleAvatar(
                       backgroundColor: _forest.withValues(alpha: 0.22),
-                      child: Text(
+                      child: UText(
                         client.initials,
                         style: TextStyle(
                           color: _mintBright,
@@ -1518,7 +1005,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         ),
                       ),
                     ),
-                    title: Text(
+                    title: UText(
                       client.fullName,
                       style: TextStyle(
                         color: _textPrimary,
@@ -1526,7 +1013,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: UText(
                       '${client.dogNamesSummary} · ${client.programme}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1586,7 +1073,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  UText(
                     'Assign Homework Task',
                     style: TextStyle(
                       color: _textPrimary,
@@ -1605,7 +1092,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                       fontFamily: 'Inter',
                     ),
                     decoration: InputDecoration(
-                      labelText: 'Client & Dog',
+                      labelText: AppStrings.tr('Client & Dog'),
                       labelStyle: TextStyle(color: _textSecondary),
                       filled: true,
                       fillColor: _tileBg,
@@ -1621,7 +1108,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     items: clients.take(6).map((c) {
                       return DropdownMenuItem<String>(
                         value: c.id,
-                        child: Text('${c.fullName} (${c.dogNamesSummary})'),
+                        child: UText('${c.fullName} (${c.dogNamesSummary})'),
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -1636,7 +1123,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     controller: taskCtrl,
                     style: TextStyle(color: _textPrimary, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'e.g. 3× 5-minute long-line whistle recalls',
+                      hintText: AppStrings.tr('e.g. 3× 5-minute long-line whistle recalls'),
                       hintStyle: TextStyle(color: _textSecondary),
                       filled: true,
                       fillColor: _tileBg,
@@ -1699,7 +1186,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
+                      child: const UText(
                         'Send Homework to Client',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
@@ -1744,7 +1231,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
+                    UText(
                       'All Client Activity',
                       style: TextStyle(
                         color: _textPrimary,
@@ -1758,7 +1245,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         Navigator.pop(ctx);
                         _openClientNotes();
                       },
-                      child: Text(
+                      child: UText(
                         'Client Notes →',
                         style: TextStyle(
                           color: _mintBright,
@@ -1777,7 +1264,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                       Navigator.pop(ctx);
                       _openClientDogProfile(entry.clientId, entry.dogId);
                     },
-                    title: Text(
+                    title: UText(
                       entry.text,
                       style: TextStyle(
                         color: _textPrimary,
@@ -1785,7 +1272,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: UText(
                       '${entry.dogName} · ${entry.timeAgo}',
                       style: TextStyle(
                         color: _textSecondary,
@@ -1905,7 +1392,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
             ),
           ],
           Expanded(
-            child: Text(
+            child: UText(
               'Trainer Dashboard',
               style: TextStyle(
                 color: _textPrimary,
@@ -1917,7 +1404,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
             ),
           ),
           IconButton(
-            tooltip: 'Search workspace',
+            tooltip: AppStrings.tr('Search workspace'),
             visualDensity: VisualDensity.compact,
             onPressed: () {
               _searchFocusNode.requestFocus();
@@ -1926,7 +1413,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                 color: _textSecondary, size: 22),
           ),
           IconButton(
-            tooltip: 'Analytics',
+            tooltip: AppStrings.tr('Analytics'),
             visualDensity: VisualDensity.compact,
             onPressed: _openTrainerAnalytics,
             icon: UlvenikIcon(UlvenikIcons.progress,
@@ -1935,7 +1422,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
             ),
           ),
           IconButton(
-            tooltip: 'Notifications',
+            tooltip: AppStrings.tr('Notifications'),
             visualDensity: VisualDensity.compact,
             onPressed: _openTrainerNotifications,
             icon: Stack(
@@ -1962,7 +1449,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
             ),
           ),
           IconButton(
-            tooltip: 'Workspace Settings',
+            tooltip: AppStrings.tr('Workspace Settings'),
             visualDensity: VisualDensity.compact,
             onPressed: _openWorkspaceSettings,
             icon: Icon(Icons.settings_outlined,
@@ -2027,7 +1514,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               business.businessName,
                               style: TextStyle(
                                 color: _textPrimary,
@@ -2038,7 +1525,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                               ),
                             ),
                             const SizedBox(height: 3),
-                            Text(
+                            UText(
                               business.trainerName,
                               style: TextStyle(
                                 color: _textSecondary,
@@ -2060,7 +1547,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                   color: _forest.withValues(alpha: 0.85),
                                 ),
                               ),
-                              child: Text(
+                              child: UText(
                                 'TRAINER PACK',
                                 style: TextStyle(
                                   color: _mintBright,
@@ -2082,7 +1569,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text(
+                UText(
                   'Good morning, ${business.firstName}',
                   style: TextStyle(
                     color: _textPrimary,
@@ -2166,7 +1653,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _textPrimary,
@@ -2176,7 +1663,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               style: TextStyle(
                 color: _textSecondary,
@@ -2218,7 +1705,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                 isDense: true,
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
-                hintText: 'Search clients, dogs, records...',
+                hintText: AppStrings.tr('Search clients, dogs, records...'),
                 hintStyle: TextStyle(
                   color: _textSecondary,
                   fontSize: 14,
@@ -2267,7 +1754,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UText(
                 'CLIENT & DOG MATCHES (${matches.length})',
                 style: TextStyle(
                   color: _mintBright,
@@ -2279,7 +1766,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
               ),
               GestureDetector(
                 onTap: _openClientsPage,
-                child: Text(
+                child: UText(
                   'All Clients →',
                   style: TextStyle(
                     color: _textSecondary,
@@ -2294,7 +1781,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
           if (matches.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: 6),
-              child: Text(
+              child: UText(
                 'No matching clients or dogs found.',
                 style: TextStyle(color: _textSecondary, fontSize: 13),
               ),
@@ -2310,7 +1797,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                       CircleAvatar(
                         radius: 15,
                         backgroundColor: _forest.withValues(alpha: 0.2),
-                        child: Text(
+                        child: UText(
                           client.initials,
                           style: TextStyle(
                             color: _mintBright,
@@ -2324,7 +1811,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               client.fullName,
                               style: TextStyle(
                                 color: _textPrimary,
@@ -2332,7 +1819,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            Text(
+                            UText(
                               '${client.dogNamesSummary} · ${client.location}',
                               style: TextStyle(
                                 color: _textSecondary,
@@ -2357,7 +1844,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
   }
 
   Widget _buildSectionTitle(String label) {
-    return Text(
+    return UText(
       label,
       style: TextStyle(
         color: _textSecondary,
@@ -2391,8 +1878,10 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
           child: filtered.isEmpty
               ? Padding(
                   padding: EdgeInsets.all(16),
-                  child: Text(
-                    'No attention items match your search.',
+                  child: UText(
+                    _attentionItems.isEmpty
+                        ? 'No items need attention right now.'
+                        : 'No attention items match your search.',
                     style: TextStyle(color: _textSecondary, fontSize: 13),
                   ),
                 )
@@ -2433,7 +1922,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      UText(
                                         item.title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -2450,7 +1939,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                         ),
                                       ),
                                       const SizedBox(height: 3),
-                                      Text(
+                                      UText(
                                         item.subtitle,
                                         style: TextStyle(
                                           color: _textSecondary,
@@ -2462,7 +1951,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
+                                UText(
                                   item.timeAgo,
                                   style: TextStyle(
                                     color: _textSecondary,
@@ -2512,7 +2001,21 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
           ),
           child: Column(
             children: [
-              ...List.generate(filtered.length, (i) {
+              if (filtered.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: UText(
+                      _todaySchedule.isEmpty
+                          ? 'No sessions scheduled for today.'
+                          : 'No sessions match your search.',
+                      style: TextStyle(color: _textSecondary, fontSize: 13),
+                    ),
+                  ),
+                )
+              else
+                ...List.generate(filtered.length, (i) {
                 final lesson = filtered[i];
                 return Column(
                   children: [
@@ -2526,7 +2029,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                           children: [
                             SizedBox(
                               width: 52,
-                              child: Text(
+                              child: UText(
                                 lesson.time,
                                 style: TextStyle(
                                   color: _textPrimary,
@@ -2541,7 +2044,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  UText(
                                     lesson.clientDogTitle,
                                     style: TextStyle(
                                       color: _textPrimary,
@@ -2551,7 +2054,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
+                                  UText(
                                     lesson.sessionType,
                                     style: TextStyle(
                                       color: _textSecondary,
@@ -2570,7 +2073,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                         const SizedBox(width: 4),
                                       ],
                                       Expanded(
-                                        child: Text(
+                                        child: UText(
                                           lesson.locationLabel,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -2596,6 +2099,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   ],
                 );
               }),
+              if (filtered.isNotEmpty) Divider(color: _border, height: 1),
               InkWell(
                 onTap: () {
                   Navigator.of(context).push(
@@ -2612,13 +2116,17 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(
-                        'View Full Calendar',
-                        style: TextStyle(
-                          color: _mintBright,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
+                      Flexible(
+                        child: UText(
+                          'View Full Calendar',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _mintBright,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'Inter',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 5),
@@ -2652,7 +2160,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
               : AppColors.cardBorder,
         ),
       ),
-      child: Text(
+      child: UText(
         status,
         style: TextStyle(
           color: isConfirmed ? _mintBright : _sage,
@@ -2680,79 +2188,85 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
           ),
           child: Column(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildQuickActionTile(
-                      icon: Icons.person_add_alt_1_outlined,
-                      label: 'Add Client',
-                      onTap: _openAddClient,
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _buildQuickActionTile(
+                        icon: Icons.person_add_alt_1_outlined,
+                        label: 'Add Client',
+                        onTap: _openAddClient,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildQuickActionTile(
-                      icon: Icons.play_circle_outline_rounded,
-                      label: 'Record Session',
-                      onTap: _showStartLessonPicker,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildQuickActionTile(
+                        icon: Icons.play_circle_outline_rounded,
+                        label: 'Record Session',
+                        onTap: _showStartLessonPicker,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildQuickActionTile(
-                      icon: Icons.assignment_outlined,
-                      label: 'Assign Task',
-                      onTap: _showAssignTaskSheet,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildQuickActionTile(
+                        icon: Icons.assignment_outlined,
+                        label: 'Assign Task',
+                        onTap: _showAssignTaskSheet,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildQuickActionTile(
-                      icon: Icons.fitness_center_rounded,
-                      rotateIcon: true,
-                      label: 'Record\nSession',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const RecordSessionScreen(),
-                          ),
-                        );
-                      },
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _buildQuickActionTile(
+                        icon: Icons.fitness_center_rounded,
+                        rotateIcon: true,
+                        label: 'Record\nSession',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const RecordSessionScreen(),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildQuickActionTile(
-                      icon: Icons.outlined_flag_rounded,
-                      label: 'Create Goal',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const CreateGoalScreen(),
-                          ),
-                        );
-                      },
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildQuickActionTile(
+                        icon: Icons.outlined_flag_rounded,
+                        label: 'Create Goal',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const CreateGoalScreen(),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildQuickActionTile(
-                      icon: Icons.calendar_today_outlined,
-                      label: 'Open\nCalendar',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const GlobalCalendarScreen(),
-                          ),
-                        );
-                      },
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildQuickActionTile(
+                        icon: Icons.calendar_today_outlined,
+                        label: 'Open\nCalendar',
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const GlobalCalendarScreen(),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -2775,20 +2289,21 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          height: 82,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          constraints: const BoxConstraints(minHeight: 82),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.cardBorder),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               rotateIcon
                   ? Transform.rotate(angle: -math.pi / 4, child: iconWidget)
                   : iconWidget,
               const SizedBox(height: 7),
-              Text(
+              UText(
                 label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
@@ -2828,83 +2343,98 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
           ),
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                child: Column(
-                  children: List.generate(
-                    math.min(3, filtered.length),
-                    (i) {
-                      final entry = filtered[i];
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          bottom: i == math.min(3, filtered.length) - 1 ? 0 : 14,
-                        ),
-                        child: InkWell(
-                          onTap: () =>
-                              _openClientDogProfile(entry.clientId, entry.dogId),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  entry.text,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: _textPrimary,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: 'Inter',
+              if (filtered.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: UText(
+                      _recentActivity.isEmpty
+                          ? 'No recent client activity yet.'
+                          : 'No activity matches your search.',
+                      style: TextStyle(color: _textSecondary, fontSize: 13),
+                    ),
+                  ),
+                )
+              else ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                  child: Column(
+                    children: List.generate(
+                      math.min(3, filtered.length),
+                      (i) {
+                        final entry = filtered[i];
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            bottom: i == math.min(3, filtered.length) - 1 ? 0 : 14,
+                          ),
+                          child: InkWell(
+                            onTap: () =>
+                                _openClientDogProfile(entry.clientId, entry.dogId),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: UText(
+                                    entry.text,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: _textPrimary,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w500,
+                                      fontFamily: 'Inter',
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _tileBg,
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: AppColors.cardBorder,
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _tileBg,
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: AppColors.cardBorder,
+                                    ),
+                                  ),
+                                  child: UText(
+                                    entry.dogName,
+                                    style: TextStyle(
+                                      color: _textSecondary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      fontFamily: 'Inter',
+                                    ),
                                   ),
                                 ),
-                                child: Text(
-                                  entry.dogName,
+                                if (entry.hasPersonalBestStar) ...[
+                                  const SizedBox(width: 6),
+                                  Icon(Icons.star_border_rounded,
+                                    color: _forest,
+                                    size: 15,
+                                  ),
+                                ],
+                                const SizedBox(width: 10),
+                                UText(
+                                  entry.timeAgo,
                                   style: TextStyle(
                                     color: _textSecondary,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w500,
+                                    fontSize: 11.5,
                                     fontFamily: 'Inter',
                                   ),
                                 ),
-                              ),
-                              if (entry.hasPersonalBestStar) ...[
-                                const SizedBox(width: 6),
-                                Icon(Icons.star_border_rounded,
-                                  color: _forest,
-                                  size: 15,
-                                ),
                               ],
-                              const SizedBox(width: 10),
-                              Text(
-                                entry.timeAgo,
-                                style: TextStyle(
-                                  color: _textSecondary,
-                                  fontSize: 11.5,
-                                  fontFamily: 'Inter',
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
-              Divider(color: _border, height: 1),
+                Divider(color: _border, height: 1),
+              ],
               InkWell(
                 onTap: _showAllActivitySheet,
                 borderRadius: const BorderRadius.vertical(
@@ -2915,13 +2445,17 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(
-                        'View All Activity',
-                        style: TextStyle(
-                          color: _mintBright,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
+                      Flexible(
+                        child: UText(
+                          'View All Activity',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _mintBright,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'Inter',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 5),
@@ -3033,7 +2567,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(
+                          child: UText(
                             'Weekly Session Volume',
                             style: TextStyle(
                               color: _textPrimary,
@@ -3048,7 +2582,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         const SizedBox(width: 8),
                         GestureDetector(
                           onTap: () => setState(() => _selectedDayIndex = 3),
-                          child: Text(
+                          child: UText(
                             rightChartLabel,
                             style: TextStyle(
                               color: _alpineBlue,
@@ -3111,7 +2645,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                                           ),
                                         ),
                                         const SizedBox(height: 7),
-                                        Text(
+                                        UText(
                                           _dayLetters[i],
                                           style: TextStyle(
                                             color: isSelected
@@ -3156,7 +2690,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            UText(
               value,
               style: TextStyle(
                 color: _textPrimary,
@@ -3166,7 +2700,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
               ),
             ),
             const SizedBox(height: 3),
-            Text(
+            UText(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../l10n/app_strings.dart';
 
 /// Add / Edit Milestone: a manual original. Title and date are required; time,
 /// notes and attachments are optional. No streaks, counts or ratings.
@@ -91,7 +92,7 @@ class _MilestoneFormScreenState extends State<MilestoneFormScreen> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           const FieldLabel('Dog'),
-          HealthCard(child: Text(widget.dogName, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15))),
+          HealthCard(child: UText(widget.dogName, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15))),
           const FieldLabel('Milestone Title', required: true),
           TextField(
             controller: _title,
@@ -112,7 +113,7 @@ class _MilestoneFormScreenState extends State<MilestoneFormScreen> {
               decoration: healthDecoration('Select time'),
               child: Row(children: [
                 Expanded(
-                  child: Text(_time ?? 'Select time',
+                  child: UText(_time ?? 'Select time',
                       style: TextStyle(
                           color: _time == null ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
                           fontSize: 14.5)),
@@ -139,7 +140,7 @@ class _MilestoneFormScreenState extends State<MilestoneFormScreen> {
             child: OutlinedButton.icon(
               onPressed: _addFiles,
               icon: const Icon(Icons.attach_file, size: 18),
-              label: const Text('Add Attachments'),
+              label: const UText('Add Attachments'),
               style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primaryTextOffWhite,
                   side: BorderSide(color: AppColors.cardBorder),
@@ -152,7 +153,7 @@ class _MilestoneFormScreenState extends State<MilestoneFormScreen> {
               child: Wrap(spacing: 8, runSpacing: 6, children: [
                 for (final n in _files)
                   InputChip(
-                    label: Text(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                    label: UText(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.cardsCarbon,
                     side: BorderSide(color: AppColors.cardBorder),
                     deleteIconColor: AppColors.secondaryTextStoneGrey,
@@ -209,19 +210,19 @@ class MilestoneDetailsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              Text(m.title,
+              UText(m.title,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
-              Text('${m.dog} · ${fmtDate(m.date)}${m.time == null ? '' : ' · ${m.time}'}',
+              UText('${m.dog} · ${fmtDate(m.date)}${m.time == null ? '' : ' · ${m.time}'}',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
               if (m.notes.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Text(m.notes, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, height: 1.45)),
+                UText(m.notes, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5, height: 1.45)),
               ],
               if (m.attachments.isNotEmpty) ...[
                 const SizedBox(height: 18),
                 const SectionLabel('Attachments'),
-                Text(m.attachments.join(', '),
+                UText(m.attachments.join(', '),
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
               ],
             ],

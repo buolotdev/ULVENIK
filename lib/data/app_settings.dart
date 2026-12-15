@@ -117,8 +117,86 @@ class AppSettings extends ChangeNotifier {
   String get dateFormat => _s('region.date', '14 Mar 2026');
   bool get clock24 => _b('region.clock24', true);
   String get weekStart => _s('region.weekStart', 'Monday');
+  bool _listeningToDeviceLocale = false;
   String get country => _s('region.country', '');
   String get language => _s('region.language', 'Use device language');
+
+  /// Supported canonical language codes in ULVENIK.
+  static const supportedLanguageCodes = [
+    'en_GB',
+    'en_US',
+    'de',
+    'es',
+    'fr',
+    'sv',
+  ];
+
+  static String resolveLanguageCode(String savedLanguage, [Locale? deviceLocale]) {
+    switch (savedLanguage) {
+      case 'English (United Kingdom)':
+      case 'English':
+        return 'en_GB';
+      case 'English (United States)':
+        return 'en_US';
+      case 'Deutsch':
+        return 'de';
+      case 'Español':
+        return 'es';
+      case 'Français':
+        return 'fr';
+      case 'Svenska':
+        return 'sv';
+      case 'Use device language':
+      default:
+        final loc = deviceLocale ?? PlatformDispatcher.instance.locale;
+        switch (loc.languageCode.toLowerCase()) {
+          case 'de':
+            return 'de';
+          case 'es':
+            return 'es';
+          case 'fr':
+            return 'fr';
+          case 'sv':
+            return 'sv';
+          case 'en':
+            return loc.countryCode?.toUpperCase() == 'US' ? 'en_US' : 'en_GB';
+          default:
+            return 'en_GB';
+        }
+    }
+  }
+
+  /// Active canonical language code (`en_GB`, `en_US`, `de`, `es`, `fr`, `sv`),
+  /// resolving `'Use device language'` dynamically against the OS locale.
+  String get resolvedLanguageCode {
+    if (language == 'Use device language' && !_listeningToDeviceLocale) {
+      _listeningToDeviceLocale = true;
+      final existing = PlatformDispatcher.instance.onLocaleChanged;
+      PlatformDispatcher.instance.onLocaleChanged = () {
+        existing?.call();
+        notifyListeners();
+      };
+    }
+    return resolveLanguageCode(language);
+  }
+
+  Locale get appLocale {
+    switch (resolvedLanguageCode) {
+      case 'en_US':
+        return const Locale('en', 'US');
+      case 'de':
+        return const Locale('de');
+      case 'es':
+        return const Locale('es');
+      case 'fr':
+        return const Locale('fr');
+      case 'sv':
+        return const Locale('sv');
+      case 'en_GB':
+      default:
+        return const Locale('en', 'GB');
+    }
+  }
 
   Future<bool> setWeightUnit(String v) => _set('region.weight', v);
   Future<bool> setDistanceUnit(String v) => _set('region.distance', v);

@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'app_settings_screen.dart';
+import '../l10n/app_strings.dart';
 
 class _NotificationItem {
   final String id;
@@ -287,7 +288,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   item.title,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -297,7 +298,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                UText(
                                   '${item.category} · ${item.timeLabel}',
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -329,7 +330,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UText(
                               item.body,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -339,7 +340,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Text(
+                            UText(
                               item.dogContext,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -372,7 +373,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: Text(
+                          child: UText(
                             item.primaryActionLabel,
                             style: const TextStyle(
                               fontFamily: 'Inter',
@@ -398,7 +399,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                                 size: 16,
                                 color: AppColors.secondaryTextStoneGrey,
                               ),
-                              label: Text(
+                              label: UText(
                                 item.isUnread ? 'Mark Read' : 'Mark Unread',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -432,7 +433,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                                 size: 16,
                                 color: _overdueCrimson,
                               ),
-                              label: Text(
+                              label: UText(
                                 item.isArchived ? 'Restore' : 'Dismiss',
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -498,10 +499,10 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                           color: AppColors.secondaryTextStoneGrey,
                           size: 26,
                         ),
-                        tooltip: 'Back',
+                        tooltip: AppStrings.tr('Back'),
                       ),
                     Expanded(
-                      child: Text(
+                      child: UText(
                         _viewingArchive ? 'Archived Alerts' : 'Notifications',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -525,7 +526,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                           _searchFocusNode.requestFocus();
                         }
                       },
-                      tooltip: 'Search Notifications',
+                      tooltip: AppStrings.tr('Search Notifications'),
                       icon: UlvenikIcon(UlvenikIcons.search,
                         color: _showSearch
                             ? _mint
@@ -539,7 +540,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                           _showCategoryTabs = !_showCategoryTabs;
                         });
                       },
-                      tooltip: 'Filter Categories',
+                      tooltip: AppStrings.tr('Filter Categories'),
                       icon: Icon(Icons.tune_rounded,
                         color: (_showCategoryTabs || _selectedCategory != 'All')
                             ? _mint
@@ -593,7 +594,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                               ),
                               cursorColor: _mint,
                               decoration: InputDecoration(
-                                hintText: 'Search reminders, dogs, or alerts...',
+                                hintText: AppStrings.tr('Search reminders, dogs, or alerts...'),
                                 hintStyle: TextStyle(
                                   fontFamily: 'Inter',
                                   color: AppColors.secondaryTextStoneGrey,
@@ -633,7 +634,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'TODAY',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -643,7 +644,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                               letterSpacing: 1.2,
                             ),
                           ),
-                          Text(
+                          UText(
                             todayItems.length == 1
                                 ? '1 Event'
                                 : '${todayItems.length} Events',
@@ -663,7 +664,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           _viewingArchive ? 'ARCHIVED ITEMS' : 'EARLIER',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -680,7 +681,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                               _kpiFilter = null;
                             });
                           },
-                          child: Text(
+                          child: UText(
                             _viewingArchive ? 'Back to Inbox' : 'Archive',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -710,7 +711,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: AppColors.cardBorder),
                         ),
-                        child: Text(
+                        child: UText(
                           _viewingArchive
                               ? 'Swipe left on any notification to move it to Archive.'
                               : 'No earlier notifications match this filter.',
@@ -758,7 +759,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                UText(
                   '$count',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -769,7 +770,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                UText(
                   label,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -850,7 +851,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                   size: 16,
                 ),
                 const SizedBox(width: 7),
-                Text(
+                UText(
                   _unreadCount == 0 ? 'All Read' : 'Mark All Read',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -886,7 +887,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                   size: 15,
                 ),
                 SizedBox(width: 7),
-                Text(
+                UText(
                   'Settings',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -934,7 +935,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                         : AppColors.cardBorder,
                   ),
                 ),
-                child: Text(
+                child: UText(
                   cat,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -988,7 +989,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
               size: 19,
             ),
             const SizedBox(width: 8),
-            Text(
+            UText(
               item.isUnread ? 'Mark Read' : 'Mark Unread',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1007,7 +1008,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Text(
+            UText(
               item.isArchived ? 'Restore' : 'Dismiss',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1085,7 +1086,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: UText(
                               item.title,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -1100,7 +1101,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          UText(
                             item.timeLabel,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1111,7 +1112,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         item.body,
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1152,7 +1153,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
             size: 30,
           ),
           const SizedBox(height: 10),
-          Text(
+          UText(
             _viewingArchive
                 ? 'Archive is currently empty'
                 : 'No notifications match your filter',
@@ -1174,7 +1175,7 @@ class _NotificationsPageScreenState extends State<NotificationsPageScreen> {
                 _searchQuery = '';
               });
             },
-            child: Text(
+            child: UText(
               'Reset filters',
               style: TextStyle(
                 fontFamily: 'Inter',

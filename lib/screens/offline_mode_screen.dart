@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class OfflineModeScreen extends StatefulWidget {
   const OfflineModeScreen({super.key});
@@ -219,7 +220,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                UText(
                   'Remove Downloaded Content?',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -229,7 +230,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                UText(
                   'This only removes downloaded/local copies ($_formattedTotalUsed) from this device. Your cloud data and account records will remain safe.',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -251,7 +252,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                           ),
                         ),
                         onPressed: () => Navigator.of(sheetCtx).pop(),
-                        child: Text(
+                        child: UText(
                           'Cancel',
                           style: TextStyle(color: _offWhite),
                         ),
@@ -288,7 +289,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                             type: SnackbarType.success,
                           );
                         },
-                        child: const Text('Remove All'),
+                        child: const UText('Remove All'),
                       ),
                     ),
                   ],
@@ -379,7 +380,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: UText(
               'Offline Mode & Downloads',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -398,7 +399,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
               fontWeight: FontWeight.w500,
               color: _justSaved ? _forest : _stoneGrey,
             ),
-            child: const Text('Saved'),
+            child: const UText('Saved'),
           ),
         ],
       ),
@@ -408,7 +409,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
-      child: Text(
+      child: UText(
         title,
         style: TextStyle(
           fontFamily: 'Inter',
@@ -451,7 +452,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
+                            UText(
                               _offlineEnabled ? 'Enabled' : 'Disabled',
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -463,7 +464,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        UText(
                           'Offline Mode',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -478,7 +479,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _formattedTotalUsed,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -488,7 +489,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        UText(
                           'Downloaded',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -508,7 +509,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _lastUpdatedLabel,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -518,7 +519,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        UText(
                           'Last Updated',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -533,7 +534,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UText(
                           _formattedFreeStorage,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -543,7 +544,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        UText(
                           'Device Storage',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -579,7 +580,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UText(
                   'Enable Offline Mode',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -589,7 +590,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                   ),
                 ),
                 SizedBox(height: 4),
-                Text(
+                UText(
                   'Store essential content locally for access without an internet connection',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -656,7 +657,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                       UlvenikIcon.fromMaterial(item.$1, color: _stoneGrey, size: 19),
                       const SizedBox(width: 14),
                       Expanded(
-                        child: Text(
+                        child: UText(
                           item.$2,
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -729,7 +730,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UText(
                                   q.$1,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -739,7 +740,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(
+                                UText(
                                   q.$2,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
@@ -766,7 +767,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
           Container(height: 1, color: _cardBorder),
           Padding(
             padding: EdgeInsets.all(16),
-            child: Text(
+            child: UText(
               'Applies to newly downloaded media only. Previously downloaded files are unchanged.',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -806,7 +807,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
               ),
               onPressed: _downloadLatestData,
               icon: const Icon(Icons.download_rounded, size: 19),
-              label: Text(
+              label: UText(
                 _isDownloading
                     ? 'Downloading (${(_downloadProgress * 100).round()}%)…'
                     : 'Download Latest Data',
@@ -831,7 +832,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
             ),
           ],
           const SizedBox(height: 12),
-          Text(
+          UText(
             'Downloads all selected content to your device',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -897,7 +898,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                           ),
                           const SizedBox(width: 14),
                           Expanded(
-                            child: Text(
+                            child: UText(
                               it.$1,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -907,7 +908,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                               ),
                             ),
                           ),
-                          Text(
+                          UText(
                             _formatStorageSize(mb),
                             style: TextStyle(
                               fontFamily: 'monospace',
@@ -977,7 +978,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UText(
                         _selectedStorageCategory != null
                             ? '$_selectedStorageCategory Selected'
                             : 'Total Offline Storage Used',
@@ -991,7 +992,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
+                    UText(
                       _selectedStorageCategory != null
                           ? _formatStorageSize(
                               _storageMb[_selectedStorageCategory] ?? 0,
@@ -1035,7 +1036,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen>
               ),
               SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: UText(
                   'Remove Downloaded Content',
                   style: TextStyle(
                     fontFamily: 'Inter',

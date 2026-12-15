@@ -3,6 +3,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import '../l10n/app_strings.dart';
 
 class _TrainerReportItem {
   final String id;
@@ -222,7 +223,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: _border),
           ),
-          title: Text(
+          title: UText(
             'Delete Report?',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -231,7 +232,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
               fontWeight: FontWeight.w700,
             ),
           ),
-          content: Text(
+          content: UText(
             'Are you sure you want to permanently delete "${report.title}"? This action cannot be undone.',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -243,7 +244,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -262,7 +263,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                 ),
               ),
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text(
+              child: const UText(
                 'Delete Report',
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -323,7 +324,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter Trainer Reports',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -340,7 +341,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                             });
                             Navigator.of(ctx).pop();
                           },
-                          child: Text(
+                          child: UText(
                             'Reset',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -352,7 +353,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    UText(
                       'SHARING STATUS',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -391,7 +392,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                                 color: selected ? _forest : _border,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               opt.$2,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -405,7 +406,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                       }).toList(),
                     ),
                     const SizedBox(height: 18),
-                    Text(
+                    UText(
                       'REPORT TYPE',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -441,7 +442,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                                 color: selected ? _forest : _border,
                               ),
                             ),
-                            child: Text(
+                            child: UText(
                               label,
                               style: TextStyle(
                                 fontFamily: 'Inter',
@@ -468,7 +469,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: const Text(
+                        child: const UText(
                           'Apply Filters',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -516,7 +517,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    UText(
                       report.title,
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -526,7 +527,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    UText(
                       '${report.dogBadgeLabel} · Created ${report.createdDate} · ${report.dateRange}',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -535,7 +536,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    UText(
                       '${report.reportType} · ${report.fileSizeMb} · PDF',
                       style: TextStyle(
                         fontFamily: 'Inter',
@@ -548,7 +549,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Shared with Client',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -557,7 +558,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      subtitle: Text(
+                      subtitle: UText(
                         report.isShared
                             ? 'Client currently has access to this PDF report'
                             : 'Private to trainer workspace until shared',
@@ -591,7 +592,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                               _duplicateReport(report);
                             },
                             icon: const Icon(Icons.copy_rounded, size: 17),
-                            label: const Text('Copy'),
+                            label: const UText('Copy'),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -614,7 +615,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                             icon: const Icon(Icons.delete_outline_rounded,
                               size: 18,
                             ),
-                            label: const Text('Delete'),
+                            label: const UText('Delete'),
                           ),
                         ),
                       ],
@@ -645,7 +646,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                         icon: const Icon(Icons.picture_as_pdf_outlined,
                           size: 18,
                         ),
-                        label: const Text(
+                        label: const UText(
                           'Download PDF',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -702,7 +703,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
+                      UText(
                         'New Trainer Report',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -720,8 +721,8 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                           fontSize: 14.5,
                         ),
                         decoration: InputDecoration(
-                          labelText: 'Report Title',
-                          hintText: 'e.g. Monthly Training Progress Report',
+                          labelText: AppStrings.tr('Report Title'),
+                          hintText: AppStrings.tr('e.g. Monthly Training Progress Report'),
                           labelStyle: TextStyle(color: _textSecondary),
                           hintStyle: TextStyle(
                             color: _textSecondary.withValues(alpha: 0.55),
@@ -743,7 +744,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
+                      UText(
                         'REPORT TYPE',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -776,7 +777,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                                   color: selected ? _forest : _border,
                                 ),
                               ),
-                              child: Text(
+                              child: UText(
                                 type,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -791,7 +792,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                         }).toList(),
                       ),
                       const SizedBox(height: 16),
-                      Text(
+                      UText(
                         'DOGS INCLUDED',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -822,7 +823,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                                   color: selected ? _forest : _border,
                                 ),
                               ),
-                              child: Text(
+                              child: UText(
                                 d,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
@@ -840,7 +841,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                       SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         activeTrackColor: _forest,
-                        title: Text(
+                        title: UText(
                           'Share with Client Immediately',
                           style: TextStyle(
                             fontFamily: 'Inter',
@@ -899,7 +900,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                               type: SnackbarType.success,
                             );
                           },
-                          child: const Text(
+                          child: const UText(
                             'Generate PDF Report',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -950,7 +951,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      UText(
                         'REPORTS',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -968,7 +969,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                               _typeFilter = 'ALL';
                             });
                           },
-                          child: Text(
+                          child: UText(
                             'Clear filters',
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -1024,7 +1025,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                         size: 18,
                       ),
                       SizedBox(width: 6),
-                      Text(
+                      UText(
                         'Back',
                         style: TextStyle(
                           fontFamily: 'Inter',
@@ -1038,7 +1039,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                 ),
               ),
             ),
-            Text(
+            UText(
               'Trainer Reports',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1105,7 +1106,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                 color: _textPrimary,
               ),
               decoration: InputDecoration(
-                hintText: 'Search reports...',
+                hintText: AppStrings.tr('Search reports...'),
                 hintStyle: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 14,
@@ -1122,7 +1123,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
               _searchFocusNode.unfocus();
               setState(() {});
             },
-            child: Text(
+            child: UText(
               'Cancel',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -1223,7 +1224,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                 children: [
                   UlvenikIcon.fromMaterial(icon, size: 19, color: accentColor),
                   const SizedBox(height: 6),
-                  Text(
+                  UText(
                     label,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1278,7 +1279,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                   const SizedBox(width: 10),
                 ],
                 Expanded(
-                  child: Text(
+                  child: UText(
                     report.title,
                     maxLines: isSwiped ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
@@ -1321,7 +1322,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                     color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(5),
                   ),
-                  child: Text(
+                  child: UText(
                     report.dogBadgeLabel,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1340,7 +1341,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  UText(
                     isSwiped
                         ? 'Created ${report.createdDate}\n${report.dateRange}'
                         : 'Created ${report.createdDate} · ${report.dateRange}',
@@ -1352,7 +1353,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  UText(
                     report.reportType,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -1370,7 +1371,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 if (!isSwiped) _buildShareStatusPill(report.isShared),
-                Text(
+                UText(
                   '${report.fileSizeMb} · PDF',
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1398,7 +1399,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
         color: bg,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(
+      child: UText(
         isShared ? 'SHARED' : 'NOT SHARED',
         style: TextStyle(
           fontFamily: 'Inter',
@@ -1426,7 +1427,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
             size: 32,
           ),
           const SizedBox(height: 12),
-          Text(
+          UText(
             'No matching reports',
             style: TextStyle(
               fontFamily: 'Inter',
@@ -1436,7 +1437,7 @@ class _TrainerReportsScreenState extends State<TrainerReportsScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             'Adjust your search or filters, or tap + to generate a new client PDF report.',
             textAlign: TextAlign.center,
             style: TextStyle(

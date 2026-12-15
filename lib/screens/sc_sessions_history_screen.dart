@@ -6,6 +6,7 @@ import '../widgets/period_sheet.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'sc_record_session_screen.dart';
 import 'sc_session_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// S&C Sessions History for one dog: search by session name, date range and
 /// newest/oldest sorting exactly like Training. S&C sessions only.
@@ -97,7 +98,7 @@ class _SCSessionsHistoryScreenState extends State<SCSessionsHistoryScreen> {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         UlvenikIcon(UlvenikIcons.calendar, size: 15, color: AppColors.secondaryTextStoneGrey),
                         const SizedBox(width: 6),
-                        Text('Date Range · $_period',
+                        UText('Date Range · $_period',
                             style: TextStyle(
                                 color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
                       ]),
@@ -110,7 +111,7 @@ class _SCSessionsHistoryScreenState extends State<SCSessionsHistoryScreen> {
                       duration: const Duration(milliseconds: 250),
                       child: UlvenikIcon(UlvenikIcons.sort, size: 16, color: AppColors.secondaryTextStoneGrey),
                     ),
-                    label: Text(_newest ? 'Newest First' : 'Oldest First',
+                    label: UText(_newest ? 'Newest First' : 'Oldest First',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
                   ),
                 ]),
@@ -119,7 +120,7 @@ class _SCSessionsHistoryScreenState extends State<SCSessionsHistoryScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),
                     child: Center(
-                      child: Text('No sessions match your search or date range.',
+                      child: UText('No sessions match your search or date range.',
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                     ),
                   ),
@@ -133,11 +134,11 @@ class _SCSessionsHistoryScreenState extends State<SCSessionsHistoryScreen> {
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(s.name,
+                          UText(s.name,
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 3),
-                          Text(
+                          UText(
                             fmtDate(s.at) + (s.durationMinutes == null ? '' : ' · ${scDuration(s.durationMinutes!)}'),
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
                           ),

@@ -3,6 +3,7 @@ import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import 'login_screen.dart';
+import '../l10n/app_strings.dart';
 
 class PasswordUpdatedScreen extends StatefulWidget {
   const PasswordUpdatedScreen({super.key});
@@ -103,7 +104,7 @@ class _PasswordUpdatedScreenState extends State<PasswordUpdatedScreen>
                   opacity: _fadeAnimation,
                   child: Column(
                     children: [
-                      Text(
+                      UText(
                         'Password Updated',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.displaySmall?.copyWith(
@@ -114,7 +115,7 @@ class _PasswordUpdatedScreenState extends State<PasswordUpdatedScreen>
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text(
+                      UText(
                         'Your password has been changed successfully. You can now log in with your new password.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -152,7 +153,7 @@ class _PasswordUpdatedScreenState extends State<PasswordUpdatedScreen>
                               color: AppColors.primaryForestGreen,
                             ),
                             const SizedBox(width: 8),
-                            Text(
+                            UText(
                               'ACCOUNT SECURED',
                               style: TextStyle(
                                 color: AppColors.primaryForestGreen,
@@ -167,7 +168,7 @@ class _PasswordUpdatedScreenState extends State<PasswordUpdatedScreen>
                           padding: EdgeInsets.symmetric(vertical: 16),
                           child: Divider(color: AppColors.cardBorder, height: 1),
                         ),
-                        Text(
+                        UText(
                           'Your previous password is no longer active and any other sessions have been signed out.',
                           style: TextStyle(
                             color: AppColors.secondaryTextStoneGrey,
@@ -219,7 +220,7 @@ class _PasswordUpdatedScreenState extends State<PasswordUpdatedScreen>
                           elevation: 0,
                           minimumSize: const Size(double.infinity, 52),
                         ),
-                        child: const Text(
+                        child: const UText(
                           'Continue to Login',
                           style: TextStyle(
                             fontSize: 15,

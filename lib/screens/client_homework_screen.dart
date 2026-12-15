@@ -4,6 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'homework_details_screen.dart';
+import '../l10n/app_strings.dart';
 
 enum _HomeworkStatus { overdue, inProgress, notStarted, completed }
 
@@ -130,62 +131,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
   String _formatDayMonth(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')} ${_shortMonths[d.month - 1]}';
 
-  late final List<_HomeworkAssignment> _assignments = [
-    _HomeworkAssignment(
-      id: 'hw_1',
-      title: 'IGP Scent Pad Precision & Food Steps',
-      dogs: ['Murphy', 'Rex'],
-      isHighPriority: true,
-      completedTasks: 7,
-      totalTasks: 20,
-      assignedLabel: 'Assigned 12 Nov',
-      dueDateText: '17 Nov',
-      dueDate: DateTime.now().subtract(const Duration(days: 5)),
-      instructions:
-          'Lay 10×10m scent pad in short damp grass each morning. Reward calm nose-down duration in every footprint before stepping forward.',
-    ),
-    _HomeworkAssignment(
-      id: 'hw_2',
-      title: 'Week 4 Focus & Decoy Engagement Reps',
-      dogs: ['Murphy'],
-      isHighPriority: false,
-      completedTasks: 8,
-      totalTasks: 12,
-      assignedLabel: 'Assigned 14 Nov',
-      dueDateText: '22 Nov',
-      dueDate: DateTime.now().add(const Duration(days: 5)),
-      instructions:
-          'Conduct 2× 5-minute neutral pass-bys at 20m threshold. Reward instant check-in eye contact with leather tug release.',
-    ),
-    _HomeworkAssignment(
-      id: 'hw_3',
-      title: 'Emergency Recall Signal Calibration (2× Daily)',
-      dogs: ['Murphy'],
-      isHighPriority: false,
-      completedTasks: 0,
-      totalTasks: 10,
-      assignedLabel: 'Assigned 16 Nov',
-      dueDateText: '25 Nov',
-      dueDate: DateTime.now().add(const Duration(days: 8)),
-      instructions:
-          'Pair two-pip Acme whistle blast with high-value jackpot reward indoors first, then on 10m long-line in quiet paddock.',
-    ),
-    _HomeworkAssignment(
-      id: 'hw_4',
-      title: 'Baseline A-Frame Descent Pause Work',
-      dogs: ['Murphy'],
-      isHighPriority: false,
-      completedTasks: 10,
-      totalTasks: 10,
-      isCompleted: true,
-      assignedLabel: 'Assigned 05 Nov',
-      dueDateText: '11 Nov',
-      finishedLabel: 'Finished 11 Nov',
-      dueDate: DateTime.now().add(const Duration(days: 12)),
-      instructions:
-          'Two-on two-off contact target mat rehearsals on flat plank before low A-frame elevation.',
-    ),
-  ];
+  final List<_HomeworkAssignment> _assignments = [];
 
   @override
   void dispose() {
@@ -343,7 +289,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             borderRadius: BorderRadius.circular(18),
             side: BorderSide(color: AppColors.cardBorder),
           ),
-          title: Text(
+          title: UText(
             'Archive Homework?',
             style: GoogleFonts.inter(
               color: _textPrimary,
@@ -351,7 +297,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
               fontWeight: FontWeight.w700,
             ),
           ),
-          content: Text(
+          content: UText(
             'Are you sure you want to archive "${item.title}"? You can restore it at any time from Archived Homework.',
             style: GoogleFonts.inter(
               color: _textSecondary,
@@ -362,7 +308,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogCtx).pop(false),
-              child: Text(
+              child: UText(
                 'Cancel',
                 style: GoogleFonts.inter(
                   color: _textSecondary,
@@ -379,7 +325,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                 ),
               ),
               onPressed: () => Navigator.of(dialogCtx).pop(true),
-              child: Text(
+              child: UText(
                 'Archive',
                 style: GoogleFonts.inter(fontWeight: FontWeight.w600),
               ),
@@ -404,7 +350,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
       SnackBar(
         backgroundColor: _cardBg,
         behavior: SnackBarBehavior.floating,
-        content: Text(
+        content: UText(
           wasArchived
               ? 'Restored "${item.title}" to active homework'
               : 'Archived "${item.title}"',
@@ -462,7 +408,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Filter & Sort Homework',
                           style: GoogleFonts.inter(
                             color: _textPrimary,
@@ -480,7 +426,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                             });
                             Navigator.of(ctx).pop();
                           },
-                          child: Text(
+                          child: UText(
                             'Reset',
                             style: GoogleFonts.inter(
                               color: _forest,
@@ -491,7 +437,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    UText(
                       'ASSIGNED DOG',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -517,7 +463,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                       }).toList(),
                     ),
                     const SizedBox(height: 18),
-                    Text(
+                    UText(
                       'SORT ORDER',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -546,7 +492,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       activeTrackColor: _forest,
-                      title: Text(
+                      title: UText(
                         'Show Archived Homework',
                         style: GoogleFonts.inter(
                           color: _textPrimary,
@@ -573,7 +519,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                           ),
                         ),
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(
+                        child: UText(
                           'Apply View',
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
@@ -647,7 +593,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           existing == null
                               ? 'Assign New Homework'
                               : 'Edit Homework Plan',
@@ -677,7 +623,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Text(
+                    UText(
                       'ASSIGN TO DOG(S)',
                       style: GoogleFonts.inter(
                         color: _textSecondary,
@@ -774,7 +720,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                                         : _textSecondary,
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
+                                  UText(
                                     'High Priority',
                                     style: GoogleFonts.inter(
                                       color: highPriority
@@ -796,7 +742,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          UText(
                             'HOMEWORK COMPLETION PROGRESS',
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -805,7 +751,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                               letterSpacing: 1.0,
                             ),
                           ),
-                          Text(
+                          UText(
                             '$completedTasks / $totalTasks (${(modalProgress * 100).round()}%)',
                             style: GoogleFonts.inter(
                               color: _textPrimary,
@@ -816,7 +762,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      UText(
                         'Updated by trainer or client based on completed homework tasks — Overdue is set automatically from the due date.',
                         style: GoogleFonts.inter(
                           color: _textSecondary.withValues(alpha: 0.8),
@@ -923,7 +869,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                             SnackBar(
                               backgroundColor: _cardBg,
                               behavior: SnackBarBehavior.floating,
-                              content: Text(
+                              content: UText(
                                 existing == null
                                     ? 'Assigned "$cleanTitle" to ${selectedDogs.join(" & ")}'
                                     : 'Updated "$cleanTitle"',
@@ -935,7 +881,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                             ),
                           );
                         },
-                        child: Text(
+                        child: UText(
                           existing == null
                               ? 'Assign Homework to Client'
                               : 'Save Homework Changes',
@@ -1003,7 +949,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             color: selected ? _forest : AppColors.cardBorder,
           ),
         ),
-        child: Text(
+        child: UText(
           label,
           style: GoogleFonts.inter(
             color: selected ? AppColors.accentMint : _textSecondary,
@@ -1039,7 +985,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             _buildTopBar(),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 120),
                 children: [
                   _buildSearchBar(),
                   const SizedBox(height: 16),
@@ -1060,10 +1006,10 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                         child: _buildSwipeableHomeworkCard(item),
                       ),
                     ),
-                  const SizedBox(height: 10),
-                  _buildSwipeGesturePreview(
-                    visible.isNotEmpty ? visible.first : null,
-                  ),
+                  if (visible.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    _buildSwipeGesturePreview(visible.first),
+                  ],
                 ],
               ),
             ),
@@ -1086,23 +1032,27 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
       child: Row(
         children: [
           IconButton(
+            visualDensity: VisualDensity.compact,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: UlvenikIcon(UlvenikIcons.back,
               color: _textPrimary,
-              size: 25,
+              size: 24,
             ),
           ),
-          const Expanded(child: SizedBox()),
-          Text(
-            'Homework',
-            style: GoogleFonts.inter(
-              color: _textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+          Expanded(
+            child: UText(
+              'Homework',
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.inter(
+                color: _textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
-          const Expanded(child: SizedBox()),
           IconButton(
             visualDensity: VisualDensity.compact,
             onPressed: () => _searchFocusNode.requestFocus(),
@@ -1179,7 +1129,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                   isDense: true,
                   contentPadding: EdgeInsets.zero,
                   border: InputBorder.none,
-                  hintText: 'Search homework...',
+                  hintText: AppStrings.tr('Search homework...'),
                   hintStyle: GoogleFonts.inter(
                     color: _textSecondary,
                     fontSize: 14.5,
@@ -1196,7 +1146,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
               _searchFocusNode.unfocus();
               setState(() {});
             },
-            child: Text(
+            child: UText(
               'Cancel',
               style: GoogleFonts.inter(
                 color: _textSecondary,
@@ -1246,7 +1196,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                   width: 1.1,
                 ),
               ),
-              child: Text(
+              child: UText(
                 chip,
                 style: GoogleFonts.inter(
                   color: isSelected ? AppColors.accentMint : _textSecondary,
@@ -1278,7 +1228,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
           Icon(Icons.filter_alt_outlined, color: _sage, size: 16),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: UText(
               'Active view: ${labels.join(' · ')}',
               style: GoogleFonts.inter(
                 color: _textPrimary,
@@ -1294,7 +1244,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                 _showArchived = false;
               });
             },
-            child: Text(
+            child: UText(
               'Clear',
               style: GoogleFonts.inter(
                 color: AppColors.accentMint,
@@ -1313,18 +1263,23 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: GoogleFonts.inter(
-            color: _textSecondary,
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.4,
+        Expanded(
+          child: UText(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.inter(
+              color: _textSecondary,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.4,
+            ),
           ),
         ),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: _cycleSortMode,
-          child: Text(
+          child: UText(
             'Sort: $_sortMode',
             style: GoogleFonts.inter(
               color: _textSecondary,
@@ -1350,7 +1305,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
           Icon(Icons.assignment_turned_in_outlined,
               color: _sage, size: 32),
           const SizedBox(height: 10),
-          Text(
+          UText(
             'No matching homework items',
             style: GoogleFonts.inter(
               color: _textPrimary,
@@ -1359,7 +1314,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          UText(
             'Adjust your status pill or search query, or assign a new training plan.',
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
@@ -1508,7 +1463,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                       ],
                     ),
                     const SizedBox(height: 11),
-                    Text(
+                    UText(
                       item.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1529,7 +1484,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
+                        UText(
                           'Progress',
                           style: GoogleFonts.inter(
                             color: _textSecondary,
@@ -1537,7 +1492,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                             fontWeight: FontWeight.w400,
                           ),
                         ),
-                        Text(
+                        UText(
                           '$pct%',
                           style: GoogleFonts.inter(
                             color: pctTextColor,
@@ -1587,7 +1542,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                     const SizedBox(height: 11),
                     Row(
                       children: [
-                        Text(
+                        UText(
                           item.assignedLabel,
                           style: GoogleFonts.inter(
                             color: _textSecondary,
@@ -1596,7 +1551,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 7),
-                          child: Text(
+                          child: UText(
                             '·',
                             style: GoogleFonts.inter(
                               color: _textSecondary,
@@ -1605,7 +1560,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                           ),
                         ),
                         Expanded(
-                          child: Text(
+                          child: UText(
                             item.dueLabel,
                             style: GoogleFonts.inter(
                               color: dueTextColor,
@@ -1641,7 +1596,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             color: _crimson.withValues(alpha: 0.22),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(
+          child: UText(
             'OVERDUE',
             style: GoogleFonts.inter(
               color: _crimsonText,
@@ -1662,7 +1617,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
               width: 1,
             ),
           ),
-          child: Text(
+          child: UText(
             'IN PROGRESS',
             style: GoogleFonts.inter(
               color: AppColors.accentMint,
@@ -1679,7 +1634,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             color: AppColors.surfaceElevated,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(
+          child: UText(
             'NOT STARTED',
             style: GoogleFonts.inter(
               color: _textSecondary,
@@ -1696,7 +1651,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             color: _sage.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(
+          child: UText(
             'COMPLETED',
             style: GoogleFonts.inter(
               color: _sage,
@@ -1716,7 +1671,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
         color: _crimson.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
+      child: UText(
         'HIGH',
         style: GoogleFonts.inter(
           color: _crimsonText,
@@ -1743,7 +1698,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             color: _sage,
           ),
           const SizedBox(width: 5),
-          Text(
+          UText(
             dogName,
             style: GoogleFonts.inter(
               color: _textSecondary,
@@ -1780,7 +1735,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
           children: [
             UlvenikIcon.fromMaterial(icon, color: iconColor, size: 17),
             const SizedBox(height: 4),
-            Text(
+            UText(
               label,
               style: GoogleFonts.inter(
                 color: textColor,
@@ -1805,7 +1760,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            UText(
               'SWIPE GESTURE PREVIEW',
               style: GoogleFonts.inter(
                 color: _textSecondary,
@@ -1814,7 +1769,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
                 letterSpacing: 1.0,
               ),
             ),
-            Text(
+            UText(
               'swipe left on cards',
               style: GoogleFonts.inter(
                 color: const Color(0xFF6B7280),
@@ -1837,7 +1792,7 @@ class _ClientHomeworkScreenState extends State<ClientHomeworkScreen> {
             children: [
               const SizedBox(width: 16),
               Expanded(
-                child: Text(
+                child: UText(
                   'Hold & swipe item...',
                   style: GoogleFonts.inter(
                     color: _textSecondary,

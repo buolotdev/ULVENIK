@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
+import '../services/sync_engine.dart';
+import '../services/sync_helpers.dart';
+import 'dogs_store.dart';
 import 'persist.dart';
 import '../widgets/session_rating.dart';
 
 /// Sport Pack data, per dog. Everything is user-created: no preset sports,
-/// skills, exercises or competitions. In-memory until a backend exists.
+/// skills, exercises or competitions. Synchronised offline-first with `/api/v1/sync`.
 class Sport {
   final String id;
   String name;
@@ -11,6 +14,7 @@ class Sport {
   String notes;
   bool archived;
   bool deleted; // removed from lists; past sessions/competitions keep its name
+  int recordVersion;
   Sport({
     required this.id,
     required this.name,
@@ -18,6 +22,7 @@ class Sport {
     this.notes = '',
     this.archived = false,
     this.deleted = false,
+    this.recordVersion = 1,
   });
 }
 
@@ -32,6 +37,7 @@ class SportItem {
   bool linked; // linked from Core Training, not created here
   bool archived;
   bool deleted;
+  int recordVersion;
   SportItem({
     required this.id,
     required this.sportId,
@@ -41,6 +47,7 @@ class SportItem {
     this.linked = false,
     this.archived = false,
     this.deleted = false,
+    this.recordVersion = 1,
   });
   String get kindLabel => kind == SportItemKind.skill ? 'Skill' : 'Exercise';
 }
@@ -67,6 +74,7 @@ class SportSession {
   String notes;
   List<String> media;
   SessionRating? rating;
+  int recordVersion;
   SportSession({
     required this.id,
     required this.name,
@@ -78,6 +86,7 @@ class SportSession {
     this.notes = '',
     List<String>? media,
     this.rating,
+    this.recordVersion = 1,
   })  : entries = entries ?? [],
         rewards = rewards ?? [],
         equipment = equipment ?? [],
@@ -119,6 +128,7 @@ class Competition {
   String? reminder; // null = off; otherwise the chosen timing
   String status; // Upcoming | Completed | Withdrawn | Cancelled
   bool archived;
+  int recordVersion;
   Competition({
     required this.id,
     required this.name,
@@ -137,6 +147,7 @@ class Competition {
     this.reminder,
     this.status = 'Upcoming',
     this.archived = false,
+    this.recordVersion = 1,
   })  : custom = custom ?? [],
         files = files ?? [];
 
@@ -161,8 +172,7 @@ class SportStore extends ChangeNotifier {
   final Map<String, List<SportItem>> _items = {};
   final Map<String, List<SportSession>> _sessions = {};
   final Map<String, List<Competition>> _competitions = {};
-  int _seq = 0;
-  String newId() => 'sp${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
+  String newId() => newSyncUuid();
 
   // ── Sports ──────────────────────────────────────────────────────────────
   List<Sport> sports(String dog, {bool archived = false}) =>
@@ -177,19 +187,62 @@ class SportStore extends ChangeNotifier {
 
   void saveSport(String dog, Sport s) {
     final l = _sports.putIfAbsent(dog, () => []);
-    if (!l.any((x) => x.id == s.id)) l.add(s);
+    final existed = l.any((x) => x.id == s.id);
+    if (!existed) l.add(s);
     notifyListeners();
+    if (isValidUuid(s.id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'sport',
+        recordId: s.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? s.recordVersion : 0,
+        payload: {
+          'name': s.name,
+          'description': s.description,
+          'notes': s.notes,
+          'settings': {
+            'dogName': dog,
+            if (DogsStore.instance.dogIdForName(dog) != null)
+              'dogId': DogsStore.instance.dogIdForName(dog),
+          },
+          'isArchived': s.archived,
+        },
+      );
+    }
   }
 
   void setSportArchived(String dog, String id, bool v) {
-    sport(dog, id)?.archived = v;
+    final s = sport(dog, id);
+    if (s == null) return;
+    final prev = s.archived;
+    s.archived = v;
     notifyListeners();
+    if (isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'sport',
+        recordId: id,
+        actionType: 'ARCHIVE',
+        baseVersion: s.recordVersion,
+        payload: {'isArchived': v},
+        baseSnapshot: {'isArchived': prev},
+      );
+    }
   }
 
   /// Removes the sport from lists only; sessions and competitions stay.
   void deleteSport(String dog, String id) {
-    sport(dog, id)?.deleted = true;
+    final s = sport(dog, id);
+    if (s == null) return;
+    s.deleted = true;
     notifyListeners();
+    if (isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'sport',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: s.recordVersion,
+      );
+    }
   }
 
   // ── Skills & exercises ──────────────────────────────────────────────────
@@ -208,18 +261,58 @@ class SportStore extends ChangeNotifier {
 
   void saveItem(String dog, SportItem i) {
     final l = _items.putIfAbsent(dog, () => []);
-    if (!l.any((x) => x.id == i.id)) l.add(i);
+    final existed = l.any((x) => x.id == i.id);
+    if (!existed) l.add(i);
     notifyListeners();
+    if (isValidUuid(i.id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'skill_exercise',
+        recordId: i.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? i.recordVersion : 0,
+        payload: {
+          'dogId': DogsStore.instance.dogIdForName(dog),
+          'kind': i.kind == SportItemKind.exercise ? 'EXERCISE' : 'SKILL',
+          'name': i.name,
+          'description': i.description,
+          'notes': i.sportId,
+          'isArchived': i.archived,
+        },
+      );
+    }
   }
 
   void setItemArchived(String dog, String id, bool v) {
-    item(dog, id)?.archived = v;
+    final i = item(dog, id);
+    if (i == null) return;
+    final prev = i.archived;
+    i.archived = v;
     notifyListeners();
+    if (isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'skill_exercise',
+        recordId: id,
+        actionType: 'ARCHIVE',
+        baseVersion: i.recordVersion,
+        payload: {'isArchived': v},
+        baseSnapshot: {'isArchived': prev},
+      );
+    }
   }
 
   void deleteItem(String dog, String id) {
-    item(dog, id)?.deleted = true;
+    final i = item(dog, id);
+    if (i == null) return;
+    i.deleted = true;
     notifyListeners();
+    if (isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'skill_exercise',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: i.recordVersion,
+      );
+    }
   }
 
   // ── Sessions ────────────────────────────────────────────────────────────
@@ -240,13 +333,55 @@ class SportStore extends ChangeNotifier {
 
   void saveSession(String dog, SportSession s) {
     final l = _sessions.putIfAbsent(dog, () => []);
-    if (!l.any((x) => x.id == s.id)) l.add(s);
+    final existed = l.any((x) => x.id == s.id);
+    if (!existed) l.add(s);
     notifyListeners();
+    final dogId = DogsStore.instance.dogIdForName(dog);
+    if (isValidUuid(s.id) && dogId != null) {
+      final firstSportId = s.entries.isNotEmpty && isValidUuid(s.entries.first.sportId)
+          ? s.entries.first.sportId
+          : null;
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'session',
+        recordId: s.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? s.recordVersion : 0,
+        payload: {
+          'dogId': dogId,
+          'sportId': ?firstSportId,
+          'sessionType': 'SPORT',
+          'name': s.name,
+          'sessionDate': s.at.toUtc().toIso8601String(),
+          'durationMinutes': s.durationMinutes,
+          'rating': s.rating != null ? {'value': s.rating!.name} : null,
+          'notes': s.notes,
+          'structuredEntries': [
+            for (final en in s.entries)
+              {
+                'sportId': en.sportId,
+                'sportName': en.sportName,
+                'itemIds': en.itemIds,
+                'itemNames': en.itemNames,
+                'minutes': en.minutes,
+              },
+          ],
+        },
+      );
+    }
   }
 
   void deleteSession(String dog, String id) {
+    final existing = session(dog, id);
     _sessions[dog]?.removeWhere((s) => s.id == id);
     notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'session',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
   }
 
   // ── Competitions ────────────────────────────────────────────────────────
@@ -264,14 +399,244 @@ class SportStore extends ChangeNotifier {
 
   void saveCompetition(String dog, Competition c) {
     final l = _competitions.putIfAbsent(dog, () => []);
-    if (!l.any((x) => x.id == c.id)) l.add(c);
+    final existed = l.any((x) => x.id == c.id);
+    if (!existed) l.add(c);
     notifyListeners();
+    final dogId = DogsStore.instance.dogIdForName(dog);
+    if (isValidUuid(c.id) && dogId != null) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'competition',
+        recordId: c.id,
+        actionType: existed ? 'UPDATE' : 'CREATE',
+        baseVersion: existed ? c.recordVersion : 0,
+        payload: {
+          'dogId': dogId,
+          if (isValidUuid(c.sportId)) 'sportId': c.sportId,
+          'name': c.name,
+          'competitionDate': c.date.toUtc().toIso8601String(),
+          'location': c.location,
+          'organisation': c.organisation,
+          'level': c.level,
+          'result': c.result,
+          'placement': c.placement,
+          'judge': c.judge,
+          'notes': c.notes,
+          'customResults': [
+            for (final r in c.custom) {'label': r.label, 'value': r.value},
+          ],
+          'reminderOffset': c.reminder,
+          'status': _compStatusToApi(c.status),
+          'isArchived': c.archived,
+        },
+      );
+    }
   }
 
   void deleteCompetition(String dog, String id) {
+    final existing = competition(dog, id);
     _competitions[dog]?.removeWhere((c) => c.id == id);
     notifyListeners();
+    if (existing != null && isValidUuid(id)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'competition',
+        recordId: id,
+        actionType: 'DELETE',
+        baseVersion: existing.recordVersion,
+      );
+    }
   }
+
+  void applySportDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      for (final l in _sports.values) {
+        for (final s in l) {
+          if (s.id == recordId) s.deleted = true;
+        }
+      }
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final settings = rec['settings'] is Map ? rec['settings'] as Map : const {};
+    final dogIdFromSettings = settings['dogId'] as String?;
+    final dog = (dogIdFromSettings != null && dogIdFromSettings.isNotEmpty
+            ? DogsStore.instance.dogNameForId(dogIdFromSettings)
+            : null) ??
+        (settings['dogName'] as String?) ??
+        (DogsStore.instance.all.isNotEmpty ? DogsStore.instance.all.first.name : '');
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final list = _sports.putIfAbsent(dog, () => []);
+    final item = Sport(
+      id: recordId,
+      name: (rec['name'] as String?) ?? 'Sport',
+      description: (rec['description'] as String?) ?? '',
+      notes: (rec['notes'] as String?) ?? '',
+      archived: (rec['isArchived'] as bool?) ?? false,
+      recordVersion: version,
+    );
+    final idx = list.indexWhere((s) => s.id == recordId);
+    if (idx >= 0) {
+      list[idx] = item;
+    } else {
+      list.add(item);
+    }
+    notifyListeners();
+  }
+
+  void applySkillExerciseDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      for (final l in _items.values) {
+        for (final i in l) {
+          if (i.id == recordId) i.deleted = true;
+        }
+      }
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final dog = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final list = _items.putIfAbsent(dog, () => []);
+    final item = SportItem(
+      id: recordId,
+      sportId: (rec['notes'] as String?) ?? '',
+      kind: '${rec['kind'] ?? 'SKILL'}'.toUpperCase() == 'EXERCISE'
+          ? SportItemKind.exercise
+          : SportItemKind.skill,
+      name: (rec['name'] as String?) ?? 'Skill',
+      description: (rec['description'] as String?) ?? '',
+      archived: (rec['isArchived'] as bool?) ?? false,
+      recordVersion: version,
+    );
+    final idx = list.indexWhere((i) => i.id == recordId);
+    if (idx >= 0) {
+      list[idx] = item;
+    } else {
+      list.add(item);
+    }
+    notifyListeners();
+  }
+
+  void applySessionDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      for (final l in _sessions.values) {
+        l.removeWhere((s) => s.id == recordId);
+      }
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null || '${rec['sessionType'] ?? ''}'.toUpperCase() != 'SPORT') return;
+    final dog = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final rawEntries = rec['structuredEntries'];
+    final entryList = rawEntries is List
+        ? rawEntries.whereType<Map>()
+        : const Iterable<Map>.empty();
+    final entries = <SportEntry>[
+      for (final en in entryList)
+        SportEntry(
+          '${en['sportId'] ?? ''}',
+          '${en['sportName'] ?? ''}',
+          [for (final x in (en['itemIds'] is List ? en['itemIds'] as List : const [])) '$x'],
+          [for (final x in (en['itemNames'] is List ? en['itemNames'] as List : const [])) '$x'],
+          (en['minutes'] as num?)?.toInt(),
+        ),
+    ];
+    final ratingMap = rec['rating'] is Map ? rec['rating'] as Map : null;
+    final ratingName = ratingMap?['value'] as String?;
+    final rating = ratingName == null
+        ? null
+        : SessionRating.values.where((r) => r.name == ratingName).firstOrNull;
+    final list = _sessions.putIfAbsent(dog, () => []);
+    final item = SportSession(
+      id: recordId,
+      name: (rec['name'] as String?) ?? 'Sport Session',
+      at: parseSyncDate(rec['sessionDate']) ?? DateTime.now(),
+      durationMinutes: (rec['durationMinutes'] as num?)?.toInt(),
+      entries: entries,
+      notes: (rec['notes'] as String?) ?? '',
+      rating: rating,
+      recordVersion: version,
+    );
+    final idx = list.indexWhere((s) => s.id == recordId);
+    if (idx >= 0) {
+      list[idx] = item;
+    } else {
+      list.add(item);
+    }
+    notifyListeners();
+  }
+
+  void applyCompetitionDelta(Map<String, dynamic> change) {
+    final recordId = change['record_id'] as String?;
+    if (recordId == null) return;
+    if (change['is_deleted'] == true) {
+      for (final l in _competitions.values) {
+        l.removeWhere((c) => c.id == recordId);
+      }
+      notifyListeners();
+      return;
+    }
+    final rec = change['record'] as Map<String, dynamic>?;
+    if (rec == null) return;
+    final dog = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
+    final version = (change['record_version'] as num?)?.toInt() ?? 1;
+    final sportId = (rec['sportId'] as String?) ?? '';
+    final sportName = sport(dog, sportId)?.name ?? '';
+    final list = _competitions.putIfAbsent(dog, () => []);
+    final item = Competition(
+      id: recordId,
+      name: (rec['name'] as String?) ?? 'Competition',
+      sportId: sportId,
+      sportName: sportName,
+      date: parseSyncDate(rec['competitionDate']) ?? DateTime.now(),
+      location: (rec['location'] as String?) ?? '',
+      organisation: (rec['organisation'] as String?) ?? '',
+      level: (rec['level'] as String?) ?? '',
+      result: (rec['result'] as String?) ?? '',
+      placement: (rec['placement'] as String?) ?? '',
+      judge: (rec['judge'] as String?) ?? '',
+      notes: (rec['notes'] as String?) ?? '',
+      custom: [
+        for (final r in (rec['customResults'] is List ? rec['customResults'] as List : const []).whereType<Map>())
+          CompetitionResult('${r['label'] ?? ''}', '${r['value'] ?? ''}'),
+      ],
+      reminder: rec['reminderOffset'] as String?,
+      status: _apiToCompStatus('${rec['status'] ?? 'UPCOMING'}'),
+      archived: (rec['isArchived'] as bool?) ?? false,
+      recordVersion: version,
+    );
+    final idx = list.indexWhere((c) => c.id == recordId);
+    if (idx >= 0) {
+      list[idx] = item;
+    } else {
+      list.add(item);
+    }
+    notifyListeners();
+  }
+
+  static String _compStatusToApi(String s) => switch (s.toLowerCase()) {
+        'completed' => 'COMPLETED',
+        'withdrawn' => 'WITHDRAWN',
+        'cancelled' => 'CANCELLED',
+        _ => 'UPCOMING',
+      };
+
+  static String _apiToCompStatus(String s) => switch (s.toUpperCase()) {
+        'COMPLETED' => 'Completed',
+        'WITHDRAWN' => 'Withdrawn',
+        'CANCELLED' => 'Cancelled',
+        _ => 'Upcoming',
+      };
 
   void touch() => notifyListeners();
 
@@ -285,8 +650,8 @@ class SportStore extends ChangeNotifier {
   }
 
   void _save() => Persist.write('store.sport', {
-        'sports': {for (final e in _sports.entries) e.key: [for (final s in e.value) {'id': s.id, 'name': s.name, 'description': s.description, 'notes': s.notes, 'archived': s.archived, 'deleted': s.deleted}]},
-        'items': {for (final e in _items.entries) e.key: [for (final i in e.value) {'id': i.id, 'sportId': i.sportId, 'kind': i.kind.name, 'name': i.name, 'description': i.description, 'linked': i.linked, 'archived': i.archived, 'deleted': i.deleted}]},
+        'sports': {for (final e in _sports.entries) e.key: [for (final s in e.value) {'id': s.id, 'name': s.name, 'description': s.description, 'notes': s.notes, 'archived': s.archived, 'deleted': s.deleted, 'recordVersion': s.recordVersion}]},
+        'items': {for (final e in _items.entries) e.key: [for (final i in e.value) {'id': i.id, 'sportId': i.sportId, 'kind': i.kind.name, 'name': i.name, 'description': i.description, 'linked': i.linked, 'archived': i.archived, 'deleted': i.deleted, 'recordVersion': i.recordVersion}]},
         'sessions': {
           for (final e in _sessions.entries)
             e.key: [
@@ -294,7 +659,7 @@ class SportStore extends ChangeNotifier {
                 {
                   'id': s.id, 'name': s.name, 'at': s.at.toIso8601String(), 'duration': s.durationMinutes,
                   'entries': [for (final en in s.entries) {'sportId': en.sportId, 'sportName': en.sportName, 'itemIds': en.itemIds, 'itemNames': en.itemNames, 'minutes': en.minutes}],
-                  'rewards': s.rewards, 'equipment': s.equipment, 'notes': s.notes, 'media': s.media, 'rating': s.rating?.name,
+                  'rewards': s.rewards, 'equipment': s.equipment, 'notes': s.notes, 'media': s.media, 'rating': s.rating?.name, 'recordVersion': s.recordVersion,
                 }
             ]
         },
@@ -306,7 +671,7 @@ class SportStore extends ChangeNotifier {
                   'id': c.id, 'name': c.name, 'sportId': c.sportId, 'sportName': c.sportName, 'date': c.date.toIso8601String(),
                   'location': c.location, 'organisation': c.organisation, 'level': c.level, 'result': c.result, 'placement': c.placement,
                   'judge': c.judge, 'notes': c.notes, 'custom': [for (final r in c.custom) {'l': r.label, 'v': r.value}],
-                  'files': c.files, 'reminder': c.reminder, 'status': c.status, 'archived': c.archived,
+                  'files': c.files, 'reminder': c.reminder, 'status': c.status, 'archived': c.archived, 'recordVersion': c.recordVersion,
                 }
             ]
         },
@@ -323,10 +688,10 @@ class SportStore extends ChangeNotifier {
       List<String> S(Object? v) => [for (final x in (v as List? ?? [])) '$x'];
       _sports
         ..clear()
-        ..addAll(M(j['sports'], (m) => Sport(id: m['id'], name: m['name'], description: m['description'] ?? '', notes: m['notes'] ?? '', archived: m['archived'] ?? false, deleted: m['deleted'] ?? false)));
+        ..addAll(M(j['sports'], (m) => Sport(id: m['id'], name: m['name'], description: m['description'] ?? '', notes: m['notes'] ?? '', archived: m['archived'] ?? false, deleted: m['deleted'] ?? false, recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
       _items
         ..clear()
-        ..addAll(M(j['items'], (m) => SportItem(id: m['id'], sportId: m['sportId'], kind: SportItemKind.values.firstWhere((k) => k.name == m['kind']), name: m['name'], description: m['description'] ?? '', linked: m['linked'] ?? false, archived: m['archived'] ?? false, deleted: m['deleted'] ?? false)));
+        ..addAll(M(j['items'], (m) => SportItem(id: m['id'], sportId: m['sportId'], kind: SportItemKind.values.firstWhere((k) => k.name == m['kind']), name: m['name'], description: m['description'] ?? '', linked: m['linked'] ?? false, archived: m['archived'] ?? false, deleted: m['deleted'] ?? false, recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
       _sessions
         ..clear()
         ..addAll(M(j['sessions'], (m) => SportSession(
@@ -334,6 +699,7 @@ class SportStore extends ChangeNotifier {
               entries: [for (final en in L(m['entries'])) SportEntry(en['sportId'], en['sportName'], S(en['itemIds']), S(en['itemNames']), en['minutes'])],
               rewards: S(m['rewards']), equipment: S(m['equipment']), notes: m['notes'] ?? '', media: S(m['media']),
               rating: m['rating'] == null ? null : SessionRating.values.firstWhere((r) => r.name == m['rating'], orElse: () => SessionRating.good),
+              recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
             )));
       _competitions
         ..clear()
@@ -343,6 +709,7 @@ class SportStore extends ChangeNotifier {
               placement: m['placement'] ?? '', judge: m['judge'] ?? '', notes: m['notes'] ?? '',
               custom: [for (final r in L(m['custom'])) CompetitionResult('${r['l']}', '${r['v']}')],
               files: S(m['files']), reminder: m['reminder'], status: m['status'] ?? 'Upcoming', archived: m['archived'] ?? false,
+              recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
             )));
     } catch (_) {
     } finally {

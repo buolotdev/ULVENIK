@@ -8,6 +8,7 @@ import 'body_condition_screen.dart';
 import 'health_records_hub_screen.dart';
 import 'health_reminders_list_screen.dart';
 import 'weight_records_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// Dog Profile › Health tab: Health Records + Health Reminders shortcuts,
 /// then the approved Health Overview (two stats, weight preview, upcoming).
@@ -38,10 +39,10 @@ class HealthTab extends StatelessWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title,
+            UText(title,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            Text(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+            UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
           ]),
         ),
         trailing ?? UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
@@ -59,25 +60,31 @@ class HealthTab extends StatelessWidget {
     return Expanded(
       child: HealthCard(
         onTap: onTap,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(icon, size: 20, color: kHealthGreen),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(label,
-                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-            ),
-          ]),
-          const SizedBox(height: 10),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(value,
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
-          ),
-          const SizedBox(height: 2),
-          Text(detail, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(children: [
+              Icon(icon, size: 20, color: kHealthGreen),
+              const SizedBox(width: 8),
+              Expanded(
+                child: UText(label,
+                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+              ),
+            ]),
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SizedBox(height: 10),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: UText(value,
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(height: 2),
+              UText(detail, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+            ]),
+          ],
+        ),
       ),
     );
   }
@@ -130,30 +137,32 @@ class HealthTab extends StatelessWidget {
                   : 'Next: ${upcoming.first.title} · ${fmtShort(upcoming.first.due)}',
               onTap: () => _go(context, HealthRemindersListScreen(dogName: dogName)),
               trailing: IconButton(
-                tooltip: 'Add Reminder',
+                tooltip: AppStrings.tr('Add Reminder'),
                 icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryForestGreen),
                 onPressed: () => _go(context, HealthReminderForm(dogName: dogName)),
               ),
             ),
             const SizedBox(height: 24),
             const SectionLabel('Health Overview'),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _stat(
-                icon: Icons.monitor_weight_outlined,
-                label: 'Current Weight',
-                value: weightValue,
-                detail: weightDetail,
-                onTap: () => _go(context, WeightRecordsScreen(dogName: dogName)),
-              ),
-              const SizedBox(width: 10),
-              _stat(
-                icon: Icons.accessibility_new_outlined,
-                label: 'Body Condition',
-                value: bcs.isEmpty ? 'Not recorded' : '${bcs.first.score} / 9',
-                detail: bcs.isEmpty ? 'No entries' : 'Latest recorded score',
-                onTap: () => _go(context, BodyConditionScreen(dogName: dogName)),
-              ),
-            ]),
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                _stat(
+                  icon: Icons.monitor_weight_outlined,
+                  label: 'Current Weight',
+                  value: weightValue,
+                  detail: weightDetail,
+                  onTap: () => _go(context, WeightRecordsScreen(dogName: dogName)),
+                ),
+                const SizedBox(width: 10),
+                _stat(
+                  icon: Icons.accessibility_new_outlined,
+                  label: 'Body Condition',
+                  value: bcs.isEmpty ? 'Not recorded' : '${bcs.first.score} / 9',
+                  detail: bcs.isEmpty ? 'No entries' : 'Latest recorded score',
+                  onTap: () => _go(context, BodyConditionScreen(dogName: dogName)),
+                ),
+              ]),
+            ),
             const SizedBox(height: 10),
             HealthCard(
               onTap: () => _go(context, WeightRecordsScreen(dogName: dogName)),
@@ -162,10 +171,10 @@ class HealthTab extends StatelessWidget {
                   UlvenikIcon(UlvenikIcons.progress, size: 18, color: kHealthGreen),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Weight History',
+                    child: UText('Weight History',
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
-                  Text('All entries',
+                  UText('All entries',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
                 ]),
                 const SizedBox(height: 12),
@@ -173,7 +182,7 @@ class HealthTab extends StatelessWidget {
                   height: 90,
                   child: points.isEmpty
                       ? Center(
-                          child: Text('No entries',
+                          child: UText('No entries',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)))
                       : IgnorePointer(
                           child: TrendChart(points: points, compact: true, format: (v) => fmtKg(v)),
@@ -186,7 +195,7 @@ class HealthTab extends StatelessWidget {
               'Upcoming Health',
               trailing: TextButton(
                 onPressed: () => _go(context, HealthRemindersListScreen(dogName: dogName)),
-                child: Text('View All Reminders',
+                child: UText('View All Reminders',
                     style: TextStyle(color: AppColors.primaryForestGreen, fontSize: 13, fontWeight: FontWeight.w600)),
               ),
             ),
@@ -195,11 +204,11 @@ class HealthTab extends StatelessWidget {
                 child: Column(children: [
                   Icon(Icons.event_available_outlined, color: kHealthGreen, size: 26),
                   SizedBox(height: 10),
-                  Text('No Upcoming Health Events',
+                  UText('No Upcoming Health Events',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                   SizedBox(height: 4),
-                  Text('Your dog’s upcoming appointments and reminders will appear here.',
+                  UText('Your dog’s upcoming appointments and reminders will appear here.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
                 ]),
@@ -215,11 +224,11 @@ class HealthTab extends StatelessWidget {
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(r.title,
+                          UText(r.title,
                               style: TextStyle(
                                   color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 2),
-                          Text('${r.type.label} · ${reminderWhen(r)}',
+                          UText('${r.type.label} · ${reminderWhen(r)}',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                         ]),
                       ),
