@@ -28,7 +28,19 @@ describe('ULVENIK API Bootstrap & Envelopes', () => {
 
     app = moduleRef.createNestApplication<NestFastifyApplication>(
       new FastifyAdapter(),
+      { rawBody: true },
     );
+
+    app
+      .getHttpAdapter()
+      .getInstance()
+      .addContentTypeParser(
+        /^image\/|^video\/|^application\/pdf|^application\/octet-stream/,
+        { parseAs: 'buffer' },
+        (_req: unknown, body: Buffer, done: (err: Error | null, body?: Buffer) => void) => {
+          done(null, body);
+        },
+      );
 
     app.setGlobalPrefix('api/v1', {
       exclude: [

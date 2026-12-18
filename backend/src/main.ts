@@ -9,7 +9,6 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import fastifyCompress from '@fastify/compress';
 import fastifyCors from '@fastify/cors';
 import fastifyHelmet from '@fastify/helmet';
-import { FastifyRequest } from 'fastify';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { WorkersService } from './modules/workers/workers.service';
@@ -22,32 +21,10 @@ async function bootstrap() {
       trustProxy: true,
       bodyLimit: 100 * 1024 * 1024, // 100 MB for direct media binary uploads
     }),
-    { bufferLogs: true },
+    { bufferLogs: true, rawBody: true },
   );
 
   const fastifyInstance = app.getHttpAdapter().getInstance();
-
-  // Preserve raw bytes for webhook cryptographic signature checks (Stripe HMAC) while parsing JSON
-  fastifyInstance.addContentTypeParser(
-    'application/json',
-    { parseAs: 'buffer' },
-    (
-      req: FastifyRequest & { rawBody?: Buffer },
-      body: Buffer,
-      done: (err: Error | null, parsed?: unknown) => void,
-    ) => {
-      req.rawBody = body;
-      if (!body || body.length === 0) {
-        done(null, {});
-        return;
-      }
-      try {
-        done(null, JSON.parse(body.toString('utf8')));
-      } catch (err) {
-        done(err instanceof Error ? err : new Error('Invalid JSON payload'));
-      }
-    },
-  );
 
   // Accept raw image/video/PDF binary payloads on /media/:id/content without CORS preflight failures to S3
   fastifyInstance.addContentTypeParser(
