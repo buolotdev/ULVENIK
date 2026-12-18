@@ -1,4 +1,4 @@
-package com.example.ulvenik
+package com.ulvenik.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

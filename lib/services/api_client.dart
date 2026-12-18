@@ -83,6 +83,30 @@ class UlvenikApiClient {
 
   // ── Auth Convenience Methods ────────────────────────────────────────────
 
+  Future<Map<String, dynamic>> _authenticateWithDevice(
+    String path,
+    Map<String, dynamic> payload, {
+    required String deviceName,
+    required String appVersion,
+    String? pushToken,
+  }) async {
+    final data = await post(
+      path,
+      authenticated: false,
+      body: {
+        ...payload,
+        'deviceId': _session.deviceId,
+        'deviceName': deviceName,
+        'platform': _currentPlatformEnum(),
+        'appVersion': appVersion,
+        'pushToken': ?pushToken,
+      },
+    ) as Map<String, dynamic>;
+
+    await _session.saveAuthResponse(data);
+    return data;
+  }
+
   Future<Map<String, dynamic>> register({
     required String email,
     required String password,
@@ -91,26 +115,19 @@ class UlvenikApiClient {
     String? displayName,
     String deviceName = 'ULVENIK App',
     String appVersion = '1.0.0+1',
-  }) async {
-    final data = await post(
-      '/auth/register',
-      authenticated: false,
-      body: {
-        'email': email,
-        'password': password,
-        'firstName': ?firstName,
-        'lastName': ?lastName,
-        'displayName': ?displayName,
-        'deviceId': _session.deviceId,
-        'deviceName': deviceName,
-        'platform': _currentPlatformEnum(),
-        'appVersion': appVersion,
-      },
-    ) as Map<String, dynamic>;
-
-    await _session.saveAuthResponse(data);
-    return data;
-  }
+  }) =>
+      _authenticateWithDevice(
+        '/auth/register',
+        {
+          'email': email,
+          'password': password,
+          'firstName': ?firstName,
+          'lastName': ?lastName,
+          'displayName': ?displayName,
+        },
+        deviceName: deviceName,
+        appVersion: appVersion,
+      );
 
   Future<Map<String, dynamic>> login({
     required String email,
@@ -120,25 +137,83 @@ class UlvenikApiClient {
     bool trustDevice = false,
     String deviceName = 'ULVENIK App',
     String appVersion = '1.0.0+1',
-  }) async {
-    final data = await post(
-      '/auth/login',
-      authenticated: false,
-      body: {
-        'email': email,
-        'password': password,
-        'totpCode': ?totpCode,
-        'recoveryCode': ?recoveryCode,
-        'trustDevice': trustDevice,
-        'deviceId': _session.deviceId,
-        'deviceName': deviceName,
-        'platform': _currentPlatformEnum(),
-        'appVersion': appVersion,
-      },
-    ) as Map<String, dynamic>;
+  }) =>
+      _authenticateWithDevice(
+        '/auth/login',
+        {
+          'email': email,
+          'password': password,
+          'totpCode': ?totpCode,
+          'recoveryCode': ?recoveryCode,
+          'trustDevice': trustDevice,
+        },
+        deviceName: deviceName,
+        appVersion: appVersion,
+      );
 
-    await _session.saveAuthResponse(data);
-    return data;
+  /// Exchanges a verified Firebase ID token (Google, Apple, etc.) for an
+  /// authoritative ULVENIK session token pair and entitlements.
+  Future<Map<String, dynamic>> signInWithFirebase({
+    required String idToken,
+    String? firstName,
+    String? lastName,
+    String? pushToken,
+    String deviceName = 'ULVENIK App',
+    String appVersion = '1.0.0+1',
+  }) =>
+      _authenticateWithDevice(
+        '/auth/firebase',
+        {
+          'idToken': idToken,
+          'firstName': ?firstName,
+          'lastName': ?lastName,
+        },
+        deviceName: deviceName,
+        appVersion: appVersion,
+        pushToken: pushToken,
+      );
+
+  /// Exchanges a native Google OIDC ID token directly for an ULVENIK session.
+  Future<Map<String, dynamic>> signInWithGoogle({
+    required String idToken,
+    String? pushToken,
+    String deviceName = 'ULVENIK App',
+    String appVersion = '1.0.0+1',
+  }) =>
+      _authenticateWithDevice(
+        '/auth/google',
+        {'idToken': idToken},
+        deviceName: deviceName,
+        appVersion: appVersion,
+        pushToken: pushToken,
+      );
+
+  /// Exchanges a native Sign in with Apple JWT identity token directly.
+  Future<Map<String, dynamic>> signInWithApple({
+    required String identityToken,
+    String? firstName,
+    String? lastName,
+    String? pushToken,
+    String deviceName = 'ULVENIK App',
+    String appVersion = '1.0.0+1',
+  }) =>
+      _authenticateWithDevice(
+        '/auth/apple',
+        {
+          'identityToken': identityToken,
+          'firstName': ?firstName,
+          'lastName': ?lastName,
+        },
+        deviceName: deviceName,
+        appVersion: appVersion,
+        pushToken: pushToken,
+      );
+
+  Future<void> updatePushToken(String? pushToken) async {
+    await patch(
+      '/auth/devices/current/push-token',
+      body: {'pushToken': pushToken},
+    );
   }
 
   Future<void> logout() async {
@@ -151,6 +226,36 @@ class UlvenikApiClient {
     } finally {
       await _session.clearSession();
     }
+  }
+
+  // ── Subscription & Billing Convenience Methods ──────────────────────────
+
+  Future<Map<String, dynamic>> getSubscriptionStatus() async {
+    return await get('/subscriptions/status') as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> redeemPromoCode(String code) async {
+    return await post(
+      '/subscriptions/redeem',
+      body: {'code': code.trim().toUpperCase()},
+    ) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> createStripeCheckout({
+    required String tier,
+    String? priceId,
+    String successUrl = 'https://ulvenik.com/billing/success',
+    String cancelUrl = 'https://ulvenik.com/billing/cancel',
+  }) async {
+    return await post(
+      '/subscriptions/checkout',
+      body: {
+        'tier': tier,
+        'priceId': ?priceId,
+        'successUrl': successUrl,
+        'cancelUrl': cancelUrl,
+      },
+    ) as Map<String, dynamic>;
   }
 
   // ── Internal Request + Single-Flight Refresh ────────────────────────────

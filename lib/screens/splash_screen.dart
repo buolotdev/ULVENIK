@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../services/auth_session_store.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../theme/app_colors.dart';
@@ -30,9 +31,9 @@ class _SplashScreenState extends State<SplashScreen> {
   bool _failed = false;
   bool _started = false;
 
-  static const _startupImages = [
-    'assets/images/logo_full.png',
-    'assets/images/logo_mountain_white.png',
+  static const _startupSvgs = [
+    'assets/images/logo_full.svg',
+    'assets/images/logo_mountain_white.svg',
   ];
 
   @override
@@ -45,8 +46,8 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _defaultLoader(BuildContext context) async {
-    await Future.wait(_startupImages.map(
-      (path) => precacheImage(AssetImage(path), context, onError: (e, _) => throw e),
+    await Future.wait(_startupSvgs.map(
+      (path) => SvgAssetLoader(path).loadBytes(context),
     ));
   }
 

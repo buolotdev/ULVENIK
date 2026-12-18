@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_logo.dart';
@@ -6,7 +7,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/password_strength_indicator.dart';
+import '../widgets/social_auth_flow.dart';
 import '../services/api_client.dart';
+import '../services/social_auth_service.dart';
 import '../services/sync_engine.dart';
 import 'email_verification_screen.dart';
 import '../l10n/app_strings.dart';
@@ -165,6 +168,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         displayName: name,
       );
       SyncEngine.instance.syncNow();
+      unawaited(SocialAuthService.instance.syncPushTokenIfReady());
       if (!mounted) return;
       Navigator.of(context).push(
         PageRouteBuilder(
@@ -198,6 +202,16 @@ class _RegisterScreenState extends State<RegisterScreen>
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  Future<void> _handleSocialAuth(SocialAuthProvider provider) {
+    if (_isSubmitting) return Future.value();
+    return runSocialAuthFlow(
+      context: context,
+      provider: provider,
+      isMounted: () => mounted,
+      setLoading: (loading) => setState(() => _isSubmitting = loading),
+    );
   }
 
   @override
@@ -555,11 +569,9 @@ class _RegisterScreenState extends State<RegisterScreen>
                             children: [
                               // Apple
                               ElevatedButton.icon(
-                                onPressed: () => AppSnackbar.show(
-                                  context,
-                                  message: "Sign in with Apple isn't connected in this build yet.",
-                                  type: SnackbarType.info,
-                                ),
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : () => _handleSocialAuth(SocialAuthProvider.apple),
                                 icon: SvgPicture.asset(
                                   'assets/icons/apple_logo.svg',
                                   width: 20,
@@ -584,11 +596,9 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                               // Google
                               ElevatedButton.icon(
-                                onPressed: () => AppSnackbar.show(
-                                  context,
-                                  message: "Sign in with Google isn't connected in this build yet.",
-                                  type: SnackbarType.info,
-                                ),
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : () => _handleSocialAuth(SocialAuthProvider.google),
                                 icon: SvgPicture.asset(
                                   'assets/icons/google_logo.svg',
                                   width: 20,

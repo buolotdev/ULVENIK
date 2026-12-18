@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../l10n/app_strings.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
+import '../widgets/social_auth_flow.dart';
 import '../theme/app_colors.dart';
 import '../services/api_client.dart';
+import '../services/social_auth_service.dart';
 import '../services/sync_engine.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
@@ -74,6 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
         password: password,
       );
       SyncEngine.instance.syncNow();
+      unawaited(SocialAuthService.instance.syncPushTokenIfReady());
       if (!mounted) return;
       HomeGreetings.advance(); // a new greeting on every log-in
       Navigator.of(context).pushAndRemoveUntil(
@@ -109,11 +113,13 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _providerUnavailable(String provider) {
-    AppSnackbar.show(
-      context,
-      message: '$provider sign-in isn\'t available in this build yet.',
-      type: SnackbarType.info,
+  Future<void> _handleSocialAuth(SocialAuthProvider provider) {
+    if (_isLoading) return Future.value();
+    return runSocialAuthFlow(
+      context: context,
+      provider: provider,
+      isMounted: () => mounted,
+      setLoading: (loading) => setState(() => _isLoading = loading),
     );
   }
 
@@ -297,13 +303,17 @@ class _LoginScreenState extends State<LoginScreen> {
                         asset: 'assets/icons/apple_logo.svg',
                         label: 'Continue with Apple',
                         tintWhite: true,
-                        onTap: () => _providerUnavailable('Apple'),
+                        onTap: _isLoading
+                            ? null
+                            : () => _handleSocialAuth(SocialAuthProvider.apple),
                       ),
                       const SizedBox(height: 12),
                       _ProviderButton(
                         asset: 'assets/icons/google_logo.svg',
                         label: 'Continue with Google',
-                        onTap: () => _providerUnavailable('Google'),
+                        onTap: _isLoading
+                            ? null
+                            : () => _handleSocialAuth(SocialAuthProvider.google),
                       ),
                       const SizedBox(height: 28),
 
@@ -341,7 +351,7 @@ class _ProviderButton extends StatelessWidget {
   final String asset;
   final String label;
   final bool tintWhite;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _ProviderButton({required this.asset, required this.label, required this.onTap, this.tintWhite = false});
 

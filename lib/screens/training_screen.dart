@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../data/dogs_store.dart';
 import '../data/persist.dart';
 import '../l10n/app_strings.dart';
@@ -1651,8 +1652,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 child: IgnorePointer(
                   child: Opacity(
                     opacity: isDark ? 0.28 : 0.20,
-                    child: Image.asset(
-                      'assets/images/brand_mountain_cropped.png',
+                    child: SvgPicture.asset(
+                      'assets/images/logo_mountain_dark.svg',
                       fit: BoxFit.fitHeight,
                       alignment: Alignment.topRight,
                       excludeFromSemantics: true,

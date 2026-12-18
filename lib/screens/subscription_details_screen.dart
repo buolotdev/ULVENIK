@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -1309,6 +1312,21 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
     );
   }
 
+  String? _resolveStripePriceId(String packId, bool annual) {
+    const trainerMonthly = String.fromEnvironment('STRIPE_PRICE_TRAINER_MONTHLY');
+    const trainerAnnual = String.fromEnvironment('STRIPE_PRICE_TRAINER_ANNUAL');
+    const sportMonthly = String.fromEnvironment('STRIPE_PRICE_SPORT_MONTHLY');
+    const sportAnnual = String.fromEnvironment('STRIPE_PRICE_SPORT_ANNUAL');
+    final raw = switch ((packId, annual)) {
+      ('trainer', false) => trainerMonthly,
+      ('trainer', true) => trainerAnnual,
+      ('sport', false) => sportMonthly,
+      ('sport', true) => sportAnnual,
+      _ => '',
+    };
+    return raw.isNotEmpty ? raw : null;
+  }
+
   void _openAddPackSheet(_AddonPackState pack) {
     showModalBottomSheet<void>(
       context: context,
@@ -1319,6 +1337,8 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
       ),
       builder: (sheetCtx) {
         bool pickAnnual = false;
+        bool isSubmitting = false;
+        String? errorText;
 
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
@@ -1374,6 +1394,17 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                         ),
                       ],
                     ),
+                    if (errorText != null) ...[
+                      const SizedBox(height: 12),
+                      UText(
+                        errorText!,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          color: _destructive,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 18),
                     SizedBox(
                       width: double.infinity,
@@ -1386,24 +1417,85 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        onPressed: () {
-                          setState(() {
-                            pack.isActive = true;
-                            pack.isAnnual = pickAnnual;
-                            pack.renewalDate =
-                                pickAnnual ? '18 Sep 2027' : '28 Jul 2025';
-                          });
-                          Navigator.of(sheetCtx).pop();
-                          AppSnackbar.show(
-                            context,
-                            title: '${pack.title} Activated',
-                            message:
-                                '${pack.title} is now active on your Ulvenik Core membership.',
-                            type: SnackbarType.success,
-                          );
-                        },
+                        onPressed: isSubmitting
+                            ? null
+                            : () async {
+                                if (!AuthSessionStore.instance.isAuthenticated) {
+                                  setSheetState(() {
+                                    errorText =
+                                        'Please sign in to your account before subscribing.';
+                                  });
+                                  return;
+                                }
+
+                                setSheetState(() {
+                                  isSubmitting = true;
+                                  errorText = null;
+                                });
+
+                                final tier = pack.id == 'trainer'
+                                    ? 'TRAINER_PACK'
+                                    : 'SPORT_PACK';
+                                final priceId =
+                                    _resolveStripePriceId(pack.id, pickAnnual);
+
+                                try {
+                                  final res = await UlvenikApiClient.instance
+                                      .createStripeCheckout(
+                                    tier: tier,
+                                    priceId: priceId,
+                                  );
+                                  final url = res['checkout_url'] as String?;
+                                  final uri =
+                                      url != null ? Uri.tryParse(url) : null;
+                                  if (uri == null ||
+                                      !await launchUrl(
+                                        uri,
+                                        mode: LaunchMode.externalApplication,
+                                      )) {
+                                    if (sheetCtx.mounted) {
+                                      setSheetState(() {
+                                        isSubmitting = false;
+                                        errorText =
+                                            'Unable to open Stripe Checkout URL.';
+                                      });
+                                    }
+                                    return;
+                                  }
+
+                                  if (sheetCtx.mounted) {
+                                    Navigator.of(sheetCtx).pop();
+                                  }
+                                  if (mounted) {
+                                    AppSnackbar.show(
+                                      context,
+                                      title: 'Checkout Opened',
+                                      message:
+                                          'Complete payment in your browser to activate ${pack.title}.',
+                                      type: SnackbarType.info,
+                                    );
+                                  }
+                                } on ApiException catch (e) {
+                                  if (sheetCtx.mounted) {
+                                    setSheetState(() {
+                                      isSubmitting = false;
+                                      errorText = e.message;
+                                    });
+                                  }
+                                } catch (_) {
+                                  if (sheetCtx.mounted) {
+                                    setSheetState(() {
+                                      isSubmitting = false;
+                                      errorText =
+                                          'Unable to start checkout right now. Please try again.';
+                                    });
+                                  }
+                                }
+                              },
                         child: UText(
-                          'Confirm & Add ${pack.title}',
+                          isSubmitting
+                              ? 'Opening Checkout...'
+                              : 'Confirm & Add ${pack.title}',
                           style: const TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 14,
@@ -1435,6 +1527,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
       ),
       builder: (sheetCtx) {
         String? errorText;
+        bool isSubmitting = false;
 
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
@@ -1516,30 +1609,91 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      onPressed: () {
-                        final raw = codeCtrl.text.trim().toUpperCase();
-                        if (raw.length < 4) {
-                          setSheetState(() {
-                            errorText =
-                                'Please enter a valid 4+ character promotional code.';
-                          });
-                          return;
-                        }
-                        setState(() {
-                          _redeemedPromoBanner =
-                              'Promo "$raw" applied · 30 days complimentary pack credit active';
-                        });
-                        Navigator.of(sheetCtx).pop();
-                        AppSnackbar.show(
-                          context,
-                          title: 'Code Redeemed',
-                          message: 'Successfully applied promotional code $raw.',
-                          type: SnackbarType.success,
-                        );
-                      },
-                      child: const UText(
-                        'Redeem Code',
-                        style: TextStyle(
+                      onPressed: isSubmitting
+                          ? null
+                          : () async {
+                              final raw = codeCtrl.text.trim().toUpperCase();
+                              if (raw.length < 4) {
+                                setSheetState(() {
+                                  errorText =
+                                      'Please enter a valid 4+ character promotional code.';
+                                });
+                                return;
+                              }
+                              if (!AuthSessionStore.instance.isAuthenticated) {
+                                setSheetState(() {
+                                  errorText =
+                                      'Please sign in to your account before redeeming a code.';
+                                });
+                                return;
+                              }
+
+                              setSheetState(() {
+                                isSubmitting = true;
+                                errorText = null;
+                              });
+
+                              try {
+                                final res = await UlvenikApiClient.instance
+                                    .redeemPromoCode(raw);
+                                final redeemedTier = res['tier'] as String?;
+                                final expiresAt = res['expires_at'] as String?;
+                                final formattedExpiry = expiresAt != null &&
+                                        expiresAt.length >= 10
+                                    ? expiresAt.substring(0, 10)
+                                    : null;
+
+                                if (mounted) {
+                                  setState(() {
+                                    for (final pack in _packs) {
+                                      if ((redeemedTier == 'TRAINER_PACK' &&
+                                              pack.id == 'trainer') ||
+                                          (redeemedTier == 'SPORT_PACK' &&
+                                              pack.id == 'sport')) {
+                                        pack.isActive = true;
+                                        if (formattedExpiry != null) {
+                                          pack.renewalDate = formattedExpiry;
+                                        }
+                                      }
+                                    }
+                                    _redeemedPromoBanner = formattedExpiry != null
+                                        ? 'Promo "$raw" applied · Active until $formattedExpiry'
+                                        : 'Promo "$raw" applied';
+                                  });
+                                }
+
+                                if (sheetCtx.mounted) {
+                                  Navigator.of(sheetCtx).pop();
+                                }
+                                if (mounted) {
+                                  AppSnackbar.show(
+                                    context,
+                                    title: 'Code Redeemed',
+                                    message:
+                                        'Successfully applied promotional code $raw.',
+                                    type: SnackbarType.success,
+                                  );
+                                }
+                              } on ApiException catch (e) {
+                                if (sheetCtx.mounted) {
+                                  setSheetState(() {
+                                    isSubmitting = false;
+                                    errorText = e.message;
+                                  });
+                                }
+                              } catch (_) {
+                                if (sheetCtx.mounted) {
+                                  setSheetState(() {
+                                    isSubmitting = false;
+                                    errorText =
+                                        'Unable to redeem code right now. Please try again.';
+                                  });
+                                }
+                              }
+                            },
+                      child: UText(
+                        isSubmitting ? 'Redeeming...' : 'Redeem Code',
+                        style: const TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 14,
                           fontWeight: FontWeight.w600,

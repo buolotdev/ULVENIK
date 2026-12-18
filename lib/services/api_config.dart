@@ -4,8 +4,9 @@
 class ApiConfig {
   static const String baseUrl = String.fromEnvironment(
     'ULVENIK_API_URL',
-    defaultValue: 'http://localhost:3000/api/v1',
+    defaultValue: 'https://ulvenik-api.onrender.com/api/v1',
   );
 
-  static const Duration requestTimeout = Duration(seconds: 20);
+  /// Accommodates Render Free tier cold starts (~50s wake-up after idle).
+  static const Duration requestTimeout = Duration(seconds: 60);
 }
