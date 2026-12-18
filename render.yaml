@@ -2,7 +2,7 @@
 # Docs: https://render.com/docs/blueprint-spec
 #
 # Free-tier architecture:
-# - ulvenik-postgres (plan: free — 1 GB storage, expires after 30 days unless upgraded)
+# - Neon Free PostgreSQL (external, permanent $0/mo, Postgres 16 in us-west-2, wired via DATABASE_URL)
 # - ulvenik-redis    (type: keyvalue, plan: free — Valkey 25 MB, noeviction, private only)
 # - ulvenik-api      (type: web, plan: free — runs HTTP API + in-process BullMQ workers
 #                     via ENABLE_IN_PROCESS_WORKERS=true and migrations on boot via RUN_MIGRATIONS=true)
@@ -88,14 +88,6 @@ envVarGroups:
       - key: MALWARE_SCAN_ENABLED
         value: "false"
 
-databases:
-  - name: ulvenik-postgres
-    databaseName: ulvenik_prod
-    user: ulvenik_prod
-    plan: free
-    region: oregon
-    postgresMajorVersion: "16"
-
 services:
   - type: keyvalue
     name: ulvenik-redis
@@ -125,9 +117,7 @@ services:
       - key: ENABLE_IN_PROCESS_WORKERS
         value: "true"
       - key: DATABASE_URL
-        fromDatabase:
-          name: ulvenik-postgres
-          property: connectionString
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
