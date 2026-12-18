@@ -41,18 +41,18 @@ envVarGroups:
       - key: THROTTLE_LIMIT
         value: "120"
       - key: S3_FORCE_PATH_STYLE
-        value: "false"
+        sync: false
       - key: S3_REGION
-        value: auto
-      # Optional S3/Cloudflare R2 storage & integrations (add anytime in ulvenik-shared-secrets)
+        sync: false
+      # Dashboard-managed S3/Supabase Storage credentials (preserved across Blueprint syncs)
       - key: S3_ENDPOINT
-        value: ""
+        sync: false
       - key: S3_BUCKET
-        value: ""
+        sync: false
       - key: S3_ACCESS_KEY
-        value: ""
+        sync: false
       - key: S3_SECRET_KEY
-        value: ""
+        sync: false
       - key: S3_REQUIRED
         value: "false"
       - key: CORS_ORIGINS
