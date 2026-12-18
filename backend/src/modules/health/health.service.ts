@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { HeadBucketCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  HeadBucketCommand,
+  ListObjectsV2Command,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import Redis from 'ioredis';
 import { resolveRedisConnectionOptions } from '../../config/redis-config.util';
 import { PrismaService } from '../../database/prisma.service';
@@ -48,6 +52,8 @@ export class HealthService {
             ...(endpoint ? { endpoint } : {}),
             forcePathStyle:
               this.config.get<string>('S3_FORCE_PATH_STYLE', 'true') === 'true',
+            requestChecksumCalculation: 'WHEN_REQUIRED',
+            responseChecksumValidation: 'WHEN_REQUIRED',
             credentials: {
               accessKeyId: accessKey,
               secretAccessKey: secretKey,
@@ -121,7 +127,14 @@ export class HealthService {
       );
       return true;
     } catch {
-      return false;
+      try {
+        await this.s3Client.send(
+          new ListObjectsV2Command({ Bucket: this.bucket, MaxKeys: 1 }),
+        );
+        return true;
+      } catch {
+        return false;
+      }
     }
   }
 }

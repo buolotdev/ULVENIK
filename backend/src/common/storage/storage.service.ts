@@ -51,6 +51,8 @@ export class StorageService implements OnModuleInit {
           ...(endpoint ? { endpoint } : {}),
           forcePathStyle:
             this.config.get<string>('S3_FORCE_PATH_STYLE', 'true') === 'true',
+          requestChecksumCalculation: 'WHEN_REQUIRED',
+          responseChecksumValidation: 'WHEN_REQUIRED',
           credentials: {
             accessKeyId: accessKey,
             secretAccessKey: secretKey,
