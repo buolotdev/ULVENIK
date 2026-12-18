@@ -6,9 +6,11 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { BillingPlatform } from '@prisma/client';
+import { FastifyRequest } from 'fastify';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { CurrentUser } from '../../common/auth/current-user.decorator';
 import { Public } from '../../common/auth/public.decorator';
@@ -98,11 +100,13 @@ export class SubscriptionsController {
   stripeWebhook(
     @Headers('stripe-signature') secret: string | undefined,
     @Body() dto: BillingWebhookPayloadDto,
+    @Req() req: FastifyRequest & { rawBody?: Buffer },
   ) {
     return this.subscriptionsService.handleWebhook(
       BillingPlatform.WEB,
       secret,
       dto,
+      req.rawBody,
     );
   }
 }

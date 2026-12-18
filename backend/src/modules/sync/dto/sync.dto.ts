@@ -11,6 +11,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   Min,
   ValidateNested,
@@ -113,9 +114,16 @@ export class SyncPushDto {
 
 export class SyncPullQueryDto {
   @ApiPropertyOptional({
-    description: 'UTC ISO-8601 cursor returned by previous pull (omit on first full sync)',
+    description:
+      'UTC ISO-8601 timestamp OR composite keyset cursor (<iso>|<entity_type>|<id> or <iso>|<id>) returned by previous pull',
   })
-  @IsDateString()
+  @Matches(
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z(?:\|[a-z0-9_:-]+(?:\|[0-9a-fA-F-]+)?)?$/,
+    {
+      message:
+        'cursor must be a UTC ISO-8601 timestamp or composite keyset cursor',
+    },
+  )
   @IsOptional()
   cursor?: string;
 

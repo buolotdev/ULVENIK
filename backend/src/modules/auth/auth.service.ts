@@ -42,16 +42,20 @@ import { MailerService } from '../../common/mailer/mailer.service';
 import { PrismaService } from '../../database/prisma.service';
 import {
   AppleSignInDto,
+  ChangeEmailRequestDto,
   ChangePasswordDto,
+  ConfirmEmailChangeDto,
   DeviceMetadataDto,
   Disable2faDto,
   Enable2faDto,
   ForgotPasswordDto,
+  GoogleSignInDto,
   LoginDto,
   RefreshTokenDto,
   RegenerateRecoveryCodesDto,
   RegisterDto,
   ResetPasswordDto,
+  UpdatePushTokenDto,
   VerifyEmailDto,
 } from './dto/auth.dto';
 
@@ -326,6 +330,91 @@ export class AuthService {
       actorUserId: account.id,
       actorRole: account.role,
       action: 'AUTH_APPLE_LOGIN',
+      resourceType: 'account',
+      resourceId: account.id,
+      deviceId: session.device_id,
+      ipAddress,
+    });
+
+    return session;
+  }
+
+  // ============================================================================
+  // SIGN IN WITH GOOGLE (OIDC ID TOKEN JWKS VERIFICATION)
+  // ============================================================================
+
+  async signInWithGoogle(dto: GoogleSignInDto, ipAddress?: string) {
+    const claims = await this.verifyGoogleIdToken(dto.idToken);
+    const googleSub = claims.sub;
+    const email = claims.email?.trim().toLowerCase();
+
+    let account = await this.prisma.account.findUnique({
+      where: { googleSubjectId: googleSub },
+    });
+
+    if (!account && email) {
+      account = await this.prisma.account.findUnique({ where: { email } });
+      if (account) {
+        const providers = Array.isArray(account.authProviders)
+          ? Array.from(new Set([...(account.authProviders as string[]), 'google']))
+          : ['google'];
+        account = await this.prisma.account.update({
+          where: { id: account.id },
+          data: {
+            googleSubjectId: googleSub,
+            emailVerified: true,
+            emailVerifiedAt: account.emailVerifiedAt ?? new Date(),
+            authProviders: providers,
+            lastLoginAt: new Date(),
+          },
+        });
+      }
+    }
+
+    if (!account) {
+      if (!email) {
+        throw new BadRequestException({
+          error_code: 'GOOGLE_EMAIL_REQUIRED',
+          message: 'Google ID token did not include an email address.',
+        });
+      }
+      const firstName = claims.given_name?.trim() ?? '';
+      const lastName = claims.family_name?.trim() ?? '';
+      const displayName =
+        claims.name?.trim() || [firstName, lastName].filter(Boolean).join(' ');
+      account = await this.prisma.account.create({
+        data: {
+          email,
+          googleSubjectId: googleSub,
+          emailVerified: true,
+          emailVerifiedAt: new Date(),
+          authProviders: ['google'],
+          firstName,
+          lastName,
+          displayName,
+          lastLoginAt: new Date(),
+          entitlements: {
+            create: {
+              tier: EntitlementTier.CORE,
+              isActive: true,
+              source: 'default',
+            },
+          },
+        },
+      });
+    } else if (account.isDeleted) {
+      throw new ForbiddenException({
+        error_code: 'ACCOUNT_DELETED',
+        message: 'This account is scheduled for deletion.',
+      });
+    }
+
+    const session = await this.createOrRotateDeviceSession(account, dto);
+
+    await this.audit.record({
+      actorUserId: account.id,
+      actorRole: account.role,
+      action: 'AUTH_GOOGLE_LOGIN',
       resourceType: 'account',
       resourceId: account.id,
       deviceId: session.device_id,
@@ -678,6 +767,144 @@ export class AuthService {
     return { password_changed: true, other_devices_revoked: true };
   }
 
+  async requestEmailChange(
+    user: AuthenticatedUser,
+    dto: ChangeEmailRequestDto,
+    ipAddress?: string,
+  ) {
+    const newEmail = dto.newEmail.trim().toLowerCase();
+    const account = await this.prisma.account.findUnique({
+      where: { id: user.userId },
+    });
+    if (!account || account.isDeleted) {
+      throw new NotFoundException({
+        error_code: 'ACCOUNT_NOT_FOUND',
+        message: 'Account not found.',
+      });
+    }
+
+    if (account.passwordHash) {
+      if (!dto.currentPassword) {
+        throw new UnauthorizedException({
+          error_code: 'CURRENT_PASSWORD_REQUIRED',
+          message: 'Current password confirmation is required to change your email.',
+        });
+      }
+      const valid = await verifyPassword(dto.currentPassword, account.passwordHash);
+      if (!valid) {
+        throw new UnauthorizedException({
+          error_code: 'INVALID_CURRENT_PASSWORD',
+          message: 'Current password is incorrect.',
+        });
+      }
+    }
+
+    if (newEmail === account.email.toLowerCase()) {
+      throw new BadRequestException({
+        error_code: 'EMAIL_UNCHANGED',
+        message: 'The new email address matches your current email address.',
+      });
+    }
+
+    const collision = await this.prisma.account.findUnique({
+      where: { email: newEmail },
+    });
+    if (collision) {
+      throw new ConflictException({
+        error_code: 'EMAIL_ALREADY_REGISTERED',
+        message: 'An account with this email address already exists.',
+      });
+    }
+
+    const rawToken = await this.issueAuthToken(
+      account.id,
+      AuthTokenPurpose.EMAIL_CHANGE,
+      PASSWORD_RESET_TTL_MS,
+      newEmail,
+    );
+    await this.mailer.sendEmailChangeVerification(newEmail, rawToken);
+
+    await this.audit.record({
+      actorUserId: user.userId,
+      actorRole: user.role,
+      action: 'AUTH_EMAIL_CHANGE_REQUESTED',
+      resourceType: 'account',
+      resourceId: user.userId,
+      deviceId: user.deviceId,
+      ipAddress,
+    });
+
+    return { confirmation_sent: true, pending_email: newEmail };
+  }
+
+  async confirmEmailChange(dto: ConfirmEmailChangeDto, ipAddress?: string) {
+    const tokenHash = sha256Hex(dto.token.trim());
+    const record = await this.prisma.authToken.findUnique({
+      where: { tokenHash },
+    });
+
+    if (
+      !record ||
+      record.purpose !== AuthTokenPurpose.EMAIL_CHANGE ||
+      !record.pendingEmail ||
+      record.usedAt ||
+      record.expiresAt < new Date()
+    ) {
+      throw new BadRequestException({
+        error_code: 'EMAIL_CHANGE_TOKEN_INVALID',
+        message: 'Email change token is invalid or has expired.',
+      });
+    }
+
+    const collision = await this.prisma.account.findUnique({
+      where: { email: record.pendingEmail },
+    });
+    if (collision && collision.id !== record.userId) {
+      throw new ConflictException({
+        error_code: 'EMAIL_ALREADY_REGISTERED',
+        message: 'That email address is already registered to another account.',
+      });
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.authToken.update({
+        where: { id: record.id },
+        data: { usedAt: new Date() },
+      }),
+      this.prisma.account.update({
+        where: { id: record.userId },
+        data: {
+          email: record.pendingEmail,
+          emailVerified: true,
+          emailVerifiedAt: new Date(),
+          recordVersion: { increment: 1 },
+        },
+      }),
+    ]);
+
+    await this.audit.record({
+      actorUserId: record.userId,
+      action: 'AUTH_EMAIL_CHANGED',
+      resourceType: 'account',
+      resourceId: record.userId,
+      ipAddress,
+    });
+
+    return { email_changed: true, email: record.pendingEmail };
+  }
+
+  async updateCurrentPushToken(
+    user: AuthenticatedUser,
+    dto: UpdatePushTokenDto,
+  ) {
+    const token = dto.pushToken?.trim() || null;
+    await this.prisma.trustedDevice.updateMany({
+      where: { id: user.deviceId, userId: user.userId, isRevoked: false },
+      data: { pushToken: token, lastActiveAt: new Date() },
+    });
+    return { updated: true, push_enabled: Boolean(token) };
+  }
+
   // ============================================================================
   // TRUSTED DEVICES MANAGEMENT (Part 4 p. 6 & MORE Page 4 p. 5)
   // ============================================================================
@@ -1006,6 +1233,7 @@ export class AuthService {
     userId: string,
     purpose: AuthTokenPurpose,
     ttlMs: number,
+    pendingEmail?: string,
   ): Promise<string> {
     const rawToken = generateOpaqueToken(32);
     await this.prisma.authToken.create({
@@ -1013,6 +1241,7 @@ export class AuthService {
         userId,
         purpose,
         tokenHash: sha256Hex(rawToken),
+        pendingEmail: pendingEmail ?? null,
         expiresAt: new Date(Date.now() + ttlMs),
       },
     });
@@ -1050,6 +1279,9 @@ export class AuthService {
           deviceName: deviceDto.deviceName,
           platform: deviceDto.platform,
           appVersion: deviceDto.appVersion ?? '',
+          ...(deviceDto.pushToken !== undefined
+            ? { pushToken: deviceDto.pushToken?.trim() || null }
+            : {}),
           refreshTokenHash,
           isRevoked: false,
           revokedAt: null,
@@ -1065,6 +1297,7 @@ export class AuthService {
           deviceName: deviceDto.deviceName,
           platform: deviceDto.platform,
           appVersion: deviceDto.appVersion ?? '',
+          pushToken: deviceDto.pushToken?.trim() || null,
           refreshTokenHash,
           isTrustedFor2fa: trustDeviceFor2fa,
           lastActiveAt: new Date(),
@@ -1243,5 +1476,111 @@ export class AuthService {
     }
 
     return { sub: payload.sub, email: payload.email };
+  }
+
+  private async verifyGoogleIdToken(idToken: string): Promise<{
+    sub: string;
+    email?: string;
+    email_verified?: boolean;
+    given_name?: string;
+    family_name?: string;
+    name?: string;
+  }> {
+    const allowedAudiences = this.config
+      .get<string>('GOOGLE_CLIENT_ID', '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (allowedAudiences.length === 0) {
+      throw new BadRequestException({
+        error_code: 'GOOGLE_SIGNIN_NOT_CONFIGURED',
+        message:
+          'Google Sign-In is not configured yet on this server (missing GOOGLE_CLIENT_ID).',
+      });
+    }
+
+    const parts = idToken.split('.');
+    if (parts.length !== 3) {
+      throw new UnauthorizedException({
+        error_code: 'GOOGLE_TOKEN_INVALID',
+        message: 'Invalid Google ID token format.',
+      });
+    }
+
+    const header = JSON.parse(
+      Buffer.from(parts[0], 'base64url').toString('utf8'),
+    ) as { kid?: string; alg?: string };
+    const payload = JSON.parse(
+      Buffer.from(parts[1], 'base64url').toString('utf8'),
+    ) as {
+      iss?: string;
+      aud?: string;
+      exp?: number;
+      sub?: string;
+      email?: string;
+      email_verified?: boolean;
+      given_name?: string;
+      family_name?: string;
+      name?: string;
+    };
+
+    const validIssuer =
+      payload.iss === 'https://accounts.google.com' ||
+      payload.iss === 'accounts.google.com';
+
+    if (
+      !validIssuer ||
+      !payload.aud ||
+      !allowedAudiences.includes(payload.aud) ||
+      !payload.sub ||
+      !payload.exp ||
+      payload.exp * 1000 < Date.now()
+    ) {
+      throw new UnauthorizedException({
+        error_code: 'GOOGLE_TOKEN_INVALID',
+        message: 'Google ID token claims are invalid or expired.',
+      });
+    }
+
+    const res = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+    if (!res.ok) {
+      throw new UnauthorizedException({
+        error_code: 'GOOGLE_JWKS_UNAVAILABLE',
+        message: 'Unable to fetch Google signing keys.',
+      });
+    }
+
+    const jwks = (await res.json()) as {
+      keys: Array<crypto.JsonWebKey & { kid?: string }>;
+    };
+    const jwk = jwks.keys.find((k) => k.kid === header.kid);
+    if (!jwk) {
+      throw new UnauthorizedException({
+        error_code: 'GOOGLE_KEY_NOT_FOUND',
+        message: 'Matching Google public signing key not found.',
+      });
+    }
+
+    const publicKey = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+    const signingInput = Buffer.from(`${parts[0]}.${parts[1]}`, 'utf8');
+    const signature = Buffer.from(parts[2], 'base64url');
+    const validSig = crypto.verify('RSA-SHA256', signingInput, publicKey, signature);
+
+    if (!validSig) {
+      throw new UnauthorizedException({
+        error_code: 'GOOGLE_SIGNATURE_INVALID',
+        message: 'Google ID token signature verification failed.',
+      });
+    }
+
+    return {
+      sub: payload.sub,
+      email: payload.email,
+      email_verified: payload.email_verified,
+      given_name: payload.given_name,
+      family_name: payload.family_name,
+      name: payload.name,
+    };
   }
 }

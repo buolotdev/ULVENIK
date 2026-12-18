@@ -142,7 +142,7 @@ export class SyncService {
   // ============================================================================
 
   async pull(user: AuthenticatedUser, query: SyncPullQueryDto) {
-    const cursorDate = query.cursor ? new Date(query.cursor) : new Date(0);
+    const parsedCursor = this.parseCursor(query.cursor);
     const requestedEntities = this.resolveRequestedEntities(
       user,
       query.entities,
@@ -163,12 +163,18 @@ export class SyncService {
       const descriptor = SYNC_ENTITY_REGISTRY[entityType];
       const delegate = this.getDelegate(descriptor.prismaModel);
 
+      // Preserve simple { updatedAt: { gt } } filter when cursor has no keyset tie-breaker
       const rows = await delegate.findMany({
-        where: {
-          ownerUserId: user.userId,
-          updatedAt: { gt: cursorDate },
-        },
-        orderBy: { updatedAt: 'asc' },
+        where: parsedCursor.hasKeyset
+          ? {
+              ownerUserId: user.userId,
+              updatedAt: { gte: parsedCursor.date },
+            }
+          : {
+              ownerUserId: user.userId,
+              updatedAt: { gt: parsedCursor.date },
+            },
+        orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
         take: perEntityLimit,
       });
 
@@ -177,9 +183,26 @@ export class SyncService {
           row.updatedAt instanceof Date
             ? row.updatedAt.toISOString()
             : String(row.updatedAt);
+        const recordId = String(row.id);
+
+        if (parsedCursor.hasKeyset) {
+          const ts = new Date(updatedAt).getTime();
+          const cursorTs = parsedCursor.date.getTime();
+          if (ts < cursorTs) continue;
+          if (ts === cursorTs) {
+            const cmpEntity = parsedCursor.entityType
+              ? entityType.localeCompare(parsedCursor.entityType)
+              : 0;
+            if (cmpEntity < 0) continue;
+            if (cmpEntity === 0 && parsedCursor.recordId && recordId <= parsedCursor.recordId) {
+              continue;
+            }
+          }
+        }
+
         combined.push({
           entity_type: entityType,
-          record_id: String(row.id),
+          record_id: recordId,
           record_version: Number(row.recordVersion ?? 1),
           is_deleted: Boolean(row.isDeleted),
           is_archived: Boolean(row.isArchived),
@@ -189,17 +212,21 @@ export class SyncService {
       }
     }
 
-    combined.sort(
-      (a, b) =>
-        new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime(),
-    );
+    combined.sort((a, b) => {
+      const timeDiff =
+        new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime();
+      if (timeDiff !== 0) return timeDiff;
+      const entityDiff = a.entity_type.localeCompare(b.entity_type);
+      if (entityDiff !== 0) return entityDiff;
+      return a.record_id.localeCompare(b.record_id);
+    });
 
     const hasMore = combined.length > query.limit;
     const pageChanges = hasMore ? combined.slice(0, query.limit) : combined;
-    const nextCursor =
-      pageChanges.length > 0
-        ? pageChanges[pageChanges.length - 1].updated_at
-        : (query.cursor ?? new Date().toISOString());
+    const last = pageChanges[pageChanges.length - 1];
+    const nextCursor = last
+      ? `${last.updated_at}|${last.entity_type}|${last.record_id}`
+      : (query.cursor ?? new Date().toISOString());
 
     const [openConflictsCount] = await Promise.all([
       this.prisma.syncConflict.count({
@@ -216,6 +243,35 @@ export class SyncService {
       entitlements: user.entitlements,
       server_time: new Date().toISOString(),
     };
+  }
+
+  private parseCursor(raw?: string): {
+    date: Date;
+    hasKeyset: boolean;
+    entityType?: string;
+    recordId?: string;
+  } {
+    if (!raw) {
+      return { date: new Date(0), hasKeyset: false };
+    }
+    const parts = raw.split('|');
+    const date = new Date(parts[0]);
+    if (parts.length >= 3) {
+      return {
+        date,
+        hasKeyset: true,
+        entityType: parts[1],
+        recordId: parts[2],
+      };
+    }
+    if (parts.length === 2) {
+      return {
+        date,
+        hasKeyset: true,
+        recordId: parts[1],
+      };
+    }
+    return { date, hasKeyset: false };
   }
 
   // ============================================================================

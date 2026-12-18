@@ -42,6 +42,9 @@ jobs:
           DATABASE_URL: postgresql://ulvenik:ulvenik@localhost:5432/ulvenik_ci?schema=public
         run: npm run prisma:generate
 
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
       - name: Build TypeScript
         run: npm run build
 

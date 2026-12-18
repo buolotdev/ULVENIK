@@ -48,6 +48,16 @@ export class ExportsController {
     return this.exportsService.listJobs(user, query);
   }
 
+  @Post(':id/cancel')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Cancel an in-flight queued or processing export job' })
+  cancelJob(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.exportsService.cancelJob(user, id);
+  }
+
   @Get(':id/download')
   @ApiOperation({
     summary: 'Get a short-lived private pre-signed download link for a completed export',

@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
-import { TrainerController } from './trainer.controller';
+import {
+  TrainerController,
+  TrainerSharedController,
+} from './trainer.controller';
 import { TrainerService } from './trainer.service';
 
 @Module({
-  controllers: [TrainerController],
+  controllers: [TrainerController, TrainerSharedController],
   providers: [TrainerService],
   exports: [TrainerService],
 })

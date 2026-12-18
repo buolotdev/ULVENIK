@@ -72,4 +72,21 @@ describe('ExportGeneratorService (Milestone 4)', () => {
       generator.decryptBufferWithPassword(encryptedArt.buffer, 'WrongPass#2026'),
     ).toThrow();
   });
+
+  it('embeds binary media assets cleanly inside ZIP export archives', async () => {
+    const mediaPayload = Buffer.from('FAKE_WEBP_THUMBNAIL_BYTES', 'utf8');
+    const zipWithMedia = await generator.generate({
+      format: ExportFormat.ZIP,
+      dataset: sampleDataset,
+      mediaFiles: [
+        { archivePath: 'media/photos/dog1_thumb.webp', buffer: mediaPayload },
+      ],
+      meta,
+    });
+
+    expect(zipWithMedia.buffer.subarray(0, 2).toString('ascii')).toBe('PK');
+    expect(zipWithMedia.buffer.toString('utf8')).toContain(
+      'media/photos/dog1_thumb.webp',
+    );
+  });
 });

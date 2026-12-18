@@ -407,4 +407,222 @@ export class TrainerService {
     }
     return client;
   }
+
+  async getReports(user: AuthenticatedUser) {
+    const now = new Date();
+    const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60_000);
+
+    const [
+      activeClients,
+      archivedClients,
+      pinnedClients,
+      linkedDogsCount,
+      homeworks,
+      privateNotesCount,
+    ] = await Promise.all([
+      this.prisma.trainerClient.count({
+        where: { ownerUserId: user.userId, isDeleted: false, isArchived: false },
+      }),
+      this.prisma.trainerClient.count({
+        where: { ownerUserId: user.userId, isDeleted: false, isArchived: true },
+      }),
+      this.prisma.trainerClient.count({
+        where: {
+          ownerUserId: user.userId,
+          isDeleted: false,
+          isPinned: true,
+        },
+      }),
+      this.prisma.clientDogAccess.count({
+        where: { ownerUserId: user.userId, isDeleted: false },
+      }),
+      this.prisma.homework.findMany({
+        where: { ownerUserId: user.userId, isDeleted: false, isArchived: false },
+        select: { id: true, title: true, progress: true, dueDate: true, trainerClientId: true },
+      }),
+      this.prisma.trainerNote.count({
+        where: { ownerUserId: user.userId, isDeleted: false },
+      }),
+    ]);
+
+    const byProgress: Record<string, number> = {};
+    let overdueCount = 0;
+    const upcomingDue: Array<{
+      id: string;
+      title: string;
+      due_date: string;
+      progress: string;
+      trainer_client_id: string;
+    }> = [];
+
+    for (const hw of homeworks) {
+      const key = hw.progress || 'Not started';
+      byProgress[key] = (byProgress[key] ?? 0) + 1;
+
+      const isDone = key.toLowerCase() === 'completed';
+      if (hw.dueDate && !isDone) {
+        if (hw.dueDate < now) {
+          overdueCount += 1;
+        } else if (hw.dueDate <= weekLater) {
+          upcomingDue.push({
+            id: hw.id,
+            title: hw.title,
+            due_date: hw.dueDate.toISOString(),
+            progress: hw.progress,
+            trainer_client_id: hw.trainerClientId,
+          });
+        }
+      }
+    }
+
+    return {
+      generated_at: now.toISOString(),
+      clients: {
+        active: activeClients,
+        archived: archivedClients,
+        pinned: pinnedClients,
+      },
+      linked_dogs_count: linkedDogsCount,
+      private_notes_count: privateNotesCount,
+      homeworks: {
+        total_active: homeworks.length,
+        overdue: overdueCount,
+        by_progress: byProgress,
+        upcoming_due_7d: upcomingDue.slice(0, 20),
+      },
+    };
+  }
+
+  async listSharedDogsForClient(user: AuthenticatedUser) {
+    const accesses = await this.prisma.clientDogAccess.findMany({
+      where: {
+        isDeleted: false,
+        trainerClient: {
+          isDeleted: false,
+          OR: [
+            { linkedClientAccountId: user.userId },
+            ...(user.email
+              ? [{ email: { equals: user.email, mode: 'insensitive' as const } }]
+              : []),
+          ],
+        },
+      },
+      include: {
+        dog: true,
+        trainerClient: { select: { id: true, name: true, ownerUserId: true } },
+      },
+    });
+
+    return accesses
+      .filter((a) => !a.dog.isDeleted)
+      .map((a) => ({
+        access_id: a.id,
+        preset: a.preset,
+        grants: a.grants,
+        trainer_user_id: a.ownerUserId,
+        client_id: a.trainerClientId,
+        dog: {
+          id: a.dog.id,
+          name: a.dog.name,
+          breed: a.dog.breed,
+          sex: a.dog.sex,
+          age_label: a.dog.ageLabel,
+          health_summary: a.dog.healthSummary,
+          hero_media_id: a.dog.heroMediaId,
+        },
+      }));
+  }
+
+  async getSharedDogForClient(user: AuthenticatedUser, dogId: string) {
+    const access = await this.prisma.clientDogAccess.findFirst({
+      where: {
+        dogId,
+        isDeleted: false,
+        trainerClient: {
+          isDeleted: false,
+          OR: [
+            { linkedClientAccountId: user.userId },
+            ...(user.email
+              ? [{ email: { equals: user.email, mode: 'insensitive' as const } }]
+              : []),
+          ],
+        },
+      },
+      include: { dog: true },
+    });
+
+    if (!access || access.dog.isDeleted) {
+      throw new NotFoundException({
+        error_code: 'SHARED_DOG_NOT_FOUND',
+        message: 'Shared dog record not found or access has been revoked.',
+      });
+    }
+
+    const grants = Array.isArray(access.grants)
+      ? (access.grants as string[]).map((g) => String(g).toLowerCase())
+      : [];
+    const allowAll =
+      grants.length === 0 ||
+      grants.includes('all') ||
+      grants.includes('read_all');
+
+    const [sessions, goals, homeworks] = await Promise.all([
+      allowAll || grants.includes('sessions') || grants.includes('training')
+        ? this.prisma.session.findMany({
+            where: {
+              dogId,
+              ownerUserId: access.ownerUserId,
+              isDeleted: false,
+              isDraft: false,
+            },
+            orderBy: { sessionDate: 'desc' },
+            take: 25,
+          })
+        : Promise.resolve([]),
+      allowAll || grants.includes('goals')
+        ? this.prisma.goal.findMany({
+            where: { dogId, ownerUserId: access.ownerUserId, isDeleted: false },
+            take: 25,
+          })
+        : Promise.resolve([]),
+      this.prisma.homework.findMany({
+        where: {
+          trainerClientId: access.trainerClientId,
+          ownerUserId: access.ownerUserId,
+          isDeleted: false,
+          OR: [{ dogId }, { dogId: null }],
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 25,
+      }),
+    ]);
+
+    return {
+      preset: access.preset,
+      grants: access.grants,
+      dog: access.dog,
+      sessions,
+      goals,
+      homeworks,
+    };
+  }
+
+  async listSharedHomeworksForClient(user: AuthenticatedUser) {
+    return this.prisma.homework.findMany({
+      where: {
+        isDeleted: false,
+        trainerClient: {
+          isDeleted: false,
+          OR: [
+            { linkedClientAccountId: user.userId },
+            ...(user.email
+              ? [{ email: { equals: user.email, mode: 'insensitive' as const } }]
+              : []),
+          ],
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+  }
 }

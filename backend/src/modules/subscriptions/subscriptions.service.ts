@@ -1,13 +1,14 @@
 import {
   BadRequestException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   BillingPlatform,
   EntitlementTier,
+  Prisma,
   SubscriptionStatus,
 } from '@prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
@@ -19,6 +20,7 @@ import {
   RedeemCodeDto,
   VerifyReceiptDto,
 } from './dto/subscription.dto';
+import { StoreVerifierService } from './store-verifier.service';
 
 const ACTIVE_SUB_STATUSES = new Set<SubscriptionStatus>([
   SubscriptionStatus.ACTIVE,
@@ -28,11 +30,16 @@ const ACTIVE_SUB_STATUSES = new Set<SubscriptionStatus>([
 
 @Injectable()
 export class SubscriptionsService {
+  private readonly storeVerifier: StoreVerifierService;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
     private readonly audit: AuditService,
-  ) {}
+    @Optional() storeVerifier?: StoreVerifierService,
+  ) {
+    this.storeVerifier = storeVerifier ?? new StoreVerifierService(this.config);
+  }
 
   async getStatus(user: AuthenticatedUser) {
     const [subscriptions, entitlements, history] = await Promise.all([
@@ -60,45 +67,42 @@ export class SubscriptionsService {
 
   /**
    * Server-side receipt verification entry point (Backend Part 4 & Subscription Details p. 18).
-   * Never unlocks a Pack from unverified client callbacks — requires configured store API credentials.
+   * Calls authoritative Apple / Google / Stripe APIs and never unlocks a Pack from unverified callbacks.
    */
   async verifyPurchaseReceipt(user: AuthenticatedUser, dto: VerifyReceiptDto) {
-    const isConfigured = this.isStoreVerifierConfigured(dto.platform);
-    if (!isConfigured) {
-      throw new BadRequestException({
-        error_code: 'STORE_VERIFIER_NOT_CONFIGURED',
-        message: `Server-side ${dto.platform} receipt verification requires client store credentials to be configured in environment variables.`,
-      });
-    }
+    const verified = await this.storeVerifier.verifyPurchase(
+      dto.platform,
+      dto.productId,
+      dto.receiptOrToken,
+    );
 
-    const tier = this.mapProductToTier(dto.productId);
-    const now = new Date();
-    const periodEnd = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-    const txId = sha256Hex(`${dto.platform}:${dto.receiptOrToken}`);
+    const tier = this.mapProductToTier(verified.productId);
 
     const sub = await this.prisma.subscription.upsert({
-      where: { originalTransactionId: txId },
+      where: { originalTransactionId: verified.originalTransactionId },
       create: {
         ownerUserId: user.userId,
-        platform: dto.platform,
-        productId: dto.productId,
+        platform: verified.platform,
+        productId: verified.productId,
         tier,
-        status: SubscriptionStatus.ACTIVE,
-        originalTransactionId: txId,
-        currentPeriodStart: now,
-        currentPeriodEnd: periodEnd,
+        status: verified.status,
+        originalTransactionId: verified.originalTransactionId,
+        latestReceiptMetadata: verified.rawMetadata as Prisma.InputJsonValue,
+        currentPeriodStart: verified.currentPeriodStart,
+        currentPeriodEnd: verified.currentPeriodEnd,
       },
       update: {
-        status: SubscriptionStatus.ACTIVE,
-        currentPeriodEnd: periodEnd,
+        status: verified.status,
+        latestReceiptMetadata: verified.rawMetadata as Prisma.InputJsonValue,
+        currentPeriodEnd: verified.currentPeriodEnd,
       },
     });
 
     await this.syncEntitlementForSubscription(
       user.userId,
       tier,
-      SubscriptionStatus.ACTIVE,
-      periodEnd,
+      verified.status,
+      verified.currentPeriodEnd,
     );
 
     await this.audit.record({
@@ -107,7 +111,7 @@ export class SubscriptionsService {
       action: 'SUBSCRIPTION_VERIFIED',
       resourceType: 'subscription',
       resourceId: sub.id,
-      metadata: { platform: dto.platform, tier },
+      metadata: { platform: verified.platform, tier, status: verified.status },
     });
 
     return sub;
@@ -210,17 +214,13 @@ export class SubscriptionsService {
     platform: BillingPlatform,
     webhookSecretHeader: string | undefined,
     dto: BillingWebhookPayloadDto,
+    rawBody?: Buffer,
   ) {
-    const expectedSecret = this.config.get<string>(
-      `${platform}_WEBHOOK_SECRET`,
-      '',
+    this.storeVerifier.verifyWebhookAuthenticity(
+      platform,
+      webhookSecretHeader,
+      rawBody,
     );
-    if (expectedSecret && webhookSecretHeader !== expectedSecret) {
-      throw new ForbiddenException({
-        error_code: 'WEBHOOK_SIGNATURE_INVALID',
-        message: 'Invalid billing webhook signature.',
-      });
-    }
 
     const sub = await this.prisma.subscription.findUnique({
       where: { originalTransactionId: dto.originalTransactionId },
@@ -296,19 +296,6 @@ export class SubscriptionsService {
         expiresAt: expiresAt ?? null,
       },
     });
-  }
-
-  private isStoreVerifierConfigured(platform: BillingPlatform): boolean {
-    if (platform === BillingPlatform.APPLE) {
-      return Boolean(this.config.get<string>('APPLE_APPSTORE_PRIVATE_KEY', ''));
-    }
-    if (platform === BillingPlatform.GOOGLE) {
-      return Boolean(this.config.get<string>('GOOGLE_PLAY_SERVICE_ACCOUNT', ''));
-    }
-    if (platform === BillingPlatform.WEB) {
-      return Boolean(this.config.get<string>('STRIPE_SECRET_KEY', ''));
-    }
-    return false;
   }
 
   private mapProductToTier(productId: string): EntitlementTier {

@@ -19,6 +19,7 @@ describe('AuthService (Milestone 1)', () => {
   let devices: Map<string, any>;
   let tokens: Map<string, any>;
   let auditEvents: any[];
+  let lastEmailChangeToken = '';
 
   const configValues: Record<string, string> = {
     JWT_ACCESS_SECRET: 'test-access-secret-min-32-characters-long',
@@ -182,6 +183,10 @@ describe('AuthService (Milestone 1)', () => {
     const mailerMock = {
       sendEmailVerification: jest.fn().mockResolvedValue(undefined),
       sendPasswordReset: jest.fn().mockResolvedValue(undefined),
+      sendEmailChangeVerification: jest.fn((_email: string, token: string) => {
+        lastEmailChangeToken = token;
+        return Promise.resolve();
+      }),
     } as unknown as MailerService;
 
     authService = new AuthService(
@@ -308,5 +313,52 @@ describe('AuthService (Milestone 1)', () => {
       totpCode: generateTotpCode(setup.secret),
     });
     expect(disabled.totp_enabled).toBe(false);
+  });
+
+  it('handles Change Email verification, push token registration, and rejects unconfigured Google Sign-In', async () => {
+    const reg = await authService.register({
+      email: 'old@ulvenik.com',
+      password: 'Ulvenik#2026',
+      deviceName: 'Pixel 9',
+      platform: DevicePlatform.ANDROID,
+    });
+
+    const user: AuthenticatedUser = {
+      userId: reg.user.id,
+      email: reg.user.email,
+      role: AccountRole.USER,
+      deviceId: reg.device_id,
+      entitlements: [EntitlementTier.CORE],
+    };
+
+    const reqChange = await authService.requestEmailChange(user, {
+      newEmail: 'new@ulvenik.com',
+      currentPassword: 'Ulvenik#2026',
+    });
+    expect(reqChange.confirmation_sent).toBe(true);
+    expect(reqChange.pending_email).toBe('new@ulvenik.com');
+    expect(lastEmailChangeToken).toBeTruthy();
+
+    const confirmRes = await authService.confirmEmailChange({
+      token: lastEmailChangeToken,
+    });
+    expect(confirmRes.email_changed).toBe(true);
+    expect(confirmRes.email).toBe('new@ulvenik.com');
+    expect(accounts.get(reg.user.id).email).toBe('new@ulvenik.com');
+
+    const pushUpdated = await authService.updateCurrentPushToken(user, {
+      pushToken: 'fcm-token-xyz-999',
+    });
+    expect(pushUpdated.updated).toBe(true);
+    expect(pushUpdated.push_enabled).toBe(true);
+    expect(devices.get(reg.device_id).pushToken).toBe('fcm-token-xyz-999');
+
+    await expect(
+      authService.signInWithGoogle({
+        idToken: 'header.payload.signature',
+        deviceName: 'Web',
+        platform: DevicePlatform.WEB,
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 });

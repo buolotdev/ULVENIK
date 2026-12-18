@@ -8,6 +8,7 @@ import {
   Ip,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -18,15 +19,19 @@ import { Public } from '../../common/auth/public.decorator';
 import { AuthService } from './auth.service';
 import {
   AppleSignInDto,
+  ChangeEmailRequestDto,
   ChangePasswordDto,
+  ConfirmEmailChangeDto,
   Disable2faDto,
   Enable2faDto,
   ForgotPasswordDto,
+  GoogleSignInDto,
   LoginDto,
   RefreshTokenDto,
   RegenerateRecoveryCodesDto,
   RegisterDto,
   ResetPasswordDto,
+  UpdatePushTokenDto,
   VerifyEmailDto,
 } from './dto/auth.dto';
 
@@ -62,6 +67,15 @@ export class AuthController {
   @ApiOperation({ summary: 'Sign in or register using Sign in with Apple' })
   signInWithApple(@Body() dto: AppleSignInDto, @Ip() ip: string) {
     return this.authService.signInWithApple(dto, ip);
+  }
+
+  @Public()
+  @Post('google')
+  @Throttle({ default: { limit: 15, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Sign in or register using Google Sign-In OIDC ID token' })
+  signInWithGoogle(@Body() dto: GoogleSignInDto, @Ip() ip: string) {
+    return this.authService.signInWithGoogle(dto, ip);
   }
 
   @Public()
@@ -136,6 +150,32 @@ export class AuthController {
     return this.authService.changePassword(user, dto, ip);
   }
 
+  @Post('change-email')
+  @ApiBearerAuth('access-token')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Request an expiring verification token to change account email address',
+  })
+  requestEmailChange(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ChangeEmailRequestDto,
+    @Ip() ip: string,
+  ) {
+    return this.authService.requestEmailChange(user, dto, ip);
+  }
+
+  @Public()
+  @Post('change-email/confirm')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Confirm new email address using expiring email-change token',
+  })
+  confirmEmailChange(@Body() dto: ConfirmEmailChangeDto, @Ip() ip: string) {
+    return this.authService.confirmEmailChange(dto, ip);
+  }
+
   // ── Connected / Trusted Devices ───────────────────────────────────────────
 
   @Get('devices')
@@ -143,6 +183,17 @@ export class AuthController {
   @ApiOperation({ summary: 'List active connected devices for this account' })
   listDevices(@CurrentUser() user: AuthenticatedUser) {
     return this.authService.listDevices(user);
+  }
+
+  @Patch('devices/current/push-token')
+  @ApiBearerAuth('access-token')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Register or clear FCM/APNs push token for the current device' })
+  updateCurrentPushToken(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: UpdatePushTokenDto,
+  ) {
+    return this.authService.updateCurrentPushToken(user, dto);
   }
 
   @Delete('devices/:deviceId')

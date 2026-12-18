@@ -76,6 +76,12 @@ export class MediaController {
     return this.mediaService.list(user, query, this.extractApiBaseUrl(req));
   }
 
+  @Get('storage')
+  @ApiOperation({ summary: 'Summarize private media storage usage by file type' })
+  getStorageUsage(@CurrentUser() user: AuthenticatedUser) {
+    return this.mediaService.getStorageUsage(user);
+  }
+
   @Get('collections')
   @ApiOperation({ summary: 'List custom media collections' })
   listCollections(
@@ -138,20 +144,47 @@ export class MediaController {
   @SkipThrottle()
   @Get(':id/content')
   @ApiOperation({
-    summary: 'Serve signed media content directly from private S3 storage',
+    summary:
+      'Stream signed media content (original or thumbnail) with HTTP Range 206 support',
   })
   async getContent(
     @Param('id', ParseUUIDPipe) id: string,
     @Query('exp') exp: string | undefined,
     @Query('sig') sig: string | undefined,
+    @Query('variant') variant: string | undefined,
+    @Req() req: FastifyRequest,
     @Res() reply: FastifyReply,
   ) {
-    const file = await this.mediaService.verifyAndGetContent(id, exp, sig);
-    return reply
+    const file = await this.mediaService.verifyAndGetContent(
+      id,
+      exp,
+      sig,
+      variant,
+      typeof req.headers.range === 'string' ? req.headers.range : undefined,
+    );
+
+    if (file.statusCode === 416) {
+      return reply
+        .code(416)
+        .header('Content-Range', `bytes */${file.totalSize ?? 0}`)
+        .send();
+    }
+
+    reply
+      .code(file.statusCode)
       .header('Content-Type', file.mimeType)
+      .header('Accept-Ranges', 'bytes')
       .header('Cache-Control', 'private, max-age=300')
-      .header('Cross-Origin-Resource-Policy', 'cross-origin')
-      .send(file.buffer);
+      .header('Cross-Origin-Resource-Policy', 'cross-origin');
+
+    if (file.contentLength !== undefined) {
+      reply.header('Content-Length', String(file.contentLength));
+    }
+    if (file.contentRange) {
+      reply.header('Content-Range', file.contentRange);
+    }
+
+    return reply.send(file.stream ?? file.buffer);
   }
 
   @Get(':id')

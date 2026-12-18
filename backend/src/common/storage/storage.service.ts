@@ -1,3 +1,5 @@
+import * as crypto from 'crypto';
+import { Readable } from 'stream';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -256,6 +258,56 @@ export class StorageService implements OnModuleInit {
     } catch {
       return null;
     }
+  }
+
+  /**
+   * Opens a streaming read (supports HTTP Range requests for video/audio scrubbing).
+   */
+  async getObjectStream(
+    key: string,
+    range?: string,
+  ): Promise<{
+    stream: Readable;
+    contentLength?: number;
+    contentRange?: string;
+    contentType?: string;
+  } | null> {
+    try {
+      const res = await this.client.send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          ...(range ? { Range: range } : {}),
+        }),
+      );
+      if (!res.Body) return null;
+      const stream =
+        res.Body instanceof Readable
+          ? res.Body
+          : Readable.from(res.Body as AsyncIterable<Uint8Array>);
+      return {
+        stream,
+        contentLength:
+          res.ContentLength !== undefined ? Number(res.ContentLength) : undefined,
+        contentRange: res.ContentRange,
+        contentType: res.ContentType,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Computes SHA-256 hex digest of an S3 object using streaming reads.
+   */
+  async computeObjectSha256(key: string): Promise<string | null> {
+    const obj = await this.getObjectStream(key);
+    if (!obj) return null;
+    const hash = crypto.createHash('sha256');
+    for await (const chunk of obj.stream) {
+      hash.update(chunk as Uint8Array);
+    }
+    return hash.digest('hex');
   }
 
   async deleteObject(key: string): Promise<void> {

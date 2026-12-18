@@ -6,8 +6,10 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import fastifyCompress from '@fastify/compress';
 import fastifyCors from '@fastify/cors';
 import fastifyHelmet from '@fastify/helmet';
+import { FastifyRequest } from 'fastify';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 
@@ -22,8 +24,31 @@ async function bootstrap() {
     { bufferLogs: true },
   );
 
-  // Accept raw image/video/PDF binary payloads on /media/:id/content without CORS preflight failures to S3
   const fastifyInstance = app.getHttpAdapter().getInstance();
+
+  // Preserve raw bytes for webhook cryptographic signature checks (Stripe HMAC) while parsing JSON
+  fastifyInstance.addContentTypeParser(
+    'application/json',
+    { parseAs: 'buffer' },
+    (
+      req: FastifyRequest & { rawBody?: Buffer },
+      body: Buffer,
+      done: (err: Error | null, parsed?: unknown) => void,
+    ) => {
+      req.rawBody = body;
+      if (!body || body.length === 0) {
+        done(null, {});
+        return;
+      }
+      try {
+        done(null, JSON.parse(body.toString('utf8')));
+      } catch (err) {
+        done(err instanceof Error ? err : new Error('Invalid JSON payload'));
+      }
+    },
+  );
+
+  // Accept raw image/video/PDF binary payloads on /media/:id/content without CORS preflight failures to S3
   fastifyInstance.addContentTypeParser(
     /^image\/|^video\/|^application\/pdf|^application\/octet-stream/,
     { parseAs: 'buffer' },
@@ -47,6 +72,11 @@ async function bootstrap() {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+
+  await app.register(fastifyCompress, {
+    global: true,
+    threshold: 1024,
+  });
 
   await app.register(fastifyHelmet, {
     crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -98,36 +128,38 @@ async function bootstrap() {
     }),
   );
 
-  // OpenAPI 3.1 / Swagger documentation (Backend Part 5 p. 16)
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('ULVENIK Platform API')
-    .setDescription(
-      'Unified offline-first REST API powering ULVENIK Mobile (iOS/Android), Desktop, Web, and Admin Portal.',
-    )
-    .setVersion('1.0.0')
-    .addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        description: 'Access token obtained from /api/v1/auth/login',
-      },
-      'access-token',
-    )
-    .build();
+  // OpenAPI 3.1 / Swagger documentation (Backend Part 5 p. 16; toggleable in production via SWAGGER_ENABLED)
+  if (config.get<string>('SWAGGER_ENABLED', 'true') !== 'false') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('ULVENIK Platform API')
+      .setDescription(
+        'Unified offline-first REST API powering ULVENIK Mobile (iOS/Android), Desktop, Web, and Admin Portal.',
+      )
+      .setVersion('1.0.0')
+      .addBearerAuth(
+        {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Access token obtained from /api/v1/auth/login',
+        },
+        'access-token',
+      )
+      .build();
 
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, document, {
-    swaggerOptions: {
-      persistAuthorization: true,
-    },
-  });
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, document, {
+      swaggerOptions: {
+        persistAuthorization: true,
+      },
+    });
+  }
 
   app.enableShutdownHooks();
 
   await app.listen(port, '0.0.0.0');
   logger.log(
-    `ULVENIK API running on http://localhost:${port}/${apiPrefix} (Docs: http://localhost:${port}/docs, Health: http://localhost:${port}/health/live)`,
+    `ULVENIK API running on http://localhost:${port}/${apiPrefix} (Health: http://localhost:${port}/health/live)`,
   );
 }
 

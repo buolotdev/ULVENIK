@@ -33,6 +33,12 @@ export class DeviceMetadataDto {
   @MaxLength(40)
   @IsOptional()
   appVersion?: string;
+
+  @ApiPropertyOptional({ description: 'Optional FCM/APNs push registration token for this device' })
+  @IsString()
+  @MaxLength(4096)
+  @IsOptional()
+  pushToken?: string;
 }
 
 export class RegisterDto extends DeviceMetadataDto {
@@ -123,6 +129,41 @@ export class AppleSignInDto extends DeviceMetadataDto {
   @MaxLength(120)
   @IsOptional()
   lastName?: string;
+}
+
+export class GoogleSignInDto extends DeviceMetadataDto {
+  @ApiProperty({ description: 'Google Sign-In OIDC ID token JWT' })
+  @IsString()
+  @MinLength(20)
+  idToken!: string;
+}
+
+export class ChangeEmailRequestDto {
+  @ApiProperty({ example: 'new-handler@ulvenik.com' })
+  @IsEmail()
+  @MaxLength(255)
+  newEmail!: string;
+
+  @ApiPropertyOptional({ description: 'Current password confirmation (required for password accounts)' })
+  @IsString()
+  @Length(1, 128)
+  @IsOptional()
+  currentPassword?: string;
+}
+
+export class ConfirmEmailChangeDto {
+  @ApiProperty({ description: 'Email change verification token sent to the new address' })
+  @IsString()
+  @MinLength(16)
+  token!: string;
+}
+
+export class UpdatePushTokenDto {
+  @ApiPropertyOptional({ description: 'FCM/APNs device push token (null/empty to clear)', nullable: true })
+  @IsString()
+  @MaxLength(4096)
+  @IsOptional()
+  pushToken?: string | null;
 }
 
 export class RefreshTokenDto {

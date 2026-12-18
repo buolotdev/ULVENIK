@@ -7,7 +7,8 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MediaUploadStatus, Prisma } from '@prisma/client';
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
+import { Readable } from 'stream';
 import { v4 as uuidv4 } from 'uuid';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { buildPaginatedResult } from '../../common/dto/pagination.dto';
@@ -188,13 +189,36 @@ export class MediaService {
       });
     }
 
+    const expectedChecksum = dto.checksumSha256?.trim().toLowerCase();
+    let verifiedChecksum = media.checksumSha256;
+    if (
+      expectedChecksum &&
+      typeof this.storage.computeObjectSha256 === 'function'
+    ) {
+      const actualChecksum = await this.storage.computeObjectSha256(
+        media.cloudStorageKey,
+      );
+      if (actualChecksum && actualChecksum !== expectedChecksum) {
+        await this.storage.deleteObject(media.cloudStorageKey);
+        await this.prisma.media.update({
+          where: { id: media.id },
+          data: { uploadStatus: MediaUploadStatus.FAILED },
+        });
+        throw new BadRequestException({
+          error_code: 'CHECKSUM_MISMATCH',
+          message:
+            'Uploaded file SHA-256 checksum does not match expected integrity digest.',
+        });
+      }
+      verifiedChecksum = actualChecksum ?? expectedChecksum;
+    }
+
     const updated = await this.prisma.media.update({
       where: { id: media.id },
       data: {
         uploadStatus: MediaUploadStatus.PROCESSING,
         fileSizeBytes: BigInt(head.contentLength || Number(media.fileSizeBytes)),
-        checksumSha256:
-          dto.checksumSha256?.toLowerCase() ?? media.checksumSha256,
+        checksumSha256: verifiedChecksum ?? expectedChecksum,
         durationSeconds: dto.durationSeconds ?? media.durationSeconds,
         widthPx: dto.widthPx ?? media.widthPx,
         heightPx: dto.heightPx ?? media.heightPx,
@@ -276,10 +300,19 @@ export class MediaService {
           : apiBaseUrl
             ? this.buildSignedContentUrl(m.id, apiBaseUrl, 600)
             : await this.storage.getPresignedGetUrl(m.cloudStorageKey, 600);
+        const thumbnailUrl = !isUploaded
+          ? null
+          : apiBaseUrl
+            ? m.thumbnailStorageKey
+              ? `${this.buildSignedContentUrl(m.id, apiBaseUrl, 600)}&variant=thumb`
+              : signedUrl
+            : m.thumbnailStorageKey
+              ? await this.storage.getPresignedGetUrl(m.thumbnailStorageKey, 600)
+              : null;
         return {
           ...this.serializeMedia(m),
           signed_url: signedUrl,
-          thumbnail_url: signedUrl,
+          thumbnail_url: thumbnailUrl,
         };
       }),
     );
@@ -339,12 +372,29 @@ export class MediaService {
       resolvedMime = fallbackImageMime;
     }
 
+    const computedSha256 = createHash('sha256').update(buffer).digest('hex');
+    if (
+      media.checksumSha256 &&
+      media.checksumSha256.toLowerCase() !== computedSha256
+    ) {
+      await this.prisma.media.update({
+        where: { id: media.id },
+        data: { uploadStatus: MediaUploadStatus.FAILED },
+      });
+      throw new BadRequestException({
+        error_code: 'CHECKSUM_MISMATCH',
+        message:
+          'Uploaded file SHA-256 checksum does not match expected integrity digest.',
+      });
+    }
+
     await this.storage.putBuffer(media.cloudStorageKey, buffer, resolvedMime);
 
     const updated = await this.prisma.media.update({
       where: { id: media.id },
       data: {
         mimeType: resolvedMime,
+        checksumSha256: computedSha256,
         uploadStatus: MediaUploadStatus.PROCESSING,
         fileSizeBytes: BigInt(buffer.length),
         lastModifiedByDeviceId: user.deviceId,
@@ -392,7 +442,22 @@ export class MediaService {
     return `${apiBaseUrl.replace(/\/+$/, '')}/media/${mediaId}/content?exp=${exp}&sig=${sig}`;
   }
 
-  async verifyAndGetContent(mediaId: string, exp?: string, sig?: string) {
+  async verifyAndGetContent(
+    mediaId: string,
+    exp?: string,
+    sig?: string,
+    variant?: string,
+    rangeHeader?: string,
+  ): Promise<{
+    stream?: Readable;
+    buffer?: Buffer;
+    mimeType: string;
+    fileName: string;
+    contentLength?: number;
+    contentRange?: string;
+    totalSize?: number;
+    statusCode: number;
+  }> {
     const expNum = Number(exp);
     if (
       !exp ||
@@ -427,7 +492,83 @@ export class MediaService {
         message: 'Media item not found.',
       });
     }
-    const obj = await this.storage.getObjectBuffer(media.cloudStorageKey);
+
+    const useThumb = variant === 'thumb' && Boolean(media.thumbnailStorageKey);
+    const storageKey = useThumb
+      ? media.thumbnailStorageKey!
+      : media.cloudStorageKey;
+    const mimeType = useThumb
+      ? 'image/webp'
+      : media.mimeType || 'application/octet-stream';
+
+    if (typeof this.storage.getObjectStream === 'function') {
+      const head = await this.storage.headObject(storageKey);
+      const totalSize =
+        head?.contentLength ??
+        (useThumb ? 0 : Number(media.fileSizeBytes));
+
+      let normalizedRange: string | undefined;
+      if (rangeHeader && totalSize > 0) {
+        const parsed = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+        if (!parsed || (!parsed[1] && !parsed[2])) {
+          return {
+            mimeType,
+            fileName: media.originalFileName,
+            totalSize,
+            statusCode: 416,
+          };
+        }
+        let start: number;
+        let end: number;
+        if (!parsed[1]) {
+          const suffix = parseInt(parsed[2], 10);
+          start = Math.max(0, totalSize - suffix);
+          end = totalSize - 1;
+        } else {
+          start = parseInt(parsed[1], 10);
+          end = parsed[2]
+            ? Math.min(parseInt(parsed[2], 10), totalSize - 1)
+            : totalSize - 1;
+        }
+        if (
+          !Number.isFinite(start) ||
+          !Number.isFinite(end) ||
+          start < 0 ||
+          start >= totalSize ||
+          end < start
+        ) {
+          return {
+            mimeType,
+            fileName: media.originalFileName,
+            totalSize,
+            statusCode: 416,
+          };
+        }
+        normalizedRange = `bytes=${start}-${end}`;
+      }
+
+      const streamed = await this.storage.getObjectStream(
+        storageKey,
+        normalizedRange,
+      );
+      if (!streamed) {
+        throw new NotFoundException({
+          error_code: 'MEDIA_CONTENT_MISSING',
+          message: 'Media binary object has not finished uploading.',
+        });
+      }
+      return {
+        stream: streamed.stream,
+        mimeType: mimeType || streamed.contentType || 'application/octet-stream',
+        fileName: media.originalFileName,
+        contentLength: streamed.contentLength ?? (totalSize > 0 ? totalSize : undefined),
+        contentRange: streamed.contentRange,
+        totalSize: totalSize > 0 ? totalSize : undefined,
+        statusCode: streamed.contentRange || normalizedRange ? 206 : 200,
+      };
+    }
+
+    const obj = await this.storage.getObjectBuffer(storageKey);
     if (!obj) {
       throw new NotFoundException({
         error_code: 'MEDIA_CONTENT_MISSING',
@@ -436,8 +577,55 @@ export class MediaService {
     }
     return {
       buffer: obj.buffer,
-      mimeType: media.mimeType || obj.contentType || 'application/octet-stream',
+      mimeType: mimeType || obj.contentType || 'application/octet-stream',
       fileName: media.originalFileName,
+      contentLength: obj.buffer.length,
+      totalSize: obj.buffer.length,
+      statusCode: 200,
+    };
+  }
+
+  async getStorageUsage(user: AuthenticatedUser) {
+    const [activeByType, deletedAgg] = await Promise.all([
+      this.prisma.media.groupBy({
+        by: ['fileType'],
+        where: {
+          ownerUserId: user.userId,
+          isDeleted: false,
+          uploadStatus: { not: MediaUploadStatus.FAILED },
+        },
+        _count: { id: true },
+        _sum: { fileSizeBytes: true },
+      }),
+      this.prisma.media.aggregate({
+        where: { ownerUserId: user.userId, isDeleted: true },
+        _count: { id: true },
+        _sum: { fileSizeBytes: true },
+      }),
+    ]);
+
+    let activeFiles = 0;
+    let activeBytes = 0;
+    const byType = activeByType.map((entry) => {
+      const count = entry._count.id;
+      const bytes = Number(entry._sum.fileSizeBytes ?? 0);
+      activeFiles += count;
+      activeBytes += bytes;
+      return {
+        file_type: entry.fileType,
+        count,
+        bytes,
+      };
+    });
+    const deletedBytes = Number(deletedAgg._sum.fileSizeBytes ?? 0);
+
+    return {
+      active_files: activeFiles,
+      active_bytes: activeBytes,
+      deleted_files: deletedAgg._count.id,
+      deleted_bytes: deletedBytes,
+      total_bytes: activeBytes + deletedBytes,
+      by_type: byType,
     };
   }
 
@@ -465,7 +653,9 @@ export class MediaService {
     const thumbnailUrl = !isUploaded
       ? null
       : apiBaseUrl
-        ? signedUrl
+        ? media.thumbnailStorageKey
+          ? `${this.buildSignedContentUrl(media.id, apiBaseUrl, 600)}&variant=thumb`
+          : signedUrl
         : media.thumbnailStorageKey
           ? await this.storage.getPresignedGetUrl(media.thumbnailStorageKey, 600)
           : null;

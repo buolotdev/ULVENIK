@@ -1,3 +1,4 @@
+import * as crypto from 'crypto';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -10,6 +11,7 @@ import { AuditService } from '../../common/audit/audit.service';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { sha256Hex } from '../../common/crypto/password.util';
 import { PrismaService } from '../../database/prisma.service';
+import { StoreVerifierService } from './store-verifier.service';
 import { SubscriptionsService } from './subscriptions.service';
 
 describe('SubscriptionsService (Milestone 5)', () => {
@@ -140,5 +142,54 @@ describe('SubscriptionsService (Milestone 5)', () => {
     expect(
       entitlements.get(`${user.userId}:${EntitlementTier.TRAINER_PACK}`).isActive,
     ).toBe(false);
+  });
+
+  it('fails closed on missing webhook secret and verifies Stripe HMAC signatures', () => {
+    const unconfiguredVerifier = new StoreVerifierService({
+      get: (_k: string, fallback = '') => fallback,
+    } as unknown as ConfigService);
+
+    expect(() =>
+      unconfiguredVerifier.verifyWebhookAuthenticity(
+        BillingPlatform.WEB,
+        't=123,v1=abc',
+        Buffer.from('{}'),
+      ),
+    ).toThrow(ForbiddenException);
+
+    const stripeSecret = 'whsec_test_signing_secret_2026';
+    const configuredVerifier = new StoreVerifierService({
+      get: (k: string, fallback = '') =>
+        k === 'STRIPE_WEBHOOK_SECRET' ? stripeSecret : fallback,
+    } as unknown as ConfigService);
+
+    const payloadBuf = Buffer.from(
+      JSON.stringify({
+        id: 'evt_stripe_1',
+        type: 'customer.subscription.updated',
+        data: { object: { id: 'sub_123', status: 'active' } },
+      }),
+      'utf8',
+    );
+    const ts = Math.floor(Date.now() / 1000);
+    const sigHex = crypto
+      .createHmac('sha256', stripeSecret)
+      .update(`${ts}.${payloadBuf.toString('utf8')}`)
+      .digest('hex');
+
+    const event = configuredVerifier.verifyWebhookAuthenticity(
+      BillingPlatform.WEB,
+      `t=${ts},v1=${sigHex}`,
+      payloadBuf,
+    );
+    expect(event?.id).toBe('evt_stripe_1');
+
+    expect(() =>
+      configuredVerifier.verifyWebhookAuthenticity(
+        BillingPlatform.WEB,
+        `t=${ts},v1=deadbeef`,
+        payloadBuf,
+      ),
+    ).toThrow(ForbiddenException);
   });
 });

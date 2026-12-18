@@ -19,7 +19,7 @@ export class MailerService {
     this.transporter = nodemailer.createTransport({
       host: this.config.get<string>('SMTP_HOST', 'localhost'),
       port: this.config.get<number>('SMTP_PORT', 1025),
-      secure: false,
+      secure: this.config.get<string>('SMTP_SECURE', 'false') === 'true',
       auth: user && pass ? { user, pass } : undefined,
     });
   }
@@ -30,6 +30,18 @@ export class MailerService {
       subject: 'Verify your ULVENIK account email',
       text: `Welcome to ULVENIK. Use this verification token within 24 hours: ${rawToken}`,
       html: `<p>Welcome to <strong>ULVENIK</strong>.</p><p>Verify your email using this token (expires in 24 hours): <code>${rawToken}</code></p>`,
+    });
+  }
+
+  async sendEmailChangeVerification(
+    newEmail: string,
+    rawToken: string,
+  ): Promise<void> {
+    await this.sendSafe({
+      to: newEmail,
+      subject: 'Confirm your new ULVENIK email address',
+      text: `Confirm changing your ULVENIK email address by entering this token within 1 hour: ${rawToken}. If you did not request this, secure your account immediately.`,
+      html: `<p>Confirm your new <strong>ULVENIK</strong> email address using this token (expires in 1 hour): <code>${rawToken}</code></p>`,
     });
   }
 

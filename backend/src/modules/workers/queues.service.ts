@@ -1,13 +1,26 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
+import {
+  ResolvedRedisOptions,
+  resolveRedisConnectionOptions,
+} from '../../config/redis-config.util';
 
 export const QUEUE_NAMES = {
   MEDIA_PROCESSING: 'ulvenik-media-processing',
   DATA_EXPORTS: 'ulvenik-data-exports',
   STATISTICS_REBUILD: 'ulvenik-statistics-rebuild',
   RETENTION_PURGE: 'ulvenik-retention-purge',
+  NOTIFICATIONS: 'ulvenik-notifications',
 } as const;
+
+export interface PushNotificationJobData {
+  ownerUserId: string;
+  category: string;
+  title: string;
+  body: string;
+  payload?: Record<string, unknown>;
+}
 
 export interface MediaProcessJobData {
   mediaId: string;
@@ -32,20 +45,10 @@ export interface StatsRebuildJobData {
 export class QueuesService implements OnModuleDestroy {
   private readonly logger = new Logger(QueuesService.name);
   private readonly queues = new Map<string, Queue>();
-  private readonly redisConnection: {
-    host: string;
-    port: number;
-    password?: string;
-    maxRetriesPerRequest: null;
-  };
+  private readonly redisConnection: ResolvedRedisOptions;
 
   constructor(private readonly config: ConfigService) {
-    this.redisConnection = {
-      host: this.config.get<string>('REDIS_HOST', 'localhost'),
-      port: this.config.get<number>('REDIS_PORT', 6379),
-      password: this.config.get<string>('REDIS_PASSWORD') || undefined,
-      maxRetriesPerRequest: null,
-    };
+    this.redisConnection = resolveRedisConnectionOptions(this.config);
   }
 
   getConnectionOptions() {
@@ -85,6 +88,50 @@ export class QueuesService implements OnModuleDestroy {
       { triggeredAt: new Date().toISOString() },
       { attempts: 2, removeOnComplete: 50 },
     );
+  }
+
+  async enqueuePushNotification(
+    data: PushNotificationJobData,
+  ): Promise<string | null> {
+    return this.addSafe(QUEUE_NAMES.NOTIFICATIONS, 'send-push', data, {
+      attempts: 3,
+      backoff: { type: 'exponential', delay: 2000 },
+      removeOnComplete: 200,
+    });
+  }
+
+  /**
+   * Registers repeatable BullMQ scheduler jobs for daily retention purges,
+   * 5-minute health reminder dispatches, and Monday weekly training digests.
+   */
+  async ensureRepeatableSchedules(): Promise<void> {
+    if (this.config.get<string>('NODE_ENV') === 'test') {
+      return;
+    }
+    try {
+      const retentionQueue = this.getOrCreateQueue(QUEUE_NAMES.RETENTION_PURGE);
+      await retentionQueue.upsertJobScheduler(
+        'daily-retention-purge',
+        { pattern: '0 3 * * *' },
+        { name: 'sweep-expired-deletions', data: {} },
+      );
+
+      const notifQueue = this.getOrCreateQueue(QUEUE_NAMES.NOTIFICATIONS);
+      await notifQueue.upsertJobScheduler(
+        'health-reminders-5m',
+        { pattern: '*/5 * * * *' },
+        { name: 'dispatch-health-reminders', data: {} },
+      );
+      await notifQueue.upsertJobScheduler(
+        'weekly-digest-monday',
+        { pattern: '0 9 * * 1' },
+        { name: 'dispatch-weekly-digest', data: {} },
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Failed to register BullMQ repeatable schedules: ${error instanceof Error ? error.message : 'unknown'}`,
+      );
+    }
   }
 
   private getOrCreateQueue(name: string): Queue {

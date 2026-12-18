@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HeadBucketCommand, S3Client } from '@aws-sdk/client-s3';
 import Redis from 'ioredis';
+import { resolveRedisConnectionOptions } from '../../config/redis-config.util';
 import { PrismaService } from '../../database/prisma.service';
 
 export type SubsystemState = 'up' | 'down' | 'degraded';
@@ -76,10 +77,14 @@ export class HealthService {
   }
 
   private async probeRedis(): Promise<boolean> {
+    const conn = resolveRedisConnectionOptions(this.config);
     const client = new Redis({
-      host: this.config.get<string>('REDIS_HOST', 'localhost'),
-      port: this.config.get<number>('REDIS_PORT', 6379),
-      password: this.config.get<string>('REDIS_PASSWORD') || undefined,
+      host: conn.host,
+      port: conn.port,
+      username: conn.username,
+      password: conn.password,
+      db: conn.db,
+      tls: conn.tls,
       connectTimeout: 1500,
       maxRetriesPerRequest: 1,
       lazyConnect: true,

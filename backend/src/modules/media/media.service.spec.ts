@@ -1,9 +1,16 @@
 import { BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { AccountRole, EntitlementTier, MediaUploadStatus } from '@prisma/client';
+import * as crypto from 'crypto';
+import sharp from 'sharp';
+import { Readable } from 'stream';
+import { AuditService } from '../../common/audit/audit.service';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { StorageService } from '../../common/storage/storage.service';
 import { PrismaService } from '../../database/prisma.service';
+import { ExportsService } from '../exports/exports.service';
 import { QueuesService } from '../workers/queues.service';
+import { WorkersService } from '../workers/workers.service';
 import { MediaService } from './media.service';
 import { verifyMagicBytes } from './mime-magic.util';
 
@@ -107,5 +114,168 @@ describe('MediaService & Magic-Byte Validation (Milestone 4)', () => {
 
     expect(storageMock.deleteObject).toHaveBeenCalledWith(stored.cloudStorageKey);
     expect(mediaRows.get(init.media_id).uploadStatus).toBe(MediaUploadStatus.FAILED);
+  });
+
+  it('enforces SHA-256 checksum verification, Range 206 streaming, variant=thumb, and Sharp thumbnail generation', async () => {
+    const pngBuffer = await sharp({
+      create: {
+        width: 800,
+        height: 600,
+        channels: 3,
+        background: { r: 24, g: 112, b: 200 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const storedObjects = new Map<string, { buffer: Buffer; contentType: string }>([
+      [
+        'users/u1/dogs/d1/2026/library/m1.png',
+        { buffer: pngBuffer, contentType: 'image/png' },
+      ],
+    ]);
+
+    const mediaRow: any = {
+      id: '33333333-3333-4333-8333-333333333333',
+      ownerUserId: user.userId,
+      dogId: '22222222-2222-4222-8222-222222222222',
+      originalFileName: 'agility.png',
+      mimeType: 'image/png',
+      fileSizeBytes: BigInt(pngBuffer.length),
+      cloudStorageKey: 'users/u1/dogs/d1/2026/library/m1.png',
+      thumbnailStorageKey: null,
+      checksumSha256: null,
+      uploadStatus: MediaUploadStatus.PROCESSING,
+      isDeleted: false,
+    };
+
+    const prismaMock = {
+      media: {
+        findUnique: jest.fn().mockResolvedValue(mediaRow),
+        findFirst: jest.fn().mockResolvedValue(mediaRow),
+        update: jest.fn(({ data }) => {
+          Object.assign(mediaRow, data);
+          return Promise.resolve({ ...mediaRow });
+        }),
+      },
+    } as unknown as PrismaService;
+
+    const storageMock = {
+      buildThumbnailKey: StorageService.prototype.buildThumbnailKey,
+      headObject: jest.fn((key: string) => {
+        const item = storedObjects.get(key);
+        return Promise.resolve(
+          item
+            ? { contentLength: item.buffer.length, contentType: item.contentType }
+            : null,
+        );
+      }),
+      getObjectBuffer: jest.fn((key: string) => {
+        const item = storedObjects.get(key);
+        return Promise.resolve(item ?? null);
+      }),
+      putBuffer: jest.fn((key: string, buffer: Buffer, contentType: string) => {
+        storedObjects.set(key, { buffer, contentType });
+        return Promise.resolve();
+      }),
+      getObjectStream: jest.fn((key: string, range?: string) => {
+        const item = storedObjects.get(key);
+        if (!item) return Promise.resolve(null);
+        if (range) {
+          const [, s, e] = /^bytes=(\d+)-(\d+)$/.exec(range) ?? [];
+          const slice = item.buffer.subarray(Number(s), Number(e) + 1);
+          return Promise.resolve({
+            stream: Readable.from(slice),
+            contentLength: slice.length,
+            contentRange: `bytes ${s}-${e}/${item.buffer.length}`,
+            contentType: item.contentType,
+          });
+        }
+        return Promise.resolve({
+          stream: Readable.from(item.buffer),
+          contentLength: item.buffer.length,
+          contentType: item.contentType,
+        });
+      }),
+      readHeaderBytes: jest.fn().mockResolvedValue(pngBuffer.subarray(0, 32)),
+      computeObjectSha256: jest.fn(() =>
+        Promise.resolve(
+          crypto.createHash('sha256').update(pngBuffer).digest('hex'),
+        ),
+      ),
+      deleteObject: jest.fn().mockResolvedValue(undefined),
+    } as unknown as StorageService;
+
+    const queuesMock = {
+      enqueueMediaProcessing: jest.fn().mockResolvedValue('job-2'),
+    } as unknown as QueuesService;
+
+    const workersService = new WorkersService(
+      prismaMock,
+      storageMock,
+      queuesMock,
+      {} as ExportsService,
+      { record: jest.fn() } as unknown as AuditService,
+    );
+
+    await workersService.handleMediaProcessing({
+      data: {
+        mediaId: mediaRow.id,
+        ownerUserId: user.userId,
+        cloudStorageKey: mediaRow.cloudStorageKey,
+        mimeType: 'image/png',
+      },
+    } as any);
+
+    expect(mediaRow.uploadStatus).toBe(MediaUploadStatus.READY);
+    expect(mediaRow.widthPx).toBe(800);
+    expect(mediaRow.heightPx).toBe(600);
+    expect(mediaRow.thumbnailStorageKey).toBe(
+      'users/u1/dogs/d1/2026/library/m1_thumb.webp',
+    );
+    expect(storedObjects.get(mediaRow.thumbnailStorageKey)?.buffer.subarray(0, 4).toString('ascii')).toBe('RIFF');
+
+    const mediaService = new MediaService(
+      prismaMock,
+      storageMock,
+      queuesMock,
+      { get: () => 'test-signing-secret-min-32-chars-ok' } as unknown as ConfigService,
+    );
+
+    // Signed URL & Range 206 partial streaming + ?variant=thumb
+    const signedUrl = mediaService.buildSignedContentUrl(
+      mediaRow.id,
+      'http://localhost:3000/api/v1',
+      300,
+    );
+    const parsedUrl = new URL(signedUrl);
+    const exp = parsedUrl.searchParams.get('exp')!;
+    const sig = parsedUrl.searchParams.get('sig')!;
+
+    const partial = await mediaService.verifyAndGetContent(
+      mediaRow.id,
+      exp,
+      sig,
+      undefined,
+      'bytes=0-15',
+    );
+    expect(partial.statusCode).toBe(206);
+    expect(partial.contentLength).toBe(16);
+
+    const thumb = await mediaService.verifyAndGetContent(
+      mediaRow.id,
+      exp,
+      sig,
+      'thumb',
+    );
+    expect(thumb.statusCode).toBe(200);
+    expect(thumb.mimeType).toBe('image/webp');
+
+    // Wrong SHA-256 checksum throws CHECKSUM_MISMATCH
+    await expect(
+      mediaService.completeUpload(user, mediaRow.id, {
+        checksumSha256: '0'.repeat(64),
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 });

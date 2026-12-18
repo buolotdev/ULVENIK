@@ -35,12 +35,19 @@ describe('SyncService (Milestone 3)', () => {
         return Promise.resolve({ ...row });
       }),
       findMany: jest.fn(({ where }) => {
-        const gt = where.updatedAt?.gt ? new Date(where.updatedAt.gt).getTime() : 0;
-        const rows = Array.from(map.values()).filter(
-          (r) =>
-            r.ownerUserId === where.ownerUserId &&
-            new Date(r.updatedAt).getTime() > gt,
-        );
+        const gt = where.updatedAt?.gt ? new Date(where.updatedAt.gt).getTime() : null;
+        const gte = where.updatedAt?.gte ? new Date(where.updatedAt.gte).getTime() : null;
+        const rows = Array.from(map.values()).filter((r) => {
+          if (r.ownerUserId !== where.ownerUserId) return false;
+          const ts = new Date(r.updatedAt).getTime();
+          if (gt !== null) return ts > gt;
+          if (gte !== null) return ts >= gte;
+          return true;
+        });
+        rows.sort((a, b) => {
+          const td = new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime();
+          return td !== 0 ? td : String(a.id).localeCompare(String(b.id));
+        });
         return Promise.resolve(rows.map((r) => ({ ...r })));
       }),
       create: jest.fn(({ data }) => {
@@ -391,5 +398,42 @@ describe('SyncService (Milestone 3)', () => {
     expect(res1.results[1].record_version).toBe(2);
     expect(dogs.get(recordId)?.breed).toBe('Working Line GSD');
     expect(conflicts.size).toBe(0);
+  });
+
+  it('paginates with composite keyset cursor without skipping identical-timestamp records', async () => {
+    const sharedTs = new Date('2026-12-05T14:00:00.000Z');
+    dogs.set('11111111-1111-4111-8111-111111111111', {
+      id: '11111111-1111-4111-8111-111111111111',
+      ownerUserId: user.userId,
+      name: 'Alpha',
+      recordVersion: 1,
+      isDeleted: false,
+      isArchived: false,
+      updatedAt: sharedTs,
+    });
+    dogs.set('22222222-2222-4222-8222-222222222222', {
+      id: '22222222-2222-4222-8222-222222222222',
+      ownerUserId: user.userId,
+      name: 'Beta',
+      recordVersion: 1,
+      isDeleted: false,
+      isArchived: false,
+      updatedAt: sharedTs,
+    });
+
+    const page1 = await service.pull(user, { limit: 1, entities: 'dog' });
+    expect(page1.changes).toHaveLength(1);
+    expect(page1.changes[0].record_id).toBe('11111111-1111-4111-8111-111111111111');
+    expect(page1.has_more).toBe(true);
+    expect(page1.next_cursor).toContain('|dog|11111111-1111-4111-8111-111111111111');
+
+    const page2 = await service.pull(user, {
+      limit: 1,
+      entities: 'dog',
+      cursor: page1.next_cursor,
+    });
+    expect(page2.changes).toHaveLength(1);
+    expect(page2.changes[0].record_id).toBe('22222222-2222-4222-8222-222222222222');
+    expect(page2.has_more).toBe(false);
   });
 });

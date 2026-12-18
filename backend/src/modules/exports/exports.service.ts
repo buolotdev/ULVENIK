@@ -2,12 +2,17 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   AccountRole,
   EntitlementTier,
+  ExportFormat,
   ExportJobStatus,
+  ExportMediaQuality,
   HealthRecordCategory,
   LibraryItemKind,
   MediaFileType,
@@ -23,20 +28,28 @@ import {
 } from '../../common/dto/pagination.dto';
 import { StorageService } from '../../common/storage/storage.service';
 import { PrismaService } from '../../database/prisma.service';
+import { PushService } from '../notifications/push.service';
 import { QueuesService } from '../workers/queues.service';
 import { CreateExportJobDto, ExportCategory } from './dto/export.dto';
-import { ExportGeneratorService } from './export-generator.service';
+import {
+  ExportBinaryAsset,
+  ExportGeneratorService,
+} from './export-generator.service';
 
 const EXPORT_DOWNLOAD_TTL_DAYS = 7;
 
 @Injectable()
 export class ExportsService {
+  private readonly logger = new Logger(ExportsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     private readonly queues: QueuesService,
     private readonly generator: ExportGeneratorService,
     private readonly audit: AuditService,
+    @Optional() private readonly config?: ConfigService,
+    @Optional() private readonly pushService?: PushService,
   ) {}
 
   async createJob(
@@ -169,15 +182,50 @@ export class ExportsService {
     };
   }
 
+  async cancelJob(user: AuthenticatedUser, jobId: string) {
+    const job = await this.prisma.dataExportJob.findFirst({
+      where: { id: jobId, ownerUserId: user.userId },
+    });
+    if (!job) {
+      throw new NotFoundException({
+        error_code: 'EXPORT_JOB_NOT_FOUND',
+        message: 'Export job not found.',
+      });
+    }
+    if (
+      job.status !== ExportJobStatus.QUEUED &&
+      job.status !== ExportJobStatus.PROCESSING
+    ) {
+      throw new BadRequestException({
+        error_code: 'EXPORT_CANNOT_CANCEL',
+        message: `Cannot cancel export job in status ${job.status}.`,
+      });
+    }
+
+    const updated = await this.prisma.dataExportJob.update({
+      where: { id: job.id },
+      data: { status: ExportJobStatus.CANCELLED },
+    });
+    await this.audit.record({
+      actorUserId: user.userId,
+      actorRole: user.role,
+      action: 'DATA_EXPORT_CANCELLED',
+      resourceType: 'data_export_job',
+      resourceId: job.id,
+      deviceId: user.deviceId,
+    });
+    return this.serializeJob(updated);
+  }
+
   /**
-   * Invoked by the BullMQ Data Export Worker to compile, optionally AES-encrypt,
+   * Invoked by the BullMQ Data Export Worker to compile, optionally bundle media & AES-encrypt,
    * upload to private S3, and notify the user on completion.
    */
   async executeExportJob(exportJobId: string, exportPassword?: string) {
     const job = await this.prisma.dataExportJob.findUnique({
       where: { id: exportJobId },
     });
-    if (!job) return;
+    if (!job || job.status === ExportJobStatus.CANCELLED) return;
 
     await this.prisma.dataExportJob.update({
       where: { id: job.id },
@@ -195,18 +243,43 @@ export class ExportsService {
         job.dateTo ?? undefined,
       );
 
+      let mediaFiles: ExportBinaryAsset[] = [];
+      let mediaSkipped = 0;
+      if (
+        job.format === ExportFormat.ZIP &&
+        job.mediaQuality !== ExportMediaQuality.EXCLUDE
+      ) {
+        const bundled = await this.collectMediaAssetsForZip(
+          dataset,
+          job.mediaQuality,
+        );
+        mediaFiles = bundled.assets;
+        mediaSkipped = bundled.skipped;
+      }
+
       const artifact = await this.generator.generate({
         format: job.format,
         dataset,
+        mediaFiles,
         exportPassword,
         meta: {
           export_id: job.id,
           generated_at: new Date().toISOString(),
           format: job.format,
           media_quality: job.mediaQuality,
+          media_bundled_count: mediaFiles.length,
+          media_skipped_count: mediaSkipped,
           password_encrypted: Boolean(exportPassword),
         },
       });
+
+      const currentState = await this.prisma.dataExportJob.findUnique({
+        where: { id: job.id },
+        select: { status: true },
+      });
+      if (currentState?.status === ExportJobStatus.CANCELLED) {
+        return;
+      }
 
       const storageKey = this.storage.buildExportKey(
         job.ownerUserId,
@@ -235,16 +308,26 @@ export class ExportsService {
         },
       });
 
-      await this.prisma.notification.create({
-        data: {
+      if (this.pushService) {
+        await this.pushService.sendToUser({
           ownerUserId: job.ownerUserId,
           category: 'export',
           title: 'Your ULVENIK data export is ready',
           body: `Your ${job.format} export has finished processing and is ready to download for ${EXPORT_DOWNLOAD_TTL_DAYS} days.`,
           payload: { exportJobId: job.id },
-          deliveryState: 'PENDING',
-        },
-      });
+        });
+      } else {
+        await this.prisma.notification.create({
+          data: {
+            ownerUserId: job.ownerUserId,
+            category: 'export',
+            title: 'Your ULVENIK data export is ready',
+            body: `Your ${job.format} export has finished processing and is ready to download for ${EXPORT_DOWNLOAD_TTL_DAYS} days.`,
+            payload: { exportJobId: job.id },
+            deliveryState: 'PENDING',
+          },
+        });
+      }
     } catch (err) {
       await this.prisma.dataExportJob.update({
         where: { id: job.id },
@@ -252,6 +335,81 @@ export class ExportsService {
       });
       throw err;
     }
+  }
+
+  private async collectMediaAssetsForZip(
+    dataset: Record<string, unknown[]>,
+    mediaQuality: ExportMediaQuality,
+  ): Promise<{ assets: ExportBinaryAsset[]; skipped: number }> {
+    const maxBytes = Number(
+      this.config?.get<number>('EXPORT_MAX_BYTES') ?? 524_288_000,
+    );
+    const assets: ExportBinaryAsset[] = [];
+    let accumulated = 0;
+    let skipped = 0;
+
+    for (const mediaCat of ['photos', 'videos', 'documents'] as const) {
+      const rows = dataset[mediaCat];
+      if (!Array.isArray(rows) || rows.length === 0) continue;
+
+      for (const raw of rows) {
+        const item = raw as {
+          id?: string;
+          originalFileName?: string;
+          cloudStorageKey?: string;
+          thumbnailStorageKey?: string | null;
+        };
+        if (!item?.id || !item?.cloudStorageKey) continue;
+
+        const keyToFetch =
+          mediaQuality === ExportMediaQuality.OPTIMISED &&
+          item.thumbnailStorageKey
+            ? item.thumbnailStorageKey
+            : item.cloudStorageKey;
+
+        try {
+          const head = await this.storage.headObject(keyToFetch);
+          const estimatedSize = head?.contentLength ?? 0;
+          if (accumulated + estimatedSize > maxBytes) {
+            skipped += 1;
+            continue;
+          }
+
+          const fetched = await this.storage.getObjectBuffer(keyToFetch);
+          if (!fetched || fetched.buffer.length === 0) {
+            skipped += 1;
+            continue;
+          }
+          if (accumulated + fetched.buffer.length > maxBytes) {
+            skipped += 1;
+            continue;
+          }
+
+          const baseName = (item.originalFileName || `${item.id}.bin`).replace(
+            /[^a-zA-Z0-9._-]/g,
+            '_',
+          );
+          const finalName =
+            mediaQuality === ExportMediaQuality.OPTIMISED &&
+            keyToFetch === item.thumbnailStorageKey
+              ? `${item.id.slice(0, 8)}_${baseName}.webp`
+              : `${item.id.slice(0, 8)}_${baseName}`;
+
+          assets.push({
+            archivePath: `media/${mediaCat}/${finalName}`,
+            buffer: fetched.buffer,
+          });
+          accumulated += fetched.buffer.length;
+        } catch (err) {
+          this.logger.warn(
+            `Skipped export media ${item.id}: ${err instanceof Error ? err.message : 'fetch error'}`,
+          );
+          skipped += 1;
+        }
+      }
+    }
+
+    return { assets, skipped };
   }
 
   private async collectCategories(

@@ -178,4 +178,38 @@ export class TrainerController {
   ) {
     return this.trainerService.deleteNote(user, id);
   }
+
+  @Get('reports')
+  @ApiOperation({ summary: 'Generate trainer dashboard & homework progress report' })
+  getReports(@CurrentUser() user: AuthenticatedUser) {
+    return this.trainerService.getReports(user);
+  }
+}
+
+@ApiTags('Trainer Client Sharing')
+@ApiBearerAuth('access-token')
+@Controller('trainer/shared')
+export class TrainerSharedController {
+  constructor(private readonly trainerService: TrainerService) {}
+
+  @Get('dogs')
+  @ApiOperation({ summary: 'List dogs shared with the signed-in client via ClientDogAccess' })
+  listSharedDogs(@CurrentUser() user: AuthenticatedUser) {
+    return this.trainerService.listSharedDogsForClient(user);
+  }
+
+  @Get('dogs/:dogId')
+  @ApiOperation({ summary: 'Read shared dog summary & grant-filtered records for client' })
+  getSharedDogDetail(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('dogId', ParseUUIDPipe) dogId: string,
+  ) {
+    return this.trainerService.getSharedDogForClient(user, dogId);
+  }
+
+  @Get('homeworks')
+  @ApiOperation({ summary: 'List homework assigned by trainers to the signed-in client' })
+  listSharedHomeworks(@CurrentUser() user: AuthenticatedUser) {
+    return this.trainerService.listSharedHomeworksForClient(user);
+  }
 }

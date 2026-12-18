@@ -12,6 +12,9 @@ describe('ULVENIK API Bootstrap & Envelopes', () => {
   let app: NestFastifyApplication;
 
   beforeAll(async () => {
+    process.env.DATABASE_URL =
+      process.env.DATABASE_URL ||
+      'postgresql://ulvenik:ulvenik@localhost:5432/ulvenik_test?schema=public';
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -47,7 +50,9 @@ describe('ULVENIK API Bootstrap & Envelopes', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    if (app) {
+      await app.close();
+    }
   });
 
   it('GET /health/live returns standard success envelope', async () => {
