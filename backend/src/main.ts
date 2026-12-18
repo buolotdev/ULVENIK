@@ -12,6 +12,7 @@ import fastifyHelmet from '@fastify/helmet';
 import { FastifyRequest } from 'fastify';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
+import { WorkersService } from './modules/workers/workers.service';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -156,6 +157,11 @@ async function bootstrap() {
   }
 
   app.enableShutdownHooks();
+
+  if (config.get<string>('ENABLE_IN_PROCESS_WORKERS', 'false') === 'true') {
+    app.get(WorkersService).startAllWorkers();
+    logger.log('Started BullMQ background workers in-process inside API server');
+  }
 
   await app.listen(port, '0.0.0.0');
   logger.log(

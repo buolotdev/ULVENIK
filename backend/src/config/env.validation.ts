@@ -55,6 +55,10 @@ export class EnvironmentVariables {
   @IsOptional()
   PROCESS_ROLE = 'api';
 
+  @IsIn(['true', 'false'])
+  @IsOptional()
+  ENABLE_IN_PROCESS_WORKERS = 'false';
+
   @IsString()
   @IsOptional()
   CORS_ORIGINS = 'http://localhost:3000';

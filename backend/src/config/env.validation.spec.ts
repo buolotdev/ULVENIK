@@ -43,9 +43,11 @@ describe('EnvironmentValidation & Redis Config (Production Guards)', () => {
       CORS_ORIGINS: 'http://localhost:3000',
       RENDER_EXTERNAL_URL: 'https://ulvenik-api.onrender.com',
       TOTP_ENCRYPTION_KEY: 'renderGeneratedRandomSecretValueAtLeast32Chars',
+      ENABLE_IN_PROCESS_WORKERS: 'true',
     });
     expect(renderEnv.PUBLIC_API_URL).toBe('https://ulvenik-api.onrender.com');
     expect(renderEnv.CORS_ORIGINS).toBe('https://ulvenik-api.onrender.com');
+    expect(renderEnv.ENABLE_IN_PROCESS_WORKERS).toBe('true');
 
     const workerEnv = validateEnv({
       ...validProdEnv,

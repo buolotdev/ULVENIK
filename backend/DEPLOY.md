@@ -81,37 +81,31 @@ docker compose -f docker-compose.prod.yml logs -f api worker
 
 ---
 
-## 4. Deploying to Render (Recommended Blueprint Setup)
+## 4. Deploying to Render ($0/month Free Tier via Blueprint)
 
-The repository includes a ready-to-deploy Render Blueprint at [render.yaml](../render.yaml) that provisions:
-1. **`ulvenik-postgres`**: Managed PostgreSQL 16 (`pg_trgm` automatically enabled on first migration)
-2. **`ulvenik-redis`**: Managed Render Key Value (`maxmemoryPolicy: noeviction` for BullMQ queues, private network only)
-3. **`ulvenik-api`**: Docker Web Service (`PROCESS_ROLE=api`, `preDeployCommand: npx prisma migrate deploy`, `healthCheckPath: /health/live`)
-4. **`ulvenik-worker`**: Docker Background Worker (`PROCESS_ROLE=worker`, `ffmpeg` + `sharp` + cron jobs)
-5. **`ulvenik-shared-secrets`**: Shared Environment Group synced across API & Worker
+The repository includes a `$0/month` Render Free Tier Blueprint at [render.yaml](../render.yaml) that provisions:
+1. **`ulvenik-postgres`** (`plan: free`): Managed PostgreSQL 16 (`pg_trgm` automatically installed via Prisma migration; note Render Free Postgres expires 30 days after creation unless upgraded).
+2. **`ulvenik-redis`** (`type: keyvalue`, `plan: free`): Managed Valkey cache & queue backend (`maxmemoryPolicy: noeviction`, private internal access only).
+3. **`ulvenik-api`** (`type: web`, `plan: free`): Docker Web Service running the HTTP API **plus in-process BullMQ workers** (`ENABLE_IN_PROCESS_WORKERS=true`) and automatic boot-time migrations (`RUN_MIGRATIONS=true`). Note: Free Web Services sleep after 15 minutes of inactivity (~50s cold start on first wake).
+4. **`ulvenik-shared-secrets`**: Shared Environment Group auto-generating `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `TOTP_ENCRYPTION_KEY`, and `HEALTH_READY_TOKEN`.
 
-### Step-by-Step Render Launch
-1. **Create a Private S3/R2 Bucket** (Render does not host S3 buckets natively):
-   - Create an AWS S3 or Cloudflare R2 private bucket (`Block all public access`).
+### Step-by-Step Free Render Launch
+1. **Create a Free Private S3/R2 Bucket** (Render has no built-in S3 bucket):
+   - Recommended free option: **Cloudflare R2** (10 GB/month free, `$0` egress fees) or AWS S3 Free Tier (`Block all public access` ON).
    - Copy its `S3_ENDPOINT` (e.g. `https://<accountid>.r2.cloudflarestorage.com`), `S3_BUCKET`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY`.
 2. **Deploy via Blueprint**:
-   - Push this repository to GitHub (make sure `render.yaml` is on your default branch).
-   - In Render Dashboard: **New + -> Blueprint -> Connect your `ULVENIK` repository**.
-   - Render auto-generates `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `TOTP_ENCRYPTION_KEY`, and `HEALTH_READY_TOKEN`.
-   - Enter your S3/R2 credentials when prompted (`S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`).
-   - Click **Apply**. Render builds `backend/Dockerfile`, runs `npx prisma migrate deploy` via `preDeployCommand`, boots `ulvenik-api`, and starts `ulvenik-worker`.
+   - Push this repository to GitHub (make sure `render.yaml` is on `main`).
+   - In Render Dashboard: **New + -> Blueprint -> Connect `buolotdev/ULVENIK`**.
+   - Enter a Blueprint Name (e.g. `ulvenik-free`), enter your 4 S3/R2 values when prompted, and click **Deploy Blueprint** (`Estimated pricing: $0.00 / month`).
 3. **Verify Live Deployment**:
    ```bash
    curl -fsS https://<your-service>.onrender.com/health/live
    curl -fsS -H "x-health-token: <HEALTH_READY_TOKEN>" https://<your-service>.onrender.com/health/ready
    ```
    `/health/ready` should report `database: "up"`, `redis: "up"`, and `object_storage: "up"`.
-4. **Configure Web Frontend / Optional Integrations**:
-   - Open Render Dashboard -> **Env Groups -> `ulvenik-shared-secrets`**:
-     - Set `CORS_ORIGINS` (comma-separated HTTPS origins, e.g. `https://app.ulvenik.com`) when connecting a browser frontend (if omitted, API falls back to `RENDER_EXTERNAL_URL` for mobile/API-only setups).
-     - Set `SMTP_*`, `GOOGLE_CLIENT_ID`, `STRIPE_*`, Apple Store keys, and `FIREBASE_SERVICE_ACCOUNT_JSON` as needed.
-
-> **Free-Tier Note**: Render's Free Web Service tier does not support `preDeployCommand` or background workers (`type: worker`). If testing on Free tier temporarily via manual Web Service creation, set `plan: free`, set `RUN_MIGRATIONS=true`, and create `ulvenik-api` only (async queues/thumbs require `ulvenik-redis` + `ulvenik-worker` on `starter` or higher).
+4. **Upgrading to Paid Zero-Downtime Production Later**:
+   - Switch `ulvenik-postgres` to `0.1c-256mb` ($10.50/mo), `ulvenik-redis` to `256mb` ($10/mo), and `ulvenik-api` to `0.5c-512mb` ($7/mo).
+   - Set `RUN_MIGRATIONS: "false"`, `ENABLE_IN_PROCESS_WORKERS: "false"`, restore `preDeployCommand: npx prisma migrate deploy`, and add back a `type: worker` service running `PROCESS_ROLE=worker`.
 
 ---
 
