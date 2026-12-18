@@ -24,6 +24,7 @@ import {
   ConfirmEmailChangeDto,
   Disable2faDto,
   Enable2faDto,
+  FirebaseSignInDto,
   ForgotPasswordDto,
   GoogleSignInDto,
   LoginDto,
@@ -76,6 +77,18 @@ export class AuthController {
   @ApiOperation({ summary: 'Sign in or register using Google Sign-In OIDC ID token' })
   signInWithGoogle(@Body() dto: GoogleSignInDto, @Ip() ip: string) {
     return this.authService.signInWithGoogle(dto, ip);
+  }
+
+  @Public()
+  @Post('firebase')
+  @Throttle({ default: { limit: 15, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Unified sign in / registration using a Firebase Auth ID token (Google & Apple)',
+  })
+  signInWithFirebase(@Body() dto: FirebaseSignInDto, @Ip() ip: string) {
+    return this.authService.signInWithFirebase(dto, ip);
   }
 
   @Public()

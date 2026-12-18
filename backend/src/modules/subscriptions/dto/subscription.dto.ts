@@ -7,8 +7,10 @@ import {
 import {
   IsDateString,
   IsEnum,
+  IsIn,
   IsOptional,
   IsString,
+  IsUrl,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -36,6 +38,33 @@ export class RedeemCodeDto {
   @MinLength(4)
   @MaxLength(64)
   code!: string;
+}
+
+export class CreateStripeCheckoutDto {
+  @ApiProperty({
+    enum: [EntitlementTier.TRAINER_PACK, EntitlementTier.SPORT_PACK],
+    example: EntitlementTier.TRAINER_PACK,
+  })
+  @IsIn([EntitlementTier.TRAINER_PACK, EntitlementTier.SPORT_PACK])
+  tier!: EntitlementTier;
+
+  @ApiPropertyOptional({
+    description:
+      'Optional Stripe Price ID (overrides STRIPE_PRICE_TRAINER_PACK / STRIPE_PRICE_SPORT_PACK env vars)',
+    example: 'price_1234567890',
+  })
+  @IsString()
+  @MaxLength(120)
+  @IsOptional()
+  priceId?: string;
+
+  @ApiProperty({ example: 'https://ulvenik.com/billing/success' })
+  @IsUrl({ require_tld: false })
+  successUrl!: string;
+
+  @ApiProperty({ example: 'https://ulvenik.com/billing/cancel' })
+  @IsUrl({ require_tld: false })
+  cancelUrl!: string;
 }
 
 export class BillingWebhookPayloadDto {

@@ -238,6 +238,14 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
+  STRIPE_PRICE_TRAINER_PACK = '';
+
+  @IsString()
+  @IsOptional()
+  STRIPE_PRICE_SPORT_PACK = '';
+
+  @IsString()
+  @IsOptional()
   WEB_WEBHOOK_SECRET = '';
 
   @IsString()

@@ -148,6 +148,94 @@ export class StoreVerifierService {
     return null;
   }
 
+  async createStripeCheckoutSession(params: {
+    userId: string;
+    email: string;
+    tier: string;
+    priceId: string;
+    successUrl: string;
+    cancelUrl: string;
+  }): Promise<{ checkoutSessionId: string; checkoutUrl: string }> {
+    const stripeKey = this.config.get<string>('STRIPE_SECRET_KEY', '').trim();
+    if (!stripeKey) {
+      throw new BadRequestException({
+        error_code: 'STRIPE_NOT_CONFIGURED',
+        message: 'Stripe billing is not configured yet (missing STRIPE_SECRET_KEY).',
+      });
+    }
+    const stripe = new Stripe(stripeKey);
+    const session = await stripe.checkout.sessions.create({
+      mode: 'subscription',
+      line_items: [{ price: params.priceId, quantity: 1 }],
+      customer_email: params.email,
+      client_reference_id: params.userId,
+      metadata: {
+        ownerUserId: params.userId,
+        tier: params.tier,
+      },
+      subscription_data: {
+        metadata: {
+          ownerUserId: params.userId,
+          tier: params.tier,
+        },
+      },
+      success_url: params.successUrl,
+      cancel_url: params.cancelUrl,
+    });
+
+    if (!session.url) {
+      throw new BadRequestException({
+        error_code: 'STRIPE_CHECKOUT_FAILED',
+        message: 'Stripe did not return a checkout URL.',
+      });
+    }
+    return {
+      checkoutSessionId: session.id,
+      checkoutUrl: session.url,
+    };
+  }
+
+  async retrieveStripeSubscription(subscriptionId: string): Promise<{
+    id: string;
+    status: SubscriptionStatus;
+    currentPeriodEnd?: Date;
+    ownerUserId?: string;
+    tier?: string;
+  } | null> {
+    const stripeKey = this.config.get<string>('STRIPE_SECRET_KEY', '').trim();
+    if (!stripeKey) return null;
+    const stripe = new Stripe(stripeKey);
+    try {
+      const sub = await stripe.subscriptions.retrieve(subscriptionId);
+      const endSec = sub.items?.data?.[0]?.current_period_end;
+      return {
+        id: sub.id,
+        status: this.mapStripeStatus(sub.status),
+        currentPeriodEnd: endSec ? new Date(endSec * 1000) : undefined,
+        ownerUserId: sub.metadata?.ownerUserId,
+        tier: sub.metadata?.tier,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  mapStripeStatus(stripeStatus?: string): SubscriptionStatus {
+    switch (stripeStatus) {
+      case 'trialing':
+        return SubscriptionStatus.TRIAL;
+      case 'active':
+        return SubscriptionStatus.ACTIVE;
+      case 'past_due':
+      case 'unpaid':
+        return SubscriptionStatus.GRACE_PERIOD;
+      case 'canceled':
+        return SubscriptionStatus.CANCELLED;
+      default:
+        return SubscriptionStatus.EXPIRED;
+    }
+  }
+
   private async verifyStripeCheckoutOrSub(
     productId: string,
     sessionOrSubId: string,

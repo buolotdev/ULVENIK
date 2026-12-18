@@ -192,4 +192,108 @@ describe('SubscriptionsService (Milestone 5)', () => {
       ),
     ).toThrow(ForbiddenException);
   });
+
+  it('processes real Stripe checkout.session.completed and customer.subscription.deleted webhook events', async () => {
+    const subs = new Map<string, any>();
+    const entitlements = new Map<string, any>();
+    const history = new Map<string, any>();
+
+    const prismaMock = {
+      subscription: {
+        findUnique: jest.fn(({ where }) =>
+          Promise.resolve(subs.get(where.originalTransactionId) ?? null),
+        ),
+        upsert: jest.fn(({ where, create, update }) => {
+          const prev = subs.get(where.originalTransactionId);
+          const next = prev ? { ...prev, ...update } : { id: 'sub-stripe-1', ...create };
+          subs.set(where.originalTransactionId, next);
+          return Promise.resolve(next);
+        }),
+        update: jest.fn(({ where, data }) => {
+          for (const s of subs.values()) {
+            if (s.id === where.id) Object.assign(s, data);
+          }
+          return Promise.resolve(data);
+        }),
+      },
+      entitlement: {
+        upsert: jest.fn(({ where, create, update }) => {
+          const key = `${where.ownerUserId_tier.ownerUserId}:${where.ownerUserId_tier.tier}`;
+          const prev = entitlements.get(key);
+          const next = prev ? { ...prev, ...update } : { ...create };
+          entitlements.set(key, next);
+          return Promise.resolve(next);
+        }),
+      },
+      billingHistory: {
+        upsert: jest.fn(({ where, create }) => {
+          history.set(where.externalEventId, create);
+          return Promise.resolve(create);
+        }),
+      },
+    } as unknown as PrismaService;
+
+    const stripeSecret = 'whsec_test_real_events_2026';
+    const service = new SubscriptionsService(
+      prismaMock,
+      {
+        get: (k: string, fallback = '') =>
+          k === 'STRIPE_WEBHOOK_SECRET' ? stripeSecret : fallback,
+      } as unknown as ConfigService,
+      { record: jest.fn() } as unknown as AuditService,
+    );
+
+    const sign = (body: Record<string, unknown>) => {
+      const buf = Buffer.from(JSON.stringify(body), 'utf8');
+      const ts = Math.floor(Date.now() / 1000);
+      const sig = crypto
+        .createHmac('sha256', stripeSecret)
+        .update(`${ts}.${buf.toString('utf8')}`)
+        .digest('hex');
+      return { buf, header: `t=${ts},v1=${sig}` };
+    };
+
+    const checkoutEvt = sign({
+      id: 'evt_checkout_1',
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: 'cs_test_1',
+          subscription: 'sub_live_99',
+          client_reference_id: user.userId,
+          metadata: { ownerUserId: user.userId, tier: EntitlementTier.TRAINER_PACK },
+        },
+      },
+    });
+    const res1 = (await service.handleStripeWebhook(checkoutEvt.header, checkoutEvt.buf)) as {
+      processed: boolean;
+      entitlement_active?: boolean;
+    };
+    expect(res1.processed).toBe(true);
+    expect(res1.entitlement_active).toBe(true);
+    expect(
+      entitlements.get(`${user.userId}:${EntitlementTier.TRAINER_PACK}`).isActive,
+    ).toBe(true);
+
+    const cancelEvt = sign({
+      id: 'evt_cancel_1',
+      type: 'customer.subscription.deleted',
+      data: {
+        object: {
+          id: 'sub_live_99',
+          status: 'canceled',
+          metadata: { ownerUserId: user.userId, tier: EntitlementTier.TRAINER_PACK },
+        },
+      },
+    });
+    const res2 = (await service.handleStripeWebhook(cancelEvt.header, cancelEvt.buf)) as {
+      processed: boolean;
+      entitlement_active?: boolean;
+    };
+    expect(res2.processed).toBe(true);
+    expect(res2.entitlement_active).toBe(false);
+    expect(
+      entitlements.get(`${user.userId}:${EntitlementTier.TRAINER_PACK}`).isActive,
+    ).toBe(false);
+  });
 });

@@ -39,6 +39,7 @@ import {
   verifyTotpCode,
 } from '../../common/crypto/totp.util';
 import { MailerService } from '../../common/mailer/mailer.service';
+import { verifyFirebaseIdToken } from '../../config/firebase-admin.util';
 import { PrismaService } from '../../database/prisma.service';
 import {
   AppleSignInDto,
@@ -48,6 +49,7 @@ import {
   DeviceMetadataDto,
   Disable2faDto,
   Enable2faDto,
+  FirebaseSignInDto,
   ForgotPasswordDto,
   GoogleSignInDto,
   LoginDto,
@@ -419,6 +421,121 @@ export class AuthService {
       resourceId: account.id,
       deviceId: session.device_id,
       ipAddress,
+    });
+
+    return session;
+  }
+
+  // ============================================================================
+  // UNIFIED FIREBASE AUTH (GOOGLE + APPLE VIA SINGLE FIREBASE SPARK PROJECT)
+  // ============================================================================
+
+  async signInWithFirebase(dto: FirebaseSignInDto, ipAddress?: string) {
+    const decoded = await verifyFirebaseIdToken(this.config, dto.idToken);
+
+    const providerId = decoded.firebase?.sign_in_provider ?? 'firebase';
+    const providerTag =
+      providerId === 'apple.com'
+        ? 'apple'
+        : providerId === 'google.com'
+          ? 'google'
+          : 'firebase';
+
+    const identities = (decoded.firebase?.identities ?? {}) as Record<
+      string,
+      string[]
+    >;
+    const providerSub = identities[providerId]?.[0] || decoded.uid;
+    const email = decoded.email?.trim().toLowerCase();
+
+    let account =
+      providerTag === 'google'
+        ? await this.prisma.account.findUnique({
+            where: { googleSubjectId: providerSub },
+          })
+        : providerTag === 'apple'
+          ? await this.prisma.account.findUnique({
+              where: { appleSubjectId: providerSub },
+            })
+          : null;
+
+    if (!account && email) {
+      account = await this.prisma.account.findUnique({ where: { email } });
+      if (account) {
+        const providers = Array.isArray(account.authProviders)
+          ? Array.from(
+              new Set([...(account.authProviders as string[]), providerTag]),
+            )
+          : [providerTag];
+        account = await this.prisma.account.update({
+          where: { id: account.id },
+          data: {
+            ...(providerTag === 'google' ? { googleSubjectId: providerSub } : {}),
+            ...(providerTag === 'apple' ? { appleSubjectId: providerSub } : {}),
+            emailVerified: account.emailVerified || Boolean(decoded.email_verified),
+            emailVerifiedAt:
+              account.emailVerifiedAt ??
+              (decoded.email_verified ? new Date() : null),
+            authProviders: providers,
+            lastLoginAt: new Date(),
+          },
+        });
+      }
+    }
+
+    if (!account) {
+      if (!email) {
+        throw new BadRequestException({
+          error_code: 'FIREBASE_EMAIL_REQUIRED',
+          message: 'Firebase ID token did not include an email address.',
+        });
+      }
+      const rawName = typeof decoded.name === 'string' ? decoded.name.trim() : '';
+      const [fallbackFirst, ...restName] = rawName ? rawName.split(/\s+/) : [''];
+      const firstName = dto.firstName?.trim() || fallbackFirst;
+      const lastName = dto.lastName?.trim() || restName.join(' ');
+      const displayName =
+        rawName || [firstName, lastName].filter(Boolean).join(' ');
+
+      account = await this.prisma.account.create({
+        data: {
+          email,
+          ...(providerTag === 'google' ? { googleSubjectId: providerSub } : {}),
+          ...(providerTag === 'apple' ? { appleSubjectId: providerSub } : {}),
+          emailVerified: Boolean(decoded.email_verified),
+          emailVerifiedAt: decoded.email_verified ? new Date() : null,
+          authProviders: [providerTag],
+          firstName,
+          lastName,
+          displayName,
+          lastLoginAt: new Date(),
+          entitlements: {
+            create: {
+              tier: EntitlementTier.CORE,
+              isActive: true,
+              source: 'default',
+            },
+          },
+        },
+      });
+    } else if (account.isDeleted) {
+      throw new ForbiddenException({
+        error_code: 'ACCOUNT_DELETED',
+        message: 'This account is scheduled for deletion.',
+      });
+    }
+
+    const session = await this.createOrRotateDeviceSession(account, dto);
+
+    await this.audit.record({
+      actorUserId: account.id,
+      actorRole: account.role,
+      action: 'AUTH_FIREBASE_LOGIN',
+      resourceType: 'account',
+      resourceId: account.id,
+      deviceId: session.device_id,
+      ipAddress,
+      metadata: { provider: providerId },
     });
 
     return session;

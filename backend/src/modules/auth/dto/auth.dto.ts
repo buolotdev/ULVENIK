@@ -138,6 +138,28 @@ export class GoogleSignInDto extends DeviceMetadataDto {
   idToken!: string;
 }
 
+export class FirebaseSignInDto extends DeviceMetadataDto {
+  @ApiProperty({
+    description:
+      'Firebase Authentication ID token (supports Google, Apple, or email sign-in via Spark/Blaze)',
+  })
+  @IsString()
+  @MinLength(16)
+  idToken!: string;
+
+  @ApiPropertyOptional({ example: 'Alex' })
+  @IsString()
+  @MaxLength(120)
+  @IsOptional()
+  firstName?: string;
+
+  @ApiPropertyOptional({ example: 'Morgan' })
+  @IsString()
+  @MaxLength(120)
+  @IsOptional()
+  lastName?: string;
+}
+
 export class ChangeEmailRequestDto {
   @ApiProperty({ example: 'new-handler@ulvenik.com' })
   @IsEmail()

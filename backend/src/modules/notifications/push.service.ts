@@ -1,14 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
-import {
-  App,
-  cert,
-  getApps,
-  initializeApp,
-  ServiceAccount,
-} from 'firebase-admin/app';
 import { getMessaging, Messaging } from 'firebase-admin/messaging';
+import { getOrInitFirebaseApp } from '../../config/firebase-admin.util';
 import { PrismaService } from '../../database/prisma.service';
 
 export interface SendPushInput {
@@ -24,8 +18,6 @@ export interface SendPushInput {
 @Injectable()
 export class PushService {
   private readonly logger = new Logger(PushService.name);
-  private firebaseApp: App | null = null;
-  private initAttempted = false;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -38,30 +30,8 @@ export class PushService {
   }
 
   private getMessagingClient(): Messaging | null {
-    if (!this.firebaseApp && !this.initAttempted) {
-      this.initAttempted = true;
-      const raw = (this.config.get<string>('FIREBASE_SERVICE_ACCOUNT_JSON') ?? '').trim();
-      if (!raw) return null;
-
-      try {
-        const parsed = JSON.parse(raw) as ServiceAccount & { private_key?: string };
-        if (parsed.private_key && typeof parsed.private_key === 'string') {
-          parsed.private_key = parsed.private_key.replace(/\\n/g, '\n');
-        }
-        const appName = 'ulvenik-fcm';
-        const existing = getApps().find((a) => a.name === appName);
-        this.firebaseApp =
-          existing ??
-          initializeApp({ credential: cert(parsed) }, appName);
-      } catch (error) {
-        this.logger.error(
-          `Failed to initialize Firebase Admin SDK: ${error instanceof Error ? error.message : 'unknown error'}`,
-        );
-        return null;
-      }
-    }
-
-    return this.firebaseApp ? getMessaging(this.firebaseApp) : null;
+    const app = getOrInitFirebaseApp(this.config);
+    return app ? getMessaging(app) : null;
   }
 
   private shouldSendPush(prefs: Record<string, unknown> | null, category: string): boolean {

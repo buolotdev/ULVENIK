@@ -16,6 +16,7 @@ import { CurrentUser } from '../../common/auth/current-user.decorator';
 import { Public } from '../../common/auth/public.decorator';
 import {
   BillingWebhookPayloadDto,
+  CreateStripeCheckoutDto,
   RedeemCodeDto,
   VerifyReceiptDto,
 } from './dto/subscription.dto';
@@ -42,6 +43,17 @@ export class SubscriptionsController {
     @Body() dto: VerifyReceiptDto,
   ) {
     return this.subscriptionsService.verifyPurchaseReceipt(user, dto);
+  }
+
+  @Post('checkout')
+  @ApiBearerAuth('access-token')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Create a Stripe subscription Checkout Session URL' })
+  createStripeCheckout(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateStripeCheckoutDto,
+  ) {
+    return this.subscriptionsService.createStripeCheckout(user, dto);
   }
 
   @Post('restore')
@@ -99,14 +111,12 @@ export class SubscriptionsController {
   @ApiOperation({ summary: 'Stripe web billing webhook receiver' })
   stripeWebhook(
     @Headers('stripe-signature') secret: string | undefined,
-    @Body() dto: BillingWebhookPayloadDto,
     @Req() req: FastifyRequest & { rawBody?: Buffer },
   ) {
-    return this.subscriptionsService.handleWebhook(
-      BillingPlatform.WEB,
+    return this.subscriptionsService.handleStripeWebhook(
       secret,
-      dto,
       req.rawBody,
+      req.body as Record<string, unknown> | undefined,
     );
   }
 }

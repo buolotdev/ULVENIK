@@ -360,5 +360,13 @@ describe('AuthService (Milestone 1)', () => {
         platform: DevicePlatform.WEB,
       }),
     ).rejects.toThrow(BadRequestException);
+
+    await expect(
+      authService.signInWithFirebase({
+        idToken: 'firebase-id-token-placeholder',
+        deviceName: 'Android',
+        platform: DevicePlatform.ANDROID,
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 });
