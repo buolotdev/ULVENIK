@@ -99,7 +99,7 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
-  S3_ENDPOINT = 'http://localhost:9000';
+  S3_ENDPOINT = '';
 
   @IsString()
   @IsOptional()
@@ -120,6 +120,10 @@ export class EnvironmentVariables {
   @IsIn(['true', 'false'])
   @IsOptional()
   S3_FORCE_PATH_STYLE = 'true';
+
+  @IsIn(['true', 'false'])
+  @IsOptional()
+  S3_REQUIRED = 'false';
 
   @Type(() => Number)
   @IsInt()
@@ -347,14 +351,16 @@ export function validateEnv(config: Record<string, unknown>) {
       );
     }
 
+    const hasS3Access = Boolean(validatedConfig.S3_ACCESS_KEY.trim());
+    const hasS3Secret = Boolean(validatedConfig.S3_SECRET_KEY.trim());
     if (
-      !validatedConfig.S3_ACCESS_KEY ||
-      !validatedConfig.S3_SECRET_KEY ||
       validatedConfig.S3_ACCESS_KEY === 'ulvenik_minio' ||
-      validatedConfig.S3_SECRET_KEY === 'ulvenik_minio_secret'
+      validatedConfig.S3_SECRET_KEY === 'ulvenik_minio_secret' ||
+      hasS3Access !== hasS3Secret ||
+      (validatedConfig.S3_REQUIRED === 'true' && (!hasS3Access || !hasS3Secret))
     ) {
       failures.push(
-        'S3_ACCESS_KEY and S3_SECRET_KEY must use production credentials (not dev MinIO defaults) in staging/production.',
+        'S3_ACCESS_KEY and S3_SECRET_KEY must both be configured with production credentials (never dev MinIO defaults).',
       );
     }
 

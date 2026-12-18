@@ -1,6 +1,11 @@
 import * as crypto from 'crypto';
 import { Readable } from 'stream';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleInit,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   AbortMultipartUploadCommand,
@@ -24,25 +29,61 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 @Injectable()
 export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
-  private readonly client: S3Client;
+  private readonly client: S3Client | null;
   private readonly bucket: string;
+  private readonly configured: boolean;
 
   constructor(private readonly config: ConfigService) {
     this.bucket = this.config.get<string>('S3_BUCKET', 'ulvenik-private-media');
-    this.client = new S3Client({
-      region: this.config.get<string>('S3_REGION', 'eu-west-2'),
-      endpoint: this.config.get<string>('S3_ENDPOINT', 'http://localhost:9000'),
-      forcePathStyle:
-        this.config.get<string>('S3_FORCE_PATH_STYLE', 'true') === 'true',
-      credentials: {
-        accessKeyId: this.config.get<string>('S3_ACCESS_KEY', ''),
-        secretAccessKey: this.config.get<string>('S3_SECRET_KEY', ''),
-      },
-    });
+    const accessKey = this.config.get<string>('S3_ACCESS_KEY', '').trim();
+    const secretKey = this.config.get<string>('S3_SECRET_KEY', '').trim();
+    const rawEndpoint = this.config.get<string>('S3_ENDPOINT', '').trim();
+    const endpoint =
+      rawEndpoint ||
+      (this.config.get<string>('NODE_ENV') === 'development'
+        ? 'http://localhost:9000'
+        : '');
+
+    this.configured = Boolean(accessKey && secretKey && this.bucket);
+    this.client = this.configured
+      ? new S3Client({
+          region: this.config.get<string>('S3_REGION', 'eu-west-2') || 'auto',
+          ...(endpoint ? { endpoint } : {}),
+          forcePathStyle:
+            this.config.get<string>('S3_FORCE_PATH_STYLE', 'true') === 'true',
+          credentials: {
+            accessKeyId: accessKey,
+            secretAccessKey: secretKey,
+          },
+        })
+      : null;
+
+    if (!this.configured && this.config.get<string>('NODE_ENV') === 'production') {
+      this.logger.warn(
+        'S3/R2 object storage credentials are not configured yet; media uploads and file exports will return 503 until S3_* variables are set.',
+      );
+    }
+  }
+
+  isConfigured(): boolean {
+    return this.configured && this.client !== null;
+  }
+
+  private getClient(): S3Client {
+    if (!this.client) {
+      throw new ServiceUnavailableException({
+        error_code: 'OBJECT_STORAGE_NOT_CONFIGURED',
+        message:
+          'Cloud object storage (S3/R2) is not configured yet on this deployment.',
+      });
+    }
+    return this.client;
   }
 
   async onModuleInit() {
-    if (this.config.get<string>('NODE_ENV') !== 'development') return;
+    if (this.config.get<string>('NODE_ENV') !== 'development' || !this.client) {
+      return;
+    }
     try {
       await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
     } catch {
@@ -95,7 +136,7 @@ export class StorageService implements OnModuleInit {
       Key: key,
       ContentType: contentType,
     });
-    return getSignedUrl(this.client, cmd, { expiresIn: expiresInSeconds });
+    return getSignedUrl(this.getClient(), cmd, { expiresIn: expiresInSeconds });
   }
 
   async getPresignedGetUrl(
@@ -112,14 +153,14 @@ export class StorageService implements OnModuleInit {
           }
         : {}),
     });
-    return getSignedUrl(this.client, cmd, { expiresIn: expiresInSeconds });
+    return getSignedUrl(this.getClient(), cmd, { expiresIn: expiresInSeconds });
   }
 
   async createMultipartUpload(
     key: string,
     contentType: string,
   ): Promise<string> {
-    const res = await this.client.send(
+    const res = await this.getClient().send(
       new CreateMultipartUploadCommand({
         Bucket: this.bucket,
         Key: key,
@@ -146,7 +187,7 @@ export class StorageService implements OnModuleInit {
         UploadId: uploadId,
         PartNumber: partNumber,
       });
-      const url = await getSignedUrl(this.client, cmd, {
+      const url = await getSignedUrl(this.getClient(), cmd, {
         expiresIn: expiresInSeconds,
       });
       urls.push({ partNumber, url });
@@ -159,7 +200,7 @@ export class StorageService implements OnModuleInit {
     uploadId: string,
     parts: Array<{ partNumber: number; eTag: string }>,
   ): Promise<void> {
-    await this.client.send(
+    await this.getClient().send(
       new CompleteMultipartUploadCommand({
         Bucket: this.bucket,
         Key: key,
@@ -175,6 +216,7 @@ export class StorageService implements OnModuleInit {
   }
 
   async abortMultipartUpload(key: string, uploadId: string): Promise<void> {
+    if (!this.client) return;
     try {
       await this.client.send(
         new AbortMultipartUploadCommand({
@@ -191,6 +233,7 @@ export class StorageService implements OnModuleInit {
   }
 
   async headObject(key: string): Promise<{ contentLength: number; contentType?: string } | null> {
+    if (!this.client) return null;
     try {
       const res = await this.client.send(
         new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
@@ -205,6 +248,7 @@ export class StorageService implements OnModuleInit {
   }
 
   async readHeaderBytes(key: string, byteCount = 32): Promise<Buffer | null> {
+    if (!this.client) return null;
     try {
       const res = await this.client.send(
         new GetObjectCommand({
@@ -229,7 +273,7 @@ export class StorageService implements OnModuleInit {
     buffer: Buffer,
     contentType: string,
   ): Promise<void> {
-    await this.client.send(
+    await this.getClient().send(
       new PutObjectCommand({
         Bucket: this.bucket,
         Key: key,
@@ -242,6 +286,7 @@ export class StorageService implements OnModuleInit {
   async getObjectBuffer(
     key: string,
   ): Promise<{ buffer: Buffer; contentType?: string } | null> {
+    if (!this.client) return null;
     try {
       const res = await this.client.send(
         new GetObjectCommand({ Bucket: this.bucket, Key: key }),
@@ -272,6 +317,7 @@ export class StorageService implements OnModuleInit {
     contentRange?: string;
     contentType?: string;
   } | null> {
+    if (!this.client) return null;
     try {
       const res = await this.client.send(
         new GetObjectCommand({
@@ -311,6 +357,7 @@ export class StorageService implements OnModuleInit {
   }
 
   async deleteObject(key: string): Promise<void> {
+    if (!this.client) return;
     try {
       await this.client.send(
         new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),

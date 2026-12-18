@@ -24,7 +24,7 @@ export interface ReadinessReport {
 @Injectable()
 export class HealthService {
   private readonly startedAt = Date.now();
-  private readonly s3Client: S3Client;
+  private readonly s3Client: S3Client | null;
   private readonly bucket: string;
 
   constructor(
@@ -32,16 +32,28 @@ export class HealthService {
     private readonly config: ConfigService,
   ) {
     this.bucket = this.config.get<string>('S3_BUCKET', 'ulvenik-private-media');
-    this.s3Client = new S3Client({
-      region: this.config.get<string>('S3_REGION', 'eu-west-2'),
-      endpoint: this.config.get<string>('S3_ENDPOINT', 'http://localhost:9000'),
-      forcePathStyle:
-        this.config.get<string>('S3_FORCE_PATH_STYLE', 'true') === 'true',
-      credentials: {
-        accessKeyId: this.config.get<string>('S3_ACCESS_KEY', ''),
-        secretAccessKey: this.config.get<string>('S3_SECRET_KEY', ''),
-      },
-    });
+    const accessKey = this.config.get<string>('S3_ACCESS_KEY', '').trim();
+    const secretKey = this.config.get<string>('S3_SECRET_KEY', '').trim();
+    const rawEndpoint = this.config.get<string>('S3_ENDPOINT', '').trim();
+    const endpoint =
+      rawEndpoint ||
+      (this.config.get<string>('NODE_ENV') === 'development'
+        ? 'http://localhost:9000'
+        : '');
+
+    this.s3Client =
+      accessKey && secretKey && this.bucket
+        ? new S3Client({
+            region: this.config.get<string>('S3_REGION', 'eu-west-2') || 'auto',
+            ...(endpoint ? { endpoint } : {}),
+            forcePathStyle:
+              this.config.get<string>('S3_FORCE_PATH_STYLE', 'true') === 'true',
+            credentials: {
+              accessKeyId: accessKey,
+              secretAccessKey: secretKey,
+            },
+          })
+        : null;
   }
 
   getLiveness() {
@@ -102,6 +114,7 @@ export class HealthService {
   }
 
   private async probeS3(): Promise<boolean> {
+    if (!this.s3Client) return false;
     try {
       await this.s3Client.send(
         new HeadBucketCommand({ Bucket: this.bucket }),

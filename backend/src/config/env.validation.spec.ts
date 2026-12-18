@@ -25,8 +25,29 @@ describe('EnvironmentValidation & Redis Config (Production Guards)', () => {
         NODE_ENV: 'production',
         DATABASE_URL: 'postgresql://localhost/ulvenik',
         CORS_ORIGINS: 'http://localhost:3000',
+        S3_ACCESS_KEY: 'ulvenik_minio',
+        S3_SECRET_KEY: 'ulvenik_minio_secret',
       }),
     ).toThrow(/Production security configuration error/);
+  });
+
+  it('allows booting without S3 keys unless S3_REQUIRED=true', () => {
+    const noS3 = validateEnv({
+      ...validProdEnv,
+      S3_ACCESS_KEY: '',
+      S3_SECRET_KEY: '',
+      S3_ENDPOINT: '',
+    });
+    expect(noS3.S3_ACCESS_KEY).toBe('');
+
+    expect(() =>
+      validateEnv({
+        ...validProdEnv,
+        S3_ACCESS_KEY: '',
+        S3_SECRET_KEY: '',
+        S3_REQUIRED: 'true',
+      }),
+    ).toThrow(/S3_ACCESS_KEY and S3_SECRET_KEY/);
   });
 
   it('accepts hardened production secrets and preserves explicit false flags as strings', () => {
