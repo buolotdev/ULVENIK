@@ -25,11 +25,20 @@ export class MailerService {
   }
 
   async sendEmailVerification(email: string, rawToken: string): Promise<void> {
+    const base = this.config
+      .get<string>('PUBLIC_API_URL', 'https://ulvenik-api.onrender.com')
+      .replace(/\/+$/, '');
+    const prefix = this.config.get<string>('API_PREFIX', 'api/v1');
+    const link = `${base}/${prefix}/auth/verify-email?token=${encodeURIComponent(rawToken)}`;
     await this.sendSafe({
       to: email,
       subject: 'Verify your ULVENIK account email',
-      text: `Welcome to ULVENIK. Use this verification token within 24 hours: ${rawToken}`,
-      html: `<p>Welcome to <strong>ULVENIK</strong>.</p><p>Verify your email using this token (expires in 24 hours): <code>${rawToken}</code></p>`,
+      text: `Welcome to ULVENIK. Verify your email within 24 hours by opening this link: ${link}`,
+      html:
+        `<p>Welcome to <strong>ULVENIK</strong>.</p>` +
+        `<p>Tap the button below to verify your email (valid for 24 hours):</p>` +
+        `<p><a href="${link}" style="display:inline-block;padding:12px 24px;background:#2F7D4F;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Verify my email</a></p>` +
+        `<p style="color:#666;font-size:12px">If the button does not work, copy this link into your browser:<br>${link}</p>`,
     });
   }
 

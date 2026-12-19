@@ -389,7 +389,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 ),
               ] else ...[
                 TextButton.icon(
-                  onPressed: _startTimer,
+                  onPressed: _resendVerificationEmail,
                   icon: const Icon(Icons.refresh_rounded, size: 16),
                   label: const UText(
                     'Resend Verification Email',

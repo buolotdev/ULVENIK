@@ -10,8 +10,11 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
+  Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { FastifyReply } from 'fastify';
 import { Throttle } from '@nestjs/throttler';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { CurrentUser } from '../../common/auth/current-user.decorator';
@@ -117,6 +120,48 @@ export class AuthController {
   @ApiOperation({ summary: 'Verify account email using expiring token' })
   verifyEmail(@Body() dto: VerifyEmailDto) {
     return this.authService.verifyEmail(dto);
+  }
+
+  @Public()
+  @Get('verify-email')
+  @Throttle({ default: { limit: 15, ttl: 60000 } })
+  @ApiOperation({
+    summary: 'Verify account email from the clickable link in the verification email (HTML page)',
+  })
+  async verifyEmailLink(
+    @Query('token') token: string | undefined,
+    @Res() reply: FastifyReply,
+  ) {
+    let ok = false;
+    try {
+      if (token && token.trim().length >= 16) {
+        await this.authService.verifyEmail({ token });
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+
+    const title = ok ? 'Email Verified' : 'Link Invalid or Expired';
+    const message = ok
+      ? 'Your ULVENIK email is verified. Go back to the app and tap "I Confirmed the Link".'
+      : 'This verification link is invalid, already used, or has expired. Open the app and request a new verification email.';
+    const colour = ok ? '#2F7D4F' : '#B3261E';
+
+    void reply
+      .status(ok ? 200 : 400)
+      .type('text/html; charset=utf-8')
+      .send(
+        `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
+          `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+          `<title>${title} | ULVENIK</title></head>` +
+          `<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0E0F0F;font-family:Arial,Helvetica,sans-serif;color:#F2F2F0">` +
+          `<div style="max-width:420px;margin:24px;padding:32px;border-radius:16px;background:#1A1C1B;border:1px solid #2A2D2B;text-align:center">` +
+          `<div style="font-size:13px;letter-spacing:3px;color:#A7B0AB;margin-bottom:16px">ULVENIK</div>` +
+          `<h1 style="margin:0 0 12px;font-size:24px;color:${colour}">${title}</h1>` +
+          `<p style="margin:0;line-height:1.5;color:#C9CFCB">${message}</p>` +
+          `</div></body></html>`,
+      );
   }
 
   @Post('resend-verification')
