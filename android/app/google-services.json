@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "903824431785",
+    "project_id": "ulvenik",
+    "storage_bucket": "ulvenik.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:903824431785:android:0f1c52118926f1dd2327b8",
+        "android_client_info": {
+          "package_name": "com.ulvenik.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "903824431785-numn1q4kfd7krekd5ban69ilkmcftdfu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBnB1n-wZv3YWDVzZg_GeoCnlsWcgGkWMc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "903824431785-numn1q4kfd7krekd5ban69ilkmcftdfu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
