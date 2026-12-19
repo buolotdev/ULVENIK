@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "903824431785-6bjlom00cpk1s8naba3mhhfktb85gulv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ulvenik.app",
+            "certificate_hash": "b87c091bcf34ea336361c2f927bc282df64ff57a"
+          }
+        },
+        {
           "client_id": "903824431785-numn1q4kfd7krekd5ban69ilkmcftdfu.apps.googleusercontent.com",
           "client_type": 3
         }
