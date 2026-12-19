@@ -16,13 +16,16 @@ Future<bool> deviceAuthAvailable() async {
   }
 }
 
-Future<bool> _authenticate(String reason) async {
+Future<bool> authenticateWithDeviceBiometrics(String reason) async {
   try {
     return await _auth.authenticate(localizedReason: reason);
   } catch (_) {
     return false;
   }
 }
+
+Future<bool> _authenticate(String reason) =>
+    authenticateWithDeviceBiometrics(reason);
 
 /// Covers the app with a lock screen on a cold launch and when returning from
 /// the background, whenever App Lock is on. Uses the device's own credential

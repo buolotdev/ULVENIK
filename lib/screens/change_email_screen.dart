@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import '../l10n/app_strings.dart';
+import 'app_lock.dart';
 
 enum _EmailChangeStep { form, pendingVerification, verified }
 
@@ -532,18 +533,34 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _requirePasswordCheck = !_requirePasswordCheck;
-                    });
-                    if (!_requirePasswordCheck) {
+                  onTap: () async {
+                    if (_requirePasswordCheck) {
+                      final available = await deviceAuthAvailable();
+                      if (!available) {
+                        if (!mounted) return;
+                        AppSnackbar.show(
+                          context,
+                          title: 'Biometrics Unavailable',
+                          message:
+                              'No screen lock or biometrics set up on this device.',
+                          type: SnackbarType.warning,
+                        );
+                        return;
+                      }
+                      final ok = await authenticateWithDeviceBiometrics(
+                        'Verify your identity to change your ULVENIK email',
+                      );
+                      if (!mounted || !ok) return;
+                      setState(() => _requirePasswordCheck = false);
                       AppSnackbar.show(
                         context,
                         title: 'Biometric Session Verified',
                         message:
-                            'Using active Face ID / Touch ID session instead of password.',
-                        type: SnackbarType.info,
+                            'Biometric check passed. You can continue without your password.',
+                        type: SnackbarType.success,
                       );
+                    } else {
+                      setState(() => _requirePasswordCheck = true);
                     }
                   },
                   child: Container(

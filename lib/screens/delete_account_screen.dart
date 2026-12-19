@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/auth_session_store.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import 'app_lock.dart';
 import 'export_my_data_screen.dart';
 import 'login_screen.dart';
 import 'subscription_details_screen.dart';
@@ -239,19 +240,44 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     }
 
     setState(() => _isScanningBiometrics = true);
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+    final available = await deviceAuthAvailable();
+    if (!available) {
+      if (!mounted) return;
+      setState(() => _isScanningBiometrics = false);
+      AppSnackbar.show(
+        context,
+        title: 'Biometrics Unavailable',
+        message:
+            'No screen lock or biometrics set up on this device. Enter your password instead.',
+        type: SnackbarType.warning,
+      );
+      return;
+    }
+
+    final verified = await authenticateWithDeviceBiometrics(
+      'Verify your identity to delete your ULVENIK account',
+    );
     if (!mounted) return;
     setState(() {
       _isScanningBiometrics = false;
-      _biometricVerified = true;
+      _biometricVerified = verified;
     });
 
-    AppSnackbar.show(
-      context,
-      title: 'Identity Verified',
-      message: 'Face ID / Touch ID confirmed handler identity.',
-      type: SnackbarType.success,
-    );
+    if (verified) {
+      AppSnackbar.show(
+        context,
+        title: 'Identity Verified',
+        message: 'Biometric authentication confirmed your identity.',
+        type: SnackbarType.success,
+      );
+    } else {
+      AppSnackbar.show(
+        context,
+        title: 'Verification Cancelled',
+        message: 'Biometric verification was not completed.',
+        type: SnackbarType.warning,
+      );
+    }
   }
 
   void _openCategoryImpactSheet(_DeletedCategoryItem item) {

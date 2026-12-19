@@ -2,12 +2,14 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
 import { AuthenticatedUser } from '../../common/auth/auth.types';
 import { verifyPassword } from '../../common/crypto/password.util';
+import { MailerService } from '../../common/mailer/mailer.service';
 import { PrismaService } from '../../database/prisma.service';
 import { DeleteAccountRequestDto, UpdateProfileDto } from './dto/user.dto';
 
@@ -18,6 +20,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Optional() private readonly mailer?: MailerService,
   ) {}
 
   async getMe(user: AuthenticatedUser) {
@@ -184,6 +187,14 @@ export class UsersService {
       ipAddress,
       metadata: { purge_scheduled_at: purgeAt.toISOString() },
     });
+
+    if (this.mailer) {
+      await this.mailer.sendAccountDeletionScheduled(
+        account.email,
+        purgeAt,
+        ACCOUNT_DELETION_RETENTION_DAYS,
+      );
+    }
 
     return {
       deletion_scheduled: true,

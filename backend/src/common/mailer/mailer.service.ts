@@ -63,6 +63,29 @@ export class MailerService {
     });
   }
 
+  async sendAccountDeletionScheduled(
+    email: string,
+    purgeScheduledAt: Date,
+    retentionDays: number,
+  ): Promise<void> {
+    const formattedDate = purgeScheduledAt.toISOString().slice(0, 10);
+    await this.sendSafe({
+      to: email,
+      subject: 'Your ULVENIK account deletion is scheduled',
+      text:
+        `We received your request to delete your ULVENIK account. ` +
+        `Your account and all connected devices have been deactivated. ` +
+        `Permanent deletion is scheduled for ${formattedDate} (${retentionDays}-day grace period). ` +
+        `If you did not request this, contact support immediately.`,
+      html:
+        `<p>We received your request to delete your <strong>ULVENIK</strong> account.</p>` +
+        `<p>Your account has been deactivated and all signed-in devices have been revoked. ` +
+        `Permanent deletion is scheduled for <strong>${formattedDate}</strong> ` +
+        `(${retentionDays}-day grace period).</p>` +
+        `<p style="color:#666;font-size:12px">If you did not request this, please contact support immediately.</p>`,
+    });
+  }
+
   async sendSupportTicket(params: {
     ticketId: string;
     type: string;

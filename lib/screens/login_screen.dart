@@ -10,6 +10,7 @@ import '../theme/app_colors.dart';
 import '../services/api_client.dart';
 import '../services/social_auth_service.dart';
 import '../services/sync_engine.dart';
+import 'email_verification_screen.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
 import 'main_layout.dart';
@@ -72,10 +73,33 @@ class _LoginScreenState extends State<LoginScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
     try {
-      await UlvenikApiClient.instance.login(
+      final authData = await UlvenikApiClient.instance.login(
         email: email,
         password: password,
       );
+      final user = authData['user'] as Map<String, dynamic>?;
+      final isVerified =
+          user?['email_verified'] == true || user?['emailVerified'] == true;
+      if (!isVerified) {
+        unawaited(SocialAuthService.instance.syncPushTokenIfReady());
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        AppSnackbar.show(
+          context,
+          title: 'Email Verification Required',
+          message: 'Please verify your email address before signing in.',
+          type: SnackbarType.warning,
+        );
+        Navigator.of(context).pushReplacement(
+          PageRouteBuilder(
+            pageBuilder: (_, _, _) => EmailVerificationScreen(email: email),
+            transitionsBuilder: (_, animation, _, child) =>
+                FadeTransition(opacity: animation, child: child),
+            transitionDuration: const Duration(milliseconds: 350),
+          ),
+        );
+        return;
+      }
       SyncEngine.instance.syncNow();
       unawaited(SocialAuthService.instance.syncPushTokenIfReady());
       if (!mounted) return;

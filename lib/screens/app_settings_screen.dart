@@ -5,6 +5,7 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
+import 'app_lock.dart';
 import 'login_screen.dart';
 import 'open_source_licences_screen.dart';
 import 'profile_page_screen.dart';
@@ -467,8 +468,28 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   _buildSwitchTile(
                     label: 'Biometric Login',
                     subtitle: 'Require Face ID or fingerprint on launch',
-                    value: _biometricsEnabled,
-                    onChanged: (v) {
+                    value: AppSettings.instance.appLock,
+                    onChanged: (v) async {
+                      if (v) {
+                        final available = await deviceAuthAvailable();
+                        if (!available) {
+                          if (!mounted) return;
+                          AppSnackbar.show(
+                            context,
+                            title: 'Biometrics Unavailable',
+                            message:
+                                'No screen lock or biometrics set up on this device.',
+                            type: SnackbarType.warning,
+                          );
+                          return;
+                        }
+                        final ok = await authenticateWithDeviceBiometrics(
+                          'Confirm your identity to enable Biometric Login',
+                        );
+                        if (!ok) return;
+                      }
+                      await AppSettings.instance.setAppLock(v);
+                      if (!mounted) return;
                       setState(() => _biometricsEnabled = v);
                       setModalState(() {});
                     },
