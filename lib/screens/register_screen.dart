@@ -154,6 +154,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       return;
     }
 
+    if (_isSubmitting) return;
     final parts = name.split(RegExp(r'\s+'));
     final firstName = parts.isNotEmpty ? parts.first : name;
     final lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
@@ -516,23 +517,37 @@ class _RegisterScreenState extends State<RegisterScreen>
                         _animated(
                           3,
                           ElevatedButton(
-                            onPressed: _handleRegister,
+                            onPressed: _isSubmitting ? null : _handleRegister,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primaryForestGreen,
                               foregroundColor: AppColors.onForestGreen,
+                              disabledBackgroundColor:
+                                  AppColors.primaryForestGreen.withValues(alpha: 0.6),
+                              disabledForegroundColor: AppColors.onForestGreen,
                               padding: const EdgeInsets.symmetric(vertical: 18),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               elevation: 0,
                             ),
-                            child: const UText(
-                              'Create Account',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                            child: _isSubmitting
+                                ? SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.onForestGreen,
+                                      ),
+                                    ),
+                                  )
+                                : const UText(
+                                    'Create Account',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                           ),
                         ),
 
