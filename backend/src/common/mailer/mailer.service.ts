@@ -21,6 +21,9 @@ export class MailerService {
       port: this.config.get<number>('SMTP_PORT', 1025),
       secure: this.config.get<string>('SMTP_SECURE', 'false') === 'true',
       auth: user && pass ? { user, pass } : undefined,
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
     });
   }
 
@@ -137,6 +140,43 @@ export class MailerService {
     text: string;
     html: string;
   }): Promise<void> {
+    const resendKey =
+      this.config.get<string>('RESEND_API_KEY', '').trim() ||
+      (this.config.get<string>('SMTP_PASSWORD', '').trim().startsWith('re_')
+        ? this.config.get<string>('SMTP_PASSWORD', '').trim()
+        : '');
+
+    if (resendKey) {
+      try {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: this.fromAddress,
+            to: [options.to],
+            subject: options.subject,
+            text: options.text,
+            html: options.html,
+          }),
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!res.ok) {
+          const detail = await res.text().catch(() => '');
+          this.logger.warn(
+            `Resend API delivery failed (${res.status}) for "${options.subject}": ${detail}`,
+          );
+        }
+      } catch (error) {
+        this.logger.warn(
+          `Resend API delivery error (${options.subject}): ${error instanceof Error ? error.message : 'unknown'}`,
+        );
+      }
+      return;
+    }
+
     try {
       await this.transporter.sendMail({
         from: this.fromAddress,
