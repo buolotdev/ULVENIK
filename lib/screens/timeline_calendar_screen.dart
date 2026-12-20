@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../widgets/app_image.dart';
 import '../theme/app_colors.dart';
@@ -22,14 +23,15 @@ enum CalendarViewMode { month, week, day }
 class TimelineCalendarScreen extends StatefulWidget {
   final CalendarViewMode initialViewMode;
   final DateTime? initialDate;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const TimelineCalendarScreen({
     super.key,
     this.initialViewMode = CalendarViewMode.month,
     this.initialDate,
-    this.hasSportPack = false,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TimelineCalendarScreen> createState() => _TimelineCalendarScreenState();

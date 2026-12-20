@@ -1,3 +1,4 @@
+import 'sc_session_details_screen.dart';
 import 'package:flutter/material.dart';
 import '../data/dogs_store.dart';
 import '../data/goals_store.dart';
@@ -136,8 +137,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
     for (final d in dogs) {
       for (final sc in SCStore.instance.sessions(d.name)) {
-        final dur = sc.durationMinutes != null && sc.durationMinutes! > 0
-            ? '${sc.durationMinutes} min'
+        final dur = sc.durationSeconds != null
+            ? scDurationSeconds(sc.durationSeconds!)
             : '${sc.entries.length} exercises';
         out.add(
           _GlobalSearchItem(

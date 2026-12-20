@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import '../services/api_client.dart';
 import '../services/auth_session_store.dart';
@@ -109,6 +111,39 @@ class MediaFile {
   const MediaFile(this.name, this.path, this.size);
 }
 
+/// Only real photos and videos: by extension, and not an archive or document
+/// that has merely been renamed.
+Future<bool> isPhotoOrVideo(MediaFile f) async {
+  if (mediaTypeFor(f.name) == MediaType.document) return false;
+  final path = f.path;
+  if (kIsWeb || path == null) return true;
+  try {
+    final head = await File(path).openRead(0, 4).fold<List<int>>([], (a, b) => a..addAll(b));
+    if (head.length < 4) return true;
+    final zip = head[0] == 0x50 && head[1] == 0x4b;
+    final pdf = head[0] == 0x25 && head[1] == 0x50 && head[2] == 0x44 && head[3] == 0x46;
+    return !zip && !pdf;
+  } catch (_) {
+    return true;
+  }
+}
+
+/// Copies a picked file out of the picker's temporary cache so it is still
+/// there after the app restarts.
+Future<MediaFile> keepMediaFile(MediaFile f) async {
+  final path = f.path;
+  if (kIsWeb || path == null) return f;
+  try {
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory('${docs.path}/media/${newSyncUuid()}');
+    await dir.create(recursive: true);
+    final copy = await File(path).copy('${dir.path}/${f.name}');
+    return MediaFile(f.name, copy.path, f.size);
+  } catch (_) {
+    return f;
+  }
+}
+
 Future<List<MediaFile>> pickMediaFiles({FileType type = FileType.any}) async {
   final r = await FilePicker.pickFiles(type: type);
   final out = <MediaFile>[];
@@ -144,6 +179,7 @@ class MediaItem {
   final String name;
   final String? path;
   String? remoteUrl;
+  bool uploadFailed = false;
   final int size;
   final MediaType type;
   String title;
@@ -188,6 +224,14 @@ class MediaStore extends ChangeNotifier {
   String newId() => newSyncUuid();
 
   List<MediaItem> items(String dog) => List.of(_items[dog] ?? const []);
+
+  /// Size of everything added to the Media Library, e.g. "12.4 MB".
+  String get usedLabel {
+    final bytes = _items.values.expand((l) => l).fold<int>(0, (t, i) => t + i.size);
+    if (bytes >= 1 << 30) return '${(bytes / (1 << 30)).toStringAsFixed(2)} GB';
+    if (bytes >= 1 << 20) return '${(bytes / (1 << 20)).toStringAsFixed(1)} MB';
+    return '${(bytes / 1024).round()} KB';
+  }
 
   MediaItem? item(String dog, String id) {
     for (final i in _items[dog] ?? const <MediaItem>[]) {
@@ -443,8 +487,18 @@ class MediaStore extends ChangeNotifier {
     );
     if (uploaded != null && uploaded.signedUrl != null) {
       item.remoteUrl = uploaded.signedUrl;
+      item.uploadFailed = false;
+      notifyListeners();
+    } else if (uploaded == null && AuthSessionStore.instance.isAuthenticated) {
+      item.uploadFailed = true;
       notifyListeners();
     }
+  }
+
+  Future<void> retryUpload(String dog, MediaItem item) {
+    item.uploadFailed = false;
+    notifyListeners();
+    return _uploadToBackend(dog, item);
   }
 
   /// Refreshes cloud media metadata and signed URLs across all dogs.
@@ -544,7 +598,7 @@ class MediaStore extends ChangeNotifier {
                 {
                   'id': i.id, 'name': i.name, 'path': i.path, 'remoteUrl': i.remoteUrl, 'size': i.size, 'type': i.type.name,
                   'title': i.title, 'description': i.description, 'mediaDate': i.mediaDate.toIso8601String(),
-                  'uploadedAt': i.uploadedAt.toIso8601String(), 'favourite': i.favourite,
+                  'uploadedAt': i.uploadedAt.toIso8601String(), 'favourite': i.favourite, 'uploadFailed': i.uploadFailed,
                   'collections': i.collectionIds.toList(), 'links': [for (final l in i.links) l.key],
                 }
             ]
@@ -579,7 +633,7 @@ class MediaStore extends ChangeNotifier {
                     for (final k in (m['links'] as List? ?? []))
                       ?linkResolver?.call(e.key as String, '$k'),
                   ],
-                )
+                )..uploadFailed = m['uploadFailed'] == true
             ]
         });
     } catch (_) {

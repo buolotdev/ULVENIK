@@ -82,7 +82,7 @@ class SCActivityDetailsScreen extends StatelessWidget {
           actions: [
             IconButton(
               tooltip: AppStrings.tr('More'),
-              icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+              icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 backgroundColor: AppColors.cardsCarbon,
@@ -103,6 +103,7 @@ class SCActivityDetailsScreen extends StatelessWidget {
                         },
                       ),
                       ListTile(
+                        leading: Icon(Icons.archive_outlined, color: AppColors.primaryTextOffWhite),
                         title: UText('Archive Activity', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
                           Navigator.pop(ctx);
@@ -166,6 +167,7 @@ class SCActivityDetailsScreen extends StatelessWidget {
               if (sessions.isEmpty)
                 const EmptyState(
                   icon: Icons.fitness_center,
+                  svg: UlvenikIcons.strengthConditioning,
                   title: 'No Sessions Recorded Yet',
                   message: 'Record your first session to start tracking this activity.',
                 )

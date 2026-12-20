@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -53,15 +54,16 @@ class TimelineFiltersScreen extends StatefulWidget {
   final Set<String>? initialCategories;
   final String? initialDateRange;
   final String? initialDog;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const TimelineFiltersScreen({
     super.key,
     this.initialCategories,
     this.initialDateRange,
     this.initialDog,
-    this.hasSportPack = false,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TimelineFiltersScreen> createState() => _TimelineFiltersScreenState();

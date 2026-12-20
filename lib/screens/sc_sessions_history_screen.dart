@@ -61,6 +61,7 @@ class _SCSessionsHistoryScreenState extends State<SCSessionsHistoryScreen> {
           ? Center(
               child: EmptyState(
                 icon: Icons.fitness_center,
+                svg: UlvenikIcons.strengthConditioning,
                 title: 'No S&C Sessions Yet',
                 message: 'Start recording your dog’s strength and conditioning journey.',
                 actionLabel: 'Record S&C Session',
@@ -139,7 +140,7 @@ class _SCSessionsHistoryScreenState extends State<SCSessionsHistoryScreen> {
                                   color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 3),
                           UText(
-                            fmtDate(s.at) + (s.durationMinutes == null ? '' : ' · ${scDuration(s.durationMinutes!)}'),
+                            fmtDate(s.at) + ' · ${fmtTime(s.at)}${s.durationSeconds == null ? '' : ' · ${scDurationSeconds(s.durationSeconds!)}'}',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
                           ),
                         ]),

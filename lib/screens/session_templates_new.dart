@@ -576,7 +576,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
   @override
   Widget build(BuildContext context) {
     final acts = SCStore.instance.activities(widget.dogName);
-    final skills = [for (final e in TrainingSessionStore.skillCatalogNotifier.value) e.skillName];
+    final skills = [for (final e in TrainingSessionStore.catalogForDog(widget.dogName)) e.skillName];
     return HealthScaffold(
       title: widget.template == null ? 'Create Template' : 'Edit Template',
       actions: widget.template == null

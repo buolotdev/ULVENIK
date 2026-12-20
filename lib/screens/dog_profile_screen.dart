@@ -1,4 +1,6 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
+import '../data/skill_library.dart';
 import '../data/health_store.dart';
 import '../data/sample_data.dart';
 import '../data/sc_store.dart';
@@ -61,12 +63,13 @@ class _UpcomingItem {
 /// with no drafts) and Upcoming.
 class DogProfileScreen extends StatefulWidget {
   final String? dogName;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   /// Tab to open first, e.g. 'S&C' from the Training Sessions shortcut.
   final String initialTab;
 
-  const DogProfileScreen({super.key, this.dogName, this.hasSportPack = true, this.initialTab = 'Overview'});
+  const DogProfileScreen({super.key, this.dogName, bool? hasSportPack, this.initialTab = 'Overview'}) : _hasSportPack = hasSportPack;
 
   @override
   State<DogProfileScreen> createState() => _DogProfileScreenState();
@@ -112,6 +115,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
   String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
   String _savedAgo(DateTime d) {
     final diff = DateTime.now().difference(d);
+    if (diff.inMinutes < 1) return 'Saved just now';
     if (diff.inMinutes < 60) return 'Saved ${diff.inMinutes} min ago';
     if (diff.inHours < 24) return 'Saved ${diff.inHours} h ago';
     if (diff.inDays == 1) return 'Saved yesterday';
@@ -808,7 +812,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
 
         const SizedBox(height: 28),
         _SectionTitle('Upcoming',
-            trailing: _LinkButton(label: 'View All', onTap: () => _push(const GlobalCalendarScreen(hasSportPack: false)))),
+            trailing: _LinkButton(label: 'View All', onTap: () => _push(const GlobalCalendarScreen()))),
         if (upcoming.isEmpty)
           const _EmptyBox(icon: UlvenikIcons.calendar, message: 'No upcoming activities')
         else
@@ -1155,7 +1159,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
   }
 
   // ── Other tabs (reviewed in their own sections) ─────────────────────────
-  Widget _card({required String title, required String subtitle, required String icon, required List<Widget> actions}) {
+  Widget _card({required String title, required String subtitle, required String icon, required List<Widget> actions, Widget? trailing}) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -1169,7 +1173,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
             child: UText(title,
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
           ),
-          UlvenikIcon(icon, size: 20, color: AppColors.secondarySage),
+          trailing ?? UlvenikIcon(icon, size: 20, color: AppColors.secondarySage),
         ]),
         const SizedBox(height: 8),
         UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
@@ -1222,7 +1226,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
                         ? 'No skills yet'
                         : () {
                             final skillCount = catalog.length;
-                            final exCount = catalog.fold<int>(0, (s, e) => s + e.exercises.length);
+                            final exCount = catalog.fold<int>(0, (s, e) => s + SkillLibrary.exercises(e.skillName, _dog.name).length);
                             return '$skillCount ${skillCount == 1 ? 'skill' : 'skills'} · $exCount ${exCount == 1 ? 'exercise' : 'exercises'}';
                           }();
                     return UText(
@@ -1254,6 +1258,10 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
               title: 'Training Sessions',
               subtitle: '$trCount ${trCount == 1 ? 'session' : 'sessions'} recorded',
               icon: UlvenikIcons.training,
+              trailing: TextButton(
+                onPressed: () => _push(TrainingScreen(initialDogName: _dog.name)),
+                child: const UText('View Sessions'),
+              ),
               actions: [
                 ElevatedButton.icon(
                   onPressed: () => openNewTrainingSession(context, dogName: _dog.name),

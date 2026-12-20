@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/weather.dart';
 import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
@@ -173,25 +174,33 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
     return '$hh:$mm';
   }
 
+  String _weatherText = '';
+  String _weatherFor = '';
+
+  /// Real forecast for the venue town (or country) on the event date.
   String get _computedAutoWeather {
-    if (_selectedDate == null &&
-        _venueCtrl.text.trim().isEmpty &&
-        _selectedCountry == null) {
-      return 'Awaiting event date & location';
-    }
-    if (_selectedDate == null) {
-      return 'Select competition date for forecast';
-    }
-    final loc = _venueCtrl.text.trim().isNotEmpty
+    final date = _selectedDate;
+    final place = _venueCtrl.text.trim().isNotEmpty
         ? _venueCtrl.text.trim()
-        : (_selectedCountry ?? 'Trial Venue');
-    final month = _selectedDate!.month;
-    if (month >= 5 && month <= 8) {
-      return '18°C · Dry & Partly Sunny · 9 km/h W ($loc)';
-    } else if (month >= 9 && month <= 11) {
-      return '13°C · Crisp Overcast · 14 km/h NW ($loc)';
+        : (_selectedCountry ?? '');
+    if (date == null || place.isEmpty) return 'Add the date and town';
+    final key = '$place|$date';
+    if (key != _weatherFor) {
+      _weatherFor = key;
+      _weatherText = 'Checking…';
+      _loadWeather(key, place, DateTime(date.year, date.month, date.day, 12));
     }
-    return '8°C · Cool Field Conditions · 11 km/h E ($loc)';
+    return _weatherText;
+  }
+
+  Future<void> _loadWeather(String key, String place, DateTime when) async {
+    var r = await Weather.inTown(place, when);
+    final country = _selectedCountry;
+    if (r.text == null && country != null && country != place) {
+      r = await Weather.inTown(country, when);
+    }
+    if (!mounted || key != _weatherFor) return;
+    setState(() => _weatherText = r.text ?? r.problem);
   }
 
   void _updateStatusFromDate(DateTime picked) {
@@ -508,28 +517,6 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
               style: TextStyle(
                 color: _offWhite,
                 fontSize: 12.5,
-                fontFamily: 'Inter',
-              ),
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                _nameCtrl.text = 'Regional Agility Trial 2026';
-                _selectedSport = 'Agility';
-                _selectedDate = DateTime(2026, 11, 8);
-                _venueCtrl.text = 'Warwickshire Equestrian Centre';
-                _selectedCountry = 'United Kingdom';
-                _eventCategoryCtrl.text = 'Regional Qualification Trial';
-                _validationError = null;
-              });
-            },
-            child: UText(
-              'Quick Fill',
-              style: TextStyle(
-                color: _mint,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
                 fontFamily: 'Inter',
               ),
             ),

@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
@@ -36,12 +37,13 @@ class FavouriteMediaEntry {
 }
 
 class MediaFavouritesScreen extends StatefulWidget {
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const MediaFavouritesScreen({
     super.key,
-    this.hasSportPack = true,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<MediaFavouritesScreen> createState() => _MediaFavouritesScreenState();

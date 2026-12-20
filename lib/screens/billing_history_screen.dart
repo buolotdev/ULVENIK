@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
@@ -40,15 +41,17 @@ class _BillingTransaction {
 
 class BillingHistoryScreen extends StatefulWidget {
   final String? subscriptionPlan;
-  final bool hasSportPack;
-  final bool hasTrainerPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
 
   const BillingHistoryScreen({
     super.key,
     this.subscriptionPlan,
-    this.hasSportPack = false,
-    this.hasTrainerPack = true,
-  });
+    bool? hasSportPack,
+    bool? hasTrainerPack,
+  }) : _hasTrainerPack = hasTrainerPack, _hasSportPack = hasSportPack;
 
   @override
   State<BillingHistoryScreen> createState() => _BillingHistoryScreenState();
@@ -78,92 +81,8 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
   String _selectedStatus = 'All';
   final Set<String> _downloadedIds = <String>{};
 
-  static const List<_BillingTransaction> _allTransactions = [
-    _BillingTransaction(
-      id: 'tx_2025_06_28',
-      invoiceCode: 'INV-2025-0628-ULV',
-      title: 'Core Annual Renewal',
-      dateLabel: '28 Jun 2025',
-      year: 2025,
-      platform: 'Apple App Store',
-      amountLabel: '£9.99',
-      netAmount: 9.99,
-      status: _BillingStatus.renewed,
-      icon: Icons.sync_rounded,
-      paymentMethod: 'Apple Pay ·••• 4821',
-      orderReference: 'MK9X482910',
-    ),
-    _BillingTransaction(
-      id: 'tx_2025_06_01',
-      invoiceCode: 'INV-2025-0601-ULV',
-      title: 'Trainer Pack Monthly',
-      dateLabel: '01 Jun 2025',
-      year: 2025,
-      platform: 'Apple App Store',
-      amountLabel: '£4.99',
-      netAmount: 4.99,
-      status: _BillingStatus.paid,
-      icon: Icons.inventory_2_outlined,
-      paymentMethod: 'Apple Pay ·••• 4821',
-      orderReference: 'MK9X440182',
-    ),
-    _BillingTransaction(
-      id: 'tx_2025_05_15',
-      invoiceCode: 'CRN-2025-0515-ULV',
-      title: 'Refund — Sport Pack',
-      dateLabel: '15 May 2025',
-      year: 2025,
-      platform: 'Apple App Store',
-      amountLabel: '–£3.99',
-      netAmount: -3.99,
-      status: _BillingStatus.refunded,
-      icon: Icons.undo_rounded,
-      paymentMethod: 'Apple Pay ·••• 4821',
-      orderReference: 'MK9X398104',
-    ),
-    _BillingTransaction(
-      id: 'tx_2025_05_01',
-      invoiceCode: 'TRL-2025-0501-ULV',
-      title: 'Promotional Trial',
-      dateLabel: '01 May 2025',
-      year: 2025,
-      platform: 'Apple App Store',
-      amountLabel: '£0.00',
-      netAmount: 0.0,
-      status: _BillingStatus.trial,
-      icon: Icons.access_time_rounded,
-      paymentMethod: 'Apple ID Entitlement',
-      orderReference: 'MK9X371009',
-    ),
-    _BillingTransaction(
-      id: 'tx_2024_11_28',
-      invoiceCode: 'INV-2024-1128-ULV',
-      title: 'Core Annual Plan',
-      dateLabel: '28 Nov 2024',
-      year: 2024,
-      platform: 'Apple App Store',
-      amountLabel: '£9.99',
-      netAmount: 9.99,
-      status: _BillingStatus.paid,
-      icon: Icons.inventory_2_outlined,
-      paymentMethod: 'Apple Pay ·••• 4821',
-      orderReference: 'MK8P912044',
-    ),
-    _BillingTransaction(
-      id: 'tx_2024_07_14',
-      invoiceCode: 'INV-2024-0714-ULV',
-      title: 'Trainer Pack Add-on',
-      dateLabel: '14 Jul 2024',
-      year: 2024,
-      platform: 'Apple App Store',
-      amountLabel: '£4.99',
-      netAmount: 4.99,
-      status: _BillingStatus.paid,
-      icon: Icons.inventory_2_outlined,
-      paymentMethod: 'Apple Pay ·••• 4821',
-      orderReference: 'MK8L220891',
-    ),
-  ];
+  /// Real receipts aren't available in the app yet; no samples are shown.
+  static const List<_BillingTransaction> _allTransactions = [];
 
   bool get _hasNonDefaultFilter =>
       _selectedYear != '2025' || _selectedStatus != 'All';
@@ -750,7 +669,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
           ),
           const SizedBox(height: 12),
           UText(
-            'No matching transactions',
+            'No billing history to show',
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 15,

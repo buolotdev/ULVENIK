@@ -7,7 +7,6 @@ import 'sc_activity_library_screen.dart';
 import 'sc_analytics.dart';
 import 'sc_record_session_screen.dart';
 import 'sc_sessions_history_screen.dart';
-import 'session_templates_new.dart';
 import '../l10n/app_strings.dart';
 
 /// Dog Profile > S&C tab: Activity Library card, S&C Sessions card with the
@@ -78,19 +77,6 @@ class SCTab extends StatelessWidget {
                   icon: UlvenikIcons.recordSession,
                   onPressed: () => _go(context, SCRecordSessionScreen(dogName: dogName)),
                 ),
-              ]),
-            ),
-            const SizedBox(height: 10),
-            HealthCard(
-              onTap: () => _go(context, SessionTemplatesScreen(dogName: dogName)),
-              child: Row(children: [
-                _iconBox(UlvenikIcons.strengthConditioning),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: UText('Session Templates',
-                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
-                ),
-                UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
               ]),
             ),
             const SizedBox(height: 24),

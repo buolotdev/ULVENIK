@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_image.dart';
 import 'package:flutter/material.dart';
@@ -50,13 +51,14 @@ class _MemoryItem {
 
 class TimelineMemoriesScreen extends StatefulWidget {
   final bool initialEmpty;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const TimelineMemoriesScreen({
     super.key,
     this.initialEmpty = false,
-    this.hasSportPack = false,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TimelineMemoriesScreen> createState() => _TimelineMemoriesScreenState();

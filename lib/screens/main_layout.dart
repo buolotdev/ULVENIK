@@ -1,4 +1,5 @@
 import '../data/app_settings.dart';
+import '../services/auth_session_store.dart';
 import '../l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +12,10 @@ import 'timeline_screen.dart';
 import 'more_hub_screen.dart';
 
 class MainLayout extends StatefulWidget {
+  static int _mounted = 0;
+  static bool get isMounted => _mounted > 0;
+  static final ValueNotifier<int?> tabRequest = ValueNotifier<int?>(null);
+
   const MainLayout({super.key});
 
   @override
@@ -20,13 +25,42 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [
-    HomepageScreen(key: ValueKey('home')),
-    MyDogsScreen(key: ValueKey('dogs')),
-    TrainingScreen(key: ValueKey('training')),
-    TimelineScreen(key: ValueKey('timeline')),
-    MoreHubScreen(key: ValueKey('more')),
-  ];
+  // Not const: the tabs must rebuild when the account's packs change.
+  // ignore_for_file: prefer_const_constructors
+  List<Widget> get _screens => [
+        HomepageScreen(key: const ValueKey('home')),
+        MyDogsScreen(key: const ValueKey('dogs')),
+        TrainingScreen(key: const ValueKey('training')),
+        TimelineScreen(key: const ValueKey('timeline')),
+        MoreHubScreen(key: const ValueKey('more')),
+      ];
+
+  void _onSessionChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AuthSessionStore.instance.addListener(_onSessionChanged);
+    MainLayout._mounted++;
+    MainLayout.tabRequest.addListener(_onTabRequest);
+  }
+
+  void _onTabRequest() {
+    final index = MainLayout.tabRequest.value;
+    if (index == null || !mounted) return;
+    setState(() => _currentIndex = index);
+    MainLayout.tabRequest.value = null;
+  }
+
+  @override
+  void dispose() {
+    AuthSessionStore.instance.removeListener(_onSessionChanged);
+    MainLayout._mounted--;
+    MainLayout.tabRequest.removeListener(_onTabRequest);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

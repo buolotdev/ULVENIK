@@ -1,8 +1,8 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../data/sc_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/health_chart.dart';
+import '../widgets/chart_kit.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/period_sheet.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -12,8 +12,6 @@ import '../l10n/app_strings.dart';
 
 Color get _green => AppColors.primaryForestGreen;
 Color get _charcoal => AppColors.surfaceElevated;
-const _dayShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _dayLong = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const _monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _monthLong = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -161,7 +159,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
     if (_period == 'This Month') {
       for (var d = 1; d <= now.day; d++) {
         final g = sessions.where((s) => s.at.year == now.year && s.at.month == now.month && s.at.day == d).toList();
-        out.add(('$d', '${_monthShort[now.month - 1]} $d', count(g)));
+        out.add(('$d', '$d ${_monthLong[now.month - 1]}', count(g)));
       }
       return out;
     }
@@ -175,195 +173,55 @@ class _SCAnalyticsState extends State<SCAnalytics> {
   }
 
   Widget _line(String title, String subtitle, _Count count, String noun) {
-    final sessions = _inPeriod;
-    final b = _buckets(sessions, count);
-    final has = b.any((e) => e.$3 > 0);
-    final sel = _selectedBucket != null && _selectedBucket! < b.length ? b[_selectedBucket!] : null;
-    final maxV = b.fold<int>(0, (m, e) => e.$3 > m ? e.$3 : m);
+    final b = _buckets(_inPeriod, count);
+    final now = DateTime.now();
     return _card(
       title,
-      has
-          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(
-                height: 160,
-                child: LineChart(LineChartData(
-                  minY: 0,
-                  maxY: (maxV + 1).toDouble(),
-                  gridData: FlGridData(
-                    drawVerticalLine: false,
-                    horizontalInterval: 1,
-                    getDrawingHorizontalLine: (_) => FlLine(color: AppColors.cardBorder, strokeWidth: 1),
-                  ),
-                  borderData: FlBorderData(show: false),
-                  titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    leftTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 28,
-                        interval: maxV > 6 ? (maxV / 4).ceilToDouble() : 1,
-                        getTitlesWidget: (v, m) => v == v.roundToDouble()
-                            ? UText('${v.round()}',
-                                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10))
-                            : const SizedBox.shrink(),
-                      ),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 22,
-                        interval: b.length > 8 ? (b.length / 6).ceilToDouble() : 1,
-                        getTitlesWidget: (v, m) {
-                          final i = v.round();
-                          if (i < 0 || i >= b.length || v != v.roundToDouble()) return const SizedBox.shrink();
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: UText(b[i].$1,
-                                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  lineTouchData: LineTouchData(
-                    touchCallback: (event, resp) {
-                      final spots = resp?.lineBarSpots;
-                      if (event is FlTapUpEvent && spots != null && spots.isNotEmpty) {
-                        setState(() => _selectedBucket = spots.first.spotIndex);
-                      }
-                    },
-                    touchTooltipData: LineTouchTooltipData(
-                      getTooltipColor: (_) => AppColors.backgroundObsidian,
-                      getTooltipItems: (spots) => [
-                        for (final s in spots)
-                          LineTooltipItem('${b[s.spotIndex].$2}\n${s.y.round()} $noun',
-                              TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
-                      ],
-                    ),
-                  ),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: [for (var i = 0; i < b.length; i++) FlSpot(i.toDouble(), b[i].$3.toDouble())],
-                      isCurved: false,
-                      color: _green,
-                      barWidth: 2.5,
-                      dotData: FlDotData(
-                        getDotPainter: (a, p, bar, i) => FlDotCirclePainter(
-                            radius: i == _selectedBucket ? 5 : 3.5, color: AppColors.secondarySage, strokeWidth: 0),
-                      ),
-                      belowBarData: BarAreaData(show: true, color: _green.withValues(alpha: 0.12)),
-                    ),
-                  ],
-                )),
-              ),
-              if (sel != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: UText('${sel.$2}: ${sel.$3} $noun',
-                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
-                ),
-            ])
+      b.any((e) => e.$3 > 0)
+          ? ActivityLineChart(
+              // A year view always shows all twelve months.
+              labels: [
+                for (final e in b) e.$1,
+                if (_period == 'This Year')
+                  for (var m = now.month; m < 12; m++) _monthShort[m],
+              ],
+              fullLabels: [for (final e in b) e.$2],
+              values: [for (final e in b) e.$3],
+              noun: noun,
+              selected: _selectedBucket,
+              onSelect: (i) => setState(() => _selectedBucket = i),
+            )
           : _empty('No sessions in this period.'),
       subtitle: subtitle,
     );
   }
 
   // ── One-month heatmap ───────────────────────────────────────────────────
-  Color _level(int n) => n == 0
-      ? _charcoal
-      : n == 1
-          ? const Color(0xFF3A5C4E)
-          : n == 2
-              ? const Color(0xFF3F7A62)
-              : const Color(0xFF5FB88C);
-
   Widget _heatmap(String title, _Count count, String noun) {
-    final first = _heatMonth;
-    final days = DateTime(first.year, first.month + 1, 0).day;
-    final lead = first.weekday - 1; // Monday first
-    final sessions = _all;
-    int on(int d) => count(sessions
-        .where((s) => s.at.year == first.year && s.at.month == first.month && s.at.day == d)
-        .toList());
-    final cells = <Widget>[
-      for (final d in _dayShort)
-        Center(child: UText(d.substring(0, 1), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11))),
-      for (var i = 0; i < lead; i++) const SizedBox.shrink(),
-      for (var d = 1; d <= days; d++)
-        GestureDetector(
-          onTap: () => setState(() => _selectedDay = DateTime(first.year, first.month, d)),
-          child: Container(
-            margin: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: _level(on(d)),
-              borderRadius: BorderRadius.circular(6),
-              border: _selectedDay == DateTime(first.year, first.month, d)
-                  ? Border.all(color: AppColors.primaryTextOffWhite, width: 1.5)
-                  : null,
-            ),
-            alignment: Alignment.center,
-            child: UText('$d',
-                style: TextStyle(
-                    color: on(d) > 0 ? AppColors.onForestGreen : AppColors.primaryTextOffWhite, fontSize: 11.5)),
-          ),
-        ),
-    ];
-    final sd = _selectedDay;
+    final month = _heatMonth;
+    final now = DateTime.now();
+    final isCurrent = month.year == now.year && month.month == now.month;
     return _card(
       title,
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          IconButton(
-            tooltip: AppStrings.tr('Previous month'),
-            visualDensity: VisualDensity.compact,
-            icon: Icon(Icons.chevron_left, color: AppColors.secondaryTextStoneGrey),
-            onPressed: () => setState(() {
-              _heatMonth = DateTime(first.year, first.month - 1);
-              _selectedDay = null;
-            }),
-          ),
-          Expanded(
-            child: UText('${_monthLong[first.month - 1]} ${first.year}',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
-          ),
-          IconButton(
-            tooltip: AppStrings.tr('Next month'),
-            visualDensity: VisualDensity.compact,
-            icon: Icon(Icons.chevron_right, color: AppColors.secondaryTextStoneGrey),
-            onPressed: () => setState(() {
-              _heatMonth = DateTime(first.year, first.month + 1);
-              _selectedDay = null;
-            }),
-          ),
-        ]),
-        GridView.count(
-          crossAxisCount: 7,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 1.1,
-          children: cells,
-        ),
-        const SizedBox(height: 10),
-        if (sd != null && sd.year == first.year && sd.month == first.month)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: UText('${fmtDate(sd)}: ${on(sd.day)} $noun',
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
-          ),
-        Wrap(spacing: 12, runSpacing: 6, children: [
-          for (final e in [('0', 0), ('1', 1), ('2', 2), ('3+', 3)])
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(color: _level(e.$2), borderRadius: BorderRadius.circular(3))),
-              const SizedBox(width: 5),
-              UText(e.$1, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-            ]),
-        ]),
-      ]),
+      MonthHeatmap(
+        month: month,
+        noun: noun,
+        countOn: (day) => count(_all
+            .where((s) => s.at.year == day.year && s.at.month == day.month && s.at.day == day.day)
+            .toList()),
+        selected: _selectedDay,
+        onSelect: (day) => setState(() => _selectedDay = day),
+        onPrevious: () => setState(() {
+          _heatMonth = DateTime(month.year, month.month - 1);
+          _selectedDay = null;
+        }),
+        onNext: isCurrent
+            ? null
+            : () => setState(() {
+                  _heatMonth = DateTime(month.year, month.month + 1);
+                  _selectedDay = null;
+                }),
+      ),
     );
   }
 
@@ -371,90 +229,36 @@ class _SCAnalyticsState extends State<SCAnalytics> {
   Widget _patterns(String title, _Count count, String noun) {
     final sessions = _inPeriod;
     final counts = [for (var w = 1; w <= 7; w++) count(sessions.where((s) => s.at.weekday == w).toList())];
-    final maxV = counts.fold<int>(0, (m, e) => e > m ? e : m);
-    final most = maxV == 0 ? null : counts.indexOf(maxV);
     return _card(
       title,
-      maxV == 0
-          ? _empty('No sessions in this period.')
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(
-                height: 150,
-                child: BarChart(BarChartData(
-                  maxY: (maxV + 1).toDouble(),
-                  gridData: const FlGridData(show: false),
-                  borderData: FlBorderData(show: false),
-                  titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 22,
-                        getTitlesWidget: (v, m) => Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: UText(_dayShort[v.round()],
-                              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10.5)),
-                        ),
-                      ),
-                    ),
-                  ),
-                  barTouchData: BarTouchData(
-                    touchCallback: (event, resp) {
-                      if (event is FlTapUpEvent && resp?.spot != null) {
-                        setState(() => _selectedWeekday = resp!.spot!.touchedBarGroupIndex);
-                      }
-                    },
-                    touchTooltipData: BarTouchTooltipData(
-                      getTooltipColor: (_) => AppColors.backgroundObsidian,
-                      getTooltipItem: (g, gi, r, ri) => BarTooltipItem('${_dayLong[gi]}\n${counts[gi]} $noun',
-                          TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
-                    ),
-                  ),
-                  barGroups: [
-                    for (var i = 0; i < 7; i++)
-                      BarChartGroupData(x: i, barRods: [
-                        BarChartRodData(
-                          toY: counts[i].toDouble(),
-                          width: 20,
-                          borderRadius: BorderRadius.circular(5),
-                          color: i == most ? const Color(0xFF5FB88C) : _green,
-                        ),
-                      ]),
-                  ],
-                )),
-              ),
-              if (_selectedWeekday != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: UText('${_dayLong[_selectedWeekday!]}: ${counts[_selectedWeekday!]} $noun',
-                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
-                ),
-            ]),
-      trailing: most == null
-          ? null
-          : UText('Most Active: ${_dayLong[most]}',
-              style: TextStyle(color: AppColors.secondarySage, fontSize: 12.5, fontWeight: FontWeight.w600)),
+      WeekdayBars(
+        counts: counts,
+        noun: noun,
+        selected: _selectedWeekday,
+        onSelect: (i) => setState(() => _selectedWeekday = i),
+      ),
+      trailing: Flexible(child: MostActiveLabel(counts)),
     );
   }
 
   // ── Tabs ────────────────────────────────────────────────────────────────
+  String get _per => _period == 'This Month' ? 'day' : 'month';
+
   Widget _overview() {
     final s = _inPeriod;
-    final timed = s.where((e) => e.durationMinutes != null);
-    final total = timed.fold<int>(0, (a, e) => a + e.durationMinutes!);
+    final timed = s.where((e) => e.durationSeconds != null);
+    final total = timed.fold<int>(0, (a, e) => a + e.durationSeconds!);
     return Column(children: [
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _stat('Total S&C Sessions', '${s.length}'),
           const SizedBox(width: 10),
-          _stat('Total Duration', timed.isEmpty ? 'Not recorded' : scDuration(total)),
+          _stat('Total Duration', timed.isEmpty ? 'Not recorded' : scDurationSeconds(total)),
         ]),
       ),
-      _line('S&C Activity', 'Track how frequently you’ve trained over time.', _sessionCount, 'sessions'),
-      _heatmap('Training Calendar', _sessionCount, 'sessions'),
-      _patterns('S&C Training Patterns', _sessionCount, 'sessions'),
+      _line('S&C Activity', 'How many S&C sessions you recorded each $_per.', _sessionCount, 'session'),
+      _heatmap('S&C Session Heatmap', _sessionCount, 'session'),
+      _patterns('S&C Training Patterns', _sessionCount, 'session'),
     ]);
   }
 
@@ -477,9 +281,9 @@ class _SCAnalyticsState extends State<SCAnalytics> {
           _stat('Most Trained Activity', ranked.isEmpty ? 'Not recorded' : ranked.first.name),
         ]),
       ),
-      _line('S&C Activity', 'Distinct activities trained each month.', _distinctActivities, 'activities'),
-      _heatmap('Training Calendar', _distinctActivities, 'activities'),
-      _patterns('S&C Training Patterns', _distinctActivities, 'activities'),
+      _line('S&C Activity', 'Distinct activities trained each $_per.', _distinctActivities, 'activity'),
+      _heatmap('S&C Activity Heatmap', _distinctActivities, 'activity'),
+      _patterns('S&C Training Patterns', _distinctActivities, 'activity'),
       _card(
         'Most Trained Activities',
         ranked.isEmpty
@@ -538,7 +342,22 @@ class _SCAnalyticsState extends State<SCAnalytics> {
             dropdownColor: AppColors.cardsCarbon,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
             icon: Icon(Icons.keyboard_arrow_down, color: AppColors.secondaryTextStoneGrey),
-            items: [for (final i in items) DropdownMenuItem<T>(value: i.$1, child: UText(i.$2))],
+            selectedItemBuilder: (_) => [
+              for (final i in items) Align(alignment: Alignment.centerLeft, child: UText(i.$2)),
+            ],
+            items: [
+              for (final i in items)
+                DropdownMenuItem<T>(
+                  value: i.$1,
+                  child: Row(children: [
+                    Expanded(
+                      child: UText(i.$2,
+                          style: TextStyle(color: i.$1 == value ? _green : AppColors.primaryTextOffWhite)),
+                    ),
+                    if (i.$1 == value) Icon(Icons.check, size: 18, color: _green),
+                  ]),
+                ),
+            ],
             onChanged: onChanged,
           ),
         ),
@@ -589,13 +408,14 @@ class _SCAnalyticsState extends State<SCAnalytics> {
     final measures = [for (final m in SCMeasure.values) if (readings.any((r) => r.measure == m)) m];
     final measure = measures.contains(_progressMeasure) ? _progressMeasure : (measures.isEmpty ? null : measures.first);
 
-    // Unlike units are never combined on one line.
+    // Compatible units are converted to the selected one for comparison; the
+    // saved records keep what was entered. Unlike measures are never combined.
     final ofMeasure = readings.where((r) => r.measure == measure).toList()
       ..sort((a, b) => a.session.at.compareTo(b.session.at));
     final units = {for (final r in ofMeasure) r.value.unit}.toList();
     final unit = units.contains(_progressUnit) ? _progressUnit : (units.isEmpty ? null : ofMeasure.last.value.unit);
     final pts = ofMeasure
-        .where((r) => r.value.unit == unit && (from == null || !r.session.at.isBefore(from)))
+        .where((r) => scConvert(r.value, unit ?? '') != null && (from == null || !r.session.at.isBefore(from)))
         .toList();
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -631,6 +451,13 @@ class _SCAnalyticsState extends State<SCAnalytics> {
         ),
       ],
       const SizedBox(height: 14),
+      if (pts.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: UText(
+              '${activity.name} · ${context.tr(measure!.label)}${(unit ?? '').isEmpty ? '' : ' ($unit)'}',
+              style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+        ),
       if (pts.isEmpty)
         emptyState(activity.id)
       else
@@ -639,8 +466,10 @@ class _SCAnalyticsState extends State<SCAnalytics> {
           child: SizedBox(
             height: 200,
             child: TrendChart(
-              points: [for (final r in pts) TrendPoint(r.session.at, r.value.value)],
-              format: (v) => scFormatValue(SCValue(double.parse(v.toStringAsFixed(1)), unit ?? '')),
+              wholeNumbers: measure == SCMeasure.reps || measure == SCMeasure.sets,
+              evenSpacing: true,
+              points: [for (final r in pts) TrendPoint(r.session.at, scConvert(r.value, unit ?? '')!)],
+              format: (v) => scFormatValue(SCValue(double.parse(v.toStringAsFixed(3)), unit ?? '')),
               onPointTap: (i) {
                 final r = pts[i];
                 final a = activity!;
@@ -658,7 +487,7 @@ class _SCAnalyticsState extends State<SCAnalytics> {
                         const SizedBox(height: 6),
                         UText('${a.name} · ${r.measure.label}',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
-                        UText(fmtDate(r.session.at),
+                        UText('${fmtDate(r.session.at)} · ${fmtTime(r.session.at)}',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                         const SizedBox(height: 18),
                         PrimaryButton(

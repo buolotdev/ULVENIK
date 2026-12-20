@@ -82,6 +82,11 @@ Future<String?> pickPhotoPath(BuildContext context, {bool allowCamera = true}) a
     ),
   );
   if (source == null || !context.mounted) return null;
+  return pickPhotoPathFrom(context, source);
+}
+
+/// The picked file's path, straight from [source].
+Future<String?> pickPhotoPathFrom(BuildContext context, ImageSource source) async {
   try {
     final file = await ImagePicker().pickImage(source: source, maxWidth: 2048, imageQuality: 88);
     return file?.path;

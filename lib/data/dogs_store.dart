@@ -64,7 +64,7 @@ class DogInfo {
   });
 
   /// "Breed · age · sex", the approved secondary line on dog cards.
-  String get details => '$breed · $age · $sex';
+  String get details => [breed, age, sex].where((v) => v.isNotEmpty).join(' · ');
 
   /// The photo to show: a user-picked photo first, else the seeded or cloud one.
   ImageProvider? get photoProvider {

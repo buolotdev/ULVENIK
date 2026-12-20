@@ -56,7 +56,7 @@ class _SCActivityFormScreenState extends State<SCActivityFormScreen> {
     final editing = widget.activity != null;
     return HealthScaffold(
       title: editing ? 'Edit Activity' : 'Add Activity',
-      bottom: PrimaryButton(label: 'Save Activity', icon: UlvenikIcons.save, onPressed: _save),
+      bottom: PrimaryButton(label: editing ? 'Save Changes' : 'Save Activity', icon: UlvenikIcons.save, onPressed: _save),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -66,7 +66,7 @@ class _SCActivityFormScreenState extends State<SCActivityFormScreen> {
             controller: _name,
             onChanged: (_) => _error == null ? null : setState(() => _error = null),
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-            decoration: healthDecoration('e.g. Cavaletti', error: _error),
+            decoration: healthDecoration('Enter activity name…', error: _error),
           ),
           const FieldLabel('Description'),
           TextField(

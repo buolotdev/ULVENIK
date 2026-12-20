@@ -557,7 +557,11 @@ class SportStore extends ChangeNotifier {
         ? null
         : SessionRating.values.where((r) => r.name == ratingName).firstOrNull;
     final list = _sessions.putIfAbsent(dog, () => []);
+    final existing = list.where((s) => s.id == recordId).firstOrNull;
     final item = SportSession(
+      rewards: existing?.rewards,
+      equipment: existing?.equipment,
+      media: existing?.media,
       id: recordId,
       name: (rec['name'] as String?) ?? 'Sport Session',
       at: parseSyncDate(rec['sessionDate']) ?? DateTime.now(),

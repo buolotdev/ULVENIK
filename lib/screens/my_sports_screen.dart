@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
@@ -12,13 +13,14 @@ import '../l10n/app_strings.dart';
 
 class MySportsScreen extends StatefulWidget {
   final int initialFilterIndex;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const MySportsScreen({
     super.key,
     this.initialFilterIndex = 0,
-    this.hasSportPack = true,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<MySportsScreen> createState() => _MySportsScreenState();

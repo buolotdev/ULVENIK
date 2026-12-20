@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../data/dogs_store.dart';
@@ -27,14 +28,15 @@ import '../l10n/app_strings.dart';
 class TimelineStatisticsScreen extends StatefulWidget {
   final bool initialEmpty;
   final String initialDog;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const TimelineStatisticsScreen({
     super.key,
     this.initialEmpty = false,
     this.initialDog = 'All Dogs',
-    this.hasSportPack = false,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TimelineStatisticsScreen> createState() =>

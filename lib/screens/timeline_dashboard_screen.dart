@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_image.dart';
 import 'package:flutter/material.dart';
@@ -57,14 +58,15 @@ class DashboardEventItem {
 class TimelineDashboardScreen extends StatefulWidget {
   final bool initialEmpty;
   final String initialDog;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const TimelineDashboardScreen({
     super.key,
     this.initialEmpty = false,
     this.initialDog = 'Atlas',
-    this.hasSportPack = false,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TimelineDashboardScreen> createState() =>

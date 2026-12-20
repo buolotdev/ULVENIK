@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import '../data/app_settings.dart';
 import '../data/media_store.dart';
 import '../data/sc_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../widgets/media_thumb.dart';
 import '../widgets/session_items_picker.dart';
 import '../widgets/session_rating.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -57,8 +60,9 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
   final _store = SCStore.instance;
   late final _name = TextEditingController(text: widget.session?.name ?? '');
   late final _notes = TextEditingController(text: widget.session?.notes ?? '');
-  late final _minutes = TextEditingController(
-      text: widget.session?.durationMinutes == null ? '' : '${widget.session!.durationMinutes}');
+  final _hours = TextEditingController();
+  final _minutes = TextEditingController();
+  final _secs = TextEditingController();
   late DateTime _at = widget.session?.at ?? DateTime.now();
   late List<String> _rewards = [...?widget.session?.rewards];
   late List<String> _equipment = [...?widget.session?.equipment];
@@ -71,11 +75,26 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
 
   Timer? _timer;
   int _seconds = 0;
+  bool _timing = false; // running or paused
+
+  int? get _enteredSeconds {
+    int read(TextEditingController c) => int.tryParse(c.text.trim()) ?? 0;
+    final total = read(_hours) * 3600 + read(_minutes) * 60 + read(_secs);
+    return total > 0 ? total : null;
+  }
+
+  void _setDuration(int? total) {
+    final t = total ?? 0;
+    _hours.text = t >= 3600 ? '${t ~/ 3600}' : '';
+    _minutes.text = t >= 60 ? '${t % 3600 ~/ 60}' : '';
+    _secs.text = t % 60 > 0 ? '${t % 60}' : '';
+  }
 
   @override
   void initState() {
     super.initState();
     final s = widget.session;
+    _setDuration(s?.durationSeconds);
     if (s != null) {
       for (final e in s.entries) {
         _entries.add(_EntryDraft(
@@ -109,7 +128,9 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
     _timer?.cancel();
     _name.dispose();
     _notes.dispose();
+    _hours.dispose();
     _minutes.dispose();
+    _secs.dispose();
     for (final e in _entries) {
       for (final c in e.ctrls.values) {
         c.dispose();
@@ -188,33 +209,145 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
     });
   }
 
-  void _toggleTimer() {
+  void _tick() {
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() => _seconds++));
+  }
+
+  void _startTimer() {
+    _seconds = 0;
+    _tick();
+    setState(() => _timing = true);
+  }
+
+  void _pauseOrResume() {
     if (_timer != null) {
       _timer!.cancel();
       _timer = null;
-      final mins = (_seconds / 60).ceil();
-      setState(() => _minutes.text = '${mins < 1 ? 1 : mins}');
     } else {
-      _seconds = 0;
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() => _seconds++));
-      setState(() {});
+      _tick();
     }
+    setState(() {});
+  }
+
+  /// Leaves whatever duration was already entered untouched.
+  void _cancelTimer() {
+    _timer?.cancel();
+    _timer = null;
+    setState(() => _timing = false);
+  }
+
+  Future<void> _stopTimer() async {
+    final elapsed = _seconds;
+    _cancelTimer();
+    if (elapsed == 0) return;
+    final entered = _enteredSeconds;
+    if (entered != null && entered != elapsed) {
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: AppColors.cardsCarbon,
+          title: UText('Replace duration?', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+          content: UText(
+              'You entered ${scDurationSeconds(entered)}. The timer recorded ${scDurationSeconds(elapsed)}.',
+              style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const UText('Keep entered')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const UText('Use timer')),
+          ],
+        ),
+      );
+      if (replace != true || !mounted) return;
+    }
+    setState(() => _setDuration(elapsed));
   }
 
   Future<void> _pickTime() async {
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_at));
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_at),
+      // Follows the app's clock setting (24-hour unless changed), not the device.
+      builder: (c, child) => MediaQuery(
+        data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: AppSettings.instance.clock24),
+        child: child!,
+      ),
+    );
     if (t != null) setState(() => _at = DateTime(_at.year, _at.month, _at.day, t.hour, t.minute));
   }
 
+  /// Take a photo, record a video, or choose existing files.
   Future<void> _addMedia() async {
-    final r = await pickMediaFiles(type: FileType.media);
+    Widget option(BuildContext c, IconData icon, String label) => ListTile(
+          leading: Icon(icon, color: AppColors.primaryTextOffWhite),
+          title: UText(label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+          onTap: () => Navigator.pop(c, label),
+        );
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 8),
+          option(c, Icons.photo_camera_outlined, 'Take Photo'),
+          option(c, Icons.videocam_outlined, 'Record Video'),
+          option(c, Icons.photo_library_outlined, 'Photos & Videos'),
+          option(c, Icons.close, 'Cancel'),
+        ]),
+      ),
+    );
+    if (choice == null || choice == 'Cancel' || !mounted) return;
+    var r = <MediaFile>[];
+    try {
+      if (choice == 'Photos & Videos') {
+        r = await pickMediaFiles(type: FileType.media);
+      } else {
+        final picker = ImagePicker();
+        final f = choice == 'Record Video'
+            ? await picker.pickVideo(source: ImageSource.camera)
+            : await picker.pickImage(source: ImageSource.camera);
+        if (f != null) r = [MediaFile(f.name, f.path, await f.length())];
+      }
+    } catch (_) {
+      if (mounted) {
+        AppSnackbar.show(context,
+            message: choice == 'Photos & Videos' ? 'Couldn’t add that file' : 'Camera isn’t available',
+            type: SnackbarType.error);
+      }
+      return;
+    }
     if (r.isEmpty) return;
+    var rejected = 0;
+    final kept = <MediaFile>[];
+    for (final f in r) {
+      if (await isPhotoOrVideo(f)) {
+        kept.add(await keepMediaFile(f));
+      } else {
+        rejected++;
+      }
+    }
+    if (!mounted) return;
+    if (rejected > 0) {
+      AppSnackbar.show(context,
+          message: 'Only photos and videos can be attached', type: SnackbarType.error);
+    }
     setState(() {
-      for (final f in r) {
+      for (final f in kept) {
         _mediaFiles[f.name] = f;
       }
-      _media = {..._media, ...r.map((f) => f.name)}.toList();
+      _media = {..._media, ...kept.map((f) => f.name)}.toList();
     });
+  }
+
+  /// Thumbnail for an attachment, whether just picked or already saved.
+  Widget _thumb(String name) {
+    final picked = _mediaFiles[name];
+    final saved = MediaStore.instance.items(widget.dogName).where((i) => i.name == name).firstOrNull;
+    return MediaThumb(
+      type: saved?.type ?? mediaTypeFor(name),
+      path: picked?.path ?? saved?.path,
+      url: saved?.remoteUrl,
+      size: 28,
+    );
   }
 
   void _save() {
@@ -235,12 +368,14 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
       entries.add(SCEntry(e.activityId, e.name, values));
     }
     final name = _name.text.trim().isEmpty ? scDefaultName(_at) : _name.text.trim();
-    final dur = int.tryParse(_minutes.text.trim());
+    // Saving while the timer runs keeps a typed duration, else the elapsed time.
+    final dur = _enteredSeconds ?? (_timing && _seconds > 0 ? _seconds : null);
+    final removed = [...?widget.session?.media].where((n) => !_media.contains(n)).toList();
     final s = widget.session ?? SCSession(id: _store.newId(), name: name, at: _at);
     s
       ..name = name
       ..at = _at
-      ..durationMinutes = (dur != null && dur > 0) ? dur : null
+      ..durationSeconds = dur
       ..entries = entries
       ..rewards = _rewards
       ..equipment = _equipment
@@ -248,6 +383,9 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
       ..media = _media
       ..rating = _rating;
     _store.saveSession(widget.dogName, s);
+    for (final item in MediaStore.instance.items(widget.dogName)) {
+      if (removed.contains(item.name)) MediaStore.instance.unlink(item, 'sc:${s.id}');
+    }
     if (widget.templateId != null && widget.session == null) TemplateStore.instance.markUsed(widget.templateId!);
     MediaStore.instance.attach(widget.dogName,
         [for (final n in _media) if (_mediaFiles[n] != null) _mediaFiles[n]!], MediaLinks.sc(widget.dogName, s.id),
@@ -263,11 +401,39 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
     }
   }
 
+  Widget _durationField(TextEditingController c, String unit) => Expanded(
+        child: TextField(
+          key: ValueKey('duration-$unit'),
+          controller: c,
+          keyboardType: TextInputType.number,
+          style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+          // suffixIcon stays visible on an empty field; suffixText does not.
+          decoration: healthDecoration('0').copyWith(
+            suffixIcon: Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: UText(unit, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+            ),
+            suffixIconConstraints: const BoxConstraints(),
+          ),
+        ),
+      );
+
+  Widget _timerButton(String label, VoidCallback onPressed) => OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primaryTextOffWhite,
+          side: BorderSide(color: AppColors.cardBorder),
+          minimumSize: const Size(0, 44),
+        ),
+        child: UText(label),
+      );
+
   Widget _numberField(_EntryDraft e, SCMeasure m) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 6),
-        child: UText(m.label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+        child: UText('${context.tr(m.label)} (${context.tr('optional')})',
+            style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
       ),
       TextField(
         controller: e.ctrls[m],
@@ -292,7 +458,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
         '${(_seconds ~/ 60).toString().padLeft(2, '0')}:${(_seconds % 60).toString().padLeft(2, '0')}';
     return HealthScaffold(
       title: widget.session == null ? 'Record S&C Session' : 'Edit Session',
-      bottom: PrimaryButton(label: 'Save S&C Session', icon: UlvenikIcons.save, onPressed: _save),
+      bottom: PrimaryButton(label: widget.session == null ? 'Save S&C Session' : 'Save Changes', icon: UlvenikIcons.save, onPressed: _save),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -320,31 +486,33 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
             borderRadius: BorderRadius.circular(10),
             onTap: _pickTime,
             child: InputDecorator(
-              decoration: healthDecoration('Select time'),
+              decoration: healthDecoration('Select time').copyWith(
+                suffixIcon: Icon(Icons.access_time, size: 18, color: AppColors.secondaryTextStoneGrey),
+              ),
               child: UText(fmtTime(_at),
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
             ),
           ),
           const FieldLabel('Session Duration'),
           Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _minutes,
-                keyboardType: TextInputType.number,
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-                decoration: healthDecoration('Total minutes', suffix: 'min'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            OutlinedButton(
-              onPressed: _toggleTimer,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryTextOffWhite,
-                side: BorderSide(color: AppColors.cardBorder),
-                minimumSize: const Size(0, 50),
-              ),
-              child: UText(_timer != null ? 'Stop  $timerText' : 'Start Timer'),
-            ),
+            _durationField(_hours, 'h'),
+            const SizedBox(width: 8),
+            _durationField(_minutes, 'min'),
+            const SizedBox(width: 8),
+            _durationField(_secs, 'sec'),
+          ]),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            if (!_timing)
+              _timerButton('Start Timer', _startTimer)
+            else ...[
+              UText(timerText,
+                  style: TextStyle(
+                      color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+              _timerButton(_timer != null ? 'Pause' : 'Resume', _pauseOrResume),
+              _timerButton('Stop', _stopTimer),
+              _timerButton('Cancel Timer', _cancelTimer),
+            ],
           ]),
           const SizedBox(height: 22),
           const SectionLabel('Activities'),
@@ -375,7 +543,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
           OutlinedButton.icon(
             onPressed: _pickActivities,
             icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
-            label: UText(_entries.isEmpty ? 'Add Activities' : 'Change Activities'),
+            label: UText(_entries.isEmpty ? 'Add Activities' : 'Add / Change Activities'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primaryTextOffWhite,
               side: BorderSide(color: AppColors.cardBorder),
@@ -419,6 +587,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
               child: Wrap(spacing: 8, runSpacing: 6, children: [
                 for (final n in _media)
                   InputChip(
+                    avatar: _thumb(n),
                     label: UText(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.cardsCarbon,
                     side: BorderSide(color: AppColors.cardBorder),

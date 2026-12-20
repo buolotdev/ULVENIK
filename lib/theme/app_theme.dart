@@ -32,6 +32,13 @@ class AppTheme {
       ),
       colorScheme: (isDark ? const ColorScheme.dark() : const ColorScheme.light()).copyWith(
         primary: AppColors.primaryForestGreen,
+        // Without these, pickers fall back to Flutter's default purple.
+        primaryContainer: AppColors.primaryForestGreen,
+        onPrimaryContainer: const Color(0xFFF5F6F2),
+        secondaryContainer: AppColors.primaryForestGreen,
+        onSecondaryContainer: const Color(0xFFF5F6F2),
+        tertiaryContainer: AppColors.primaryForestGreen,
+        onTertiaryContainer: const Color(0xFFF5F6F2),
         secondary: AppColors.secondarySage,
         surface: AppColors.cardsCarbon,
         error: AppColors.errorDestructive,

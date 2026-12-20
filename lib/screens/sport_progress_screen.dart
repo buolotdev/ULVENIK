@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../data/sport_store.dart';
 import '../theme/app_colors.dart';
+import '../widgets/chart_kit.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/period_sheet.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -149,7 +150,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                   gridData: FlGridData(
                     drawVerticalLine: false,
                     horizontalInterval: 1,
-                    getDrawingHorizontalLine: (_) => FlLine(color: AppColors.cardBorder, strokeWidth: 1),
+                    getDrawingHorizontalLine: ChartKit.gridLine,
                   ),
                   borderData: FlBorderData(show: false),
                   titlesData: FlTitlesData(
@@ -161,8 +162,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                         reservedSize: 28,
                         interval: maxV > 6 ? (maxV / 4).ceilToDouble() : 1,
                         getTitlesWidget: (v, m) => v == v.roundToDouble()
-                            ? UText('${v.round()}',
-                                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10))
+                            ? UText('${v.round()}', style: ChartKit.axisStyle)
                             : const SizedBox.shrink(),
                       ),
                     ),
@@ -176,8 +176,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                           if (i < 0 || i >= b.length || v != v.roundToDouble()) return const SizedBox.shrink();
                           return Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: UText(b[i].$1,
-                                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
+                            child: UText(b[i].$1, style: ChartKit.axisStyle),
                           );
                         },
                       ),
@@ -191,11 +190,11 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                       }
                     },
                     touchTooltipData: LineTouchTooltipData(
-                      getTooltipColor: (_) => AppColors.backgroundObsidian,
+                      getTooltipColor: (_) => ChartKit.tooltipColor,
                       getTooltipItems: (spots) => [
                         for (final s in spots)
-                          LineTooltipItem('${b[s.spotIndex].$2}\n${s.y.round()} sessions',
-                              TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
+                          LineTooltipItem('${b[s.spotIndex].$2}\n${ChartKit.count(s.y.round(), 'session')}',
+                              ChartKit.tooltipStyle),
                       ],
                     ),
                   ),
@@ -205,10 +204,9 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                       color: _green,
                       barWidth: 2.5,
                       dotData: FlDotData(
-                        getDotPainter: (a, p, bar, i) => FlDotCirclePainter(
-                            radius: i == _selectedBucket ? 5 : 3.5, color: AppColors.secondarySage, strokeWidth: 0),
+                        getDotPainter: (a, p, bar, i) => ChartKit.dot(selected: i == _selectedBucket),
                       ),
-                      belowBarData: BarAreaData(show: true, color: _green.withValues(alpha: 0.12)),
+                      belowBarData: ChartKit.areaFill,
                     ),
                   ],
                 )),
@@ -335,8 +333,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                         reservedSize: 22,
                         getTitlesWidget: (v, m) => Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: UText(_dayShort[v.round()],
-                              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10.5)),
+                          child: UText(_dayShort[v.round()], style: ChartKit.axisStyle),
                         ),
                       ),
                     ),
@@ -348,9 +345,9 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                       }
                     },
                     touchTooltipData: BarTouchTooltipData(
-                      getTooltipColor: (_) => AppColors.backgroundObsidian,
-                      getTooltipItem: (g, gi, r, ri) => BarTooltipItem('${_dayLong[gi]}\n${counts[gi]} sessions',
-                          TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
+                      getTooltipColor: (_) => ChartKit.tooltipColor,
+                      getTooltipItem: (g, gi, r, ri) => BarTooltipItem(
+                          '${_dayLong[gi]}\n${ChartKit.count(counts[gi], 'session')}', ChartKit.tooltipStyle),
                     ),
                   ),
                   barGroups: [

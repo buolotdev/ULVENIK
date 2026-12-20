@@ -296,7 +296,7 @@ class AppearancePrefsScreen extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            const SectionLabel('Theme'),
+            SectionLabel('Theme', key: ValueKey('t${s.themeMode}')),
             Row(
               children: [
                 for (final mode in AppSettings.themeModes) ...[
@@ -331,7 +331,7 @@ class AppearancePrefsScreen extends StatelessWidget {
             Text(context.tr('Device follows your phone’s own Dark/Light setting.'),
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             const SizedBox(height: 18),
-            const SectionLabel('Text size'),
+            SectionLabel('Text size', key: ValueKey('s${s.themeMode}')),
             for (final t in AppSettings.textSizes)
               ListTile(
                 contentPadding: EdgeInsets.zero,

@@ -1,6 +1,9 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../data/app_settings.dart';
 import '../l10n/app_strings.dart';
+import '../data/media_store.dart';
+import 'backup_sync_screen.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -9,32 +12,24 @@ import 'app_lock.dart';
 import 'login_screen.dart';
 import 'open_source_licences_screen.dart';
 import 'profile_page_screen.dart';
+import 'signed_in_devices_screen.dart';
+import '../services/auth_session_store.dart';
 import 'two_factor_setup_screen.dart';
 import 'whats_new_screen.dart';
 
-class _SessionDevice {
-  final String name;
-  final String details;
-  final bool isCurrent;
-
-  const _SessionDevice({
-    required this.name,
-    required this.details,
-    this.isCurrent = false,
-  });
-}
-
 class AppSettingsScreen extends StatefulWidget {
   final String? subscriptionPlan;
-  final bool hasSportPack;
-  final bool hasTrainerPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
 
   const AppSettingsScreen({
     super.key,
     this.subscriptionPlan,
-    this.hasSportPack = false,
-    this.hasTrainerPack = true,
-  });
+    bool? hasSportPack,
+    bool? hasTrainerPack,
+  }) : _hasTrainerPack = hasTrainerPack, _hasSportPack = hasSportPack;
 
   @override
   State<AppSettingsScreen> createState() => _AppSettingsScreenState();
@@ -60,12 +55,18 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   bool _showSearch = false;
   String _searchQuery = '';
 
-  // Account identity
-  String _userName = 'James Harlow';
-  String _userEmail = 'james@example.com';
+  // Account identity, from the signed-in account.
+  String get _userEmail => '${AuthSessionStore.instance.user?['email'] ?? ''}';
+  String get _userName {
+    final u = AuthSessionStore.instance.user ?? const <String, dynamic>{};
+    final display = '${u['display_name'] ?? u['displayName'] ?? ''}'.trim();
+    if (display.isNotEmpty) return display;
+    final full = '${u['first_name'] ?? ''} ${u['last_name'] ?? ''}'.trim();
+    return full.isNotEmpty ? full : _userEmail.split('@').first;
+  }
 
   // Appearance
-  String _appearanceMode = 'Dark Mode';
+  String get _appearanceMode => AppSettings.instance.themeMode;
   bool _reduceMotion = false;
 
   // Preferences
@@ -81,22 +82,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   bool _sessionLockEnabled = true;
   bool _hideSensitivePreviews = false;
 
-  List<_SessionDevice> _activeDevices = const [
-    _SessionDevice(
-      name: 'iPhone 16 Pro',
-      details: 'London, UK · This device',
-      isCurrent: true,
-    ),
-    _SessionDevice(
-      name: 'iPad Pro 13"',
-      details: 'Surrey, UK · Active 14 min ago',
-    ),
-  ];
-
   // Storage & Sync
-  double _storageUsedGb = 1.2;
-  String _lastSyncedText = '4 min ago';
-  bool _wifiOnlySync = true;
   bool _cacheCleared = false;
 
   // Notifications
@@ -118,7 +104,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         .split(RegExp(r'\s+'))
         .where((s) => s.isNotEmpty)
         .toList();
-    if (parts.isEmpty) return 'JH';
+    if (parts.isEmpty) return '?';
     if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
@@ -133,12 +119,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     return parts.join(' · ');
   }
 
-  String get _sessionsSubtitle => _activeDevices.length == 1
-      ? '1 device signed in'
-      : '${_activeDevices.length} devices signed in';
+  String get _sessionsSubtitle => 'See and sign out your devices';
 
   String get _storageSubtitle =>
-      '${_storageUsedGb.toStringAsFixed(1)} GB used · Last synced $_lastSyncedText';
+      '${MediaStore.instance.usedLabel} of media · Last synced: ${lastSyncLabel()}';
 
   String get _notificationsSubtitle =>
       'Push Notifications: ${_pushNotifications ? 'On' : 'Off'} · Quiet Hours: ${_quietHours ? 'On' : 'Off'}';
@@ -150,120 +134,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   void _openAccountSheet() {
-    final nameCtrl = TextEditingController(text: _userName);
-    final emailCtrl = TextEditingController(text: _userEmail);
-
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
-          ),
-          child: _buildSheetShell(
-            sheetCtx: sheetCtx,
-            title: 'Account & Plan',
-            subtitle: '$_userSubscriptionLabel · Active Subscription',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildSheetTextField(label: 'Display Name', controller: nameCtrl),
-                const SizedBox(height: 12),
-                _buildSheetTextField(
-                    label: 'Account Email', controller: emailCtrl),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      final nextName = nameCtrl.text.trim();
-                      final nextEmail = emailCtrl.text.trim();
-                      if (nextName.isEmpty || !nextEmail.contains('@')) {
-                        AppSnackbar.show(
-                          context,
-                          title: 'Invalid Details',
-                          message:
-                              'Please enter a valid display name and email address.',
-                          type: SnackbarType.error,
-                        );
-                        return;
-                      }
-                      setState(() {
-                        _userName = nextName;
-                        _userEmail = nextEmail;
-                      });
-                      Navigator.of(sheetCtx).pop();
-                      AppSnackbar.show(
-                        context,
-                        title: 'Account Updated',
-                        message: 'Updated trainer identity for $_userName.',
-                        type: SnackbarType.success,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryForestGreen,
-                      foregroundColor: AppColors.onForestGreen,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: const UText(
-                      'Save Account Details',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.of(sheetCtx).pop();
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const ProfilePageScreen(),
-                        ),
-                      );
-                    },
-                    icon: Icon(Icons.person_outline_rounded,
-                      size: 17,
-                      color: _mint,
-                    ),
-                    label: UText(
-                      'Open Full Profile Page',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: _mint,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(
-                        color: AppColors.primaryForestGreen
-                            .withValues(alpha: 0.45),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfilePageScreen())).then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   void _openAppearanceSheet() {
@@ -280,16 +153,13 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               subtitle: 'Choose theme mode and motion preferences',
               child: Column(
                 children: [
-                  for (final mode in const [
-                    'Dark Mode',
-                    'System Default',
-                    'High Contrast Dark',
-                  ])
+                  for (final mode in AppSettings.themeModes)
                     _buildOptionRadioTile(
                       label: mode,
-                      selected: _appearanceMode == mode,
-                      onTap: () {
-                        setState(() => _appearanceMode = mode);
+                      selected: AppSettings.instance.themeMode == mode,
+                      onTap: () async {
+                        await AppSettings.instance.setThemeMode(mode);
+                        if (mounted) setState(() {});
                         setModalState(() {});
                       },
                     ),
@@ -561,148 +431,13 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   void _openActiveSessionsSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            return _buildSheetShell(
-              sheetCtx: sheetCtx,
-              title: 'Active Sessions',
-              subtitle: _sessionsSubtitle,
-              child: Column(
-                children: [
-                  for (final device in _activeDevices)
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.backgroundObsidian,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.cardBorder),
-                      ),
-                      child: Row(
-                        children: [
-                          UlvenikIcon.fromMaterial(
-                            device.isCurrent
-                                ? Icons.phone_iphone_rounded
-                                : Icons.tablet_mac_rounded,
-                            color: _sageIcon,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                UText(
-                                  device.name,
-                                  style: TextStyle(
-                                    fontFamily: 'Inter',
-                                    color: AppColors.primaryTextOffWhite,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                UText(
-                                  device.details,
-                                  style: TextStyle(
-                                    fontFamily: 'Inter',
-                                    color: AppColors.secondaryTextStoneGrey,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (device.isCurrent)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryForestGreen
-                                    .withValues(alpha: 0.22),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: UText(
-                                'CURRENT',
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  color: _mint,
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            )
-                          else
-                            TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  _activeDevices = _activeDevices
-                                      .where((d) => d != device)
-                                      .toList();
-                                });
-                                setModalState(() {});
-                                AppSnackbar.show(
-                                  context,
-                                  title: 'Session Revoked',
-                                  message: 'Signed out ${device.name}.',
-                                  type: SnackbarType.info,
-                                );
-                              },
-                              child: const UText(
-                                'Revoke',
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  color: _destructiveRed,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SignedInDevicesScreen()));
   }
 
   void _openStorageSyncSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) {
-        return _StorageSyncSheetBody(
-          usedGb: _storageUsedGb,
-          lastSyncedText: _lastSyncedText,
-          subscriptionLabel: _userSubscriptionLabel,
-          wifiOnly: _wifiOnlySync,
-          onWifiOnlyChanged: (val) {
-            setState(() => _wifiOnlySync = val);
-          },
-          onSyncNow: () {
-            setState(() => _lastSyncedText = 'just now');
-            AppSnackbar.show(
-              context,
-              title: 'Cloud Sync Complete',
-              message: 'All training sessions and health records are synced.',
-              type: SnackbarType.success,
-            );
-          },
-        );
-      },
-    );
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BackupSyncScreen())).then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   void _openNotificationsSheet() {
@@ -977,7 +712,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     setState(() {
-                      _appearanceMode = 'Dark Mode';
+                      AppSettings.instance.setThemeMode('Dark');
                       _reduceMotion = false;
                       _weightUnit = 'kg';
                       _distanceUnit = 'km';
@@ -1061,14 +796,12 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   onPressed: () {
                     setState(() {
                       _cacheCleared = true;
-                      _storageUsedGb = 1.0;
                     });
                     Navigator.of(sheetCtx).pop();
                     AppSnackbar.show(
                       context,
                       title: 'Cache Cleared',
-                      message:
-                          'Temporary files removed. Storage reduced to 1.0 GB.',
+                      message: 'Temporary files removed.',
                       type: SnackbarType.success,
                     );
                   },
@@ -1847,52 +1580,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     );
   }
 
-  Widget _buildSheetTextField({
-    required String label,
-    required TextEditingController controller,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        UText(
-          label,
-          style: TextStyle(
-            fontFamily: 'Inter',
-            color: AppColors.secondaryTextStoneGrey,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          style: TextStyle(
-            fontFamily: 'Inter',
-            color: AppColors.primaryTextOffWhite,
-            fontSize: 14,
-          ),
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: AppColors.backgroundObsidian,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: AppColors.cardBorder),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: AppColors.cardBorder),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: _mint.withValues(alpha: 0.6)),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildOptionRadioTile({
     required String label,
@@ -2039,298 +1726,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           }).toList(),
         ),
       ],
-    );
-  }
-}
-
-class _StorageSyncSheetBody extends StatefulWidget {
-  final double usedGb;
-  final String lastSyncedText;
-  final String subscriptionLabel;
-  final bool wifiOnly;
-  final ValueChanged<bool> onWifiOnlyChanged;
-  final VoidCallback onSyncNow;
-
-  const _StorageSyncSheetBody({
-    required this.usedGb,
-    required this.lastSyncedText,
-    required this.subscriptionLabel,
-    required this.wifiOnly,
-    required this.onWifiOnlyChanged,
-    required this.onSyncNow,
-  });
-
-  @override
-  State<_StorageSyncSheetBody> createState() => _StorageSyncSheetBodyState();
-}
-
-class _StorageSyncSheetBodyState extends State<_StorageSyncSheetBody>
-    with SingleTickerProviderStateMixin {
-  static Color get _mint => AppColors.accentMint;
-
-  late final AnimationController _animController;
-  late bool _wifiOnly;
-  late String _syncedLabel;
-  bool _syncing = false;
-  int _selectedSegment = -1;
-
-  @override
-  void initState() {
-    super.initState();
-    _wifiOnly = widget.wifiOnly;
-    _syncedLabel = widget.lastSyncedText;
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 700),
-    )..forward();
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final segments = [
-      ('Training Videos', 0.68, AppColors.primaryForestGreen),
-      ('Session Photos', 0.32, AppColors.infoAlpineBlue),
-      ('Health & Offline Docs', 0.20, AppColors.secondarySage),
-    ];
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.cardsCarbon,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-        border: Border(
-          top: BorderSide(color: AppColors.cardBorder, width: 1),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.secondaryTextStoneGrey
-                        .withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: UText(
-                      'Storage & Sync',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: AppColors.primaryTextOffWhite,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded,
-                      color: AppColors.secondaryTextStoneGrey,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-              UText(
-                '${widget.usedGb.toStringAsFixed(1)} GB of 10 GB ${widget.subscriptionLabel} Cloud · Last synced $_syncedLabel',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  color: AppColors.secondaryTextStoneGrey,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 18),
-              AnimatedBuilder(
-                animation: CurvedAnimation(
-                  parent: _animController,
-                  curve: Curves.easeOutCubic,
-                ),
-                builder: (context, _) {
-                  final progress = _animController.value;
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      height: 14,
-                      color: AppColors.backgroundObsidian,
-                      child: Row(
-                        children: [
-                          for (int i = 0; i < segments.length; i++)
-                            Flexible(
-                              flex: ((segments[i].$2 * 100 * progress).round())
-                                  .clamp(1, 100),
-                              child: GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    _selectedSegment =
-                                        _selectedSegment == i ? -1 : i;
-                                  });
-                                },
-                                child: Container(
-                                  height: 14,
-                                  margin: const EdgeInsets.only(right: 2),
-                                  color: _selectedSegment == i
-                                      ? _mint
-                                      : segments[i].$3,
-                                ),
-                              ),
-                            ),
-                          const Spacer(flex: 65),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 12,
-                runSpacing: 6,
-                children: [
-                  for (int i = 0; i < segments.length; i++)
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedSegment = _selectedSegment == i ? -1 : i;
-                        });
-                      },
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: _selectedSegment == i
-                                  ? _mint
-                                  : segments[i].$3,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          UText(
-                            '${segments[i].$1} (${segments[i].$2.toStringAsFixed(2)} GB)',
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              color: _selectedSegment == i
-                                  ? AppColors.primaryTextOffWhite
-                                  : AppColors.secondaryTextStoneGrey,
-                              fontSize: 11.5,
-                              fontWeight: _selectedSegment == i
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UText(
-                          'Sync Large Videos on Wi-Fi Only',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            color: AppColors.primaryTextOffWhite,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        UText(
-                          'Pause HD video uploads on mobile data',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            color: AppColors.secondaryTextStoneGrey,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch.adaptive(
-                    value: _wifiOnly,
-                    activeTrackColor: AppColors.primaryForestGreen,
-                    activeThumbColor: _mint,
-                    onChanged: (v) {
-                      setState(() => _wifiOnly = v);
-                      widget.onWifiOnlyChanged(v);
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: _syncing
-                      ? null
-                      : () async {
-                          setState(() => _syncing = true);
-                          await Future<void>.delayed(
-                              const Duration(milliseconds: 600));
-                          if (!mounted) return;
-                          setState(() {
-                            _syncing = false;
-                            _syncedLabel = 'just now';
-                          });
-                          widget.onSyncNow();
-                        },
-                  icon: _syncing
-                      ? SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.primaryTextOffWhite,
-                          ),
-                        )
-                      : const Icon(Icons.sync_rounded, size: 18),
-                  label: UText(
-                    _syncing ? 'Syncing Workspace...' : 'Sync Now',
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryForestGreen,
-                    foregroundColor: AppColors.onForestGreen,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

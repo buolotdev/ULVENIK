@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'home_widgets.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -123,9 +124,10 @@ class _UpcomingItem {
 
 class HomepageScreen extends StatefulWidget {
   /// Sport choices only appear for users with an active Sport Pack.
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
-  const HomepageScreen({super.key, this.hasSportPack = false});
+  const HomepageScreen({super.key, bool? hasSportPack}) : _hasSportPack = hasSportPack;
 
   @override
   State<HomepageScreen> createState() => _HomepageScreenState();
@@ -210,7 +212,7 @@ class _HomepageScreenState extends State<HomepageScreen> {
           title: s.name,
           kind: _SessionKind.sc,
           when: s.at,
-          duration: s.durationMinutes != null ? Duration(minutes: s.durationMinutes!) : null,
+          duration: s.durationSeconds != null ? Duration(seconds: s.durationSeconds!) : null,
           completed: true,
         ));
       }
@@ -315,7 +317,7 @@ class _HomepageScreenState extends State<HomepageScreen> {
           title: s.name,
           kind: _SessionKind.sc,
           when: s.at,
-          duration: s.durationMinutes != null ? Duration(minutes: s.durationMinutes!) : null,
+          duration: s.durationSeconds != null ? Duration(seconds: s.durationSeconds!) : null,
           completed: true,
         ));
       }
@@ -352,13 +354,7 @@ class _HomepageScreenState extends State<HomepageScreen> {
     return '${d.day} ${AppStrings.monthShort(d.month, context)}';
   }
 
-  String _duration(Duration d) {
-    final h = d.inHours;
-    final m = d.inMinutes % 60;
-    if (h == 0) return '${m}m';
-    if (m == 0) return '${h}h';
-    return '${h}h ${m}m';
-  }
+  String _duration(Duration d) => scDurationSeconds(d.inSeconds);
 
   void _push(Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 

@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../data/app_settings.dart';
 import '../theme/app_colors.dart';
@@ -7,14 +8,16 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import '../l10n/app_strings.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
-  final bool hasSportPack;
-  final bool hasTrainerPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
 
   const NotificationSettingsScreen({
     super.key,
-    this.hasSportPack = true,
-    this.hasTrainerPack = true,
-  });
+    bool? hasSportPack,
+    bool? hasTrainerPack,
+  }) : _hasTrainerPack = hasTrainerPack, _hasSportPack = hasSportPack;
 
   @override
   State<NotificationSettingsScreen> createState() =>

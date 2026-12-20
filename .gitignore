@@ -60,3 +60,5 @@ ios/Flutter/flutter_export_environment.sh
 ios/Runner/GeneratedPluginRegistrant.h
 ios/Runner/GeneratedPluginRegistrant.m
 macos/Flutter/GeneratedPluginRegistrant.swift
+config.bat
+node_modules

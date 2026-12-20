@@ -282,7 +282,7 @@ export class AuthController {
   @ApiBearerAuth('access-token')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Verify 6-digit TOTP code, enable 2FA, and return 10 recovery codes',
+    summary: 'Verify 6-digit TOTP code, enable 2FA, and return 6 recovery codes',
   })
   enable2fa(
     @CurrentUser() user: AuthenticatedUser,
@@ -310,7 +310,7 @@ export class AuthController {
   @ApiBearerAuth('access-token')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Atomically regenerate 10 single-use 2FA recovery codes',
+    summary: 'Atomically regenerate 6 single-use 2FA recovery codes',
   })
   regenerateRecoveryCodes(
     @CurrentUser() user: AuthenticatedUser,

@@ -4,7 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
-import '../widgets/photo_picker.dart';
+import '../data/skill_library.dart';
 import 'training_screen.dart';
 import '../l10n/app_strings.dart';
 
@@ -19,14 +19,13 @@ class AddExerciseScreen extends StatefulWidget {
 }
 
 class _AddExerciseScreenState extends State<AddExerciseScreen> {
-  static const _inheritedImage = 'assets/images/photo_viewer_1.jpg';
 
   final _nameController = TextEditingController();
   final _descController = TextEditingController();
 
   String? _nameError;
   bool _saving = false;
-  ImageProvider? _customPhoto;
+  String? _photo;
 
   @override
   void initState() {
@@ -65,6 +64,11 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
       widget.parentSkill,
       createdExercise,
       dogName: widget.dogName,
+    );
+    SkillLibrary.update(
+      SkillLibrary.exerciseKey(widget.parentSkill, createdExercise, widget.dogName),
+      description: _descController.text.trim(),
+      photo: _photo,
     );
     AppSnackbar.show(context, message: 'Exercise saved', type: SnackbarType.success);
     Navigator.pop(context, createdExercise);
@@ -244,7 +248,7 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                       const SizedBox(height: 6),
                       _textInput(
                         controller: _nameController,
-                        hint: 'e.g. Recall through distractions',
+                        hint: 'Enter exercise name...',
                         error: _nameError,
                       ),
                       const SizedBox(height: 16),
@@ -275,15 +279,11 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(7),
-                              child: Image(
-                                image: _customPhoto ?? const AssetImage(_inheritedImage),
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => Container(
-                                  color: AppColors.cardBorder,
-                                  alignment: Alignment.center,
-                                  child: UlvenikIcon(UlvenikIcons.exercises, size: 20, color: AppColors.secondaryTextStoneGrey),
-                                ),
-                              ),
+                              child: switch ((SkillLibrary.image(_photo) ??
+                                          SkillLibrary.skillImage(widget.parentSkill, widget.dogName ?? ''))) {
+                    final image? => Image(image: image, fit: BoxFit.cover),
+                    null => ColoredBox(color: AppColors.cardBorder),
+                  },
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -291,12 +291,12 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                UText('Using ${widget.parentSkill}\u2019s photo',
+                                UText(_photo != null ? 'Custom photo' : 'Using ${widget.parentSkill}\u2019s photo',
                                     style: TextStyle(
                                         fontSize: 13, fontWeight: FontWeight.w600,
                                         color: AppColors.primaryTextOffWhite)),
                                 const SizedBox(height: 2),
-                                UText('Automatically uses the skill\u2019s photo.',
+                                UText(_photo != null ? 'Saved with this exercise.' : 'Automatically uses the skill\u2019s photo.',
                                     style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
                               ],
                             ),
@@ -310,8 +310,8 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                         child: InkWell(
                           borderRadius: BorderRadius.circular(10),
                           onTap: () async {
-                            final img = await pickPhoto(context);
-                            if (img != null && mounted) setState(() => _customPhoto = img);
+                            final p = await SkillLibrary.pickPhoto(context);
+                            if (p != null && mounted) setState(() => _photo = p);
                           },
                           child: Container(
                             width: double.infinity,
@@ -351,11 +351,11 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          UlvenikIcon(UlvenikIcons.save, color: AppColors.primaryTextOffWhite, size: 20),
+                          UlvenikIcon(UlvenikIcons.save, color: AppColors.onForestGreen, size: 20),
                           const SizedBox(width: 8),
                           UText('Save Exercise',
                               style: TextStyle(
-                                color: AppColors.primaryTextOffWhite,
+                                color: AppColors.onForestGreen,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               )),

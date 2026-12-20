@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -67,13 +68,14 @@ class FavouriteEventItem {
 
 class TimelineFavouritesScreen extends StatefulWidget {
   final bool initialEmpty;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const TimelineFavouritesScreen({
     super.key,
     this.initialEmpty = false,
-    this.hasSportPack = false,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TimelineFavouritesScreen> createState() =>

@@ -1157,7 +1157,7 @@ export class AuthService {
       });
     }
 
-    const recoveryCodes = generateRecoveryCodes(10);
+    const recoveryCodes = generateRecoveryCodes(6);
     const hashedCodes = recoveryCodes.map((c) => sha256Hex(c));
 
     await this.prisma.account.update({
@@ -1289,7 +1289,7 @@ export class AuthService {
       });
     }
 
-    const recoveryCodes = generateRecoveryCodes(10);
+    const recoveryCodes = generateRecoveryCodes(6);
     const hashedCodes = recoveryCodes.map((c) => sha256Hex(c));
 
     await this.prisma.account.update({

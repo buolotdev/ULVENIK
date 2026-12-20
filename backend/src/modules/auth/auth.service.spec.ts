@@ -273,7 +273,7 @@ describe('AuthService (Milestone 1)', () => {
     const validCode = generateTotpCode(setup.secret);
     const enabled = await authService.enable2fa(user, { totpCode: validCode });
     expect(enabled.totp_enabled).toBe(true);
-    expect(enabled.recovery_codes).toHaveLength(10);
+    expect(enabled.recovery_codes).toHaveLength(6);
 
     // Login without 2FA code fails
     await expect(

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
-import '../widgets/photo_picker.dart';
+import '../data/skill_library.dart';
+import 'training_screen.dart';
 import '../l10n/app_strings.dart';
 
 /// Edit Exercise (Training Tab v47): name, optional description, a read-only
@@ -12,16 +13,13 @@ import '../l10n/app_strings.dart';
 class EditExerciseScreen extends StatefulWidget {
   final String exerciseName;
   final String skillName;
-  final String description;
-  final String notes;
+  final String dogName;
 
   const EditExerciseScreen({
     super.key,
-    this.exerciseName = 'Emergency Recall',
-    this.skillName = 'Recall',
-    this.description = '',
-    this.notes =
-        'Use whistle pattern: 3 short bursts. Always reward with highest value treat (liver) and dynamic play. Do not overuse this cue in daily life to maintain its emergency impact.',
+    this.exerciseName = '',
+    this.skillName = '',
+    this.dogName = '',
   });
 
   @override
@@ -30,14 +28,13 @@ class EditExerciseScreen extends StatefulWidget {
 
 class _EditExerciseScreenState extends State<EditExerciseScreen> {
   late final TextEditingController _name = TextEditingController(text: widget.exerciseName);
-  late final TextEditingController _description = TextEditingController(text: widget.description);
-  late final TextEditingController _notes = TextEditingController(text: widget.notes);
-  bool _hasCustomImage = true;
+  late final _key = SkillLibrary.exerciseKey(widget.skillName, widget.exerciseName, widget.dogName);
+  late final TextEditingController _description =
+      TextEditingController(text: SkillLibrary.info(_key).description);
+  late final TextEditingController _notes = TextEditingController(text: SkillLibrary.info(_key).notes);
+  late String? _photo = SkillLibrary.info(_key).photo;
   bool _saving = false;
-  ImageProvider? _picked;
   String? _nameError;
-
-  static const _customImage = 'assets/images/photo_viewer_2.jpg';
 
   @override
   void dispose() {
@@ -49,11 +46,28 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
 
   void _save() {
     if (_saving) return;
-    if (_name.text.trim().isEmpty) {
+    final name = _name.text.trim();
+    if (name.isEmpty) {
       setState(() => _nameError = 'Please enter an exercise name.');
       return;
     }
+    if (normalizeTrainingKey(name) != normalizeTrainingKey(widget.exerciseName) &&
+        SkillLibrary.entry(widget.skillName, widget.dogName)!
+            .exercises
+            .any((x) => normalizeTrainingKey(x) == normalizeTrainingKey(name))) {
+      setState(() => _nameError = 'This skill already has an exercise with this name.');
+      return;
+    }
     _saving = true;
+    SkillLibrary.update(_key,
+        description: _description.text.trim(),
+        notes: _notes.text.trim(),
+        photo: _photo,
+        clearPhoto: _photo == null);
+    if (name != widget.exerciseName) {
+      TrainingSessionStore.renameExercise(widget.skillName, widget.exerciseName, name);
+      SkillLibrary.relinkGoals(widget.dogName, widget.exerciseName, name);
+    }
     AppSnackbar.show(context, message: 'Changes saved', type: SnackbarType.success);
     Navigator.pop(context, _name.text.trim());
   }
@@ -111,7 +125,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
         children: [
           _label('Exercise Name'),
           const SizedBox(height: 8),
-          _field(_name, 'e.g. Recall through distractions', error: _nameError),
+          _field(_name, 'Enter exercise name...', error: _nameError),
           const SizedBox(height: 22),
           _label('Description (optional)'),
           const SizedBox(height: 8),
@@ -155,32 +169,24 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                 child: SizedBox(
                   width: 64,
                   height: 64,
-                  child: _hasCustomImage
-                      ? Image(
-                          image: _picked ?? const AssetImage(_customImage),
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => ColoredBox(color: AppColors.backgroundObsidian))
-                      : ColoredBox(
-                          color: AppColors.backgroundObsidian,
-                          child: Icon(Icons.image_outlined, color: AppColors.secondaryTextStoneGrey)),
+                  child: switch ((SkillLibrary.image(_photo) ??
+                              SkillLibrary.skillImage(widget.skillName, widget.dogName))) {
+                    final image? => Image(image: image, fit: BoxFit.cover),
+                    null => ColoredBox(color: AppColors.backgroundObsidian),
+                  },
                 ),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  UText(_hasCustomImage ? 'Custom photo' : 'Using ${widget.skillName}’s photo',
+                  UText(_photo != null ? 'Custom photo' : 'Using ${widget.skillName}’s photo',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, runSpacing: 4, children: [
                     OutlinedButton(
                       onPressed: () async {
-                        final img = await pickPhoto(context);
-                        if (img != null && mounted) {
-                          setState(() {
-                            _picked = img;
-                            _hasCustomImage = true;
-                          });
-                        }
+                        final p = await SkillLibrary.pickPhoto(context);
+                        if (p != null && mounted) setState(() => _photo = p);
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primaryTextOffWhite,
@@ -189,12 +195,9 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                       ),
                       child: const UText('Choose Different Photo', style: TextStyle(fontSize: 12.5)),
                     ),
-                    if (_hasCustomImage)
+                    if (_photo != null)
                       TextButton(
-                        onPressed: () => setState(() {
-                          _hasCustomImage = false;
-                          _picked = null;
-                        }),
+                        onPressed: () => setState(() => _photo = null),
                         style: TextButton.styleFrom(foregroundColor: AppColors.secondaryTextStoneGrey, minimumSize: const Size(0, 36)),
                         child: const UText('Use Skill Photo', style: TextStyle(fontSize: 12.5)),
                       ),

@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
@@ -56,14 +57,15 @@ class _TrainerReportItem {
 }
 
 class TrainerReportsScreen extends StatefulWidget {
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
   final bool hasCompetitionRecords;
 
   const TrainerReportsScreen({
     super.key,
-    this.hasSportPack = true,
+    bool? hasSportPack,
     this.hasCompetitionRecords = true,
-  });
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TrainerReportsScreen> createState() => _TrainerReportsScreenState();

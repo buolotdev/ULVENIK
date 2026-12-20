@@ -1,3 +1,4 @@
+import '../data/app_settings.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -26,7 +27,14 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
   static const Color _destructive = Color(0xFF8B3A3A);
   static const Color _destructiveText = Color(0xFFA84646);
 
-  String _selectedTheme = 'Dark'; // 'System', 'Dark', 'Light'
+  // 'System', 'Dark', 'Light'; saved as AppSettings' Dark / Light / Device.
+  String get _selectedTheme {
+    final mode = AppSettings.instance.themeMode;
+    return mode == 'Device' ? 'System' : mode;
+  }
+
+  set _selectedTheme(String v) =>
+      AppSettings.instance.setThemeMode(v == 'System' ? 'Device' : v);
   String _selectedTextSize = 'Default'; // 'Small', 'Default', 'Large', 'Extra Large'
   String _selectedDensity = 'Comfortable'; // 'Comfortable', 'Compact', 'Spacious'
   bool _reduceMotion = false;

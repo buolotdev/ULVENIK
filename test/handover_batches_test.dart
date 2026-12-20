@@ -89,6 +89,9 @@ void main() {
       await tester.pumpWidget(testHarness(SplashScreen()));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(SplashScreen), findsOneWidget);
+      // Let the logo hold finish.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 1));
     });
 
     testWidgets('1.2 Onboarding Screen renders without errors', (WidgetTester tester) async {
@@ -322,6 +325,8 @@ void main() {
       await tester.pumpWidget(testHarness(WeightTrackerScreen()));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(WeightTrackerScreen), findsOneWidget);
+      // Let the chart's delayed start run.
+      await tester.pump(const Duration(milliseconds: 100));
     });
 
     testWidgets('4.6 Medication Manager Screen renders without errors', (WidgetTester tester) async {

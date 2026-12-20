@@ -95,6 +95,13 @@ class UlvenikBottomNav extends StatelessWidget {
 
   void _navigateToTab(BuildContext context, UlvenikNavTab target) {
     final nav = Navigator.of(context);
+    // Inside the signed-in app: unwind to the tab shell and switch tabs there.
+    // Replacing routes would drop the shell and make system back exit the app.
+    if (MainLayout.isMounted && target != activeTab) {
+      nav.popUntil((route) => route.isFirst);
+      MainLayout.tabRequest.value = UlvenikNavTab.values.indexOf(target);
+      return;
+    }
     if (target == activeTab && nav.canPop()) {
       nav.popUntil((route) => route.isFirst);
       return;

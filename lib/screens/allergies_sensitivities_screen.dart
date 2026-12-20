@@ -650,12 +650,14 @@ class _AllergiesSensitivitiesScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              UText(
-                'Reaction & Flare-Up Trend',
-                style: TextStyle(
-                  color: AppColors.primaryTextOffWhite,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: UText(
+                  'Reaction & Flare-Up Trend',
+                  style: TextStyle(
+                    color: AppColors.primaryTextOffWhite,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               InkWell(
@@ -1404,12 +1406,14 @@ class _AllergiesSensitivitiesScreenState
             children: const [
               UlvenikIcon(UlvenikIcons.add, color: Color(0xFFF5F6F2), size: 20),
               SizedBox(width: 8),
-              UText(
-                'Add Allergy or Sensitivity',
-                style: TextStyle(
-                  color: Color(0xFFF5F6F2),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: UText(
+                  'Add Allergy or Sensitivity',
+                  style: TextStyle(
+                    color: Color(0xFFF5F6F2),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

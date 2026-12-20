@@ -1,3 +1,8 @@
+import '../services/sync_engine.dart';
+import '../data/goals_store.dart';
+import '../data/media_store.dart';
+import '../data/dogs_store.dart';
+import '../services/plan.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,6 +20,7 @@ import 'image_editor_screen.dart';
 import 'login_screen.dart';
 import 'notifications_inbox_screen.dart';
 import 'open_source_licences_screen.dart';
+import 'subscription_details_screen.dart';
 import 'trainer_dashboard_screen.dart';
 import 'trainer_profile_screen.dart';
 import 'two_factor_setup_screen.dart';
@@ -23,15 +29,17 @@ import '../l10n/app_strings.dart';
 
 class ProfilePageScreen extends StatefulWidget {
   final String? subscriptionPlan;
-  final bool hasSportPack;
-  final bool hasTrainerPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
 
   const ProfilePageScreen({
     super.key,
     this.subscriptionPlan,
-    this.hasSportPack = false,
-    this.hasTrainerPack = true,
-  });
+    bool? hasSportPack,
+    bool? hasTrainerPack,
+  }) : _hasTrainerPack = hasTrainerPack, _hasSportPack = hasSportPack;
 
   @override
   State<ProfilePageScreen> createState() => _ProfilePageScreenState();
@@ -64,12 +72,19 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   String _firstName = '';
   String _lastName = '';
   String _fullName = '';
-  final String _memberSince = 'Member since July 2024';
+  DateTime? _createdAt;
+  String get _memberSince {
+    final d = _createdAt;
+    if (d == null) return 'Member';
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December'];
+    return 'Member since ${months[d.month - 1]} ${d.year}';
+  }
   String _email = '';
-  String _phone = '+44 7700 900412';
-  String _location = 'Pakistan';
+  String _phone = '';
+  String _location = '';
   String _language = 'English';
-  String _timeZone = 'Asia/Karachi (PKT, UTC+5)';
+  String _timeZone = '';
   String _weightUnitLabel = 'Kilograms (kg)';
   String _distanceUnitLabel = 'Kilometres';
   String _bio = '';
@@ -78,21 +93,28 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   bool _hasCustomPhotoBadge = false;
 
   // Live stats & streak
-  final int _dogsCount = 0;
+  int get _dogsCount => DogsStore.instance.all.length;
   int _sessionsCount = 0;
-  final int _goalsCount = 0;
-  final String _yearsLabel = '${DateTime.now().year}';
+  int get _goalsCount => GoalsStore.instance.activeCount;
+  String get _yearsLabel => _createdAt == null ? '—' : '${_createdAt!.year}';
   int _streakDays = 0;
 
   // Live preference subtitles
-  String _appearanceMode = 'Dark Mode';
   String _unitsAndDate = 'kg · km · DD/MM/YYYY';
   String _displayPrefs = 'Default home, calendar view';
   bool _pushOn = true;
   bool _quietHoursOn = false;
   bool _biometricsOn = true;
   bool _dataPermissionsOn = true;
-  String _syncedAgo = '4 min ago';
+  String get _syncedAgo {
+    final at = SyncEngine.instance.lastSyncedAt;
+    if (at == null) return 'Not synced yet';
+    final age = DateTime.now().difference(at);
+    if (age.inMinutes < 1) return 'Synced just now';
+    if (age.inHours < 1) return 'Synced ${age.inMinutes} min ago';
+    if (age.inDays < 1) return 'Synced ${age.inHours} h ago';
+    return 'Synced ${age.inDays} d ago';
+  }
 
   @override
   void initState() {
@@ -118,6 +140,8 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   }
 
   void _applyUserMap(Map<String, dynamic> u) {
+    final created = DateTime.tryParse('${u['created_at'] ?? ''}');
+    if (created != null) _createdAt = created.toLocal();
     final email = (u['email'] as String?)?.trim();
     final first = (u['first_name'] ?? u['firstName'] ?? '').toString().trim();
     final last = (u['last_name'] ?? u['lastName'] ?? '').toString().trim();
@@ -495,112 +519,8 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   }
 
   void _openSubscriptionSheet() {
-    bool annualBilling = true;
-    bool autoRenew = true;
-
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            return _buildSheetContainer(
-              sheetCtx: sheetCtx,
-              title: _userSubscriptionLabel,
-              subtitle: autoRenew
-                  ? 'Active · Renews 28 July 2025'
-                  : 'Active until 28 July 2025 (Auto-renew paused)',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.backgroundObsidian,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.cardBorder),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            UText(
-                              annualBilling
-                                  ? 'Annual Plan (£149 / year)'
-                                  : 'Monthly Plan (£16 / month)',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: AppColors.primaryTextOffWhite,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            UText(
-                              'ACTIVE',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: _mint,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        UText(
-                          'Includes unlimited dogs, 10 GB HD video sync, client homework portals, and sport analytics.',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            color: AppColors.secondaryTextStoneGrey,
-                            fontSize: 12.5,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: UText(
-                      'Annual Billing Cycle (Save 22%)',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: AppColors.primaryTextOffWhite,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    value: annualBilling,
-                    activeTrackColor: AppColors.primaryForestGreen,
-                    activeThumbColor: _mint,
-                    onChanged: (v) => setModalState(() => annualBilling = v),
-                  ),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: UText(
-                      'Auto-Renew Membership',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: AppColors.primaryTextOffWhite,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    value: autoRenew,
-                    activeTrackColor: AppColors.primaryForestGreen,
-                    activeThumbColor: _mint,
-                    onChanged: (v) => setModalState(() => autoRenew = v),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const SubscriptionDetailsScreen()),
     );
   }
 
@@ -1115,17 +1035,16 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     _buildRow(
                       icon: Icons.palette_outlined,
                       title: 'Appearance',
-                      subtitle: _appearanceMode,
+                      subtitle: AppSettings.instance.themeMode,
                       onTap: () => _openQuickChoiceSheet(
                         title: 'Appearance',
                         subtitle: 'Choose theme mode for Ulvenik',
-                        options: const [
-                          'Dark Mode',
-                          'System Default',
-                          'High Contrast Dark',
-                        ],
-                        current: _appearanceMode,
-                        onSelected: (v) => setState(() => _appearanceMode = v),
+                        options: AppSettings.themeModes,
+                        current: AppSettings.instance.themeMode,
+                        onSelected: (v) async {
+                          await AppSettings.instance.setThemeMode(v);
+                          if (mounted) setState(() {});
+                        },
                       ),
                     ),
                     _buildRow(
@@ -1358,15 +1277,10 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     _buildRow(
                       icon: Icons.cloud_outlined,
                       title: 'Storage & Sync',
-                      subtitle: '1.2 GB used · Synced $_syncedAgo',
-                      onTap: () {
-                        setState(() => _syncedAgo = 'just now');
-                        AppSnackbar.show(
-                          context,
-                          title: 'Workspace Synced',
-                          message: '1.2 GB cloud archive verified up to date.',
-                          type: SnackbarType.success,
-                        );
+                      subtitle: '${MediaStore.instance.usedLabel} of media · $_syncedAgo',
+                      onTap: () async {
+                        await SyncEngine.instance.syncNow();
+                        if (mounted) setState(() {});
                       },
                     ),
                   ]),
@@ -1643,7 +1557,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                           _buildHeroStatCell('$_goalsCount', 'GOALS'),
                           VerticalDivider(
                               width: 1, color: AppColors.cardBorder),
-                          _buildHeroStatCell(_yearsLabel, 'ULVENIK'),
+                          _buildHeroStatCell(_yearsLabel, 'JOINED'),
                         ],
                       ),
                     ),
@@ -1893,15 +1807,6 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.2,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                UText(
-                  'Renews 28 July 2025',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: AppColors.secondaryTextStoneGrey,
-                    fontSize: 13,
                   ),
                 ),
               ],

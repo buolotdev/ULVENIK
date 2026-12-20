@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -45,7 +46,8 @@ class VideoViewerScreen extends StatefulWidget {
   final int durationSeconds;
   final String resolutionAndSize;
   final bool initialFavourite;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const VideoViewerScreen({
     super.key,
@@ -56,8 +58,8 @@ class VideoViewerScreen extends StatefulWidget {
     this.durationSeconds = 94, // 1:34
     this.resolutionAndSize = '1080p · 47.2 MB',
     this.initialFavourite = true,
-    this.hasSportPack = true,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<VideoViewerScreen> createState() => _VideoViewerScreenState();

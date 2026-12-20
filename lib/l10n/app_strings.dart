@@ -6,6 +6,7 @@ import 'translations_es.dart';
 import 'translations_extra_de.dart';
 import 'translations_extra_en_us.dart';
 import 'translations_extra_es.dart';
+import 'translations_skills.dart';
 import 'translations_extra_fr.dart';
 import 'translations_extra_sv.dart';
 import 'translations_fr.dart';
@@ -50,12 +51,12 @@ class AppStrings {
     'sv': translationsInternalSv,
   };
 
-  static const Map<String, Map<String, String>> _extraTables = {
+  static final Map<String, Map<String, String>> _extraTables = {
     'en_US': translationsExtraEnUs,
-    'de': translationsExtraDe,
-    'es': translationsExtraEs,
-    'fr': translationsExtraFr,
-    'sv': translationsExtraSv,
+    'de': {...translationsExtraDe, ...translationsSkillsDe},
+    'es': {...translationsExtraEs, ...translationsSkillsEs},
+    'fr': {...translationsExtraFr, ...translationsSkillsFr},
+    'sv': {...translationsExtraSv, ...translationsSkillsSv},
   };
 
   static const Map<String, List<String>> _shortMonths = {

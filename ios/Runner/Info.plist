@@ -4,6 +4,10 @@
 <dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Ulvenik uses Face ID to unlock the app when App Lock is on.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Ulvenik uses your approximate location to record the weather for training sessions.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ulvenik uses the microphone when you record training videos.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Ulvenik uses the camera so you can take photos of your dogs, skills and exercises.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

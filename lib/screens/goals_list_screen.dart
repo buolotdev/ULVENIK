@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -339,8 +340,9 @@ class _DogSelectorCard extends StatelessWidget {
 class DogPickerSheet extends StatelessWidget {
   final String selected;
   final ValueChanged<DogInfo> onSelected;
-  final bool hasTrainerPack;
-  const DogPickerSheet({super.key, required this.selected, required this.onSelected, this.hasTrainerPack = true});
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
+  const DogPickerSheet({super.key, required this.selected, required this.onSelected, bool? hasTrainerPack}) : _hasTrainerPack = hasTrainerPack;
 
   @override
   Widget build(BuildContext context) {
