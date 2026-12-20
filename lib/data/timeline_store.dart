@@ -336,7 +336,7 @@ class TimelineStore extends ChangeNotifier {
           title: s.name,
           at: s.at,
           hasTime: true,
-          detail: s.durationMinutes == null ? '' : _dur(s.durationMinutes!),
+          detail: s.durationSeconds == null ? '' : scDurationSeconds(s.durationSeconds!),
           minutes: s.durationMinutes,
           notes: s.notes,
           linkKey: 'sc:${s.id}',

@@ -19,6 +19,9 @@ void main() {
       await tester.pumpWidget(testHarness(const SplashScreen()));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(SplashScreen), findsOneWidget);
+      // Let the logo hold finish.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 1));
     });
 
     testWidgets('1.2 Onboarding Screen renders', (WidgetTester tester) async {

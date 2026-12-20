@@ -1,1174 +1,443 @@
 import 'package:flutter/material.dart';
-import '../data/app_settings.dart';
-import '../widgets/ulvenik_icon.dart';
-import 'package:flutter/services.dart';
+import '../data/goals_store.dart';
+import '../data/media_store.dart';
+import '../data/skill_library.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
-import 'add_exercise_screen.dart';
-import 'exercise_details_screen.dart';
-import '../widgets/animated_progress_bar.dart';
-import '../widgets/session_rating.dart';
-import 'training_screen.dart' show openNewTrainingSession, TrainingSessionStore, SessionStatus, normalizeTrainingKey;
-import 'training_session_screen.dart';
-import 'goals_list_screen.dart';
-import 'photo_viewer_screen.dart';
-import 'video_viewer_screen.dart';
-import 'dog_media_library.dart';
-import 'cover_photo_editor_screen.dart';
-import 'goal_details_screen.dart';
+import '../widgets/skill_parts.dart';
+import '../widgets/ulvenik_icon.dart';
 import '../l10n/app_strings.dart';
-
-class _SkillSessionRecord {
-  final String date;
-  SessionRating? rating;
-  final String title;
-  final String time;
-  final String location;
-
-  _SkillSessionRecord({
-    required this.date,
-    required this.rating,
-    required this.title,
-    required this.time,
-    required this.location,
-  });
-}
+import 'add_exercise_screen.dart';
+import 'cover_photo_editor_screen.dart';
+import 'edit_skill_screen.dart';
+import 'exercise_details_screen.dart';
+import 'media_viewer_screen.dart';
+import 'training_screen.dart';
+import 'training_session_screen.dart';
 
 class SkillDetailsScreen extends StatefulWidget {
   final String skillName;
   final String dogName;
 
-  const SkillDetailsScreen({super.key, required this.skillName, this.dogName = 'Murphy'});
+  const SkillDetailsScreen({super.key, required this.skillName, this.dogName = ''});
 
   @override
   State<SkillDetailsScreen> createState() => _SkillDetailsScreenState();
 }
 
 class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
-  double _goalProgress = 0.70;
-  String _notes =
-      'Currently responding well to the whistle, but environmental distractions (especially other dogs playing) are still causing hesitation. Need to increase reward value in high-distraction scenarios and work more on intermediate distances before pushing range.';
-  CoverCrop _coverCrop = CoverCrop.none;
-  static const _moss = Color(0xFF5E7D68); // muted forest green
-  static const _coverUrl = 'assets/images/calendar_hero_banner.jpg';
+  late String _name = widget.skillName;
+  String get _dog => widget.dogName;
+  String get _key => SkillLibrary.skillKey(_name, _dog);
 
-  void _toast(BuildContext context, String msg) {
-    AppSnackbar.show(context, message: msg, type: SnackbarType.info);
+  late final Listenable _data = Listenable.merge([
+    TrainingSessionStore.skillCatalogNotifier,
+    TrainingSessionStore.sessionsNotifier,
+    GoalsStore.instance,
+    MediaStore.instance,
+  ]);
+
+  void _push(Widget screen) => Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+
+  String _date(DateTime d) {
+    const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${d.day} ${m[d.month - 1]} ${d.year}';
   }
 
-  void _openAddExercise(BuildContext context) {
-    Navigator.push(
+  Future<void> _edit() async {
+    final name = await Navigator.push<String>(
       context,
-      MaterialPageRoute(
-        builder: (_) => AddExerciseScreen(
-          parentSkill: widget.skillName,
-          dogName: widget.dogName,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => EditSkillScreen(skillName: _name, dogName: _dog)),
     );
-  }
-
-  void _showProgressDialog() {
-    double tempVal = _goalProgress;
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.cardsCarbon,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: AppColors.cardBorder,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                UText(
-                  'Update Goal Progress',
-                  style: TextStyle(
-                    color: AppColors.primaryTextOffWhite,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                UText(
-                  'Update your dog\'s progress based on your own assessment.',
-                  style: TextStyle(
-                    color: AppColors.secondaryTextStoneGrey,
-                    fontSize: 13,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    UText(
-                      'Progress',
-                      style: TextStyle(
-                        color: AppColors.primaryTextOffWhite,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    // Tap the percentage to type an exact value (0-100).
-                    InkWell(
-                      borderRadius: BorderRadius.circular(8),
-                      onTap: () async {
-                        final v = await _askPercent((tempVal * 100).round());
-                        if (v != null) setSheetState(() => tempVal = v / 100);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        child: UText(
-                          '${(tempVal * 100).round()}%',
-                          style: TextStyle(
-                            color: AppColors.primaryTextOffWhite,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: AppColors.primaryForestGreen,
-                    inactiveTrackColor: AppColors.cardBorder,
-                    thumbColor: AppColors.primaryForestGreen,
-                    overlayColor: AppColors.primaryForestGreen.withValues(alpha: 0.2),
-                  ),
-                  child: Slider(
-                    value: tempVal,
-                    min: 0.0,
-                    max: 1.0,
-                    divisions: 100,
-                    onChanged: (v) => setSheetState(() => tempVal = v),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      setState(() => _goalProgress = tempVal);
-                      Navigator.pop(ctx);
-                      _toast(context, 'Goal progress updated to ${(tempVal * 100).round()}%');
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryForestGreen,
-                      foregroundColor: AppColors.onForestGreen,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      elevation: 0,
-                    ),
-                    child: const UText('Save Progress',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<int?> _askPercent(int current) {
-    return showDialog<int>(
-      context: context,
-      builder: (_) => _PercentDialog(initialPercent: current),
-    );
-  }
-
-  void _openSkillMenu() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.cardsCarbon,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ListTile(
-              leading: UlvenikIcon(UlvenikIcons.edit, size: 22, color: AppColors.primaryTextOffWhite),
-              title: UText('Edit Skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-              subtitle: UText('Name, description, photo and notes',
-                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-              onTap: () {
-                Navigator.pop(ctx);
-                _editNotes();
-              },
-            ),
-            ListTile(
-              leading: const SizedBox(width: 22),
-              title: UText('Archive Skill', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-              onTap: () {
-                Navigator.pop(ctx);
-                _confirm(
-                  title: 'Archive Skill?',
-                  message:
-                      'This skill will be removed from your active skills, along with its linked exercises. Your training history will be preserved, and you can restore the skill at any time.',
-                  action: 'Archive Skill',
-                  destructive: false,
-                  done: 'Skill archived',
-                );
-              },
-            ),
-            ListTile(
-              leading: const SizedBox(width: 22),
-              title: UText('Delete Skill', style: TextStyle(color: AppColors.destructiveText)),
-              onTap: () {
-                Navigator.pop(ctx);
-                _confirm(
-                  title: 'Delete Skill?',
-                  message:
-                      'This skill and its linked exercises will be permanently deleted. Your previous training sessions and their records will remain intact.',
-                  action: 'Delete Skill',
-                  destructive: true,
-                  done: 'Skill deleted',
-                );
-              },
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  void _confirm({
-    required String title,
-    required String message,
-    required String action,
-    required bool destructive,
-    required String done,
-  }) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.cardsCarbon,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            UText(title,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 10),
-            UText(message,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.45)),
-            const SizedBox(height: 22),
-            SizedBox(
-              height: 50,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  _toast(context, done);
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: destructive ? const Color(0xD98B3A3A) : AppColors.primaryForestGreen,
-                  foregroundColor: AppColors.primaryTextOffWhite,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: UText(action, style: const TextStyle(fontWeight: FontWeight.w600)),
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 50,
-              child: OutlinedButton(
-                onPressed: () => Navigator.pop(ctx),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primaryTextOffWhite,
-                  side: BorderSide(color: AppColors.cardBorder),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const UText('Cancel'),
-              ),
-            ),
-          ]),
-        ),
-      ),
-    );
+    if (name != null && mounted) setState(() => _name = name);
   }
 
   Future<void> _editNotes() async {
+    final key = _key;
+    var text = SkillLibrary.info(key).notes;
     final v = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.cardsCarbon,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => _SkillNotesSheet(initialNotes: _notes),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          sectionTitle('Skill notes'),
+          const SizedBox(height: 12),
+          TextFormField(
+            initialValue: text,
+            onChanged: (t) => text = t,
+            minLines: 3,
+            maxLines: 8,
+            style: TextStyle(color: AppColors.primaryTextOffWhite),
+            decoration: InputDecoration(hintText: AppStrings.tr('Add notes...')),
+          ),
+          const SizedBox(height: 14),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, text.trim()),
+            child: const UText('Save'),
+          ),
+        ]),
+      ),
     );
-    if (v != null && mounted) setState(() => _notes = v);
+    if (v != null) SkillLibrary.update(key, notes: v);
+  }
+
+  Future<void> _changePhoto() async {
+    final p = await SkillLibrary.pickPhoto(context);
+    if (p != null) SkillLibrary.update(_key, photo: p);
   }
 
   Future<void> _editCover() async {
+    final image = SkillLibrary.skillImage(_name, _dog);
+    if (image == null) return _changePhoto();
+    final info = SkillLibrary.info(_key);
+    final before = info.photo;
+    var picked = before;
     final r = await Navigator.push<CoverCrop>(
       context,
       MaterialPageRoute(
-        builder: (_) => CoverPhotoEditorScreen(image: const AssetImage(_coverUrl), dogName: widget.skillName, initial: _coverCrop),
-      ),
-    );
-    if (r != null && mounted) setState(() => _coverCrop = r);
-  }
-
-  void _openSession(_SkillSessionRecord sess) {
-    final all = TrainingSessionStore.sessionsNotifier.value.where((x) => x.status == SessionStatus.completed).toList();
-    if (all.isEmpty) return;
-    final match = all.firstWhere((x) => x.title == sess.title, orElse: () => all.first);
-    Navigator.push(context, MaterialPageRoute(builder: (_) => TrainingSessionScreen(session: match)));
-  }
-
-  void _editSessionRating(_SkillSessionRecord session) {
-    showSessionRatingSheet(
-      context,
-      current: session.rating,
-      onChanged: (r) => setState(() => session.rating = r),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: AppSettings.instance.isDark ? Brightness.light : Brightness.dark,
-      statusBarBrightness: AppSettings.instance.isDark ? Brightness.dark : Brightness.light,
-    ));
-
-    return Scaffold(
-      backgroundColor: AppColors.backgroundObsidian,
-      body: CustomScrollView(
-        slivers: [
-          _buildHeroSliverBar(context),
-          SliverList(
-            delegate: SliverChildListDelegate([
-              const SizedBox(height: 24),
-              _buildQuickActions(context),
-              const SizedBox(height: 32),
-              _buildGoalsSection(),
-              const SizedBox(height: 32),
-              _buildExercisesSection(context),
-              const SizedBox(height: 32),
-              _buildRecentSessions(),
-              const SizedBox(height: 32),
-              _buildMediaSection(context),
-              const SizedBox(height: 32),
-              _buildNotesSection(context),
-              const SizedBox(height: 32),
-              _buildTimelineSection(),
-              const SizedBox(height: 64),
-            ]),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeroSliverBar(BuildContext context) {
-    final topSafe = MediaQuery.of(context).padding.top;
-    return SliverAppBar(
-      expandedHeight: 340,
-      pinned: true,
-      backgroundColor: AppColors.backgroundObsidian,
-      surfaceTintColor: Colors.transparent,
-      leading: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Material(
-          color: const Color(0x88121212),
-          shape: const CircleBorder(),
-          child: IconButton(
-            tooltip: AppStrings.tr('Back'),
-            padding: EdgeInsets.zero,
-            icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite, size: 20),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 4, top: 8, bottom: 8),
-          child: Material(
-            color: const Color(0x88121212),
-            shape: const CircleBorder(),
-            child: IconButton(
-              tooltip: AppStrings.tr('Skill options'),
-              padding: EdgeInsets.zero,
-              icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite, size: 20),
-              onPressed: _openSkillMenu,
-            ),
-          ),
-        ),
-      ],
-      flexibleSpace: FlexibleSpaceBar(
-        collapseMode: CollapseMode.pin,
-        background: Stack(
-          fit: StackFit.expand,
-          children: [
-            CroppedCover(
-              image: const AssetImage(_coverUrl),
-              crop: _coverCrop,
-              placeholder: ColoredBox(color: AppColors.cardsCarbon),
-            ),
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    AppColors.backgroundObsidian,
-                    AppColors.backgroundObsidian.withValues(alpha: 0.65),
-                    const Color(0x66121212),
-                  ],
-                  stops: const [0.0, 0.35, 1.0],
-                ),
-              ),
-            ),
-            Positioned(
-              top: topSafe + 56,
-              right: 10,
-              child: Material(
-                color: const Color(0x99121212),
-                shape: const CircleBorder(),
-                child: IconButton(
-                  tooltip: AppStrings.tr('Edit cover photo'),
-                  icon: UlvenikIcon(UlvenikIcons.edit, size: 18, color: AppColors.primaryTextOffWhite),
-                  onPressed: _editCover,
-                ),
-              ),
-            ),
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 12,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UText(
-                    widget.skillName,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.primaryTextOffWhite, letterSpacing: -0.5),
-                  ),
-                  const SizedBox(height: 8),
-                  UText(
-                    'Returning immediately to the handler upon command, regardless of distractions. Essential for safety and advanced off-lead work.',
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 14, color: AppColors.secondaryTextStoneGrey, height: 1.4),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        builder: (_) => CoverPhotoEditorScreen(
+          image: image,
+          dogName: _name,
+          initial: CoverCrop(scale: info.coverScale, dx: info.coverDx, dy: info.coverDy),
+          onChangePhoto: (ctx) async {
+            final p = await SkillLibrary.pickPhoto(ctx);
+            if (p != null) picked = p;
+            return SkillLibrary.image(p);
+          },
         ),
       ),
     );
+    if (r == null) return;
+    SkillLibrary.update(_key, photo: picked == before ? null : picked);
+    SkillLibrary.update(_key, coverScale: r.scale, coverDx: r.dx, coverDy: r.dy);
   }
 
-
-  Widget _buildQuickActions(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(
-        children: [
-          Expanded(child: _actionBtn(context, Icons.note_add_outlined, 'Record Session', true)),
-          const SizedBox(width: 12),
-          Expanded(child: _actionBtn(context, Icons.add, 'Add Exercise', false)),
-        ],
-      ),
-    );
+  Future<void> _archive(bool archive) async {
+    if (archive &&
+        !await confirmSkillAction(context,
+            title: 'Archive Skill?',
+            message:
+                'Archiving this skill will hide it and its linked exercises from your active training lists. Your training history and progress will be retained, and you can restore the skill at any time.',
+            action: 'Archive Skill')) {
+      return;
+    }
+    SkillLibrary.update(_key, archived: archive);
+    if (!mounted) return;
+    AppSnackbar.show(context, message: archive ? 'Skill archived' : 'Skill restored', type: SnackbarType.success);
+    if (archive) Navigator.pop(context);
   }
 
-  Widget _actionBtn(BuildContext context, IconData icon, String label, bool isPrimary) {
-    final color = isPrimary ? AppColors.primaryForestGreen : AppColors.secondarySage;
-    return Material(
-      color: AppColors.cardsCarbon,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () {
-          if (label == 'Add Exercise') {
-            _openAddExercise(context);
-          } else if (label == 'Record Session') {
-            openNewTrainingSession(context, dogName: 'Koda');
-          } else {
-            _toast(context, '$label tapped');
-          }
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.cardBorder),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: UlvenikIcon.fromMaterial(icon, color: color, size: 20),
-              ),
-              const SizedBox(height: 8),
-              UText(
-                label,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  Future<void> _delete() async {
+    final ok = await confirmSkillAction(context,
+        title: 'Delete Skill?',
+        message:
+            'This skill and all its linked exercises will be permanently deleted and cannot be restored. Previous training sessions and historical progress will be retained.',
+        action: 'Delete Skill',
+        destructive: true,
+        deleted: 'The skill and its linked exercises, with their descriptions, notes and cover photos',
+        retained: 'Past session records, their media, goals and historical statistics');
+    if (!ok || !mounted) return;
+    final name = _name;
+    Navigator.pop(context);
+    AppSnackbar.show(context, message: 'Skill deleted', type: SnackbarType.success);
+    SkillLibrary.deleteSkill(name, _dog);
   }
 
-  Widget _buildGoalsSection() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: UText('Current Goal',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
-              ),
-              InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: _showProgressDialog,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                  child: Row(
-                    children: [
-                      UlvenikIcon(UlvenikIcons.edit, size: 16, color: _moss),
-                      SizedBox(width: 6),
-                      UText('Update Progress',
-                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: _moss)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Material(
-            color: AppColors.cardsCarbon,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => GoalDetailsScreen(
-                    title: 'Reliable Off-Lead Recall',
-                    category: 'Training',
-                    targetText: '% success',
-                    current: (_goalProgress * 100).round(),
-                    total: 100,
-                    isAutomatic: false,
-                  ),
-                ),
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              UText('Reliable Off-Lead Recall', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
-                              const SizedBox(height: 4),
-                              UText('Target: 95% success', style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryForestGreen.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: AppColors.primaryForestGreen.withValues(alpha: 0.3)),
-                          ),
-                          child: UText('ACTIVE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.primaryForestGreen)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    AnimatedProgressBar(value: _goalProgress),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        UText('PROGRESS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.secondaryTextStoneGrey)),
-                        AnimatedPercentText(value: _goalProgress, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.primaryForestGreen)),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Shown because this skill has more than one active goal.
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => GoalsListScreen(dogName: widget.dogName)),
-              ),
-              style: TextButton.styleFrom(foregroundColor: AppColors.secondaryTextStoneGrey, padding: const EdgeInsets.symmetric(horizontal: 4)),
-              child: const UText('View All Goals ›', style: TextStyle(fontSize: 13)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildExercisesSection(BuildContext context) {
-    return ValueListenableBuilder<List<dynamic>>(
-      valueListenable: TrainingSessionStore.skillCatalogNotifier,
-      builder: (context, _, _) {
-        final exercises = TrainingSessionStore.exercisesForSkill(
-          widget.skillName,
-          dogName: widget.dogName,
-        );
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  UText('Exercises', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
-                  TextButton.icon(
-                    onPressed: () => _openAddExercise(context),
-                    icon: UlvenikIcon(UlvenikIcons.add, size: 16, color: AppColors.primaryForestGreen),
-                    label: UText('Add', style: TextStyle(color: AppColors.primaryForestGreen, fontSize: 13, fontWeight: FontWeight.w500)),
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (exercises.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardsCarbon,
-                    border: Border.all(color: AppColors.cardBorder),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: UText(
-                    'No exercises added yet.',
-                    style: TextStyle(fontSize: 13, color: AppColors.secondaryTextStoneGrey),
-                  ),
-                )
-              else
-                for (var i = 0; i < exercises.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 8),
-                  _exerciseCard(context, exercises[i], 'Tap to view exercise details'),
-                ],
-            ],
-          ),
+  void _openMenu() {
+    final info = SkillLibrary.info(_key);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.cardsCarbon,
+      isScrollControlled: true,
+      builder: (ctx) {
+        Widget item(String label, VoidCallback onTap, {Color? color, String? subtitle}) => ListTile(
+              title: UText(label, style: TextStyle(color: color ?? AppColors.primaryTextOffWhite)),
+              subtitle: subtitle == null
+                  ? null
+                  : UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+              onTap: () {
+                Navigator.pop(ctx);
+                onTap();
+              },
+            );
+        return SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            item('Edit Skill', _edit, subtitle: 'Name, description, photo and notes'),
+            item(info.focus ? 'Remove from Focus Areas' : 'Add to Focus Areas',
+                () => SkillLibrary.update(_key, focus: !info.focus)),
+            item(info.archived ? 'Restore Skill' : 'Archive Skill', () => _archive(!info.archived)),
+            item('Delete Skill', _delete, color: AppColors.destructiveText),
+          ]),
         );
       },
     );
   }
 
-  Widget _exerciseCard(BuildContext context, String title, String subtitle) {
-    return Material(
-      color: AppColors.cardsCarbon,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => ExerciseDetailsScreen(
-                  exerciseName: title,
-                  skillName: widget.skillName,
-                  dogName: widget.dogName,
-                )),
-          );
-        },
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.cardBorder),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    UText(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
-                    const SizedBox(height: 2),
-                    UText(subtitle, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
-                  ],
-                ),
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _data,
+      builder: (context, _) {
+        final info = SkillLibrary.info(_key);
+        final sessions = SkillLibrary.sessions(_dog, _name);
+        return Scaffold(
+          backgroundColor: AppColors.backgroundObsidian,
+          body: CustomScrollView(slivers: [
+            _hero(info),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 64),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  if (info.archived) ...[emptyCard('Archived'), const SizedBox(height: 16)],
+                  _actions(),
+                  const SizedBox(height: 28),
+                  LinkedGoals(dogName: _dog, name: _name, title: 'Current Goal'),
+                  const SizedBox(height: 28),
+                  ..._exercises(),
+                  const SizedBox(height: 28),
+                  sectionTitle('Recent Sessions'),
+                  const SizedBox(height: 12),
+                  if (sessions.isEmpty)
+                    emptyCard('No sessions logged for this skill yet.')
+                  else
+                    for (final s in sessions.take(5))
+                      _row(s.title, '${_date(s.date)} · ${s.durationMinutes}m',
+                          () => _push(TrainingSessionScreen(session: s))),
+                  const SizedBox(height: 28),
+                  ..._media(),
+                  const SizedBox(height: 28),
+                  sectionTitle('Notes',
+                      trailing: TextButton(onPressed: _editNotes, child: const UText('Edit'))),
+                  const SizedBox(height: 8),
+                  InkWell(onTap: _editNotes, child: emptyCard(info.notes.isEmpty ? 'Add notes...' : info.notes)),
+                  const SizedBox(height: 28),
+                  ..._history(info, sessions),
+                ]),
               ),
-              const SizedBox(width: 8),
-              UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey, size: 20),
-            ],
+            ),
+          ]),
+        );
+      },
+    );
+  }
+
+  Widget _round(String icon, String tooltip, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.all(6),
+        child: Material(
+          color: const Color(0x99121212),
+          shape: const CircleBorder(),
+          child: IconButton(
+            tooltip: AppStrings.tr(tooltip),
+            padding: EdgeInsets.zero,
+            icon: UlvenikIcon(icon, color: Colors.white, size: 20),
+            onPressed: onTap,
           ),
         ),
+      );
+
+  Widget _hero(ItemInfo info) {
+    return SliverAppBar(
+      expandedHeight: 320,
+      pinned: true,
+      backgroundColor: AppColors.backgroundObsidian,
+      surfaceTintColor: Colors.transparent,
+      leading: _round(UlvenikIcons.back, 'Back', () => Navigator.pop(context)),
+      actions: [
+        _round(UlvenikIcons.edit, 'Edit cover photo', _editCover),
+        _round(UlvenikIcons.overflowMenu, 'Skill options', _openMenu),
+      ],
+      flexibleSpace: FlexibleSpaceBar(
+        collapseMode: CollapseMode.pin,
+        background: Stack(fit: StackFit.expand, children: [
+          CroppedCover(
+            image: SkillLibrary.skillImage(_name, _dog),
+            crop: CoverCrop(scale: info.coverScale, dx: info.coverDx, dy: info.coverDy),
+            placeholder: ColoredBox(color: AppColors.cardsCarbon),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [AppColors.backgroundObsidian, AppColors.backgroundObsidian.withValues(alpha: 0)],
+                stops: const [0.0, 0.7],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 20,
+            right: 20,
+            bottom: 12,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              UText(_name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.primaryTextOffWhite)),
+              const SizedBox(height: 6),
+              GestureDetector(
+                onTap: _edit,
+                child: UText(info.description.isEmpty ? 'Add a description' : info.description,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14, color: AppColors.secondaryTextStoneGrey, height: 1.4)),
+              ),
+            ]),
+          ),
+        ]),
       ),
     );
   }
 
-  List<_SkillSessionRecord> _matchingSessions() {
-    final skillKey = normalizeTrainingKey(widget.skillName);
-    const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
-    return [
-      for (final s in TrainingSessionStore.sessionsNotifier.value)
-        if (s.dogName == widget.dogName &&
-            s.status == SessionStatus.completed &&
-            s.recordedSkills.any((r) => normalizeTrainingKey(r.skillName) == skillKey))
-          _SkillSessionRecord(
-            date: '${s.date.day} ${months[s.date.month - 1]} ${s.date.year}',
-            rating: null,
-            title: s.title,
-            time: '${s.durationMinutes}m',
-            location: s.location,
+  Widget _actions() {
+    ButtonStyle style(bool primary) => ElevatedButton.styleFrom(
+          backgroundColor: primary ? AppColors.primaryForestGreen : AppColors.cardsCarbon,
+          foregroundColor: primary ? AppColors.onForestGreen : AppColors.primaryTextOffWhite,
+          elevation: 0,
+          minimumSize: const Size.fromHeight(50),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        );
+    return Row(children: [
+      Expanded(
+        child: ElevatedButton.icon(
+          onPressed: () => openNewTrainingSession(context, dogName: _dog, skill: _name),
+          icon: const UlvenikIcon(UlvenikIcons.recordSession, size: 18),
+          label: const UText('Record Session'),
+          style: style(true),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: ElevatedButton.icon(
+          onPressed: _addExercise,
+          icon: const UlvenikIcon(UlvenikIcons.add, size: 18),
+          label: const UText('Add Exercise'),
+          style: style(false),
+        ),
+      ),
+    ]);
+  }
+
+  void _addExercise() => _push(AddExerciseScreen(parentSkill: _name, dogName: _dog));
+
+  Widget _row(String title, String subtitle, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: skillCardDecoration(),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  UText(title,
+                      style: TextStyle(
+                          color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 2),
+                  UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                ]),
+              ),
+              UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey, size: 20),
+            ]),
           ),
+        ),
+      );
+
+  List<Widget> _exercises() {
+    final list = SkillLibrary.exercises(_name, _dog);
+    return [
+      sectionTitle('Exercises', trailing: TextButton(onPressed: _addExercise, child: const UText('Add'))),
+      const SizedBox(height: 8),
+      if (list.isEmpty)
+        emptyCard('No exercises added yet.')
+      else
+        for (final x in list)
+          _row(x, 'Tap to view exercise details',
+              () => _push(ExerciseDetailsScreen(exerciseName: x, skillName: _name, dogName: _dog))),
     ];
   }
 
-  Widget _buildRecentSessions() {
-    final sessions = _matchingSessions();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          UText('Recent Sessions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
-          const SizedBox(height: 12),
-          if (sessions.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.cardsCarbon,
-                border: Border.all(color: AppColors.cardBorder),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: UText(
-                'No sessions logged for this skill yet.',
-                style: TextStyle(fontSize: 13, color: AppColors.secondaryTextStoneGrey),
-              ),
-            )
-          else
-            ...sessions.map((sess) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _sessionCard(sess),
-                )),
-        ],
-      ),
-    );
-  }
-
-  Widget _sessionCard(_SkillSessionRecord sess) {
-    return Material(
-      color: AppColors.cardsCarbon,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () => _openSession(sess),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.cardBorder),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  UText(sess.date, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.secondaryTextStoneGrey)),
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    SessionRatingBadge(
-                      rating: sess.rating,
-                      onTap: () => _editSessionRating(sess),
-                    ),
-                    const SizedBox(width: 6),
-                    UlvenikIcon(UlvenikIcons.details, size: 16, color: AppColors.secondaryTextStoneGrey),
-                  ]),
-                ],
-              ),
-              const SizedBox(height: 8),
-              UText(sess.title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  UlvenikIcon(UlvenikIcons.trainingTime, size: 14, color: AppColors.secondaryTextStoneGrey),
-                  const SizedBox(width: 4),
-                  UText(sess.time, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
-                  const SizedBox(width: 16),
-                  Icon(Icons.park_outlined, size: 14, color: AppColors.secondaryTextStoneGrey),
-                  const SizedBox(width: 4),
-                  UText(sess.location, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMediaSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(children: [
-            Expanded(child: UText('Media', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite))),
-            TextButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => Scaffold(
-                    backgroundColor: AppColors.backgroundObsidian,
-                    appBar: AppBar(
-                      backgroundColor: AppColors.backgroundObsidian,
-                      surfaceTintColor: Colors.transparent,
-                      elevation: 0,
-                      leading: IconButton(
-                        icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.primaryTextOffWhite),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                      title: UText('${widget.dogName} Media',
-                          style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-                    ),
-                    body: DogMediaLibrary(dogName: widget.dogName),
-                  ),
-                ),
-              ),
-              style: TextButton.styleFrom(foregroundColor: AppColors.primaryTextOffWhite.withValues(alpha: 0.85)),
-              child: const UText('View All', style: TextStyle(fontSize: 13)),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 12),
+  List<Widget> _media() {
+    final items = SkillLibrary.media(_dog, _name);
+    return [
+      sectionTitle('Media'),
+      const SizedBox(height: 12),
+      if (items.isEmpty)
+        emptyCard('No media added yet.')
+      else
         SizedBox(
-          height: 120,
-          child: ListView(
+          height: 100,
+          child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            children: [
-              _mediaThumb(context, 'assets/images/photo_viewer_1.jpg', false),
-              const SizedBox(width: 12),
-              _mediaThumb(context, 'assets/images/video_viewer_thumb.jpg', true),
-              const SizedBox(width: 12),
-              _mediaThumb(context, 'assets/images/photo_viewer_2.jpg', false),
-              const SizedBox(width: 12),
-              _mediaThumb(context, 'assets/images/calendar_dog_thumb.jpg', false),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _mediaThumb(BuildContext context, String url, bool isVideo) {
-    return GestureDetector(
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => isVideo ? VideoViewerScreen(title: widget.skillName) : const PhotoViewerScreen())),
-      child: Container(
-        width: 120,
-        height: 120,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.cardBorder),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(7),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              url.startsWith('assets/')
-                  ? Image.asset(url, fit: BoxFit.cover)
-                  : Image.network(url, fit: BoxFit.cover),
-              if (isVideo)
-                Container(
-                  color: Colors.black38,
-                  child: Center(
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppColors.cardsCarbon.withValues(alpha: 0.8),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.cardBorder),
-                      ),
-                      child: UlvenikIcon(UlvenikIcons.play, color: AppColors.primaryTextOffWhite, size: 18),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNotesSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              UText('Notes', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
-              TextButton.icon(
-                onPressed: _editNotes,
-                icon: UlvenikIcon(UlvenikIcons.edit, size: 16, color: AppColors.secondarySage),
-                label: UText('Edit', style: TextStyle(color: AppColors.secondarySage, fontSize: 13, fontWeight: FontWeight.w500)),
-                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.cardsCarbon,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: UText(
-              _notes.isEmpty ? 'No notes yet' : _notes,
-              style: TextStyle(fontSize: 14, color: AppColors.secondaryTextStoneGrey, height: 1.5),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTimelineSection() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          UText('Skill History', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primaryTextOffWhite)),
-          const SizedBox(height: 16),
-          _timelineItem('TODAY', AppColors.primaryForestGreen, 'Training Session', 'Practiced whistle recall in the woods. Solid response.'),
-          _timelineItem('15 JULY 2026', AppColors.secondarySage, 'Goal Updated', 'Target adjusted to 95% success rate.'),
-          _timelineItem('10 JULY 2026', AppColors.secondaryTextStoneGrey, 'Training Session', 'Struggled with distractions at the park. Shortened distance.', isLast: true),
-        ],
-      ),
-    );
-  }
-
-  Widget _timelineItem(String date, Color color, String title, String desc, {bool isLast = false}) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Column(
-            children: [
-              Container(
-                width: 12,
-                height: 12,
-                margin: const EdgeInsets.only(top: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.cardsCarbon,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: color, width: 2),
-                ),
-              ),
-              if (!isLast)
-                Expanded(
-                  child: Container(
-                    width: 1,
-                    color: AppColors.cardBorder,
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UText(date, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: color)),
-                  const SizedBox(height: 4),
-                  UText(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primaryTextOffWhite)),
-                  const SizedBox(height: 4),
-                  UText(desc, style: TextStyle(fontSize: 12, color: AppColors.secondaryTextStoneGrey)),
-                ],
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (_, i) => GestureDetector(
+              onTap: () => _push(MediaViewerScreen(dogName: _dog, items: items, initialIndex: i)),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(width: 100, child: _thumb(items[i])),
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PercentDialog extends StatefulWidget {
-  final int initialPercent;
-  const _PercentDialog({required this.initialPercent});
-
-  @override
-  State<_PercentDialog> createState() => _PercentDialogState();
-}
-
-class _PercentDialogState extends State<_PercentDialog> {
-  late final TextEditingController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = TextEditingController(text: '${widget.initialPercent}');
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: AppColors.cardsCarbon,
-      title: UText('Exact progress', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-      content: TextField(
-        controller: _ctrl,
-        keyboardType: TextInputType.number,
-        style: TextStyle(color: AppColors.primaryTextOffWhite),
-        decoration: InputDecoration(suffixText: '%', hintText: AppStrings.tr('0-100')),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const UText('Cancel')),
-        TextButton(
-          onPressed: () {
-            final v = int.tryParse(_ctrl.text.trim());
-            Navigator.pop(context, v?.clamp(0, 100));
-          },
-          child: const UText('Done'),
         ),
-      ],
+    ];
+  }
+
+  Widget _thumb(MediaItem i) {
+    final face = ColoredBox(
+      color: AppColors.surfaceElevated,
+      child: Icon(
+        i.type == MediaType.video
+            ? Icons.play_arrow
+            : i.type == MediaType.photo
+                ? Icons.photo_outlined
+                : Icons.description_outlined,
+        color: AppColors.secondarySage,
+      ),
     );
-  }
-}
-
-class _SkillNotesSheet extends StatefulWidget {
-  final String initialNotes;
-  const _SkillNotesSheet({required this.initialNotes});
-
-  @override
-  State<_SkillNotesSheet> createState() => _SkillNotesSheetState();
-}
-
-class _SkillNotesSheetState extends State<_SkillNotesSheet> {
-  late final TextEditingController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = TextEditingController(text: widget.initialNotes);
+    if (i.type != MediaType.photo) return face;
+    final local = SkillLibrary.image(i.path);
+    final image = local ?? (i.remoteUrl == null ? null : NetworkImage(i.remoteUrl!));
+    return image == null ? face : Image(image: image, fit: BoxFit.cover, errorBuilder: (_, _, _) => face);
   }
 
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              UText('Skill notes',
-                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _ctrl,
-                minLines: 3,
-                maxLines: 8,
-                style: TextStyle(color: AppColors.primaryTextOffWhite),
-                decoration: InputDecoration(
-                  hintText: AppStrings.tr('Add training cues, observations or reminders...'),
-                  filled: true,
-                  fillColor: AppColors.backgroundObsidian,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                ),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context, _ctrl.text.trim()),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryForestGreen,
-                    foregroundColor: AppColors.onForestGreen,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const UText('Save', style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-              ),
-            ],
+  /// Only things that really happened to this skill.
+  List<Widget> _history(ItemInfo info, List<TrainingSession> sessions) {
+    final events = <({DateTime at, String title, String detail})>[
+      for (final s in sessions)
+        (
+          at: s.date,
+          title: s.title,
+          detail: [
+            for (final k in s.recordedSkills)
+              if (normalizeTrainingKey(k.skillName) == normalizeTrainingKey(_name))
+                for (final e in k.exercises) e.name,
+          ].join(', '),
+        ),
+      for (final g in GoalsStore.instance.goalsFor(_dog))
+        if (g.completedAt != null && g.linkedRecords.contains(_name))
+          (at: g.completedAt!, title: 'Goal completed', detail: g.title),
+      if (info.createdAt != null) (at: info.createdAt!, title: 'Skill added', detail: ''),
+    ]..sort((a, b) => b.at.compareTo(a.at));
+    return [
+      sectionTitle('Skill History'),
+      const SizedBox(height: 12),
+      if (events.isEmpty)
+        emptyCard('No skill history yet')
+      else
+        for (final e in events)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              UText(_date(e.at).toUpperCase(),
+                  style: TextStyle(color: AppColors.secondarySage, fontSize: 11, fontWeight: FontWeight.w700)),
+              UText(e.title, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+              if (e.detail.isNotEmpty)
+                UText(e.detail, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+            ]),
           ),
-        ),
-      ),
-    );
+    ];
   }
 }

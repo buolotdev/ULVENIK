@@ -171,7 +171,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             Locale('fr'),
             Locale('sv'),
           ],
-          localizationsDelegates: const [
+          localizationsDelegates: [
+            _WeekStartDelegate(s.weekStart),
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
@@ -182,6 +183,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             // Text size multiplies the device's own accessibility scale.
             return MediaQuery(
               data: mq.copyWith(
+                // Every time picker follows the app's clock setting.
+                alwaysUse24HourFormat: s.clock24,
                 textScaler: TextScaler.linear(mq.textScaler.scale(1) * s.textFactor),
                 disableAnimations: mq.disableAnimations || s.reduceAnimations,
               ),
@@ -196,4 +199,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       },
     );
   }
+}
+
+/// English calendars in every date picker start the week on the saved day.
+class _WeekStartDelegate extends LocalizationsDelegate<MaterialLocalizations> {
+  final String weekStart;
+  const _WeekStartDelegate(this.weekStart);
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'en';
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      GlobalMaterialLocalizations.delegate.load(Locale('en', weekStart == 'Sunday' ? 'US' : 'GB'));
+
+  @override
+  bool shouldReload(_WeekStartDelegate old) => old.weekStart != weekStart;
 }

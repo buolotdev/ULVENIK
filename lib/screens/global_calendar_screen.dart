@@ -1,3 +1,5 @@
+import 'sc_session_details_screen.dart';
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../data/dogs_store.dart';
 import '../data/goals_store.dart';
@@ -59,12 +61,13 @@ class _CalendarEventItem {
 }
 
 class GlobalCalendarScreen extends StatefulWidget {
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const GlobalCalendarScreen({
     super.key,
-    this.hasSportPack = true,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<GlobalCalendarScreen> createState() => _GlobalCalendarScreenState();
@@ -221,8 +224,8 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
             title: sc.name.isEmpty ? 'S&C Session' : sc.name,
             dogName: dog.name,
             timeOrDue: _hhmm(sc.at),
-            detailOrLocation: sc.durationMinutes != null && sc.durationMinutes! > 0
-                ? 'S&C · ${sc.durationMinutes} min'
+            detailOrLocation: sc.durationSeconds != null
+                ? 'S&C · ${scDurationSeconds(sc.durationSeconds!)}'
                 : 'Strength & Conditioning',
             category: _EventCategory.physio,
             isCompleted: done,

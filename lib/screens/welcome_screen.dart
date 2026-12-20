@@ -1,3 +1,4 @@
+import '../data/persist.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../l10n/app_strings.dart';
@@ -24,6 +25,12 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen>
     with SingleTickerProviderStateMixin {
+  @override
+  void initState() {
+    super.initState();
+    Persist.write('launch.seenIntro', true);
+  }
+
   late final AnimationController _fade =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
   bool _isSocialLoading = false;

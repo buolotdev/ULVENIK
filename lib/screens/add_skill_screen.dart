@@ -4,7 +4,7 @@ import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
-import '../widgets/photo_picker.dart';
+import '../data/skill_library.dart';
 import 'package:image_picker/image_picker.dart' show ImageSource;
 import 'training_screen.dart';
 import '../l10n/app_strings.dart';
@@ -166,11 +166,11 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
 
   bool _saving = false;
 
-  ImageProvider? _photo;
+  String? _photo;
 
   Future<void> _pick(ImageSource source) async {
-    final img = await pickPhotoFrom(context, source);
-    if (img != null && mounted) setState(() => _photo = img);
+    final p = await SkillLibrary.pickFrom(context, source);
+    if (p != null && mounted) setState(() => _photo = p);
   }
 
   void _handleSave() {
@@ -182,6 +182,12 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
     }
     _saving = true;
     TrainingSessionStore.registerCustomSkill(createdName, dogName: widget.dogName);
+    SkillLibrary.update(
+      SkillLibrary.skillKey(createdName, widget.dogName),
+      description: _descController.text.trim(),
+      notes: _notesController.text.trim(),
+      photo: _photo,
+    );
     AppSnackbar.show(context, message: 'Skill saved', type: SnackbarType.success);
     Navigator.pop(context, createdName);
   }
@@ -267,7 +273,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                       const SizedBox(height: 6),
                       _textInput(
                         controller: _descController,
-                        hint: 'Briefly describe the skill... (optional)',
+                        hint: 'Briefly describe the skill...',
                         maxLines: 3,
                       ),
                     ],
@@ -291,8 +297,8 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                               border: Border.all(color: AppColors.cardBorder),
                             ),
                             clipBehavior: Clip.antiAlias,
-                            child: _photo != null
-                                ? Image(image: _photo!, fit: BoxFit.cover)
+                            child: SkillLibrary.image(_photo) != null
+                                ? Image(image: SkillLibrary.image(_photo)!, fit: BoxFit.cover)
                                 : Icon(Icons.photo_camera_outlined,
                                     color: AppColors.secondaryTextStoneGrey, size: 24),
                           ),
@@ -320,7 +326,7 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                       ),
                       const SizedBox(height: 12),
                       UText(
-                        'Optional. You can crop, zoom and reposition before saving. If you skip this, the dog’s profile photo is used.',
+                        'Optional. You can reposition it after saving. If you skip this, the dog’s profile photo is used.',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4),
                       ),
                     ],
@@ -351,12 +357,12 @@ class _AddSkillScreenState extends State<AddSkillScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          UlvenikIcon(UlvenikIcons.save, color: AppColors.primaryTextOffWhite, size: 20),
+                          UlvenikIcon(UlvenikIcons.save, color: AppColors.onForestGreen, size: 20),
                           SizedBox(width: 8),
                           UText(
                             'Save Skill',
                             style: TextStyle(
-                              color: AppColors.primaryTextOffWhite,
+                              color: AppColors.onForestGreen,
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),

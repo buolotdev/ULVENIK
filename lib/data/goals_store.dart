@@ -104,6 +104,7 @@ class GoalsStore extends ChangeNotifier {
   static final GoalsStore instance = GoalsStore._();
 
   final List<GoalInfo> _goals = [];
+  int get activeCount => _goals.where((g) => !g.archived).length;
   String newId() => newSyncUuid();
 
   Future<void> load() async {

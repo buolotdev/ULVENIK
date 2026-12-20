@@ -1,3 +1,7 @@
+import 'dart:convert';
+import '../data/skill_library.dart';
+import '../data/app_settings.dart';
+import '../services/plan.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -194,6 +198,13 @@ class TrainingSession {
   final List<RecordedSkillEntry> recordedSkills;
   final String location;
   final String purpose;
+  /// Real weather captured for the session; empty when none was recorded.
+  final String weather;
+  /// Live timer and last-save stamps (kept on this device).
+  final DateTime? startedAt;
+  final DateTime? pausedAt;
+  final int pausedSeconds;
+  final DateTime? savedAt;
   final String notes;
   final List<String> equipment;
   final List<String> rewards;
@@ -217,8 +228,13 @@ class TrainingSession {
     this.recordedDurationMinutes,
     required this.status,
     this.recordedSkills = const [],
-    this.location = 'Home Training Field',
-    this.purpose = 'Skill Building',
+    this.location = '',
+    this.purpose = '',
+    this.weather = '',
+    this.startedAt,
+    this.pausedAt,
+    this.pausedSeconds = 0,
+    this.savedAt,
     this.notes = '',
     this.equipment = const [],
     this.rewards = const [],
@@ -248,6 +264,11 @@ class TrainingSession {
         'recordedSkills': [for (final s in recordedSkills) s.toJson()],
         'location': location,
         'purpose': purpose,
+        'weather': weather,
+        'startedAt': startedAt?.toIso8601String(),
+        'pausedAt': pausedAt?.toIso8601String(),
+        'pausedSeconds': pausedSeconds,
+        'savedAt': savedAt?.toIso8601String(),
         'notes': notes,
         'equipment': equipment,
         'rewards': rewards,
@@ -272,8 +293,13 @@ class TrainingSession {
         recordedDurationMinutes: m['recordedDurationMinutes'],
         status: SessionStatus.values.firstWhere((s) => s.name == m['status'], orElse: () => SessionStatus.draft),
         recordedSkills: [for (final s in (m['recordedSkills'] as List? ?? [])) RecordedSkillEntry.fromJson(s as Map)],
-        location: m['location'] ?? 'Home Training Field',
-        purpose: m['purpose'] ?? 'Skill Building',
+        location: m['location'] ?? '',
+        purpose: m['purpose'] ?? '',
+        weather: m['weather'] ?? '',
+        startedAt: DateTime.tryParse(m['startedAt'] ?? ''),
+        pausedAt: DateTime.tryParse(m['pausedAt'] ?? ''),
+        pausedSeconds: m['pausedSeconds'] ?? 0,
+        savedAt: DateTime.tryParse(m['savedAt'] ?? ''),
         notes: m['notes'] ?? '',
         equipment: [for (final e in (m['equipment'] as List? ?? [])) '$e'],
         rewards: [for (final r in (m['rewards'] as List? ?? [])) '$r'],
@@ -391,6 +417,12 @@ class TrainingSession {
     List<RecordedSkillEntry>? recordedSkills,
     String? location,
     String? purpose,
+    String? weather,
+    DateTime? startedAt,
+    DateTime? pausedAt,
+    bool clearPausedAt = false,
+    int? pausedSeconds,
+    DateTime? savedAt,
     String? notes,
     List<String>? equipment,
     List<String>? rewards,
@@ -417,6 +449,11 @@ class TrainingSession {
       recordedSkills: recordedSkills ?? this.recordedSkills,
       location: location ?? this.location,
       purpose: purpose ?? this.purpose,
+      weather: weather ?? this.weather,
+      startedAt: startedAt ?? this.startedAt,
+      pausedAt: clearPausedAt ? null : (pausedAt ?? this.pausedAt),
+      pausedSeconds: pausedSeconds ?? this.pausedSeconds,
+      savedAt: savedAt ?? this.savedAt,
       notes: notes ?? this.notes,
       equipment: equipment ?? this.equipment,
       rewards: rewards ?? this.rewards,
@@ -970,7 +1007,7 @@ class TrainingSessionStore {
       ];
 
   static final ValueNotifier<List<TrainingSession>> sessionsNotifier =
-      ValueNotifier<List<TrainingSession>>(_defaultSessions());
+      ValueNotifier<List<TrainingSession>>(const <TrainingSession>[]);
 
   static final ValueNotifier<List<SkillCatalogEntry>> skillCatalogNotifier =
       ValueNotifier<List<SkillCatalogEntry>>(const <SkillCatalogEntry>[]);
@@ -987,6 +1024,7 @@ class TrainingSessionStore {
       if (sj is List && sj.isNotEmpty) {
         sessionsNotifier.value = [for (final m in sj.cast<Map>()) TrainingSession.fromJson(m)];
       }
+      await SkillLibrary.load();
       final cj = await Persist.read('store.skillCatalog');
       if (cj is List && cj.isNotEmpty) {
         // Drop the old illustrative starter catalog; keep only real records
@@ -1006,6 +1044,8 @@ class TrainingSessionStore {
     if (_loading) return;
     Persist.write('store.trainingSessions', [for (final s in sessionsNotifier.value) s.toJson()]);
   }
+
+  static void saveCatalog() => _saveCatalog();
 
   static void _saveCatalog() {
     if (_loading) return;
@@ -1052,6 +1092,7 @@ class TrainingSessionStore {
           'sessionDate': dt.toUtc().toIso8601String(),
           'durationMinutes': session.durationMinutes,
           'location': session.location,
+          'weather': session.weather,
           'notes': session.notes,
           'isDraft': session.status == SessionStatus.draft,
           'structuredEntries': [
@@ -1059,6 +1100,97 @@ class TrainingSessionStore {
           ],
         },
       );
+    }
+  }
+
+  /// Renames a skill in the saved library and in every session that has it.
+  static void renameSkill(String from, String to) {
+    final key = normalizeTrainingKey(from);
+    skillCatalogNotifier.value = [
+      for (final e in skillCatalogNotifier.value)
+        if (normalizeTrainingKey(e.skillName) == key) _renamedSkill(e, to) else e,
+    ];
+    _saveCatalog();
+    _rewriteSessions((s) => s.copyWith(recordedSkills: [
+          for (final k in s.recordedSkills)
+            normalizeTrainingKey(k.skillName) == key
+                ? RecordedSkillEntry(
+                    id: k.id,
+                    skillName: to,
+                    exercises: k.exercises,
+                    isCustom: k.isCustom)
+                : k,
+        ]));
+  }
+
+  static SkillCatalogEntry _renamedSkill(SkillCatalogEntry e, String to) {
+    if (e.id != null) {
+      _pushSkillExercise(e.id!, 'SKILL', to, null,
+          dogId: e.dogId, actionType: 'UPDATE', baseVersion: SkillLibrary.takeVersion(e.id!));
+    }
+    return e.copyWith(skillName: to);
+  }
+
+  static void renameExercise(String skillName, String from, String to) {
+    final skill = normalizeTrainingKey(skillName);
+    final key = normalizeTrainingKey(from);
+    skillCatalogNotifier.value = [
+      for (final e in skillCatalogNotifier.value)
+        if (normalizeTrainingKey(e.skillName) == skill && e.exercises.contains(from))
+          _renamedExercise(e, from, to)
+        else
+          e,
+    ];
+    _saveCatalog();
+    _rewriteSessions((s) => s.copyWith(recordedSkills: [
+          for (final k in s.recordedSkills)
+            normalizeTrainingKey(k.skillName) != skill
+                ? k
+                : RecordedSkillEntry(
+                    id: k.id,
+                    skillName: k.skillName,
+                    isCustom: k.isCustom,
+                    exercises: [
+                      for (final x in k.exercises)
+                        normalizeTrainingKey(x.name) != key
+                            ? x
+                            : RecordedExerciseEntry(
+                                id: x.id,
+                                name: to,
+                                repetitions: x.repetitions,
+                                notes: x.notes,
+                                isCustom: x.isCustom),
+                    ]),
+        ]));
+  }
+
+  static SkillCatalogEntry _renamedExercise(
+      SkillCatalogEntry e, String from, String to) {
+    final id = e.exerciseIds[from];
+    if (id != null) {
+      _pushSkillExercise(id, 'EXERCISE', to, e.id,
+          dogId: e.dogId, actionType: 'UPDATE', baseVersion: SkillLibrary.takeVersion(id));
+    }
+    return e.copyWith(exercises: [
+      for (final x in e.exercises) x == from ? to : x,
+    ], exerciseIds: {
+      for (final x in e.exerciseIds.entries) x.key == from ? to : x.key: x.value,
+    });
+  }
+
+  /// Keeps recorded sessions in step when a saved reward or equipment is renamed.
+  static void renameItem(
+      {required bool reward, required String from, required String to}) {
+    List<String> swap(List<String> l) => [for (final x in l) x == from ? to : x];
+    _rewriteSessions((s) => reward
+        ? s.copyWith(rewards: swap(s.rewards))
+        : s.copyWith(equipment: swap(s.equipment)));
+  }
+
+  static void _rewriteSessions(TrainingSession Function(TrainingSession) change) {
+    for (final s in List<TrainingSession>.from(sessionsNotifier.value)) {
+      final next = change(s);
+      if (jsonEncode(next.toJson()) != jsonEncode(s.toJson())) upsertSession(next);
     }
   }
 
@@ -1108,6 +1240,7 @@ class TrainingSessionStore {
     final label = isDraft
         ? '${dt.day} ${months[dt.month - 1]} · Incomplete'
         : '${dt.day} ${months[dt.month - 1]} · $hh:$mm';
+    final existing = sessionsNotifier.value.where((s) => s.id == recordId).firstOrNull;
     final item = TrainingSession(
       id: recordId,
       dogName: dogName,
@@ -1119,7 +1252,21 @@ class TrainingSessionStore {
       recordedDurationMinutes: (rec['durationMinutes'] as num?)?.toInt(),
       status: isDraft ? SessionStatus.draft : SessionStatus.completed,
       recordedSkills: skills,
-      location: (rec['location'] as String?) ?? 'Home Training Field',
+      finishTime: existing?.finishTime,
+      purpose: (rec['purpose'] as String?) ?? existing?.purpose ?? '',
+      equipment: existing?.equipment ?? const [],
+      rewards: existing?.rewards ?? const [],
+      sessionTags: existing?.sessionTags ?? const [],
+      dogCategory: existing?.dogCategory ?? 'My Dogs',
+      photoCount: existing?.photoCount,
+      videoCount: existing?.videoCount,
+      thumbnailUrl: existing?.thumbnailUrl,
+      location: (rec['location'] as String?) ?? existing?.location ?? '',
+      weather: (rec['weather'] as String?) ?? existing?.weather ?? '',
+      startedAt: existing?.startedAt,
+      pausedAt: existing?.pausedAt,
+      pausedSeconds: existing?.pausedSeconds ?? 0,
+      savedAt: existing?.savedAt,
       notes: (rec['notes'] as String?) ?? '',
       dogColor: AppColors.secondarySage,
       recordVersion: version,
@@ -1137,14 +1284,15 @@ class TrainingSessionStore {
 
   /// Returns skills scoped to [dogName] (matching its backend dogId, or all
   /// entries if the dog has no UUID or running an unbacked test harness).
-  static List<SkillCatalogEntry> catalogForDog(String? dogName) {
+  static List<SkillCatalogEntry> catalogForDog(String? dogName, {bool includeArchived = false}) {
     final dogId = (dogName == null || dogName.trim().isEmpty)
         ? null
         : DogsStore.instance.dogIdForName(dogName);
-    if (dogId == null) return skillCatalogNotifier.value;
     return [
       for (final e in skillCatalogNotifier.value)
-        if (e.dogId == null || e.dogId == dogId) e,
+        if ((dogId == null || e.dogId == null || e.dogId == dogId) &&
+            (includeArchived || !SkillLibrary.info(e.id ?? 'name:${normalizeTrainingKey(e.skillName)}').archived))
+          e,
     ];
   }
 
@@ -1166,7 +1314,9 @@ class TrainingSessionStore {
           (dogId == null || e.dogId == null || e.dogId == dogId),
     );
     if (existingIdx >= 0) {
-      return current[existingIdx];
+      final found = current[existingIdx];
+      SkillLibrary.update(found.id ?? 'name:$key', archived: false);
+      return found;
     }
     final created = SkillCatalogEntry(
       skillName: trimmed,
@@ -1179,6 +1329,7 @@ class TrainingSessionStore {
     skillCatalogNotifier.value = current;
     _saveCatalog();
     _pushSkillExercise(created.id!, 'SKILL', trimmed, null, dogId: dogId);
+    SkillLibrary.created(created.id!);
     return created;
   }
 
@@ -1240,10 +1391,7 @@ class TrainingSessionStore {
 
     final rec = change['record'] as Map<String, dynamic>?;
     if (rec == null) return;
-    if (rec['isArchived'] == true) {
-      applySkillExerciseDelta({'record_id': recordId, 'is_deleted': true});
-      return;
-    }
+    SkillLibrary.applyRemote(recordId, rec, version: (change['record_version'] as num?)?.toInt());
     final name = ((rec['name'] as String?) ?? '').trim();
     if (name.isEmpty) return;
     final isExercise = '${rec['kind'] ?? 'SKILL'}'.toUpperCase() == 'EXERCISE';
@@ -1375,6 +1523,9 @@ class TrainingSessionStore {
         skillCatalogNotifier.value = current;
         _saveCatalog();
         _pushSkillExercise(exId, 'EXERCISE', exTrimmed, entry.id, dogId: dogId ?? entry.dogId);
+        SkillLibrary.created(exId);
+      } else {
+        SkillLibrary.update(SkillLibrary.exerciseKey(entry.skillName, exTrimmed, dogName), archived: false);
       }
     } else {
       final skillId = newSyncUuid();
@@ -1393,6 +1544,8 @@ class TrainingSessionStore {
       _saveCatalog();
       _pushSkillExercise(skillId, 'SKILL', skillTrimmed, null, dogId: dogId);
       _pushSkillExercise(exId, 'EXERCISE', exTrimmed, skillId, dogId: dogId);
+      SkillLibrary.created(skillId);
+      SkillLibrary.created(exId);
     }
   }
 
@@ -1400,7 +1553,7 @@ class TrainingSessionStore {
     final key = normalizeTrainingKey(skillName);
     for (final entry in catalogForDog(dogName)) {
       if (normalizeTrainingKey(entry.skillName) == key) {
-        return entry.exercises;
+        return SkillLibrary.exercises(entry.skillName, dogName);
       }
     }
     return const [];
@@ -1417,6 +1570,7 @@ class TrainingSessionStore {
   }
 
   static void resetForTesting() {
+    SkillLibrary.reset();
     sessionsNotifier.value = _defaultSessions();
     skillCatalogNotifier.value = _defaultCatalog();
   }
@@ -1426,7 +1580,8 @@ class TrainingSessionStore {
 
 class TrainingScreen extends StatefulWidget {
   final String? initialDogName;
-  const TrainingScreen({super.key, this.initialDogName});
+  final String initialQuery;
+  const TrainingScreen({super.key, this.initialDogName, this.initialQuery = ''});
 
   @override
   State<TrainingScreen> createState() => _TrainingScreenState();
@@ -1439,7 +1594,7 @@ enum TrainingSubscriptionTier {
   complete,
 }
 
-enum _TrainingPeriod { lifetime, thisYear, last6Months, thisMonth }
+enum _TrainingPeriod { lifetime, thisYear, last6Months, thisMonth, thisWeek, custom }
 
 /// Training Sessions — bottom-nav Training (Bottom Nav Training handover).
 ///
@@ -1457,7 +1612,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
   late String? _dogFilterName = widget.initialDogName;
 
   // Subscription tier: Client Dogs only appear with access to client dogs.
-  final TrainingSubscriptionTier _subscriptionTier = TrainingSubscriptionTier.complete;
+  TrainingSubscriptionTier get _subscriptionTier => Plan.trainer
+      ? TrainingSubscriptionTier.complete
+      : TrainingSubscriptionTier.coreOnly;
 
   List<String> get _availableFilters => switch (_subscriptionTier) {
         TrainingSubscriptionTier.coreOnly || TrainingSubscriptionTier.coreAndSport => const ['All Dogs', 'My Dogs'],
@@ -1475,6 +1632,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
     _searchController.addListener(() {
       setState(() => _searchQuery = _searchController.text.trim().toLowerCase());
     });
+    if (widget.initialQuery.isNotEmpty) _searchController.text = widget.initialQuery;
   }
 
   @override
@@ -1492,7 +1650,18 @@ class _TrainingScreenState extends State<TrainingScreen> {
         _TrainingPeriod.thisYear => 'This Year',
         _TrainingPeriod.last6Months => 'Last 6 Months',
         _TrainingPeriod.thisMonth => 'This Month',
+        _TrainingPeriod.thisWeek => 'This Week',
+        _TrainingPeriod.custom => 'Custom Date Range',
       };
+
+  DateTimeRange? _customRange;
+
+  String get _periodChipText {
+    final r = _customRange;
+    if (_period != _TrainingPeriod.custom || r == null) return _periodLabel(_period);
+    String d(DateTime v) => '${v.day}/${v.month}/${v.year}';
+    return '${d(r.start)} – ${d(r.end)}';
+  }
 
   bool _inPeriod(DateTime d) {
     final now = DateTime.now();
@@ -1501,6 +1670,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
       _TrainingPeriod.thisYear => d.year == now.year,
       _TrainingPeriod.last6Months => !d.isBefore(DateTime(now.year, now.month - 6, now.day)),
       _TrainingPeriod.thisMonth => d.year == now.year && d.month == now.month,
+      _TrainingPeriod.thisWeek => !d.isBefore(DateTime(now.year, now.month,
+          now.day - (now.weekday - (AppSettings.instance.weekStart == 'Sunday' ? 7 : 1)) % 7)),
+      _TrainingPeriod.custom => _customRange == null ||
+          (!d.isBefore(_customRange!.start) &&
+              d.isBefore(DateTime(_customRange!.end.year, _customRange!.end.month,
+                  _customRange!.end.day + 1))),
     };
   }
 
@@ -1603,7 +1778,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(ctx.tr('Select Time Period'),
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -1612,12 +1787,28 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(ctx.tr(_periodLabel(p)), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
                 trailing: _period == p ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
-                onTap: () {
-                  setState(() => _period = p);
+                onTap: () async {
                   Navigator.pop(ctx);
+                  if (p != _TrainingPeriod.custom) {
+                    setState(() => _period = p);
+                    return;
+                  }
+                  final range = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                    initialDateRange: _customRange,
+                    saveText: 'Apply',
+                  );
+                  if (range != null && mounted) {
+                    setState(() {
+                      _customRange = range;
+                      _period = p;
+                    });
+                  }
                 },
               ),
-          ]),
+          ])),
         ),
       ),
     );
@@ -1716,17 +1907,29 @@ class _TrainingScreenState extends State<TrainingScreen> {
   Widget _buildHeader() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
-      child: GestureDetector(
-        onDoubleTap: () => setState(() => _hasData = !_hasData),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(context.tr('Training Sessions'),
-              style: TextStyle(
-                  color: AppColors.primaryTextOffWhite, fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-          const SizedBox(height: 4),
-          UText(_dogFilterName ?? (_selectedFilter == 'All Dogs' ? context.tr('Across all dogs') : context.tr(_selectedFilter)),
-              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 15)),
-        ]),
-      ),
+      child: Row(children: [
+        if (Navigator.of(context).canPop()) ...[
+          IconButton(
+            tooltip: context.tr('Back'),
+            icon: Icon(Icons.arrow_back, color: AppColors.primaryTextOffWhite),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          const SizedBox(width: 4),
+        ],
+        Expanded(
+          child: GestureDetector(
+            onDoubleTap: () => setState(() => _hasData = !_hasData),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(context.tr('Training Sessions'),
+                  style: TextStyle(
+                      color: AppColors.primaryTextOffWhite, fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+              const SizedBox(height: 4),
+              UText(_dogFilterName ?? (_selectedFilter == 'All Dogs' ? context.tr('Across all dogs') : context.tr(_selectedFilter)),
+                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 15)),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -1737,7 +1940,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         controller: _searchController,
         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
         decoration: InputDecoration(
-          hintText: context.tr('Search sessions, dogs or skills...'),
+          hintText: context.tr('Search by title, dog, skill or exercise...'),
           hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14.5),
           filled: true,
           fillColor: AppColors.cardsCarbon,
@@ -1774,11 +1977,14 @@ class _TrainingScreenState extends State<TrainingScreen> {
           onDeleted: () => setState(() => _dogFilterName = null),
           side: BorderSide.none,
         ),
-      for (var i = 0; i < _availableFilters.length; i++)
+      for (var i = 0; Plan.trainer && i < _availableFilters.length; i++)
         _Pill(
           label: context.tr(_availableFilters[i]),
-          selected: _activeFilter == i,
-          onTap: () => setState(() => _activeFilter = i),
+          selected: _dogFilterName == null && _activeFilter == i,
+          onTap: () => setState(() {
+            _activeFilter = i;
+            _dogFilterName = null;
+          }),
         ),
       InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -1794,7 +2000,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             UlvenikIcon(UlvenikIcons.calendar, size: 15, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(context.tr('Date Range · ${_periodLabel(_period)}'),
+              child: Text(context.tr('Date Range · $_periodChipText'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13, fontWeight: FontWeight.w500)),
@@ -1817,7 +2023,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   Widget _buildSessionListHeader() {
     return Row(children: [
       Expanded(
-        child: Text(context.tr('Recent Sessions'),
+        child: Text(context.tr(_searchQuery.isEmpty ? 'Recent Sessions' : 'Search Results'),
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 20, fontWeight: FontWeight.w600)),
       ),
       TextButton.icon(
@@ -2003,8 +2209,10 @@ Future<void> openNewTrainingSession(
   BuildContext context, {
   String? dogName,
   String dogCategory = 'My Dogs',
+  String? skill,
+  String? exercise,
 }) async {
-  if (dogName == null) {
+  if (dogName == null || dogName.isEmpty) {
     final selected = await showModalBottomSheet<TrainingSession>(
       context: context,
       useRootNavigator: true,
@@ -2030,14 +2238,25 @@ Future<void> openNewTrainingSession(
         session: TrainingSession(
           id: newSyncUuid(),
           dogName: dogName,
-          dogInitial: dogName.isEmpty ? '?' : dogName[0].toUpperCase(),
+          dogInitial: dogName[0].toUpperCase(),
           dogCategory: dogCategory,
           title: defaultTrainingSessionTitle(now),
           dateLabel: 'Today · Draft',
           date: now,
           startTime: TimeOfDay.now(),
           status: SessionStatus.draft,
-          recordedSkills: const [],
+          recordedSkills: [
+            if (skill != null)
+              RecordedSkillEntry(
+                id: newSyncUuid(),
+                skillName: skill,
+                isCustom: true,
+                exercises: [
+                  if (exercise != null)
+                    RecordedExerciseEntry(id: newSyncUuid(), name: exercise, isCustom: true),
+                ],
+              ),
+          ],
           notes: '',
           dogColor: AppColors.secondarySage,
         ),

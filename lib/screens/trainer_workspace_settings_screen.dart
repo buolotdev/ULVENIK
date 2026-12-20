@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import '../theme/app_colors.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -68,14 +69,15 @@ class _AnalyticsDataset {
 }
 
 class TrainerWorkspaceSettingsScreen extends StatefulWidget {
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
   final bool hasRecordedCompetitionActivity;
 
   const TrainerWorkspaceSettingsScreen({
     super.key,
-    this.hasSportPack = false,
+    bool? hasSportPack,
     this.hasRecordedCompetitionActivity = false,
-  });
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TrainerWorkspaceSettingsScreen> createState() =>

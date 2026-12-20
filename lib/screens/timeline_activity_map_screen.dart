@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'dart:math' as math;
 import '../widgets/app_image.dart';
 import '../theme/app_colors.dart';
@@ -86,13 +87,14 @@ enum _MapLayerMode { darkVector, terrainTopo, heatmap }
 
 class TimelineActivityMapScreen extends StatefulWidget {
   final bool initialEmpty;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const TimelineActivityMapScreen({
     super.key,
     this.initialEmpty = false,
-    this.hasSportPack = false,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TimelineActivityMapScreen> createState() =>

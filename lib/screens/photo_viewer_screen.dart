@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
@@ -45,14 +46,15 @@ class PhotoSlideItem {
 class PhotoViewerScreen extends StatefulWidget {
   final int initialIndex;
   final String? overrideTitle;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const PhotoViewerScreen({
     super.key,
     this.initialIndex = 2, // "3 of 12" in Figma
     this.overrideTitle,
-    this.hasSportPack = true,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<PhotoViewerScreen> createState() => _PhotoViewerScreenState();

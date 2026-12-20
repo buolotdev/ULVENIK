@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../widgets/chart_kit.dart';
 import '../theme/app_colors.dart';
 import '../l10n/app_strings.dart';
-import 'training_screen.dart' show openNewTrainingSession;
+import 'training_screen.dart';
 
 /// A training session record used to calculate the analytics below.
-/// Demo data, generated per dog; replace with saved sessions.
+/// Built from the dog's saved training sessions.
 class _Sess {
   final int id;
   final DateTime at;
@@ -51,11 +51,9 @@ class _StatisticsTabState extends State<StatisticsTab> {
     'July', 'August', 'September', 'October', 'November', 'December',
   ];
   static const _dayShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _dayLong = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   static Color get _green => AppColors.primaryForestGreen;
   static Color get _mint => AppColors.accentMint;
-  static Color get _charcoal => AppColors.surfaceElevated; // zero: no green tint
 
   String _category = 'Overview';
   String _period = 'This Year';
@@ -71,69 +69,46 @@ class _StatisticsTabState extends State<StatisticsTab> {
     _all = _generate(widget.dogName);
     final now = DateTime.now();
     _heatMonth = DateTime(now.year, now.month);
+    TrainingSessionStore.sessionsNotifier.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    TrainingSessionStore.sessionsNotifier.removeListener(_reload);
+    super.dispose();
+  }
+
+  /// Sessions added, edited or removed elsewhere are reflected straight away.
+  void _reload() {
+    if (mounted) setState(() => _all = _generate(widget.dogName));
   }
 
   @override
   void didUpdateWidget(StatisticsTab old) {
     super.didUpdateWidget(old);
-    if (old.dogName != widget.dogName) _all = _generate(widget.dogName);
+    _all = _generate(widget.dogName);
   }
 
-  // ── Demo data ─────────────────────────────────────────────────────────────
+  // ── Recorded sessions ───────────────────────────────────────────────────
+  /// This dog's completed training sessions. Nothing is sampled or estimated.
   static List<_Sess> _generate(String dog) {
-    var x = dog.codeUnits.fold<int>(7, (a, b) => a * 31 + b) & 0x7fffffff;
-    if (x == 0) x = 1;
-    int next(int n) {
-      x = (x * 1103515245 + 12345) & 0x7fffffff;
-      return (x >> 8) % n;
-    }
-
-    const skills = <String, List<String>>{
-      'Recall': ['Emergency Recall', 'Recall Through Distractions', 'Whistle Recall'],
-      'Heelwork': ['Focused Heelwork', 'Left Turns', 'Halt to Sit'],
-      'Retrieve': ['Dumbbell Retrieve', 'Clean Pick-up'],
-      'Tracking': ['Cold Start Track', 'Article Indication'],
-      'Stay': ['Two-minute Sit Stay', 'Out-of-sight Down'],
-      'Impulse Control': ['Wait at Start Line', 'Leave It on Recall Path'],
-      'Position Changes': ['Sit to Down', 'Down to Stand'],
-      'Hold & Delivery': ['Calm Hold', 'Front Delivery'],
-      'Distance Control': ['Sit-Down-Stand at 4m', 'Distance Stand to Down'],
-      'Protection': ['Blind Search', 'Hold and Bark'],
-    };
-    const locations = ['Woodland', 'Training Field', 'Park', 'Training Centre'];
-    final names = skills.keys.toList();
-    final now = DateTime.now();
-    final out = <_Sess>[];
     var id = 0;
-    for (var d = 0; d < 430; d++) {
-      final day = DateTime(now.year, now.month, now.day).subtract(Duration(days: d));
-      if (next(100) >= 30) continue;
-      final n = next(100) < 20 ? 2 : 1;
-      for (var k = 0; k < n; k++) {
-        final at = DateTime(day.year, day.month, day.day, 7 + next(12), next(4) * 15);
-        if (at.isAfter(now)) continue;
-        final chosen = <String>{};
-        final count = 1 + next(2);
-        while (chosen.length < count) {
-          chosen.add(names[next(names.length)]);
-        }
-        final ex = <String>{};
-        for (final s in chosen) {
-          final list = skills[s]!;
-          ex.add(list[next(list.length)]);
-          if (next(100) < 40) ex.add(list[next(list.length)]);
-        }
-        out.add(_Sess(
-          id++,
-          at,
-          next(100) < 12 ? null : 15 + next(8) * 5,
-          chosen.toList(),
-          ex.toList(),
-          next(100) < 20 ? null : locations[next(locations.length)],
-        ));
-      }
-    }
-    return out;
+    return [
+      for (final s in TrainingSessionStore.sessionsNotifier.value)
+        if (s.dogName == dog && s.status != SessionStatus.draft)
+          _Sess(
+            id++,
+            DateTime(s.date.year, s.date.month, s.date.day, s.startTime.hour,
+                s.startTime.minute),
+            s.durationMinutes,
+            s.skillTags,
+            [
+              for (final k in s.recordedSkills)
+                for (final e in k.exercises) e.name,
+            ],
+            s.location.isEmpty ? null : s.location,
+          ),
+    ];
   }
 
   // ── Calculations ──────────────────────────────────────────────────────────
@@ -199,7 +174,9 @@ class _StatisticsTabState extends State<StatisticsTab> {
     final out = <_Bucket>[];
     var cur = DateTime(start.year, start.month);
     final spansYears = start.year != n.year;
-    while (!cur.isAfter(DateTime(n.year, n.month))) {
+    // A year view always shows all twelve months.
+    final last = DateTime(n.year, _period == 'This Year' ? 12 : n.month);
+    while (!cur.isAfter(last)) {
       final short = _monthShort[cur.month - 1];
       out.add(_Bucket(
         spansYears && cur.month == 1 || (spansYears && out.isEmpty) ? "$short '${cur.year % 100}" : short,
@@ -448,13 +425,21 @@ class _StatisticsTabState extends State<StatisticsTab> {
       final start = _periodStart;
       final days = _now.difference(start).inDays + 1;
       final perWeek = sessions.length / (days / 7 < 1 ? 1 : days / 7);
-      final wd = _weekdayCounts(sessions);
-      final best = wd.reduce((a, b) => a > b ? a : b);
+      // Two decimals for very low rates, so one session never reads as 0.0.
+      final rate = perWeek.toStringAsFixed(perWeek < 1 ? 2 : 1);
+      final top = ChartKit.leaders(_weekdayCounts(sessions));
       stats = [
         ('Avg. Duration', avg),
-        ('Sessions / Week', perWeek.toStringAsFixed(1)),
+        ('Sessions / Week', rate),
         ('Total Sessions', '${sessions.length}'),
-        ('Most Active Day', best == 0 ? '—' : _dayShort[wd.indexOf(best)]),
+        (
+          'Most Active Day',
+          top.isEmpty
+              ? '—'
+              : top.length == 7
+                  ? 'All tied'
+                  : top.map((i) => _dayShort[i]).join(', ')
+        ),
       ];
     } else {
       final rank = _ranking(sessions);
@@ -493,308 +478,69 @@ class _StatisticsTabState extends State<StatisticsTab> {
   Widget _buildActivityChart(List<_Sess> sessions) {
     final buckets = _buckets;
     final values = [
-      for (final b in buckets) _distinct(sessions.where((s) => !s.at.isBefore(b.start) && s.at.isBefore(b.end))),
+      for (final b in buckets)
+        if (!b.start.isAfter(_now))
+          _distinct(sessions.where((s) => !s.at.isBefore(b.start) && s.at.isBefore(b.end))),
     ];
-    final maxV = values.isEmpty ? 1 : values.reduce((a, b) => a > b ? a : b);
-    final sel = _selectedBucket != null && _selectedBucket! < buckets.length ? _selectedBucket! : null;
+    final per = _period == 'This Month' ? 'day' : 'month';
     final sub = switch (_category) {
-      'Skills' => 'Distinct skills you trained each month.',
-      'Exercises' => 'Distinct exercises you trained each month.',
-      'Locations' => 'Distinct locations you trained at each month.',
-      _ => "Track how frequently you've trained over time.",
+      'Skills' => 'Distinct skills you trained each $per.',
+      'Exercises' => 'Distinct exercises you trained each $per.',
+      'Locations' => 'Distinct locations you trained at each $per.',
+      _ => 'How many sessions you trained each $per.',
     };
-    final interval = (buckets.length / 6).ceil().clamp(1, 99).toDouble();
 
     return _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _title('Training Activity', sub: sub),
-      UText(
-        sel == null ? 'Tap a point for details' : '${buckets[sel].fullLabel} · ${values[sel]} ${_noun(values[sel])}',
-        style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
-      ),
-      const SizedBox(height: 12),
-      SizedBox(
-        height: 200,
-        child: LineChart(
-          LineChartData(
-            gridData: const FlGridData(show: false),
-            borderData: FlBorderData(show: false),
-            minX: 0,
-            maxX: (buckets.length - 1).clamp(1, 9999).toDouble(),
-            minY: 0,
-            maxY: (maxV + 1).toDouble(),
-            titlesData: FlTitlesData(
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              bottomTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 24,
-                  interval: interval,
-                  getTitlesWidget: (v, meta) {
-                    final i = v.toInt();
-                    if (i < 0 || i >= buckets.length) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: UText(buckets[i].label,
-                          style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10)),
-                    );
-                  },
-                ),
-              ),
-            ),
-            lineTouchData: LineTouchData(
-              handleBuiltInTouches: true,
-              touchCallback: (event, resp) {
-                final spots = resp?.lineBarSpots;
-                if (spots != null && spots.isNotEmpty && event.isInterestedForInteractions) {
-                  setState(() => _selectedBucket = spots.first.x.toInt());
-                }
-              },
-              touchTooltipData: LineTouchTooltipData(
-                getTooltipItems: (spots) => [
-                  for (final s in spots)
-                    LineTooltipItem('${s.y.toInt()}',
-                        TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ),
-            lineBarsData: [
-              LineChartBarData(
-                spots: [for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i].toDouble())],
-                isCurved: values.length > 2,
-                curveSmoothness: 0.2,
-                preventCurveOverShooting: true,
-                color: _green,
-                barWidth: 2.5,
-                isStrokeCapRound: true,
-                dotData: FlDotData(
-                  show: true,
-                  checkToShowDot: (spot, _) => values.length <= 14 || spot.x.toInt() == sel,
-                  getDotPainter: (spot, _, _, _) => FlDotCirclePainter(
-                    radius: spot.x.toInt() == sel ? 5 : 3,
-                    color: spot.x.toInt() == sel ? _mint : AppColors.backgroundObsidian,
-                    strokeWidth: 2,
-                    strokeColor: _green,
-                  ),
-                ),
-                belowBarData: BarAreaData(
-                  show: true,
-                  gradient: LinearGradient(
-                    colors: [_green.withValues(alpha: 0.3), Colors.transparent],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+      ActivityLineChart(
+        labels: [for (final b in buckets) b.label],
+        fullLabels: [for (final b in buckets) b.fullLabel],
+        values: values,
+        noun: _noun(1),
+        selected: _selectedBucket,
+        onSelect: (i) => setState(() => _selectedBucket = i),
       ),
     ]));
   }
 
   // ── Heatmap (one month, own arrows) ───────────────────────────────────────
-  Color _heatColor(int n) {
-    if (n <= 0) return _charcoal;
-    if (n == 1) return _green.withValues(alpha: 0.45);
-    if (n == 2) return _green.withValues(alpha: 0.8);
-    return const Color(0xFF4E9A82);
-  }
-
   Widget _buildHeatmap() {
-    final first = _heatMonth;
-    final daysInMonth = DateTime(first.year, first.month + 1, 0).day;
-    final lead = first.weekday - 1; // Monday-first grid
-    final rows = ((lead + daysInMonth) / 7).ceil();
+    final month = _heatMonth;
     final now = _now;
-    final isCurrent = first.year == now.year && first.month == now.month;
-    final unitCaps = switch (_category) {
-      'Skills' => 'SKILLS PER DAY',
-      'Exercises' => 'EXERCISES PER DAY',
-      'Locations' => 'LOCATIONS PER DAY',
-      _ => 'SESSIONS PER DAY',
-    };
-
-    int countOn(DateTime day) => _distinct(_all.where((s) =>
-        s.at.year == day.year && s.at.month == day.month && s.at.day == day.day && !s.at.isAfter(now)));
-
-    final selected = _selectedDay != null && _selectedDay!.year == first.year && _selectedDay!.month == first.month
-        ? _selectedDay
-        : null;
-
+    final isCurrent = month.year == now.year && month.month == now.month;
     return _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _title('Training Activity Heatmap', sub: 'See your training consistency throughout the month.'),
-      Row(children: [
-        IconButton(
-          tooltip: AppStrings.tr('Previous month'),
-          onPressed: () => setState(() {
-            _heatMonth = DateTime(first.year, first.month - 1);
-            _selectedDay = null;
-          }),
-          icon: Icon(Icons.chevron_left, color: AppColors.primaryTextOffWhite),
-        ),
-        Expanded(
-          child: UText('${_monthLong[first.month - 1]} ${first.year}',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-        ),
-        IconButton(
-          tooltip: AppStrings.tr('Next month'),
-          onPressed: isCurrent
-              ? null
-              : () => setState(() {
-                    _heatMonth = DateTime(first.year, first.month + 1);
-                    _selectedDay = null;
-                  }),
-          icon: Icon(Icons.chevron_right,
-              color: isCurrent ? AppColors.cardBorder : AppColors.primaryTextOffWhite),
-        ),
-      ]),
-      const SizedBox(height: 6),
-      Row(children: [
-        for (final d in _dayShort)
-          Expanded(
-            child: Center(
-              child: UText(d.substring(0, 1),
-                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11, fontWeight: FontWeight.w600)),
-            ),
-          ),
-      ]),
-      const SizedBox(height: 6),
-      for (var r = 0; r < rows; r++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Row(children: [
-            for (var c = 0; c < 7; c++)
-              Expanded(
-                child: Builder(builder: (_) {
-                  final dayNum = r * 7 + c - lead + 1;
-                  if (dayNum < 1 || dayNum > daysInMonth) return const SizedBox(height: 38);
-                  final day = DateTime(first.year, first.month, dayNum);
-                  final future = day.isAfter(DateTime(now.year, now.month, now.day));
-                  final n = future ? 0 : countOn(day);
-                  final isSel = selected != null && selected.day == dayNum;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(8),
-                      onTap: future ? null : () => setState(() => _selectedDay = day),
-                      child: Container(
-                        height: 38,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: _heatColor(n),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: isSel ? _mint : Colors.transparent, width: 1.5),
-                        ),
-                        child: UText('$dayNum',
-                            style: TextStyle(
-                              color: n >= 2
-                                  ? AppColors.onForestGreen
-                                  : (future ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite),
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
-                            )),
-                      ),
-                    ),
-                  );
+      MonthHeatmap(
+        month: month,
+        noun: _noun(1),
+        countOn: (day) => _distinct(_all.where((s) =>
+            s.at.year == day.year && s.at.month == day.month && s.at.day == day.day && !s.at.isAfter(now))),
+        selected: _selectedDay,
+        onSelect: (day) => setState(() => _selectedDay = day),
+        onPrevious: () => setState(() {
+          _heatMonth = DateTime(month.year, month.month - 1);
+          _selectedDay = null;
+        }),
+        onNext: isCurrent
+            ? null
+            : () => setState(() {
+                  _heatMonth = DateTime(month.year, month.month + 1);
+                  _selectedDay = null;
                 }),
-              ),
-          ]),
-        ),
-      const SizedBox(height: 6),
-      UText(
-        selected == null
-            ? 'Tap a day for details'
-            : '${selected.day} ${_monthLong[selected.month - 1]} ${selected.year} · ${countOn(selected)} ${_noun(countOn(selected))}',
-        style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
       ),
-      const SizedBox(height: 12),
-      Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 8, children: [
-        UText(unitCaps,
-            style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
-        Row(mainAxisSize: MainAxisSize.min, children: [
-          for (final k in const [(0, '0'), (1, '1'), (2, '2'), (3, '3+')]) ...[
-            Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(color: _heatColor(k.$1), borderRadius: BorderRadius.circular(3)),
-            ),
-            const SizedBox(width: 4),
-            UText(k.$2, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11.5)),
-            const SizedBox(width: 10),
-          ],
-        ]),
-      ]),
     ]));
   }
 
   // ── Training Patterns (weekday bars) ──────────────────────────────────────
   Widget _buildPatterns(List<_Sess> sessions) {
     final counts = _weekdayCounts(sessions);
-    final best = counts.reduce((a, b) => a > b ? a : b);
-    final bestIdx = best == 0 ? -1 : counts.indexOf(best);
-    final sel = _selectedWeekday;
-
     return _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _title(
-        'Training Patterns',
-        trailing: UText(
-          bestIdx < 0 ? 'Most Active: —' : 'Most Active: ${_dayLong[bestIdx]}',
-          style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
-        ),
-      ),
-      SizedBox(
-        height: 180,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          for (var i = 0; i < 7; i++)
-            Expanded(
-              child: Semantics(
-                button: true,
-                label: '${_dayLong[i]}: ${counts[i]} ${_noun(counts[i])}',
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _selectedWeekday = i),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                    UText('${counts[i]}',
-                        style: TextStyle(
-                          color: i == bestIdx || i == sel ? _mint : AppColors.secondaryTextStoneGrey,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        )),
-                    const SizedBox(height: 6),
-                    Expanded(
-                      child: FractionallySizedBox(
-                        heightFactor: best == 0 ? 0.02 : (counts[i] / best).clamp(0.02, 1.0),
-                        alignment: Alignment.bottomCenter,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
-                          decoration: BoxDecoration(
-                            color: i == bestIdx || i == sel ? _green : AppColors.surfaceElevated,
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
-                            border: i == sel ? Border.all(color: _mint.withValues(alpha: 0.6)) : null,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    UText(_dayShort[i],
-                        style: TextStyle(
-                          color: i == bestIdx || i == sel ? _mint : AppColors.secondaryTextStoneGrey,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        )),
-                  ]),
-                ),
-              ),
-            ),
-        ]),
-      ),
-      const SizedBox(height: 10),
-      UText(
-        sel == null ? 'Tap a bar for details' : '${_dayLong[sel]} · ${counts[sel]} ${_noun(counts[sel])}',
-        style: TextStyle(color: _mint, fontSize: 12.5, fontWeight: FontWeight.w500),
+      _title('Training Patterns', trailing: Flexible(child: MostActiveLabel(counts))),
+      WeekdayBars(
+        counts: counts,
+        noun: _noun(1),
+        selected: _selectedWeekday,
+        onSelect: (i) => setState(() => _selectedWeekday = i),
       ),
     ]));
   }

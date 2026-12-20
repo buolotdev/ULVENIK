@@ -54,7 +54,11 @@ class CoverPhotoEditorScreen extends StatefulWidget {
   final CoverCrop initial;
   final String dogName;
 
-  const CoverPhotoEditorScreen({super.key, required this.image, required this.dogName, this.initial = CoverCrop.none});
+  /// When set, "Change Photo" is offered above the crop area.
+  final Future<ImageProvider?> Function(BuildContext)? onChangePhoto;
+
+  const CoverPhotoEditorScreen(
+      {super.key, required this.image, required this.dogName, this.initial = CoverCrop.none, this.onChangePhoto});
 
   @override
   State<CoverPhotoEditorScreen> createState() => _CoverPhotoEditorScreenState();
@@ -62,6 +66,7 @@ class CoverPhotoEditorScreen extends StatefulWidget {
 
 class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
   final _controller = TransformationController();
+  late ImageProvider _image = widget.image;
   Size _frame = Size.zero;
   bool _initialised = false;
 
@@ -108,6 +113,21 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
+          if (widget.onChangePhoto != null) ...[
+            OutlinedButton(
+              onPressed: () async {
+                final next = await widget.onChangePhoto!(context);
+                if (next != null && mounted) {
+                  setState(() {
+                    _image = next;
+                    _controller.value = Matrix4.identity();
+                  });
+                }
+              },
+              child: const UText('Change Photo'),
+            ),
+            const SizedBox(height: 12),
+          ],
           UText('Drag to reposition. Pinch to zoom.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
           const SizedBox(height: 12),
@@ -127,7 +147,7 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
                     minScale: 1,
                     maxScale: 4,
                     onInteractionEnd: (_) => setState(() {}),
-                    child: Image(image: widget.image, width: c.maxWidth, height: c.maxHeight, fit: BoxFit.cover),
+                    child: Image(image: _image, width: c.maxWidth, height: c.maxHeight, fit: BoxFit.cover),
                   ),
                   IgnorePointer(
                     child: DecoratedBox(
@@ -150,7 +170,7 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
               height: 150,
               child: Stack(fit: StackFit.expand, children: [
                 CroppedCover(
-                  image: widget.image,
+                  image: _image,
                   crop: _current,
                   placeholder: ColoredBox(color: AppColors.cardsCarbon),
                 ),
@@ -187,7 +207,7 @@ class _CoverPhotoEditorScreenState extends State<CoverPhotoEditorScreen> {
           ),
           const SizedBox(height: 12),
           UText(
-            'Your original photo is kept. Choosing a different photo will be added with photo-library access.',
+            'Your original photo is kept.',
             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5, height: 1.4),
           ),
         ],

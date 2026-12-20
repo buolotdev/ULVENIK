@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -6,6 +7,7 @@ import '../theme/app_colors.dart';
 import 'goals_list_screen.dart' show DogSquarePhoto, DogPickerSheet;
 import 'goal_details_screen.dart';
 import 'add_skill_screen.dart';
+import 'training_screen.dart' show TrainingSessionStore;
 import '../l10n/app_strings.dart';
 
 /// Create / Edit Goal (Dogs & Goals handover, sections 07-09).
@@ -20,18 +22,22 @@ import '../l10n/app_strings.dart';
 class CreateGoalScreen extends StatefulWidget {
   final String? initialDogName;
   final bool initialIsClientDog;
-  final bool hasSportPack;
-  final bool hasTrainerPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
   final GoalInfo? editGoal;
+  final List<String> initialLinked;
 
   const CreateGoalScreen({
     super.key,
     this.initialDogName,
     this.initialIsClientDog = false,
-    this.hasSportPack = false,
-    this.hasTrainerPack = true,
+    bool? hasSportPack,
+    bool? hasTrainerPack,
     this.editGoal,
-  });
+    this.initialLinked = const [],
+  }) : _hasTrainerPack = hasTrainerPack, _hasSportPack = hasSportPack;
 
   @override
   State<CreateGoalScreen> createState() => _CreateGoalScreenState();
@@ -89,6 +95,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
       _priority = e.priority;
       _dueDate = e.dueDate;
     }
+    if (e == null) _linked.addAll(widget.initialLinked);
     _title.addListener(() => setState(() {}));
   }
 
@@ -148,8 +155,11 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
 
   void _openLinkRecords() {
     final groups = <String, List<String>>{
-      'Skills': ['Recall', 'Heelwork', 'Retrieve'],
-      'Exercises': ['Emergency Recall', 'Recall Through Distractions', 'Focused Heelwork'],
+      'Skills': [for (final k in TrainingSessionStore.catalogForDog(_dog.name)) k.skillName],
+      'Exercises': [
+        for (final k in TrainingSessionStore.catalogForDog(_dog.name))
+          ...TrainingSessionStore.exercisesForSkill(k.skillName, dogName: _dog.name),
+      ],
       'S&C activities': ['Swimming', 'Cavaletti Poles', 'Hill Work'],
       'Health records': ['Weight', 'Body Condition'],
       if (widget.hasSportPack) 'Sport skills': ['IGP Obedience', 'IGP Tracking'],

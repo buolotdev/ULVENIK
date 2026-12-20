@@ -4,11 +4,12 @@ import '../data/sc_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../widgets/media_thumb.dart';
 import '../widgets/session_items_picker.dart';
 import '../widgets/session_rating.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'sc_record_session_screen.dart';
-import 'session_templates_new.dart';
+import 'media_viewer_screen.dart';
 import '../l10n/app_strings.dart';
 
 String scFormatValue(SCValue v) {
@@ -16,10 +17,11 @@ String scFormatValue(SCValue v) {
   return v.unit.isEmpty ? n : '$n ${v.unit}';
 }
 
-String scDuration(int minutes) {
-  final h = minutes ~/ 60, m = minutes % 60;
-  if (h == 0) return '${m}m';
-  return m == 0 ? '${h}h' : '${h}h ${m}m';
+/// Exact duration: "11s", "1m 20s", "25m", "1h 5m".
+String scDurationSeconds(int seconds) {
+  final h = seconds ~/ 3600, m = seconds % 3600 ~/ 60, s = seconds % 60;
+  final parts = [if (h > 0) '${h}h', if (m > 0) '${m}m', if (s > 0) '${s}s'];
+  return parts.isEmpty ? '0m' : parts.join(' ');
 }
 
 /// S&C Session Details. ⋮ → Edit Session | Delete Session (no Archive).
@@ -32,7 +34,7 @@ class SCSessionDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = SCStore.instance;
     return ListenableBuilder(
-      listenable: store,
+      listenable: Listenable.merge([store, MediaStore.instance]),
       builder: (context, _) {
         final s = store.session(dogName, sessionId);
         if (s == null) return const HealthScaffold(title: 'Session Details', body: SizedBox.shrink());
@@ -50,7 +52,7 @@ class SCSessionDetailsScreen extends StatelessWidget {
           actions: [
             IconButton(
               tooltip: AppStrings.tr('More'),
-              icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+              icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 backgroundColor: AppColors.cardsCarbon,
@@ -68,24 +70,6 @@ class SCSessionDetailsScreen extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                                 builder: (_) => SCRecordSessionScreen(dogName: dogName, session: s)),
-                          );
-                        },
-                      ),
-                      ListTile(
-                        title: UText('Save as Template', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => TemplateFormScreen(
-                                dogName: dogName,
-                                presetName: s.name,
-                                presetActivityIds: [for (final e in s.entries) e.activityId],
-                                presetRewards: s.rewards,
-                                presetEquipment: s.equipment,
-                              ),
-                            ),
                           );
                         },
                       ),
@@ -119,10 +103,10 @@ class SCSessionDetailsScreen extends StatelessWidget {
               const SizedBox(height: 6),
               UText('${fmtDate(s.at)} · ${fmtTime(s.at)}',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
-              if (s.durationMinutes != null)
+              if (s.durationSeconds != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: UText('Duration: ${scDuration(s.durationMinutes!)}',
+                  child: UText('Duration: ${scDurationSeconds(s.durationSeconds!)}',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
                 ),
               const SizedBox(height: 22),
@@ -167,13 +151,47 @@ class SCSessionDetailsScreen extends StatelessWidget {
               if (s.equipment.isNotEmpty)
                 section(SessionItemKind.equipment.usedTitle, UText(s.equipment.join(', '), style: _body)),
               if (s.notes.isNotEmpty) section('Notes', UText(s.notes, style: _body)),
-              if (s.media.isNotEmpty) section('Photos and Videos', UText(s.media.join(', '), style: _body)),
+              if (s.media.isNotEmpty)
+                section('Photos and Videos', Column(children: [for (final n in s.media) _media(context, n)])),
               if (s.rating != null)
                 section('Session Rating', SessionRatingBadge(rating: s.rating)),
             ],
           ),
         );
       },
+    );
+  }
+
+  /// One attachment: opens when this device has it, and says so when the
+  /// upload failed instead of dropping it quietly.
+  Widget _media(BuildContext context, String name) {
+    final all = MediaStore.instance.items(dogName).where((i) => i.name == name).toList();
+    final item = all.where((i) => i.links.any((l) => l.key == 'sc:$sessionId')).firstOrNull ?? all.firstOrNull;
+    final type = item?.type ?? mediaTypeFor(name);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: MediaThumb(type: type, path: item?.path, url: item?.remoteUrl),
+      title: UText(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _body),
+      subtitle: item == null
+          ? UText('Not available on this device',
+              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5))
+          : item.uploadFailed
+              ? UText('Upload failed. Saved on this device only.',
+                  style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5))
+              : null,
+      trailing: item != null && item.uploadFailed
+          ? TextButton(
+              onPressed: () => MediaStore.instance.retryUpload(dogName, item),
+              child: const UText('Retry'),
+            )
+          : null,
+      onTap: item == null
+          ? null
+          : () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => MediaViewerScreen(dogName: dogName, items: [item], initialIndex: 0)),
+              ),
     );
   }
 

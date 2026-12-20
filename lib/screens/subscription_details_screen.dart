@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_client.dart';
@@ -22,7 +23,6 @@ class _AddonPackState {
   final String annualPriceLabel;
   bool isActive;
   bool isAnnual;
-  String renewalDate;
 
   _AddonPackState({
     required this.id,
@@ -36,21 +36,22 @@ class _AddonPackState {
     required this.annualPriceLabel,
     required this.isActive,
     required this.isAnnual,
-    required this.renewalDate,
   });
 }
 
 class SubscriptionDetailsScreen extends StatefulWidget {
   final String? subscriptionPlan;
-  final bool hasTrainerPack;
-  final bool hasSportPack;
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const SubscriptionDetailsScreen({
     super.key,
     this.subscriptionPlan,
-    this.hasTrainerPack = true,
-    this.hasSportPack = true,
-  });
+    bool? hasTrainerPack,
+    bool? hasSportPack,
+  }) : _hasTrainerPack = hasTrainerPack, _hasSportPack = hasSportPack;
 
   @override
   State<SubscriptionDetailsScreen> createState() =>
@@ -68,9 +69,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
   static Color get _cardBorder => AppColors.cardBorder;
   static Color get _destructive => AppColors.errorDestructive;
 
-  bool _coreActive = true;
-  bool _coreAnnual = true;
-  String _coreRenewalDate = '18 September 2027';
+  final bool _coreActive = true;
   String? _redeemedPromoBanner;
 
   late final List<_AddonPackState> _packs = [
@@ -91,7 +90,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
       annualPriceLabel: '£39.99',
       isActive: widget.hasTrainerPack,
       isAnnual: false,
-      renewalDate: '28 Jul 2025',
     ),
     _AddonPackState(
       id: 'sport',
@@ -110,7 +108,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
       annualPriceLabel: '£29.99',
       isActive: widget.hasSportPack,
       isAnnual: true,
-      renewalDate: '18 Sep 2027',
     ),
   ];
 
@@ -315,7 +312,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           ),
           const SizedBox(height: 4),
           UText(
-            _coreAnnual ? 'Annual Membership' : 'Monthly Membership',
+            'Membership',
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 14,
@@ -331,7 +328,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
               children: [
                 for (final pack in activePacks)
                   GestureDetector(
-                    onTap: () => _openManagePackSheet(pack),
+                    onTap: () => _openStoreSubscriptions(),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -362,9 +359,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           ],
           const SizedBox(height: 16),
           UText(
-            _coreActive
-                ? 'Renews $_coreRenewalDate · Apple App Store'
-                : 'Access ends $_coreRenewalDate · Auto-renew paused',
+            'Renewal date isn’t available in the app yet. Check your app store subscriptions.',
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 13.5,
@@ -376,7 +371,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           Container(height: 1, color: _cardBorder),
           const SizedBox(height: 14),
           GestureDetector(
-            onTap: _openManageCoreSubscriptionSheet,
+            onTap: _openStoreSubscriptions,
             behavior: HitTestBehavior.opaque,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -523,19 +518,19 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             children: [
               Expanded(
                 child: UText(
-                  '${pack.isAnnual ? 'Annual' : 'Monthly'} · Renews ${pack.renewalDate}',
+                  'Renewal date not available',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 13,
                     color: _stoneGrey,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: () => _openManagePackSheet(pack),
+                onTap: () => _openStoreSubscriptions(),
                 behavior: HitTestBehavior.opaque,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -628,7 +623,8 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
+              Flexible(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   RichText(
@@ -664,6 +660,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                     ),
                   ),
                 ],
+              ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -877,220 +874,14 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
     );
   }
 
-  void _openManageCoreSubscriptionSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: _carbon,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (sheetCtx) {
-        bool draftAnnual = _coreAnnual;
-        bool confirmCancel = false;
-
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildSheetHandle(),
-                    const SizedBox(height: 16),
-                    UText(
-                      'Manage $_currentMembershipTitle',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: _offWhite,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    UText(
-                      'Switch billing cycle, compare savings, or manage Apple App Store auto-renewal.',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 13,
-                        color: _stoneGrey,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    UText(
-                      'BILLING CYCLE',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: _stoneGrey,
-                        letterSpacing: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildCycleOptionCard(
-                            title: 'Annual',
-                            price: '£59.99 / yr',
-                            badge: 'SAVE 37%',
-                            selected: draftAnnual,
-                            onTap: () => setSheetState(() => draftAnnual = true),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _buildCycleOptionCard(
-                            title: 'Monthly',
-                            price: '£7.99 / mo',
-                            badge: 'FLEXIBLE',
-                            selected: !draftAnnual,
-                            onTap: () =>
-                                setSheetState(() => draftAnnual = false),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _forest,
-                          foregroundColor: _offWhite,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _coreAnnual = draftAnnual;
-                            _coreActive = true;
-                            _coreRenewalDate = draftAnnual
-                                ? '18 September 2027'
-                                : '28 July 2025';
-                          });
-                          Navigator.of(sheetCtx).pop();
-                          AppSnackbar.show(
-                            context,
-                            title: 'Subscription Updated',
-                            message: draftAnnual
-                                ? 'Ulvenik Core set to Annual Membership.'
-                                : 'Ulvenik Core switched to Monthly Membership.',
-                            type: SnackbarType.success,
-                          );
-                        },
-                        child: UText(
-                          _coreActive
-                              ? 'Update Billing Cycle'
-                              : 'Reactivate Ulvenik Core',
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    if (_coreActive && !confirmCancel)
-                      Center(
-                        child: TextButton(
-                          onPressed: () =>
-                              setSheetState(() => confirmCancel = true),
-                          child: const UText(
-                            'Pause Auto-Renewal / Cancel Membership',
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFFB55454),
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (_coreActive && confirmCancel) ...[
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: _destructive.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: _destructive.withValues(alpha: 0.45),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            UText(
-                              'Confirm Cancellation?',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: _offWhite,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            UText(
-                              'You will keep full Ulvenik Core access until $_coreRenewalDate.',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 12.5,
-                                color: _stoneGrey,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: _destructive,
-                                  foregroundColor: _offWhite,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                onPressed: () {
-                                  setState(() => _coreActive = false);
-                                  Navigator.of(sheetCtx).pop();
-                                  AppSnackbar.show(
-                                    context,
-                                    title: 'Auto-Renewal Paused',
-                                    message:
-                                        'Your Ulvenik Core access remains active until $_coreRenewalDate.',
-                                    type: SnackbarType.warning,
-                                  );
-                                },
-                                child: const UText(
-                                  'Confirm Pause Auto-Renewal',
-                                  style: TextStyle(
-                                    fontFamily: 'Inter',
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+  /// Billing is changed in the app store; the app never pretends to do it.
+  Future<void> _openStoreSubscriptions() async {
+    final uri = Uri.parse(Theme.of(context).platform == TargetPlatform.iOS
+        ? 'https://apps.apple.com/account/subscriptions'
+        : 'https://play.google.com/store/account/subscriptions');
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+      AppSnackbar.show(context, message: 'Couldn’t open the app store', type: SnackbarType.error);
+    }
   }
 
   Widget _buildCycleOptionCard({
@@ -1162,153 +953,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  void _openManagePackSheet(_AddonPackState pack) {
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: _carbon,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (sheetCtx) {
-        bool draftAnnual = pack.isAnnual;
-
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildSheetHandle(),
-                    const SizedBox(height: 16),
-                    UText(
-                      'Manage ${pack.title}',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: _offWhite,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    UText(
-                      pack.description,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 13,
-                        color: _stoneGrey,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildCycleOptionCard(
-                            title: 'Monthly',
-                            price: '${pack.monthlyPriceLabel} / mo',
-                            badge: 'MONTHLY',
-                            selected: !draftAnnual,
-                            onTap: () =>
-                                setSheetState(() => draftAnnual = false),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _buildCycleOptionCard(
-                            title: 'Annual',
-                            price: '${pack.annualPriceLabel} / yr',
-                            badge: 'SAVE 33%',
-                            selected: draftAnnual,
-                            onTap: () => setSheetState(() => draftAnnual = true),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _forest,
-                          foregroundColor: _offWhite,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            pack.isAnnual = draftAnnual;
-                            pack.renewalDate =
-                                draftAnnual ? '18 Sep 2027' : '28 Jul 2025';
-                          });
-                          Navigator.of(sheetCtx).pop();
-                          AppSnackbar.show(
-                            context,
-                            title: '${pack.title} Updated',
-                            message:
-                                'Billing cycle set to ${draftAnnual ? 'Annual' : 'Monthly'}.',
-                            type: SnackbarType.success,
-                          );
-                        },
-                        child: const UText(
-                          'Save Pack Settings',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFB55454),
-                          side: BorderSide(
-                            color: _destructive.withValues(alpha: 0.5),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: () {
-                          setState(() => pack.isActive = false);
-                          Navigator.of(sheetCtx).pop();
-                          AppSnackbar.show(
-                            context,
-                            title: '${pack.title} Removed',
-                            message:
-                                '${pack.title} moved to available add-on packs.',
-                            type: SnackbarType.warning,
-                          );
-                        },
-                        child: UText(
-                          'Remove ${pack.title}',
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
     );
   }
 
@@ -1651,9 +1295,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                                           (redeemedTier == 'SPORT_PACK' &&
                                               pack.id == 'sport')) {
                                         pack.isActive = true;
-                                        if (formattedExpiry != null) {
-                                          pack.renewalDate = formattedExpiry;
-                                        }
                                       }
                                     }
                                     _redeemedPromoBanner = formattedExpiry != null
@@ -1782,8 +1423,8 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
   int _selectedQuotaIdx = 0;
 
   static const List<(String, double, String)> _quotas = [
-    ('Cloud Media Vault', 0.24, '2.4 GB of 10 GB used · Included with Core'),
-    ('Client Roster Seats', 0.56, '14 of 25 active clients · Trainer Pack'),
+    ('Cloud Media Vault', 0.0, 'Included with Core'),
+    ('Client Roster Seats', 0.0, 'Trainer Pack'),
     ('Sport Seasons', 1.0, 'Unlimited trials & titles · Sport Pack'),
   ];
 

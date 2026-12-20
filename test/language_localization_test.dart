@@ -385,7 +385,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('SkillDetailsScreen translates title, description, goal card and actions in Español', (tester) async {
+  testWidgets('SkillDetailsScreen translates title, empty states and actions in Español', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -397,19 +397,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Trabajo al pie'), findsOneWidget);
-    expect(
-      find.text(
-        'Regresar de inmediato al guía ante la orden, sin importar las distracciones. Esencial para la seguridad y el trabajo avanzado sin correa.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Añadir una descripción'), findsOneWidget);
     expect(find.text('Añadir ejercicio'), findsOneWidget);
     expect(find.text('Objetivo actual'), findsOneWidget);
-    expect(find.text('Actualizar progreso'), findsOneWidget);
-    expect(find.text('Llamada fiable sin correa'), findsOneWidget);
-    expect(find.text('Meta: 95 % de éxito'), findsOneWidget);
-    expect(find.text('PROGRESO'), findsOneWidget);
-    expect(find.text('Ver todos los objetivos ›'), findsOneWidget);
+    expect(find.text('Sin objetivo'), findsOneWidget);
+    expect(find.text('Añadir objetivo'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

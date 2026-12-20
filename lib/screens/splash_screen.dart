@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../data/persist.dart';
 import '../services/auth_session_store.dart';
+import 'email_verification_screen.dart';
+import 'login_screen.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../theme/app_colors.dart';
 import 'main_layout.dart';
@@ -13,9 +16,8 @@ import '../l10n/app_strings.dart';
 /// indeterminate loading state. It moves on as soon as start-up work is
 /// finished (no artificial delay) and offers Try Again if that work fails.
 ///
-/// Note: first-run vs returning signed-in routing needs saved session state,
-/// which the app does not have yet, so every launch currently continues to
-/// the introduction.
+/// First run shows the introduction; later launches go straight to Log In,
+/// or into the app when a session is saved.
 class SplashScreen extends StatefulWidget {
   /// Start-up work to run before leaving the splash. Defaults to preloading
   /// the brand and introduction images so the next screen appears complete.
@@ -64,9 +66,18 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
     if (!mounted) return;
-    final Widget destination = AuthSessionStore.instance.isAuthenticated
-        ? const MainLayout()
-        : const OnboardingScreen();
+    final session = AuthSessionStore.instance;
+    final Widget destination;
+    if (session.isAuthenticated) {
+      final user = session.user;
+      destination = user?['email_verified'] == false
+          ? EmailVerificationScreen(email: '${user?['email'] ?? ''}')
+          : const MainLayout();
+    } else {
+      final seenIntro = await Persist.read('launch.seenIntro') == true;
+      destination = seenIntro ? const LoginScreen() : const OnboardingScreen();
+    }
+    if (!mounted) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (_, _, _) => destination,

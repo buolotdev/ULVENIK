@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -47,14 +48,15 @@ class TimelineSearchResultItem {
 class TimelineSearchScreen extends StatefulWidget {
   final String? initialQuery;
   final String dogName;
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const TimelineSearchScreen({
     super.key,
     this.initialQuery,
     this.dogName = 'Atlas',
-    this.hasSportPack = false,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<TimelineSearchScreen> createState() => _TimelineSearchScreenState();

@@ -27,6 +27,21 @@ extension SCMeasureX on SCMeasure {
       };
 }
 
+const _unitSize = <String, (String, double)>{
+  'sec': ('time', 1), 'min': ('time', 60), 'hr': ('time', 3600),
+  'm': ('length', 1), 'km': ('length', 1000), 'ft': ('length', 0.3048),
+  'yd': ('length', 0.9144), 'mi': ('length', 1609.344),
+  'kg': ('mass', 1), 'lb': ('mass', 0.45359237),
+};
+
+/// [v] expressed in [unit], or null when the two can't be compared.
+double? scConvert(SCValue v, String unit) {
+  if (v.unit == unit) return v.value;
+  final a = _unitSize[v.unit], b = _unitSize[unit];
+  if (a == null || b == null || a.$1 != b.$1) return null;
+  return double.parse((v.value * a.$2 / b.$2).toStringAsFixed(4));
+}
+
 class SCActivity {
   final String id;
   String name;
@@ -69,7 +84,8 @@ class SCSession {
   final String id;
   String name;
   DateTime at;
-  int? durationMinutes; // total session duration, only when recorded
+  int? durationSeconds; // exact total session duration, only when recorded
+  int? get durationMinutes => durationSeconds == null ? null : durationSeconds! ~/ 60;
   List<SCEntry> entries;
   List<String> rewards;
   List<String> equipment;
@@ -81,7 +97,8 @@ class SCSession {
     required this.id,
     required this.name,
     required this.at,
-    this.durationMinutes,
+    int? durationMinutes,
+    int? durationSeconds,
     List<SCEntry>? entries,
     List<String>? rewards,
     List<String>? equipment,
@@ -89,7 +106,8 @@ class SCSession {
     List<String>? media,
     this.rating,
     this.recordVersion = 1,
-  })  : entries = entries ?? [],
+  })  : durationSeconds = durationSeconds ?? (durationMinutes == null ? null : durationMinutes * 60),
+        entries = entries ?? [],
         rewards = rewards ?? [],
         equipment = equipment ?? [],
         media = media ?? [];
@@ -206,8 +224,15 @@ class SCStore extends ChangeNotifier {
           'rating': s.rating != null ? {'value': s.rating!.name} : null,
           'notes': s.notes,
           'structuredEntries': [
-            for (final en in s.entries)
+            for (final (i, en) in s.entries.indexed)
               {
+                if (i == 0)
+                  'session': {
+                    'seconds': s.durationSeconds,
+                    'rewards': s.rewards,
+                    'equipment': s.equipment,
+                    'media': s.media,
+                  },
                 'id': en.activityId,
                 'name': en.activityName,
                 'values': {
@@ -323,12 +348,27 @@ class SCStore extends ChangeNotifier {
         : SessionRating.values.where((r) => r.name == ratingName).firstOrNull;
     final list = _sessions.putIfAbsent(dog, () => []);
     final idx = list.indexWhere((s) => s.id == recordId);
+    // Never drop what was saved on this device when the reply omits it.
+    final existing = idx >= 0 ? list[idx] : null;
+    final first = entryList.isEmpty ? null : entryList.first['session'];
+    final meta = first is Map ? first : null;
+    List<String> names(String key, List<String>? local) => meta?[key] is List
+        ? [for (final x in meta![key] as List) '$x']
+        : [...?local];
+    final minutes = (rec['durationMinutes'] as num?)?.toInt();
+    final exact = (meta?['seconds'] as num?)?.toInt() ?? existing?.durationSeconds;
+    final seconds = exact != null && exact ~/ 60 == (minutes ?? 0)
+        ? exact
+        : (minutes == null ? null : minutes * 60);
     final item = SCSession(
       id: recordId,
       name: (rec['name'] as String?) ?? 'S&C Session',
       at: parseSyncDate(rec['sessionDate']) ?? DateTime.now(),
-      durationMinutes: (rec['durationMinutes'] as num?)?.toInt(),
+      durationSeconds: seconds,
       entries: entries,
+      rewards: names('rewards', existing?.rewards),
+      equipment: names('equipment', existing?.equipment),
+      media: names('media', existing?.media),
       notes: (rec['notes'] as String?) ?? '',
       rating: rating,
       recordVersion: version,
@@ -371,7 +411,7 @@ class SCStore extends ChangeNotifier {
             e.key: [
               for (final s in e.value)
                 {
-                  'id': s.id, 'name': s.name, 'at': s.at.toIso8601String(), 'duration': s.durationMinutes,
+                  'id': s.id, 'name': s.name, 'at': s.at.toIso8601String(), 'duration': s.durationMinutes, 'durationSec': s.durationSeconds,
                   'entries': [for (final en in s.entries) {'id': en.activityId, 'name': en.activityName, 'values': {for (final v in en.values.entries) v.key.name: {'v': v.value.value, 'u': v.value.unit}}}],
                   'rewards': s.rewards, 'equipment': s.equipment, 'notes': s.notes, 'media': s.media, 'rating': s.rating?.name, 'recordVersion': s.recordVersion,
                 }
@@ -407,7 +447,7 @@ class SCStore extends ChangeNotifier {
             e.key as String: [
               for (final m in (e.value as List).cast<Map>())
                 SCSession(
-                  id: m['id'], name: m['name'], at: DateTime.parse(m['at']), durationMinutes: m['duration'],
+                  id: m['id'], name: m['name'], at: DateTime.parse(m['at']), durationMinutes: m['duration'], durationSeconds: m['durationSec'],
                   entries: [
                     for (final en in (m['entries'] as List).cast<Map>())
                       SCEntry(en['id'], en['name'], {for (final v in ((en['values'] as Map?) ?? {}).entries) meas('${v.key}'): SCValue(((v.value as Map)['v'] as num).toDouble(), '${(v.value as Map)['u'] ?? ''}')})

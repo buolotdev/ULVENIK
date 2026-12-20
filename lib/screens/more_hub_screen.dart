@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -216,9 +217,9 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                 ?_row(icon: Icons.copy_all_outlined, title: 'Session Templates', onTap: () => _templates(context)),
                 ?_row(icon: Icons.card_giftcard, title: 'Rewards', onTap: () => _go(context, const ItemLibraryScreen(kind: LibraryKind.rewards))),
                 ?_row(icon: Icons.construction, title: 'Equipment', onTap: () => _go(context, const ItemLibraryScreen(kind: LibraryKind.equipment))),
-                ?_row(icon: Icons.person_outline, title: 'Clients', onTap: () => _go(context, const TrainerClientsScreen())),
-                ?_row(icon: Icons.badge_outlined, title: 'Trainer Profile', onTap: () => _go(context, const TrainerProfileScreen())),
-                ?_row(icon: Icons.groups_outlined, title: 'Trainer Workspace', onTap: () => _go(context, const TrainerWorkspaceSettingsScreen())),
+                if (Plan.trainer) ?_row(icon: Icons.person_outline, title: 'Clients', onTap: () => _go(context, const TrainerClientsScreen())),
+                if (Plan.trainer) ?_row(icon: Icons.badge_outlined, title: 'Trainer Profile', onTap: () => _go(context, const TrainerProfileScreen())),
+                if (Plan.trainer) ?_row(icon: Icons.groups_outlined, title: 'Trainer Workspace', onTap: () => _go(context, const TrainerWorkspaceSettingsScreen())),
               ]),
               _group('Settings', [
                 ?_row(icon: Icons.manage_accounts_outlined, title: 'Account Settings', onTap: () => _sheet(context, 'account')),

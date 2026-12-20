@@ -197,6 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (Navigator.of(context).canPop())
             Align(
               alignment: Alignment.centerLeft,
               child: Padding(

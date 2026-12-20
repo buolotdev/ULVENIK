@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../data/dogs_store.dart';
@@ -13,8 +14,9 @@ import '../l10n/app_strings.dart';
 /// optional photo, saved to the real DogsStore. Opens the new dog's profile
 /// on save (Dogs & Goals handover, "Add Dog").
 class AddDogScreen extends StatefulWidget {
-  final bool hasTrainerPack;
-  const AddDogScreen({super.key, this.hasTrainerPack = true});
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
+  const AddDogScreen({super.key, bool? hasTrainerPack}) : _hasTrainerPack = hasTrainerPack;
 
   @override
   State<AddDogScreen> createState() => _AddDogScreenState();
@@ -54,12 +56,12 @@ class _AddDogScreenState extends State<AddDogScreen> {
     _saving = true;
     final enteredAge = _age.text.trim();
     final formattedAge = enteredAge.isEmpty
-        ? '2 yrs'
+        ? ''
         : (RegExp(r'^\d+$').hasMatch(enteredAge) ? '$enteredAge yrs' : enteredAge);
 
     final dog = DogsStore.instance.create(
       name: _name.text.trim(),
-      breed: _breed.text.trim().isEmpty ? 'Mixed Breed' : _breed.text.trim(),
+      breed: _breed.text.trim(),
       age: formattedAge,
       sex: _sex,
       isClient: _isClient,
@@ -122,13 +124,13 @@ class _AddDogScreenState extends State<AddDogScreen> {
           TextField(
             controller: _breed,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-            decoration: healthDecoration('e.g. Golden Retriever'),
+            decoration: healthDecoration('Enter your dog\'s breed'),
           ),
           const FieldLabel('Age'),
           TextField(
             controller: _age,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-            decoration: healthDecoration('e.g. 2 yrs'),
+            decoration: healthDecoration('Enter your dog\'s age'),
           ),
           const FieldLabel('Sex'),
           Row(children: [

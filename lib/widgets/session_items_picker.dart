@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'ulvenik_icon.dart';
 import '../data/item_library.dart';
+import '../screens/training_screen.dart';
 import '../l10n/app_strings.dart';
 
 enum SessionItemKind { rewards, equipment }
@@ -32,6 +33,7 @@ Future<List<String>?> showSessionItemsPicker(
   BuildContext context, {
   required SessionItemKind kind,
   required List<String> selected,
+  ValueChanged<List<String>>? onEdited,
 }) {
   return showModalBottomSheet<List<String>>(
     context: context,
@@ -44,6 +46,7 @@ Future<List<String>?> showSessionItemsPicker(
     builder: (_) => _SessionItemsSheet(
       kind: kind,
       initialSelected: selected,
+      onEdited: onEdited,
     ),
   );
 }
@@ -52,9 +55,14 @@ class _SessionItemsSheet extends StatefulWidget {
   final SessionItemKind kind;
   final List<String> initialSelected;
 
+  /// Called when a saved item is renamed or deleted, even if the sheet is
+  /// then dismissed.
+  final ValueChanged<List<String>>? onEdited;
+
   const _SessionItemsSheet({
     required this.kind,
     required this.initialSelected,
+    this.onEdited,
   });
 
   @override
@@ -88,6 +96,88 @@ class _SessionItemsSheetState extends State<_SessionItemsSheet> {
     });
   }
 
+  late List<String> _original = widget.initialSelected;
+
+  LibraryKind get _libraryKind => widget.kind == SessionItemKind.rewards
+      ? LibraryKind.rewards
+      : LibraryKind.equipment;
+
+  LibraryItem? _find(String name) => ItemLibraryStore.instance
+      .items(_libraryKind)
+      .where((i) => i.name == name)
+      .firstOrNull;
+
+  Future<void> _rename(String old) async {
+    final ctrl = TextEditingController(text: old);
+    final name = (await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: AppColors.cardsCarbon,
+        title: UText('Edit ${widget.kind.title}',
+            style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18)),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          style: TextStyle(color: AppColors.primaryTextOffWhite),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c), child: const UText('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, ctrl.text),
+              child: const UText('Save')),
+        ],
+      ),
+    ))
+        ?.trim();
+    final item = _find(old);
+    if (!mounted || item == null || name == null || name.isEmpty || name == old) {
+      return;
+    }
+    if (SessionItemLibrary.of(widget.kind)
+        .any((n) => n != old && n.toLowerCase() == name.toLowerCase())) {
+      return;
+    }
+    item.name = name;
+    ItemLibraryStore.instance.save(_libraryKind, item);
+    TrainingSessionStore.renameItem(
+        reward: widget.kind == SessionItemKind.rewards, from: old, to: name);
+    setState(() {
+      final i = _draft.indexOf(old);
+      if (i >= 0) _draft[i] = name;
+    });
+    _original = [for (final x in _original) x == old ? name : x];
+    widget.onEdited?.call(_original);
+  }
+
+  Future<void> _delete(String name) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: AppColors.cardsCarbon,
+        title: UText('Delete “$name”?',
+            style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18)),
+        content: UText(
+            'It is removed from your saved list. Past sessions keep it.',
+            style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const UText('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const UText('Delete')),
+        ],
+      ),
+    );
+    final item = _find(name);
+    if (ok != true || !mounted || item == null) return;
+    ItemLibraryStore.instance.setArchived(_libraryKind, item, true);
+    setState(() => _draft.remove(name));
+    _original = [..._original]..remove(name);
+    widget.onEdited?.call(_original);
+  }
+
   @override
   Widget build(BuildContext context) {
     final library = SessionItemLibrary.of(widget.kind);
@@ -117,7 +207,7 @@ class _SessionItemsSheetState extends State<_SessionItemsSheet> {
               ]),
               const SizedBox(height: 4),
               UText(
-                'Optional. Choose any that apply to the whole session.',
+                'Optional. Add or select the ${widget.kind.title.toLowerCase()} used during this session.',
                 style: TextStyle(
                   color: AppColors.secondaryTextStoneGrey,
                   fontSize: 13,
@@ -129,10 +219,26 @@ class _SessionItemsSheetState extends State<_SessionItemsSheet> {
                   contentPadding: EdgeInsets.zero,
                   activeColor: AppColors.primaryForestGreen,
                   value: _draft.contains(item),
-                  title: UText(
-                    item,
-                    style: TextStyle(color: AppColors.primaryTextOffWhite),
-                  ),
+                  title: Row(children: [
+                    Expanded(
+                      child: UText(item,
+                          style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                    ),
+                    IconButton(
+                      tooltip: 'Edit',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(Icons.edit_outlined,
+                          size: 18, color: AppColors.secondaryTextStoneGrey),
+                      onPressed: () => _rename(item),
+                    ),
+                    IconButton(
+                      tooltip: 'Delete',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(Icons.delete_outline,
+                          size: 18, color: AppColors.secondaryTextStoneGrey),
+                      onPressed: () => _delete(item),
+                    ),
+                  ]),
                   onChanged: (v) => setState(
                     () => v == true ? _draft.add(item) : _draft.remove(item),
                   ),
@@ -226,6 +332,7 @@ class SessionItemsField extends StatelessWidget {
             context,
             kind: kind,
             selected: selected,
+            onEdited: onChanged,
           );
           if (r != null) onChanged(r);
         },

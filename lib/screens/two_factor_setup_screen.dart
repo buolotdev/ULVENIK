@@ -1,5 +1,6 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../services/api_client.dart';
@@ -23,36 +24,16 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
   late bool _is2FAEnabled;
   bool _inSetupFlow = false;
   int _currentStep = 0;
-  final PageController _pageController = PageController();
 
-  // Recovery codes reveal state
+  // Only ever holds codes the server has just issued.
   bool _recoveryCodesRevealed = false;
+  final List<String> _recoveryCodes = [];
+  final List<Map<String, String>> _trustedDevices = [];
 
-  final List<String> _recoveryCodes = [
-    'ABCD-1234',
-    'EFGH-5678',
-    'IJKL-9012',
-    'MNOP-3456',
-    'QRST-7890',
-    'UVWX-1234',
-    'YZAB-5678',
-    'CDEF-9012',
-    'GHIJ-3456',
-    'KLMN-7890',
-  ];
-
-  final List<Map<String, String>> _trustedDevices = [
-    {
-      'name': 'iPhone 15 Pro',
-      'location': 'Stockholm, Sweden',
-      'active': 'Active now',
-    },
-    {
-      'name': 'MacBook Pro',
-      'location': 'Oslo, Norway',
-      'active': 'Last active 2 days ago',
-    },
-  ];
+  String _secret = '';
+  String _otpAuthUri = '';
+  final TextEditingController _code = TextEditingController();
+  bool _busy = false;
 
   @override
   void initState() {
@@ -97,30 +78,35 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _code.dispose();
     super.dispose();
   }
 
+  void _showError(String title, String message) =>
+      AppSnackbar.show(context, title: title, message: message, type: SnackbarType.error);
+
   Future<void> _startSetupFlow() async {
-    if (AuthSessionStore.instance.isAuthenticated) {
-      try {
-        await UlvenikApiClient.instance.post('/auth/2fa/setup');
-      } on ApiException catch (e) {
-        if (!mounted) return;
-        AppSnackbar.show(
-          context,
-          title: e.isNetworkError ? 'Server Unreachable' : '2FA Setup Error',
-          message: e.message,
-          type: SnackbarType.error,
-        );
-        return;
-      }
+    if (_busy) return;
+    if (!AuthSessionStore.instance.isAuthenticated) {
+      _showError('Sign In Required', 'Sign in to set up two-factor authentication.');
+      return;
     }
-    if (!mounted) return;
-    setState(() {
-      _inSetupFlow = true;
-      _currentStep = 0;
-    });
+    _busy = true;
+    try {
+      final res = await UlvenikApiClient.instance.post('/auth/2fa/setup') as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _secret = '${res['secret'] ?? ''}';
+        _otpAuthUri = '${res['otpauth_uri'] ?? ''}';
+        _code.clear();
+        _inSetupFlow = true;
+        _currentStep = 0;
+      });
+    } on ApiException catch (e) {
+      if (mounted) _showError('2FA Setup Error', e.message);
+    } finally {
+      _busy = false;
+    }
   }
 
   void _cancelSetupFlow() {
@@ -130,28 +116,45 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
     });
   }
 
-  void _nextStep() {
-    if (_currentStep < 2) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
-      );
-      setState(() => _currentStep++);
-    } else {
-      // Completed setup flow
-      setState(() {
-        _is2FAEnabled = true;
-        _inSetupFlow = false;
-        _currentStep = 0;
-        _recoveryCodesRevealed = false; // Kept secure until explicitly requested
-      });
-      AppSnackbar.show(
-        context,
-        title: 'Two-Factor Enabled',
-        message: 'Your account is now secured with two-factor authentication.',
-        type: SnackbarType.success,
-      );
+  Future<void> _verifyAndEnable() async {
+    final code = _code.text.trim();
+    if (code.length != 6) {
+      _showError('Code Required', 'Enter the 6-digit code from your authenticator app.');
+      return;
     }
+    if (_busy) return;
+    _busy = true;
+    try {
+      final res = await UlvenikApiClient.instance.post('/auth/2fa/enable', body: {'totpCode': code})
+          as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _recoveryCodes
+          ..clear()
+          ..addAll([for (final c in (res['recovery_codes'] as List? ?? [])) '$c']);
+        _is2FAEnabled = true;
+        _currentStep = 1;
+      });
+    } on ApiException catch (e) {
+      if (mounted) _showError('Verification Failed', e.message);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _openAuthenticator() async {
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(_otpAuthUri), mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!opened && mounted) {
+      _showError('No Authenticator App Found', 'Install an authenticator app, then enter the setup key by hand.');
+    }
+  }
+
+  Future<void> _copy(String text, String message) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (mounted) AppSnackbar.show(context, message: message, type: SnackbarType.success);
   }
 
   void _confirmDisable2FA() {
@@ -238,7 +241,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                     await UlvenikApiClient.instance.post(
                       '/auth/2fa/disable',
                       body: {
-                        'password': pwd,
+                        'currentPassword': pwd,
                         if (code.length == 6) 'totpCode': code else 'recoveryCode': code,
                       },
                     );
@@ -281,6 +284,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
 
   void _requestViewRecoveryCodes() {
     final passwordCtrl = TextEditingController();
+    final totpCtrl = TextEditingController();
     bool obscure = true;
 
     showModalBottomSheet(
@@ -326,7 +330,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                   ),
                   const SizedBox(height: 10),
                   UText(
-                    'Enter your account password to view your backup recovery codes.',
+                    'Enter your password and authenticator code to create new recovery codes. Your old codes will stop working.',
                     style: TextStyle(
                       color: AppColors.secondaryTextStoneGrey,
                       fontSize: 14,
@@ -376,6 +380,16 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: totpCtrl,
+                    keyboardType: TextInputType.number,
+                    style: TextStyle(color: AppColors.primaryTextOffWhite),
+                    decoration: InputDecoration(
+                      hintText: AppStrings.tr('6-digit code'),
+                      hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                    ),
+                  ),
                   const SizedBox(height: 20),
                   SizedBox(
                     width: double.infinity,
@@ -388,28 +402,32 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      onPressed: () {
-                        if (passwordCtrl.text.trim().isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: UText('Please enter your password.'),
-                            ),
-                          );
+                      onPressed: () async {
+                        final password = passwordCtrl.text;
+                        final code = totpCtrl.text.trim();
+                        if (password.isEmpty || code.length != 6) {
+                          _showError('Details Required', 'Enter your password and 6-digit code.');
                           return;
                         }
-                        Navigator.pop(ctx);
-                        setState(() {
-                          _recoveryCodesRevealed = true;
-                        });
-                        AppSnackbar.show(
-                          context,
-                          title: 'Codes Revealed',
-                          message: 'Recovery codes are now visible.',
-                          type: SnackbarType.success,
-                        );
+                        try {
+                          final res = await UlvenikApiClient.instance.post(
+                            '/auth/2fa/recovery-codes/regenerate',
+                            body: {'currentPassword': password, 'totpCode': code},
+                          ) as Map<String, dynamic>;
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          if (!mounted) return;
+                          setState(() {
+                            _recoveryCodes
+                              ..clear()
+                              ..addAll([for (final c in (res['recovery_codes'] as List? ?? [])) '$c']);
+                            _recoveryCodesRevealed = true;
+                          });
+                        } on ApiException catch (e) {
+                          if (mounted) _showError('Couldn’t Create Codes', e.message);
+                        }
                       },
                       child: const UText(
-                        'Confirm & View Codes',
+                        'Create New Codes',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -429,6 +447,16 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_inSetupFlow,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _cancelSetupFlow();
+      },
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundObsidian,
       appBar: AppBar(
@@ -439,21 +467,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
             color: AppColors.primaryTextOffWhite,
             size: 18,
           ),
-          onPressed: () {
-            if (_inSetupFlow) {
-              if (_currentStep > 0) {
-                _pageController.previousPage(
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOutCubic,
-                );
-                setState(() => _currentStep--);
-              } else {
-                _cancelSetupFlow();
-              }
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
+          onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: UText(
           'Two-Factor Authentication',
@@ -853,7 +867,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                           size: 18,
                         ),
                         label: UText(
-                          'View Recovery Codes',
+                          'Get New Recovery Codes',
                           style: TextStyle(
                             color: AppColors.primaryTextOffWhite,
                             fontWeight: FontWeight.w600,
@@ -864,7 +878,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                     ),
                   )
                 else ...[
-                  // Grid of 10 codes
+                  // Grid of codes
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -900,104 +914,13 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                     },
                   ),
                   const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: AppColors.cardBorder),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          onPressed: () {
-                            AppSnackbar.show(
-                              context,
-                              title: 'Codes Copied',
-                              message: 'All 10 recovery codes copied to clipboard.',
-                              type: SnackbarType.success,
-                            );
-                          },
-                          icon: Icon(Icons.copy_rounded,
-                            size: 16,
-                            color: AppColors.secondaryTextStoneGrey,
-                          ),
-                          label: UText(
-                            'Copy',
-                            style: TextStyle(
-                              color: AppColors.primaryTextOffWhite,
-                              fontSize: 13,
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: AppColors.cardBorder),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          onPressed: () {
-                            AppSnackbar.show(
-                              context,
-                              title: 'Downloading...',
-                              message: 'Saved recovery_codes.txt to device.',
-                              type: SnackbarType.info,
-                            );
-                          },
-                          icon: Icon(Icons.download_rounded,
-                            size: 16,
-                            color: AppColors.secondaryTextStoneGrey,
-                          ),
-                          label: UText(
-                            'Download',
-                            style: TextStyle(
-                              color: AppColors.primaryTextOffWhite,
-                              fontSize: 13,
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: AppColors.cardBorder),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          onPressed: () {
-                            AppSnackbar.show(
-                              context,
-                              title: 'Print Codes',
-                              message: 'Sent codes to printer.',
-                              type: SnackbarType.info,
-                            );
-                          },
-                          icon: Icon(Icons.print_rounded,
-                            size: 16,
-                            color: AppColors.secondaryTextStoneGrey,
-                          ),
-                          label: UText(
-                            'Print',
-                            style: TextStyle(
-                              color: AppColors.primaryTextOffWhite,
-                              fontSize: 13,
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _copy(_recoveryCodes.join('\n'), 'Recovery codes copied.'),
+                      icon: const Icon(Icons.copy_rounded, size: 16),
+                      label: const UText('Copy'),
+                    ),
                   ),
                 ],
               ],
@@ -1005,9 +928,10 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
           ),
           const SizedBox(height: 28),
 
-          // Trusted Devices Section
+          // Signed-in devices (managed from Signed In Devices)
+          if (_trustedDevices.isNotEmpty) ...[
           UText(
-            'TRUSTED DEVICES',
+            'SIGNED-IN DEVICES',
             style: TextStyle(
               color: AppColors.secondaryTextStoneGrey,
               fontSize: 11,
@@ -1067,27 +991,6 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
                               ],
                             ),
                           ),
-                          TextButton(
-                            onPressed: () {
-                              setState(() {
-                                _trustedDevices.remove(dev);
-                              });
-                              AppSnackbar.show(
-                                context,
-                                message: 'Removed ${dev['name']}',
-                                type: SnackbarType.info,
-                              );
-                            },
-                            child: const UText(
-                              'Remove',
-                              style: TextStyle(
-                                color: Color(0xFFE57373),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Inter',
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -1099,6 +1002,7 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
             ),
           ),
           const SizedBox(height: 28),
+          ],
 
           // Danger Zone
           const UText(
@@ -1140,583 +1044,49 @@ class _TwoFactorSetupScreenState extends State<TwoFactorSetupScreen> {
     );
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // SETUP FLOW (Image 2)
-  // ══════════════════════════════════════════════════════════════════════════
+  // SETUP FLOW: link an authenticator, then save the recovery codes.
   Widget _buildSetupFlowBody() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: 20),
-        _buildStepper(),
-        const SizedBox(height: 20),
-        Expanded(
-          child: PageView(
-            controller: _pageController,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              _buildScanStep(),
-              _buildVerifyStep(),
-              _buildCodesStep(),
+    final muted = TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.45);
+    final strong = TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600);
+    final primary = ElevatedButton.styleFrom(
+      minimumSize: const Size(double.infinity, 50),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    );
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: _currentStep == 0
+          ? [
+              UText('1. Add this setup key to your authenticator app.', style: muted),
+              const SizedBox(height: 12),
+              SelectableText(_secret, style: strong.copyWith(letterSpacing: 1.5, fontFamily: 'monospace')),
+              const SizedBox(height: 12),
+              OutlinedButton(onPressed: () => _copy(_secret, 'Setup key copied.'), child: const UText('Copy Setup Key')),
+              OutlinedButton(onPressed: _openAuthenticator, child: const UText('Open Authenticator App')),
+              const SizedBox(height: 20),
+              UText('2. Enter the 6-digit code it shows.', style: muted),
+              TextField(
+                controller: _code,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                style: strong,
+                decoration: InputDecoration(hintText: AppStrings.tr('6-digit code'), hintStyle: muted),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(style: primary, onPressed: _verifyAndEnable, child: const UText('Turn On')),
+            ]
+          : [
+              UText('Two-factor authentication is on.', style: strong),
+              const SizedBox(height: 8),
+              UText('Save these recovery codes somewhere safe. Each one works once, and they are shown only now.', style: muted),
+              const SizedBox(height: 16),
+              SelectableText(_recoveryCodes.join('\n'), style: strong.copyWith(height: 1.8, fontFamily: 'monospace')),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                  onPressed: () => _copy(_recoveryCodes.join('\n'), 'Recovery codes copied.'),
+                  child: const UText('Copy Codes')),
+              const SizedBox(height: 8),
+              ElevatedButton(style: primary, onPressed: _cancelSetupFlow, child: const UText('Done')),
             ],
-          ),
-        ),
-      ],
     );
   }
-
-  Widget _buildStepper() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 48),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _buildStep(
-              label: 'SCAN',
-              isActive: _currentStep >= 0,
-              isCurrent: _currentStep == 0),
-          _buildLine(isActive: _currentStep >= 1),
-          _buildStep(
-              label: 'VERIFY',
-              isActive: _currentStep >= 1,
-              isCurrent: _currentStep == 1),
-          _buildLine(isActive: _currentStep >= 2),
-          _buildStep(
-              label: 'CODES',
-              isActive: _currentStep >= 2,
-              isCurrent: _currentStep == 2),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStep(
-      {required String label,
-      required bool isActive,
-      required bool isCurrent}) {
-    return Column(
-      children: [
-        Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isCurrent
-                ? AppColors.primaryForestGreen.withValues(alpha: 0.25)
-                : (isActive ? AppColors.primaryForestGreen : Colors.transparent),
-            border: Border.all(
-              color: isActive ? AppColors.primaryForestGreen : AppColors.cardBorder,
-              width: 2,
-            ),
-          ),
-          child: isCurrent
-              ? Center(
-                  child: Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryForestGreen,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                )
-              : (isActive
-                  ? Icon(Icons.check,
-                      size: 16, color: AppColors.primaryTextOffWhite)
-                  : null),
-        ),
-        const SizedBox(height: 6),
-        UText(
-          label,
-          style: TextStyle(
-            color: isActive
-                ? AppColors.primaryTextOffWhite
-                : AppColors.secondaryTextStoneGrey,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.0,
-            fontFamily: 'Inter',
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLine({required bool isActive}) {
-    return Expanded(
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 18, left: 10, right: 10),
-        height: 2,
-        color: isActive
-            ? AppColors.primaryForestGreen
-            : AppColors.cardBorder,
-      ),
-    );
-  }
-
-  Widget _buildScanStep() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          UText(
-            'SCAN WITH YOUR APP',
-            style: TextStyle(
-              color: AppColors.secondaryTextStoneGrey,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              fontFamily: 'Inter',
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: AppColors.cardsCarbon,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              children: [
-                // QR Code
-                Container(
-                  width: 210,
-                  height: 210,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.all(12),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SizedBox(
-                        width: 186,
-                        height: 186,
-                        child: CustomPaint(
-                          painter: _MockQRPainter(),
-                        ),
-                      ),
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: AppColors.backgroundObsidian,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.white, width: 3),
-                        ),
-                        child: Icon(Icons.lock_outline,
-                          color: AppColors.primaryTextOffWhite,
-                          size: 22,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                UText(
-                  'Scan this QR code using your authenticator app.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.secondaryTextStoneGrey,
-                    fontSize: 13,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Divider(color: AppColors.cardBorder, height: 1),
-                const SizedBox(height: 18),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          UText(
-                            'Manual setup key',
-                            style: TextStyle(
-                              color: AppColors.secondaryTextStoneGrey,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.6,
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-                          SizedBox(height: 6),
-                          UText(
-                            'ABCD EFGH IJKL MNOP',
-                            style: TextStyle(
-                              color: AppColors.primaryTextOffWhite,
-                              fontSize: 15,
-                              letterSpacing: 1.8,
-                              fontFamily: 'monospace',
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () {
-                        AppSnackbar.show(
-                          context,
-                          title: 'Key Copied',
-                          message: 'Manual setup key copied to clipboard.',
-                          type: SnackbarType.success,
-                        );
-                      },
-                      icon: Icon(Icons.copy_outlined,
-                        size: 18,
-                        color: AppColors.secondaryTextStoneGrey,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          UText(
-            'ENTER VERIFICATION CODE',
-            style: TextStyle(
-              color: AppColors.secondaryTextStoneGrey,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              fontFamily: 'Inter',
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.cardsCarbon,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.backgroundObsidian,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: AppColors.primaryForestGreen.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  child: Center(
-                    child: UText(
-                      '4  8  3  9  1  2',
-                      style: TextStyle(
-                        color: AppColors.primaryTextOffWhite,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 8,
-                        fontFamily: 'monospace',
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    UlvenikIcon(UlvenikIcons.history,
-                      size: 14,
-                      color: AppColors.secondaryTextStoneGrey,
-                    ),
-                    SizedBox(width: 6),
-                    UText(
-                      'Code refreshes every 30 seconds.',
-                      style: TextStyle(
-                        color: AppColors.secondaryTextStoneGrey,
-                        fontSize: 12,
-                        fontFamily: 'Inter',
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryForestGreen,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            onPressed: _nextStep,
-            child: const UText(
-              'Verify & Continue',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                fontFamily: 'Inter',
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Center(
-            child: TextButton(
-              onPressed: _cancelSetupFlow,
-              child: UText(
-                'Cancel Setup',
-                style: TextStyle(
-                  color: AppColors.secondaryTextStoneGrey,
-                  fontSize: 14,
-                  fontFamily: 'Inter',
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVerifyStep() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          UText(
-            'CONFIRM VERIFICATION',
-            style: TextStyle(
-              color: AppColors.secondaryTextStoneGrey,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              fontFamily: 'Inter',
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: AppColors.cardsCarbon,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              children: [
-                Icon(Icons.verified_user_rounded,
-                  size: 48,
-                  color: AppColors.primaryForestGreen,
-                ),
-                SizedBox(height: 16),
-                UText(
-                  'Connection Verified',
-                  style: TextStyle(
-                    color: AppColors.primaryTextOffWhite,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-                SizedBox(height: 8),
-                UText(
-                  'Your authenticator app is paired successfully. Next, we will generate your emergency backup recovery codes.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.secondaryTextStoneGrey,
-                    fontSize: 13,
-                    height: 1.45,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryForestGreen,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            onPressed: _nextStep,
-            child: const UText(
-              'Continue to Recovery Codes',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                fontFamily: 'Inter',
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCodesStep() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          UText(
-            'BACKUP RECOVERY CODES',
-            style: TextStyle(
-              color: AppColors.secondaryTextStoneGrey,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              fontFamily: 'Inter',
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: AppColors.cardsCarbon,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              children: [
-                UText(
-                  'Store these recovery codes securely. If you lose access to your authenticator app, each code can be used once to sign in.',
-                  style: TextStyle(
-                    color: AppColors.secondaryTextStoneGrey,
-                    fontSize: 13,
-                    height: 1.45,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-                const SizedBox(height: 18),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _recoveryCodes.length,
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 3.6,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 8,
-                  ),
-                  itemBuilder: (context, index) {
-                    return UText(
-                      _recoveryCodes[index],
-                      style: TextStyle(
-                        color: AppColors.primaryTextOffWhite,
-                        fontSize: 14,
-                        fontFamily: 'monospace',
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 18),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppColors.cardBorder),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onPressed: () {
-                    AppSnackbar.show(
-                      context,
-                      title: 'Copied',
-                      message: 'Recovery codes copied to clipboard.',
-                      type: SnackbarType.success,
-                    );
-                  },
-                  icon: const Icon(Icons.copy_rounded, size: 16),
-                  label: UText(
-                    'Copy All Codes',
-                    style: TextStyle(
-                      color: AppColors.primaryTextOffWhite,
-                      fontFamily: 'Inter',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryForestGreen,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            onPressed: _nextStep,
-            child: const UText(
-              'Finish Setup & Enable 2FA',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                fontFamily: 'Inter',
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
-    );
-  }
-}
-
-class _MockQRPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.black;
-    final double step = size.width / 21;
-
-    _drawFinder(canvas, paint, 0, 0, step);
-    _drawFinder(canvas, paint, 14 * step, 0, step);
-    _drawFinder(canvas, paint, 0, 14 * step, step);
-
-    final Random random = Random(42);
-    for (int i = 0; i < 21; i++) {
-      for (int j = 0; j < 21; j++) {
-        if ((i < 8 && j < 8) || (i > 13 && j < 8) || (i < 8 && j > 13)) {
-          continue;
-        }
-        if (i > 7 && i < 14 && j > 7 && j < 14) continue;
-
-        if (random.nextBool()) {
-          canvas.drawRect(
-            Rect.fromLTWH(i * step, j * step, step, step),
-            paint,
-          );
-        }
-      }
-    }
-  }
-
-  void _drawFinder(Canvas canvas, Paint paint, double x, double y, double step) {
-    canvas.drawRect(Rect.fromLTWH(x, y, 7 * step, 7 * step), paint);
-    final whitePaint = Paint()..color = Colors.white;
-    canvas.drawRect(
-        Rect.fromLTWH(x + step, y + step, 5 * step, 5 * step), whitePaint);
-    canvas.drawRect(
-        Rect.fromLTWH(x + 2 * step, y + 2 * step, 3 * step, 3 * step), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

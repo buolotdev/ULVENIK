@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'dart:math' as math;
 import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -23,15 +24,17 @@ class _BugAttachment {
 
 class ReportBugScreen extends StatefulWidget {
   final String? subscriptionPlan;
-  final bool hasSportPack;
-  final bool hasTrainerPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
 
   const ReportBugScreen({
     super.key,
     this.subscriptionPlan,
-    this.hasSportPack = false,
-    this.hasTrainerPack = false,
-  });
+    bool? hasSportPack,
+    bool? hasTrainerPack,
+  }) : _hasTrainerPack = hasTrainerPack, _hasSportPack = hasSportPack;
 
   @override
   State<ReportBugScreen> createState() => _ReportBugScreenState();

@@ -23,6 +23,8 @@ class SCActivityLibraryScreen extends StatefulWidget {
 }
 
 class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
+  /// Sort and search chosen for each dog, kept while the app is open.
+  static final Map<String, (int, String)> _remembered = {};
   static const _sortLabels = ['Recently Used', 'Alphabetical', 'Most Trained'];
   final _store = SCStore.instance;
   final _search = TextEditingController();
@@ -31,6 +33,11 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
   @override
   void initState() {
     super.initState();
+    final last = _remembered[widget.dogName];
+    if (last != null) {
+      _sort = last.$1;
+      _search.text = last.$2;
+    }
     _store.addListener(_refresh);
     _search.addListener(_refresh);
   }
@@ -38,6 +45,7 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
   @override
   void dispose() {
     _store.removeListener(_refresh);
+    _remembered[widget.dogName] = (_sort, _search.text);
     _search.dispose();
     super.dispose();
   }
@@ -63,6 +71,7 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
                   trailing: _sort == i ? const Icon(Icons.check, color: Color(0xFF6FBF8E)) : null,
                   onTap: () {
                     setState(() => _sort = i);
+                    _remembered[widget.dogName] = (i, _search.text);
                     Navigator.pop(ctx);
                   },
                 ),
@@ -80,6 +89,7 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               ListTile(
+                leading: Icon(Icons.archive_outlined, color: AppColors.primaryTextOffWhite),
                 title: UText('Archived Activities', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -134,7 +144,7 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
         actions: [
           IconButton(
             tooltip: AppStrings.tr('More'),
-            icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
             onPressed: _openMenu,
           ),
         ],
@@ -154,8 +164,13 @@ class _SCActivityLibraryScreenState extends State<SCActivityLibraryScreen> {
           ? Center(
               child: EmptyState(
                 icon: Icons.fitness_center,
-                title: 'No Activities Yet',
-                message: 'Create your first strength and conditioning activity to get started.',
+                svg: UlvenikIcons.strengthConditioning,
+                title: _store.activities(widget.dogName, archived: true).isEmpty
+                    ? 'No Activities Yet'
+                    : 'No Active Activities',
+                message: _store.activities(widget.dogName, archived: true).isEmpty
+                    ? 'Create your first strength and conditioning activity to get started.'
+                    : 'Restore an archived activity or create a new one.',
                 actionLabel: 'Add Activity',
                 onAction: _add,
               ),
@@ -256,7 +271,7 @@ class SCActivityCard extends StatelessWidget {
     final store = SCStore.instance;
     return HealthCard(
       onTap: onTap,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Row(children: [
         Container(
           width: 44,
           height: 44,

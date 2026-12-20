@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -33,12 +34,13 @@ class UploadQueueItem {
 }
 
 class MediaUploadManagerScreen extends StatefulWidget {
-  final bool hasSportPack;
+  final bool? _hasSportPack;
+  bool get hasSportPack => _hasSportPack ?? Plan.sport;
 
   const MediaUploadManagerScreen({
     super.key,
-    this.hasSportPack = true,
-  });
+    bool? hasSportPack,
+  }) : _hasSportPack = hasSportPack;
 
   @override
   State<MediaUploadManagerScreen> createState() =>

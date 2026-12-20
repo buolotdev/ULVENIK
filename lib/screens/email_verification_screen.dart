@@ -4,7 +4,10 @@ import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../services/api_client.dart';
-import 'two_factor_setup_screen.dart';
+import '../services/auth_session_store.dart';
+import '../services/email_app.dart';
+import 'login_screen.dart';
+import 'main_layout.dart';
 import '../widgets/custom_snackbar.dart';
 import '../l10n/app_strings.dart';
 
@@ -21,7 +24,7 @@ class EmailVerificationScreen extends StatefulWidget {
 }
 
 class _EmailVerificationScreenState extends State<EmailVerificationScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   bool _isVerified = false;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
@@ -32,6 +35,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _startTimer();
     
     _pulseController = AnimationController(
@@ -67,20 +71,28 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     });
   }
 
+  /// Coming back from the mail app: check quietly whether the link was used.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_isVerified) _verifyEmail(quiet: true);
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _resendTimer?.cancel();
     _pulseController.dispose();
     super.dispose();
   }
 
-  Future<void> _verifyEmail() async {
+  Future<void> _verifyEmail({bool quiet = false}) async {
     try {
       final me = await UlvenikApiClient.instance.get('/users/me') as Map<String, dynamic>;
       if (!mounted) return;
       if (me['email_verified'] == true || me['emailVerified'] == true) {
-        setState(() => _isVerified = true);
-      } else {
+        await AuthSessionStore.instance.updateUser(me);
+        if (mounted) setState(() => _isVerified = true);
+      } else if (!quiet) {
         AppSnackbar.show(
           context,
           title: 'Not Verified Yet',
@@ -89,7 +101,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         );
       }
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted || quiet) return;
       AppSnackbar.show(
         context,
         title: e.isNetworkError ? 'Server Unreachable' : 'Check Failed',
@@ -118,6 +130,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         type: SnackbarType.error,
       );
     }
+  }
+
+  Future<void> _openEmailApp() async {
+    if (!await openEmailInbox() && mounted) _showEmailInboxSheet();
   }
 
   void _showEmailInboxSheet() {
@@ -333,7 +349,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           
           // Actions
           ElevatedButton.icon(
-            onPressed: _showEmailInboxSheet,
+            onPressed: _openEmailApp,
             icon: const Icon(Icons.mark_email_unread_outlined, size: 20),
             label: const UText('Open Email App'),
             style: ElevatedButton.styleFrom(
@@ -348,7 +364,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           ),
           const SizedBox(height: 12),
           OutlinedButton(
-            onPressed: _verifyEmail,
+            onPressed: () => _verifyEmail(),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primaryForestGreen,
               side: BorderSide(color: AppColors.primaryForestGreen, width: 1),
@@ -411,7 +427,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
               ],
               const SizedBox(height: 16),
               GestureDetector(
-                onTap: () => Navigator.of(context).pop(),
+                onTap: () async {
+                  await UlvenikApiClient.instance.logout();
+                  if (!context.mounted) return;
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    (route) => false,
+                  );
+                },
                 child: UText(
                   'Use a Different Email Address',
                   style: TextStyle(
@@ -550,18 +573,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           // Continue Button
           ElevatedButton(
             onPressed: () {
-              Navigator.of(context).push(
-                PageRouteBuilder(
-                  pageBuilder: (context, animation, secondaryAnimation) => 
-                      const TwoFactorSetupScreen(),
-                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                    return FadeTransition(
-                      opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-                      child: child,
-                    );
-                  },
-                  transitionDuration: const Duration(milliseconds: 400),
-                ),
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const MainLayout()),
+                (route) => false,
               );
             },
             style: ElevatedButton.styleFrom(

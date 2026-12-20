@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import '../data/app_settings.dart';
 import '../services/api_client.dart';
 import '../services/auth_session_store.dart';
@@ -78,7 +79,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
 
   String _userName = 'Ruby Old';
   String _userEmail = 'ruby@email.com';
-  String _subscriptionPlan = 'Core + Trainer';
+  String _subscriptionPlan = Plan.label;
   bool get _hasSportPack =>
       _subscriptionPlan.contains('Sport') || _subscriptionPlan == 'Complete';
   String _appearanceLabel = 'Dark Mode';
@@ -1360,12 +1361,6 @@ class _MorePageScreenState extends State<MorePageScreen> {
   }
 
   Future<void> _showSubscriptionSheet() async {
-    final plans = [
-      'Core + Trainer',
-      'Core + Sport',
-      'Complete',
-      'Core',
-    ];
     await showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -1396,7 +1391,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
                     ),
                     const SizedBox(height: 4),
                     UText(
-                      'Active tier · Renews Nov 28, 2026',
+                      'Active plan',
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12.5,
@@ -1404,70 +1399,24 @@ class _MorePageScreenState extends State<MorePageScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    ...plans.map((plan) {
-                      final selected = _subscriptionPlan == plan;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () {
-                            setState(() => _subscriptionPlan = plan);
-                            setSheetState(() {});
-                            Navigator.of(sheetCtx).pop();
-                            AppSnackbar.show(
-                              context,
-                              title: 'Plan Updated',
-                              message: 'Switched active plan to $plan.',
-                              type: SnackbarType.success,
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: _obsidian,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: selected ? _forest : _cardBorder,
-                                width: selected ? 1.5 : 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                UlvenikIcon.fromMaterial(
-                                  selected
-                                      ? Icons.check_circle_rounded
-                                      : Icons.radio_button_unchecked_rounded,
-                                  color: selected ? _forest : _stoneGrey,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: UText(
-                                    plan,
-                                    style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: _offWhite,
-                                    ),
-                                  ),
-                                ),
-                                if (selected)
-                                  const UText(
-                                    'ACTIVE',
-                                    style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: _forest,
-                                    ),
-                                  ),
-                              ],
+                    // Plans change through a purchase, never by tapping here.
+                    Row(
+                      children: [
+                        UlvenikIcon.fromMaterial(Icons.check_circle_rounded, color: _forest, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: UText(
+                            Plan.label,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: _offWhite,
                             ),
                           ),
                         ),
-                      );
-                    }),
+                      ],
+                    ),
                     const SizedBox(height: 6),
                     Row(
                       children: [

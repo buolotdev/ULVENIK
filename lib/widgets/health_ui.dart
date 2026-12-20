@@ -133,12 +133,19 @@ class HealthCard extends StatelessWidget {
 
 class EmptyState extends StatelessWidget {
   final IconData icon;
+  final String? svg; // an Ulvenik icon used instead of [icon]
   final String title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
   const EmptyState(
-      {super.key, required this.icon, required this.title, required this.message, this.actionLabel, this.onAction});
+      {super.key,
+      required this.icon,
+      this.svg,
+      required this.title,
+      required this.message,
+      this.actionLabel,
+      this.onAction});
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +156,9 @@ class EmptyState extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primaryForestGreen.withValues(alpha: 0.15)),
-          child: Icon(icon, color: kHealthGreen, size: 26),
+          child: svg == null
+              ? Icon(icon, color: kHealthGreen, size: 26)
+              : Padding(padding: const EdgeInsets.all(15), child: UlvenikIcon(svg!, color: kHealthGreen)),
         ),
         const SizedBox(height: 16),
         Text(context.tr(title),

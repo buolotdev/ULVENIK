@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../data/health_store.dart';
 import '../data/sample_data.dart';
@@ -24,10 +25,11 @@ enum _ActivityFilter { any, last7, last30 }
 /// single Add action stay fixed while the list scrolls. No promotional or
 /// subscription banners.
 class MyDogsScreen extends StatefulWidget {
-  final bool hasTrainerPack;
+  final bool? _hasTrainerPack;
+  bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
   final bool? initialCardView;
 
-  const MyDogsScreen({super.key, this.hasTrainerPack = true, this.initialCardView});
+  const MyDogsScreen({super.key, bool? hasTrainerPack, this.initialCardView}) : _hasTrainerPack = hasTrainerPack;
 
   @override
   State<MyDogsScreen> createState() => _MyDogsScreenState();

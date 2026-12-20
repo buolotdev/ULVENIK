@@ -1,3 +1,4 @@
+import '../services/plan.dart';
 import 'dart:math' as math;
 import '../services/api_client.dart';
 import '../services/auth_session_store.dart';
@@ -62,7 +63,7 @@ class _MoreDashboardScreenState extends State<MoreDashboardScreen>
 
   String _userName = 'Ruby Old';
   String _userEmail = 'ruby@email.com';
-  final String _subscriptionPlan = 'Core + Trainer';
+  final String _subscriptionPlan = Plan.label;
   final Color _avatarBgColor = _sage;
 
   final int _dogsCount = 3;

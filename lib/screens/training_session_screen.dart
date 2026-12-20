@@ -1,6 +1,13 @@
+import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import '../data/persist.dart';
+import '../services/session_pdf.dart';
+import '../services/weather.dart';
 import '../data/app_settings.dart';
 import '../data/media_store.dart';
 import '../data/sample_data.dart';
@@ -111,8 +118,6 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     return dogs.isEmpty ? null : dogs.first.photoProvider;
   }
 
-  static final List<String> _savedCustomLocations = [];
-
   static const List<String> _months = [
     'January',
     'February',
@@ -143,26 +148,11 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     'Dec',
   ];
 
-  static const List<String> _locationOptions = [
-    'Meadow Training Field',
-    'Club Training Pitch',
-    'Nordic Woods Field',
-    'Västervik Brukshundklubb',
-    'Home Garden',
-    'Riverside Paddock',
-    'Chelmsford Training Ground',
-  ];
-
-  static const List<String> _purposeOptions = [
-    'Skill Building',
-    'Trial Prep',
-    'Fitness',
-    'Socialisation',
-    'Club Night',
-  ];
-
-
-
+  // Only places and purposes the user has typed in themselves.
+  List<String> _savedLocations = [];
+  List<String> _savedPurposes = [];
+  bool _started = false;
+  bool _notesSaved = false;
 
   late TrainingSession _savedSnapshot;
   late SessionStatus _status;
@@ -173,7 +163,14 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   TimeOfDay? _finish;
   int? _recordedDurationMinutes;
   late String _location;
-  final String _weather = '16°C · Overcast';
+  String _weather = '';
+  String _weatherProblem = '';
+  bool _loadingWeather = false;
+  int _weatherRequest = 0;
+  DateTime? _startedAt;
+  DateTime? _pausedAt;
+  int _pausedSeconds = 0;
+  Timer? _ticker;
   late String _purpose;
   late final TextEditingController _notes;
   bool _mediaExpanded = false;
@@ -195,6 +192,127 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     _notes = TextEditingController();
     _loadFromSession(latest);
     _isEditing = latest.status == SessionStatus.draft;
+    _started = latest.startedAt != null ||
+        latest.finishTime != null ||
+        (!widget.isNewSession && latest.savedAt == null);
+    _startedAt = latest.startedAt;
+    _pausedAt = latest.pausedAt;
+    _pausedSeconds = latest.pausedSeconds;
+    _tick();
+    _loadChoices();
+    if (_isDraft && _weather.isEmpty) _refreshWeather();
+  }
+
+  Future<void> _loadChoices() async {
+    final places = await Persist.read('store.customLocations');
+    final purposes = await Persist.read('store.customPurposes');
+    if (!mounted) return;
+    setState(() {
+      if (places is List) _savedLocations = [for (final v in places) '$v'];
+      if (purposes is List) _savedPurposes = [for (final v in purposes) '$v'];
+    });
+  }
+
+  /// Stamps the real start time; nothing is recorded before this.
+  void _startSession() {
+    setState(() {
+      _started = true;
+      _date = DateTime.now();
+      _start = TimeOfDay.now();
+      _startedAt = DateTime.now();
+      _pausedAt = null;
+      _pausedSeconds = 0;
+    });
+    _persistToStore(overrideStatus: SessionStatus.draft);
+    _tick();
+    _refreshWeather();
+  }
+
+  // ── Timer ────────────────────────────────────────────────────────────────
+
+  Duration get _elapsed => _startedAt == null
+      ? Duration.zero
+      : (_pausedAt ?? DateTime.now()).difference(_startedAt!) -
+          Duration(seconds: _pausedSeconds);
+
+  void _tick() {
+    _ticker?.cancel();
+    if (_startedAt == null || _pausedAt != null || !_isDraft) return;
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _togglePause() {
+    setState(() {
+      if (_pausedAt == null) {
+        _pausedAt = DateTime.now();
+      } else {
+        _pausedSeconds += DateTime.now().difference(_pausedAt!).inSeconds;
+        _pausedAt = null;
+      }
+    });
+    _persistToStore(overrideStatus: SessionStatus.draft);
+    _tick();
+  }
+
+  Widget _buildTimer() {
+    final e = _elapsed;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return _card(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      child: Row(children: [
+        Icon(Icons.timer_outlined, size: 20, color: AppColors.primaryForestGreen),
+        const SizedBox(width: 10),
+        Expanded(
+          child: UText(
+              '${two(e.inHours)}:${two(e.inMinutes % 60)}:${two(e.inSeconds % 60)}',
+              style: _ts(22, AppColors.primaryTextOffWhite, FontWeight.w700)),
+        ),
+        TextButton.icon(
+          onPressed: _togglePause,
+          icon: Icon(_pausedAt == null ? Icons.pause : Icons.play_arrow,
+              color: AppColors.accentMint),
+          label: UText(_pausedAt == null ? 'Pause' : 'Resume',
+              style: _ts(14, AppColors.accentMint, FontWeight.w600)),
+        ),
+      ]),
+    );
+  }
+
+  // ── Weather ──────────────────────────────────────────────────────────────
+
+  Future<void> _refreshWeather() async {
+    final request = ++_weatherRequest;
+    final when = DateTime(
+        _date.year, _date.month, _date.day, _start.hour, _start.minute);
+    _loadingWeather = true;
+    if (mounted) setState(() {});
+    final result = await Weather.here(when);
+    if (!mounted || request != _weatherRequest) return;
+    setState(() {
+      _loadingWeather = false;
+      _weatherProblem = result.problem;
+      if (result.text != null) _weather = result.text!;
+    });
+    if (result.text != null && _isDraft && _started) _persistToStore();
+  }
+
+  String get _weatherLabel {
+    if (_weather.isNotEmpty) return _weather;
+    if (_loadingWeather) return 'Getting weather…';
+    return _weatherProblem.isEmpty
+        ? 'Tap to get weather'
+        : '$_weatherProblem · Retry';
+  }
+
+  /// The recorded moment changed, so the captured weather no longer applies.
+  void _weatherMoved() {
+    setState(() {
+      _weather = '';
+      _weatherProblem = '';
+    });
+    if (_isDraft) _refreshWeather();
   }
 
   void _loadFromSession(TrainingSession s) {
@@ -205,6 +323,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     _finish = s.finishTime;
     _recordedDurationMinutes = s.recordedDurationMinutes;
     _location = s.location;
+    _weather = s.weather;
     _purpose = s.purpose;
     _notes.text = s.notes;
     _skills = s.recordedSkills.map(_EditableSkill.fromEntry).toList();
@@ -215,14 +334,20 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
 
   @override
   void dispose() {
+    _ticker?.cancel();
     _notes.dispose();
     super.dispose();
   }
 
   // ── Live Computed Session Snapshot ────────────────────────────────────────
 
-  String _fmtTime(TimeOfDay t) =>
-      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  String _fmtTime(TimeOfDay t) {
+    final m = t.minute.toString().padLeft(2, '0');
+    if (AppSettings.instance.clock24) {
+      return '${t.hour.toString().padLeft(2, '0')}:$m';
+    }
+    return '${t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod}:$m ${t.period == DayPeriod.am ? 'AM' : 'PM'}';
+  }
 
   String _fmtDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 
@@ -247,6 +372,12 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       status: targetStatus,
       recordedSkills: _skills.map((s) => s.toEntry()).toList(),
       location: _location,
+      weather: _weather,
+      startedAt: _startedAt,
+      pausedAt: _pausedAt,
+      clearPausedAt: _pausedAt == null,
+      pausedSeconds: _pausedSeconds,
+      savedAt: DateTime.now(),
       purpose: _purpose,
       notes: _notes.text.trim(),
       equipment: List<String>.from(_equipment),
@@ -277,6 +408,16 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
         onPrimary: AppColors.onForestGreen,
         surface: AppColors.cardsCarbon,
         onSurface: AppColors.primaryTextOffWhite,
+        primaryContainer: AppColors.primaryForestGreen,
+        onPrimaryContainer: AppColors.onForestGreen,
+        secondary: AppColors.primaryForestGreen,
+        onSecondary: AppColors.onForestGreen,
+        secondaryContainer: AppColors.primaryForestGreen,
+        onSecondaryContainer: AppColors.onForestGreen,
+        tertiary: AppColors.primaryForestGreen,
+        onTertiary: AppColors.onForestGreen,
+        tertiaryContainer: AppColors.primaryForestGreen,
+        onTertiaryContainer: AppColors.onForestGreen,
       ),
     );
   }
@@ -293,11 +434,16 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       initialDate: _date,
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
+      // English calendars follow the saved week start (day-first for Monday).
+      locale: Localizations.localeOf(context).languageCode == 'en'
+          ? Locale('en', AppSettings.instance.weekStart == 'Sunday' ? 'US' : 'GB')
+          : null,
       builder: (c, child) => Theme(data: _pickerTheme, child: child!),
     );
     if (d != null) {
       setState(() => _date = d);
-      if (_isDraft && !widget.isNewSession) _persistToStore();
+      _weatherMoved();
+      if (_isDraft && _started) _persistToStore();
     }
   }
 
@@ -305,7 +451,11 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     final t = await showTimePicker(
       context: context,
       initialTime: isStart ? _start : (_finish ?? _start),
-      builder: (c, child) => Theme(data: _pickerTheme, child: child!),
+      builder: (c, child) => MediaQuery(
+        data: MediaQuery.of(c)
+            .copyWith(alwaysUse24HourFormat: AppSettings.instance.clock24),
+        child: Theme(data: _pickerTheme, child: child!),
+      ),
     );
     if (t == null) return;
     setState(() {
@@ -323,7 +473,8 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
         }
       }
     });
-    if (_isDraft && !widget.isNewSession) _persistToStore();
+    if (isStart) _weatherMoved();
+    if (_isDraft && _started) _persistToStore();
   }
 
   Future<void> _editDurationMinutes() async {
@@ -418,13 +569,13 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           minute: totalEndMinutes % 60,
         );
       });
-      if (_isDraft && !widget.isNewSession) _persistToStore();
+      if (_isDraft && _started) _persistToStore();
     }
   }
 
   Future<String?> _pickOption(
       String title, List<String> options, String current,
-      {bool allowCustom = false}) async {
+      {bool allowCustom = false, List<String>? saveTo, String? storeKey}) async {
     final merged = {...options, if (current.isNotEmpty) current}.toList();
     final choice = await showModalBottomSheet<String>(
       context: context,
@@ -462,7 +613,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(Icons.add_circle_outline,
                             color: AppColors.accentMint),
-                        title: UText('Add Custom $title',
+                        title: UText('Add $title',
                             style: _ts(
                                 15, AppColors.accentMint, FontWeight.w600)),
                         onTap: () => Navigator.pop(c, '__custom__'),
@@ -479,8 +630,9 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       final custom = await _promptText('Custom $title', 'Enter $title name...');
       if (custom != null && custom.trim().isNotEmpty) {
         final trimmed = custom.trim();
-        if (allowCustom && !_savedCustomLocations.contains(trimmed)) {
-          _savedCustomLocations.add(trimmed);
+        if (saveTo != null && storeKey != null && !saveTo.contains(trimmed)) {
+          saveTo.add(trimmed);
+          await Persist.write(storeKey, saveTo);
         }
         return trimmed;
       }
@@ -580,7 +732,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       ),
       builder: (c) => StatefulBuilder(
         builder: (c, setSheet) {
-          final catalog = TrainingSessionStore.skillCatalogNotifier.value;
+          final catalog = TrainingSessionStore.catalogForDog(widget.session.dogName);
           final query = customCtrl.text.trim().toLowerCase();
           final filteredCatalog = query.isEmpty
               ? catalog
@@ -640,7 +792,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                               cursorColor: AppColors.primaryForestGreen,
                               decoration: InputDecoration(
                                 hintText:
-                                    AppStrings.tr('Search or create custom skill (e.g. Platform Send)...'),
+                                    AppStrings.tr('Search or create custom skill'),
                                 hintStyle:
                                     _ts(13, AppColors.secondaryTextStoneGrey),
                                 border: InputBorder.none,
@@ -775,7 +927,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
         ),
       );
     });
-    if (_isDraft && !widget.isNewSession) _persistToStore();
+    if (_isDraft && _started) _persistToStore();
   }
 
   // ── Add / Create Custom Exercise (with Separate Repetitions) Sheet ────────
@@ -794,7 +946,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       builder: (c) => StatefulBuilder(
         builder: (c, setSheet) {
           final suggestions =
-              TrainingSessionStore.exercisesForSkill(skill.skillName);
+              TrainingSessionStore.exercisesForSkill(skill.skillName, dogName: widget.session.dogName);
           final canAdd = nameCtrl.text.trim().isNotEmpty;
 
           return SafeArea(
@@ -881,7 +1033,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                         cursorColor: AppColors.primaryForestGreen,
                         decoration: InputDecoration(
                           hintText:
-                              AppStrings.tr('e.g. Down on verbal cue (or custom exercise)'),
+                              AppStrings.tr('Search or create custom exercise'),
                           hintStyle:
                               _ts(13, AppColors.secondaryTextStoneGrey),
                           border: InputBorder.none,
@@ -1004,7 +1156,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           sk.exercises[existingIdx].repetitions += addedReps;
           sk.open = true;
         });
-        if (_isDraft && !widget.isNewSession) _persistToStore();
+        if (_isDraft && _started) _persistToStore();
         _toast(
           'Added $addedReps ${addedReps == 1 ? 'rep' : 'reps'} to "${sk.exercises[existingIdx].name}" (distinct exercise count unchanged)',
           SnackbarType.info,
@@ -1014,7 +1166,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     }
 
     final catalogExercises =
-        TrainingSessionStore.exercisesForSkill(skill.skillName);
+        TrainingSessionStore.exercisesForSkill(skill.skillName, dogName: widget.session.dogName);
     final isKnownInCatalog = catalogExercises.any(
       (e) => normalizeTrainingKey(e) == exKey,
     );
@@ -1034,7 +1186,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       );
       skill.open = true;
     });
-    if (_isDraft && !widget.isNewSession) _persistToStore();
+    if (_isDraft && _started) _persistToStore();
   }
 
 
@@ -1044,10 +1196,18 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   }
 
   void _completeSession() {
-    if (_recordedDurationMinutes == null && _finish == null) {
-      _recordedDurationMinutes = 10;
-      final endMins = (_start.hour * 60 + _start.minute + 10) % (24 * 60);
-      _finish = TimeOfDay(hour: endMins ~/ 60, minute: endMins % 60);
+    _ticker?.cancel();
+    if (_startedAt != null && _recordedDurationMinutes == null) {
+      final minutes = (_elapsed.inSeconds / 60).round();
+      _finish ??= TimeOfDay.now();
+      _recordedDurationMinutes = minutes < 1 ? 1 : minutes;
+    } else if (_finish == null && _recordedDurationMinutes == null) {
+      final now = TimeOfDay.now();
+      final minutes = (now.hour * 60 + now.minute - _start.hour * 60 - _start.minute) % (24 * 60);
+      if (minutes > 0) {
+        _finish = now;
+        _recordedDurationMinutes = minutes;
+      }
     }
     setState(() {
       _status = SessionStatus.completed;
@@ -1123,42 +1283,38 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   }
 
   Future<void> _shareSession() async {
-    // Copies this session's app link. Links open once sharing is connected
-    // to the backend; nothing is published.
-    await Clipboard.setData(ClipboardData(text: 'ulvenik://sessions/${_savedSnapshot.id}'));
-    if (mounted) _toast('Share link copied', SnackbarType.success);
+    // Shared as text: there is no public web link to open yet.
+    try {
+      await SharePlus.instance.share(ShareParams(
+          text: sessionText(_savedSnapshot), subject: _savedSnapshot.title));
+    } catch (_) {
+      if (mounted) _toast('Couldn’t open sharing', SnackbarType.error);
+    }
   }
 
-  void _exportPdf() {
-    // No PDF engine is bundled yet, so never claim an export happened.
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.cardsCarbon,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _sheetHandle(),
-            UText("Couldn't export PDF", style: _ts(18, AppColors.primaryTextOffWhite, FontWeight.w600)),
-            const SizedBox(height: 8),
-            UText('PDF export is not available in this build yet. Your session is unchanged.',
-                style: _ts(14, AppColors.secondaryTextStoneGrey, FontWeight.w400, 1.4)),
-            const SizedBox(height: 18),
-            _outlineBtn('Close', null, () => Navigator.pop(c)),
-          ]),
-        ),
-      ),
-    );
+  Future<void> _exportPdf() async {
+    _toast('Preparing PDF…', SnackbarType.info);
+    try {
+      final bytes = await buildSessionPdf(_savedSnapshot);
+      if (!mounted) return;
+      final safe = _savedSnapshot.title
+          .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
+          .trim();
+      await Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => SessionPdfScreen(
+              bytes: bytes, fileName: '${safe.isEmpty ? 'Session' : safe}.pdf')));
+    } catch (_) {
+      if (mounted) _toast('Couldn’t export PDF. Try again.', SnackbarType.error);
+    }
   }
 
   void _showMore() {
     // Approved menu (Bottom Nav Training p7): Share Session, Export as PDF,
     // Delete Session, in that order. Duplicate Session removed.
     final items = <(IconData, String, VoidCallback)>[
-      (Icons.ios_share_outlined, 'Share Session', _shareSession),
-      (Icons.picture_as_pdf_outlined, 'Export as PDF', _exportPdf),
-      (Icons.delete_outline, 'Delete Session', _confirmDelete),
+      if (!_isDraft) (Icons.ios_share_outlined, 'Share Session', _shareSession),
+      if (!_isDraft) (Icons.picture_as_pdf_outlined, 'Export as PDF', _exportPdf),
+      (Icons.delete_outline, _isDraft ? 'Delete Draft' : 'Delete Session', _confirmDelete),
     ];
     showModalBottomSheet(
       context: context,
@@ -1368,7 +1524,8 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 size: 14, color: AppColors.secondaryTextStoneGrey),
             const SizedBox(width: 6),
             Flexible(
-              child: UText('${_fmtDate(_date)} · ${_fmtTime(_start)}',
+              child: UText(
+                  '${_fmtDate(_date)}${_started ? ' · ${_fmtTime(_start)}${_finish == null ? '' : '–${_fmtTime(_finish!)}'}' : ''}',
                   style: _ts(14, AppColors.secondaryTextStoneGrey)),
             ),
           ],
@@ -1429,8 +1586,34 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
         _buildHeader(preview),
         const SizedBox(height: 20),
         if (_isDraft) ...[
-          _primaryBtn(
-              'Complete Session', Icons.check_circle_outline, _completeSession),
+          if (_startedAt != null) ...[
+            _buildTimer(),
+            const SizedBox(height: 10),
+          ],
+          if (_started)
+            _primaryBtn(
+                'Complete Session', Icons.check_circle_outline, _completeSession)
+          else ...[
+            _primaryBtn('Start Session', Icons.play_arrow_rounded, _startSession),
+            // A duration typed by hand needs no timer.
+            if (_recordedDurationMinutes != null) ...[
+              const SizedBox(height: 10),
+              _outlineBtn('Complete Session', Icons.check_circle_outline,
+                  _completeSession),
+            ],
+          ],
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: _outlineBtn('Record Video', Icons.videocam_outlined,
+                  () => _capture(video: true)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _outlineBtn('Take Photo', Icons.photo_camera_outlined,
+                  () => _capture(video: false)),
+            ),
+          ]),
           const SizedBox(height: 10),
           _outlineBtn('Save Draft', Icons.save_outlined, _saveDraft),
         ] else ...[
@@ -1457,12 +1640,12 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 final v = await _promptText('Session Title', 'Title', _title);
                 if (v != null && v.isNotEmpty) {
                   setState(() => _title = v);
-                  if (_isDraft && !widget.isNewSession) _persistToStore();
+                  if (_isDraft && _started) _persistToStore();
                 }
               }),
               _detailRow(Icons.calendar_today_outlined, 'Date', _fmtDate(_date),
                   chevron: true, onTap: _pickDate),
-              _detailRow(Icons.schedule, 'Start Time', _fmtTime(_start),
+              _detailRow(Icons.schedule, 'Start Time', _started ? _fmtTime(_start) : 'Not started',
                   chevron: true, onTap: () => _pickTime(isStart: true)),
               _detailRow(
                   Icons.update,
@@ -1472,27 +1655,32 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   onTap: () => _pickTime(isStart: false)),
               _detailRow(Icons.timer_outlined, 'Duration', _durationDisplay,
                   chevron: true, onTap: _editDurationMinutes),
-              _detailRow(Icons.place_outlined, 'Location', _location,
+              _detailRow(Icons.place_outlined, 'Location', _location.isEmpty ? 'Not set' : _location,
                   chevron: true, onTap: () async {
                 final v = await _pickOption(
                   'Location',
-                  [..._locationOptions, ..._savedCustomLocations],
+                  _savedLocations,
                   _location,
                   allowCustom: true,
+                  saveTo: _savedLocations,
+                  storeKey: 'store.customLocations',
                 );
                 if (v != null) {
                   setState(() => _location = v);
-                  if (_isDraft && !widget.isNewSession) _persistToStore();
+                  if (_isDraft && _started) _persistToStore();
                 }
               }),
-              _detailRow(Icons.cloud_outlined, 'Weather', _weather),
-              _detailRow(Icons.flag_outlined, 'Purpose', _purpose,
+              _detailRow(Icons.cloud_outlined, 'Weather', _weatherLabel,
+                  chevron: true, onTap: _refreshWeather),
+              _detailRow(Icons.flag_outlined, 'Purpose', _purpose.isEmpty ? 'Not set' : _purpose,
                   chevron: true, last: true, onTap: () async {
-                final v =
-                    await _pickOption('Purpose', _purposeOptions, _purpose);
+                final v = await _pickOption('Purpose', _savedPurposes, _purpose,
+                    allowCustom: true,
+                    saveTo: _savedPurposes,
+                    storeKey: 'store.customPurposes');
                 if (v != null) {
                   setState(() => _purpose = v);
-                  if (_isDraft && !widget.isNewSession) _persistToStore();
+                  if (_isDraft && _started) _persistToStore();
                 }
               }),
             ],
@@ -1536,7 +1724,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           selected: _rewards,
           onChanged: (v) {
             setState(() => _rewards = v);
-            if (_isDraft && !widget.isNewSession) _persistToStore();
+            if (_isDraft && _started) _persistToStore();
           },
         ),
         const SizedBox(height: 10),
@@ -1545,7 +1733,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           selected: _equipment,
           onChanged: (v) {
             setState(() => _equipment = v);
-            if (_isDraft && !widget.isNewSession) _persistToStore();
+            if (_isDraft && _started) _persistToStore();
           },
         ),
         const SizedBox(height: 24),
@@ -1557,7 +1745,10 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             maxLines: null,
             minLines: 3,
             onChanged: (_) {
-              if (_isDraft && !widget.isNewSession) _persistToStore();
+              if (_isDraft && _started) {
+                _persistToStore();
+                if (!_notesSaved) setState(() => _notesSaved = true);
+              }
             },
             cursorColor: AppColors.primaryForestGreen,
             style:
@@ -1573,17 +1764,12 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             ),
           ),
         ),
+        if (_notesSaved) ...[
+          const SizedBox(height: 6),
+          UText('Notes saved', style: _ts(12, AppColors.secondaryTextStoneGrey)),
+        ],
         const SizedBox(height: 24),
         _buildMedia(),
-        if (_isDraft) ...[
-          const SizedBox(height: 28),
-          Center(
-            child: TextButton(
-              onPressed: _confirmDelete,
-              child: UText('Delete Draft', style: _ts(13, const Color(0xFFB05A5A), FontWeight.w600)),
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -1653,12 +1839,18 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                       ),
                     ),
                     IconButton(
+                      tooltip: AppStrings.tr('Edit Skill'),
+                      icon: Icon(Icons.edit_outlined,
+                          size: 19, color: AppColors.secondaryTextStoneGrey),
+                      onPressed: () => _renameSkill(skill),
+                    ),
+                    IconButton(
                       tooltip: AppStrings.tr('Remove Skill'),
                       icon: Icon(Icons.delete_outline,
                           size: 19, color: AppColors.secondaryTextStoneGrey),
                       onPressed: () {
                         setState(() => _skills.remove(skill));
-                        if (_isDraft && !widget.isNewSession) _persistToStore();
+                        if (_isDraft && _started) _persistToStore();
                       },
                     ),
                     AnimatedRotation(
@@ -1721,7 +1913,15 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
+                                  IconButton(
+                                    tooltip: AppStrings.tr('Edit Exercise'),
+                                    visualDensity: VisualDensity.compact,
+                                    icon: Icon(Icons.edit_outlined,
+                                        size: 17,
+                                        color:
+                                            AppColors.secondaryTextStoneGrey),
+                                    onPressed: () => _renameExercise(skill, ex),
+                                  ),
                                   // Separate repetitions stepper
                                   Container(
                                     padding: const EdgeInsets.symmetric(
@@ -1741,7 +1941,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                                   setState(
                                                       () => ex.repetitions--);
                                                   if (_isDraft &&
-                                                      !widget.isNewSession) {
+                                                      _started) {
                                                     _persistToStore();
                                                   }
                                                 }
@@ -1772,7 +1972,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                           onTap: () {
                                             setState(() => ex.repetitions++);
                                             if (_isDraft &&
-                                                !widget.isNewSession) {
+                                                _started) {
                                               _persistToStore();
                                             }
                                           },
@@ -1797,7 +1997,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                             AppColors.secondaryTextStoneGrey),
                                     onPressed: () {
                                       setState(() => skill.exercises.remove(ex));
-                                      if (_isDraft && !widget.isNewSession) {
+                                      if (_isDraft && _started) {
                                         _persistToStore();
                                       }
                                     },
@@ -1843,8 +2043,9 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           child: Column(
             children: [
               _metaRow('Dog', preview.dogName, first: true),
-              _metaRow('Location', _location),
-              _metaRow('Purpose', _purpose),
+              _metaRow('Location', _location.isEmpty ? 'Not set' : _location),
+              _metaRow('Weather', _weather.isEmpty ? 'Not recorded' : _weather),
+              _metaRow('Purpose', _purpose.isEmpty ? 'Not set' : _purpose),
               _metaRow(
                 'Recorded Duration',
                 preview.duration ?? 'Not recorded',
@@ -2043,15 +2244,116 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     );
   }
 
-  Future<void> _attachSessionMedia() async {
-    final files = await pickMediaFiles();
+  Future<void> _renameSkill(_EditableSkill skill) async {
+    final name = (await _promptText('Edit Skill (renames it in all sessions)',
+            'Skill name', skill.skillName))
+        ?.trim();
+    if (name == null || name.isEmpty || name == skill.skillName) return;
+    if (_skills.any((s) =>
+        s != skill &&
+        normalizeTrainingKey(s.skillName) == normalizeTrainingKey(name))) {
+      _toast('"$name" is already in this session', SnackbarType.info);
+      return;
+    }
+    final old = skill.skillName;
+    setState(() => skill.skillName = name);
+    TrainingSessionStore.renameSkill(old, name);
+    if (_isDraft && _started) _persistToStore();
+  }
+
+  Future<void> _renameExercise(
+      _EditableSkill skill, _EditableExercise ex) async {
+    final name = (await _promptText('Edit Exercise (renames it in all sessions)',
+            'Exercise name', ex.name))
+        ?.trim();
+    if (name == null || name.isEmpty || name == ex.name) return;
+    if (skill.exercises.any((e) =>
+        e != ex && normalizeTrainingKey(e.name) == normalizeTrainingKey(name))) {
+      _toast('"$name" is already in this skill', SnackbarType.info);
+      return;
+    }
+    final old = ex.name;
+    setState(() => ex.name = name);
+    TrainingSessionStore.renameExercise(skill.skillName, old, name);
+    if (_isDraft && _started) _persistToStore();
+  }
+
+  /// Camera and gallery files start in a cache the phone may clear.
+  Future<MediaFile> _keep(String path, String name) async {
+    var kept = path;
+    var size = 0;
+    try {
+      if (!kIsWeb) {
+        final dir = await getApplicationDocumentsDirectory();
+        kept = (await File(path)
+                .copy('${dir.path}/${DateTime.now().millisecondsSinceEpoch}_$name'))
+            .path;
+      }
+      size = await XFile(kept).length();
+    } catch (_) {
+      kept = path;
+    }
+    return MediaFile(name, kept, size);
+  }
+
+  void _link(List<MediaFile> files) {
     if (files.isEmpty || !mounted) return;
+    // A draft must exist for the file to stay attached to it.
+    if (_isDraft) _persistToStore();
     MediaStore.instance.attach(
       widget.session.dogName,
       files,
       MediaLinks.training(_buildUpdatedSession()),
       mediaDate: _date,
     );
+  }
+
+  Future<void> _capture({required bool video}) async {
+    // Saved first: Android may close the app while the camera is open.
+    if (_isDraft) _persistToStore();
+    try {
+      final picker = ImagePicker();
+      final f = video
+          ? await picker.pickVideo(source: ImageSource.camera)
+          : await picker.pickImage(source: ImageSource.camera);
+      if (f != null) _link([await _keep(f.path, f.name)]);
+    } catch (_) {
+      if (mounted) _toast('Camera isn’t available', SnackbarType.error);
+    }
+  }
+
+  Future<void> _attachSessionMedia() async {
+    Widget option(BuildContext c, IconData icon, String label, String value) =>
+        ListTile(
+          leading: Icon(icon, color: AppColors.primaryTextOffWhite),
+          title: UText(label, style: _ts(15, AppColors.primaryTextOffWhite)),
+          onTap: () => Navigator.pop(c, value),
+        );
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 8),
+          option(c, Icons.photo_library_outlined, 'Photos & Videos', 'gallery'),
+          option(c, Icons.description_outlined, 'Files', 'files'),
+          option(c, Icons.close, 'Cancel', 'cancel'),
+        ]),
+      ),
+    );
+    if (!mounted) return;
+    try {
+      if (choice == 'gallery') {
+        final picked = await ImagePicker().pickMultipleMedia();
+        _link([for (final f in picked) await _keep(f.path, f.name)]);
+      } else if (choice == 'files') {
+        _link(await pickMediaFiles());
+      }
+    } catch (_) {
+      if (mounted) _toast('Couldn’t add that file', SnackbarType.error);
+    }
   }
 
   Widget _buildMedia() {
@@ -2175,6 +2477,23 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                                                   .secondaryTextStoneGrey),
                                         ),
                                       ],
+                                    ),
+                                  ),
+                                if (_inEditorMode)
+                                  Positioned(
+                                    top: 2,
+                                    right: 2,
+                                    child: GestureDetector(
+                                      onTap: () => MediaStore.instance
+                                          .unlink(visible[i], linkKey),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: const BoxDecoration(
+                                            color: Colors.black54,
+                                            shape: BoxShape.circle),
+                                        child: const Icon(Icons.close,
+                                            size: 14, color: Colors.white),
+                                      ),
                                     ),
                                   ),
                                 if (visible[i].type == MediaType.video)

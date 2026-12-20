@@ -1107,10 +1107,10 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
 
     final locCounts = <String, int>{};
     for (final s in trainSessions) {
-      final loc = s.location.trim().isNotEmpty ? s.location.trim() : 'Training Field';
+      final loc = s.location.trim().isNotEmpty ? s.location.trim() : 'No location';
       locCounts[loc] = (locCounts[loc] ?? 0) + 1;
     }
-    var topLocation = 'Home Training Field';
+    var topLocation = 'No location';
     var topLocCount = 0;
     locCounts.forEach((k, v) {
       if (v > topLocCount) {
@@ -1466,7 +1466,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
     for (final s in trainSessions) {
       final act = s.title.trim().isNotEmpty ? s.title.trim() : s.purpose;
       trainPurposeCounts[act] = (trainPurposeCounts[act] ?? 0) + 1;
-      final loc = s.location.trim().isNotEmpty ? s.location.trim() : 'Training Field';
+      final loc = s.location.trim().isNotEmpty ? s.location.trim() : 'No location';
       trainLocCounts[loc] = (trainLocCounts[loc] ?? 0) + 1;
       final w = s.startTime.hour < 12
           ? 'Morning'
