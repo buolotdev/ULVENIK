@@ -345,7 +345,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               const SizedBox(height: 14),
               _buildSheetField('Qualification Title', titleCtrl),
               const SizedBox(height: 12),
-              _buildSheetField('Awarding Body / Organization', bodyCtrl),
+              _buildSheetField('Awarding Body / Organisation', bodyCtrl),
               const SizedBox(height: 12),
               _buildSheetField('Year / Validity', yearCtrl),
               const SizedBox(height: 18),

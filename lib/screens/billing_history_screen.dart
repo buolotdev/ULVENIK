@@ -77,7 +77,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
   }
 
   bool _showFilters = false;
-  String _selectedYear = '2025';
+  String _selectedYear = 'All Years';
   String _selectedStatus = 'All';
   final Set<String> _downloadedIds = <String>{};
 
@@ -85,7 +85,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
   static const List<_BillingTransaction> _allTransactions = [];
 
   bool get _hasNonDefaultFilter =>
-      _selectedYear != '2025' || _selectedStatus != 'All';
+      _selectedYear != 'All Years' || _selectedStatus != 'All';
 
   List<_BillingTransaction> get _filteredTransactions {
     return _allTransactions.where((tx) {
@@ -158,7 +158,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                           GestureDetector(
                             onTap: () {
                               setState(() {
-                                _selectedYear = '2025';
+                                _selectedYear = 'All Years';
                                 _selectedStatus = 'All';
                               });
                             },
@@ -305,7 +305,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                       GestureDetector(
                         onTap: () {
                           setState(() {
-                            _selectedYear = '2025';
+                            _selectedYear = 'All Years';
                             _selectedStatus = 'All';
                           });
                         },
@@ -336,7 +336,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final yr in const ['2025', '2024', 'All Years'])
+                      for (final yr in ['All Years', '${DateTime.now().year}', '${DateTime.now().year - 1}'])
                         _buildFilterChip(
                           label: yr,
                           selected: _selectedYear == yr,
@@ -448,19 +448,19 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
           _buildDivider(),
           _buildSummaryRow(
             label: 'BILLING PLATFORM',
-            value: 'Apple App Store',
+            value: 'Your app store',
             onTap: _openAnnualSpendSheet,
           ),
           _buildDivider(),
           _buildSummaryRow(
             label: 'LAST PAYMENT',
-            value: '28 Jun 2025 · £9.99',
+            value: 'No payments recorded',
             onTap: _openAnnualSpendSheet,
           ),
           _buildDivider(),
           _buildSummaryRow(
             label: 'NEXT RENEWAL',
-            value: '28 Jul 2025',
+            value: 'Not available',
             onTap: _openAnnualSpendSheet,
           ),
         ],
@@ -679,7 +679,7 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
           ),
           const SizedBox(height: 6),
           UText(
-            'No $_selectedStatus invoices found for $_selectedYear.',
+            _hasNonDefaultFilter ? 'No invoices match these filters.' : 'No invoices yet.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'Inter',
@@ -687,24 +687,26 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
               color: _stoneGrey,
             ),
           ),
-          const SizedBox(height: 16),
-          TextButton(
-            onPressed: () {
-              setState(() {
-                _selectedYear = '2025';
-                _selectedStatus = 'All';
-              });
-            },
-            child: UText(
-              'Reset Filters',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: _forest,
+          if (_hasNonDefaultFilter) ...[
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _selectedYear = 'All Years';
+                  _selectedStatus = 'All';
+                });
+              },
+              child: UText(
+                'Reset Filters',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: _forest,
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -724,6 +726,9 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
     final vat = absVal * (0.20 / 1.20);
     final subtotal = absVal - vat;
 
+    // Kept outside the builder: a redraw must not reset the choice.
+    bool isGeneratingPdf = false;
+    bool downloadedInSheet = _downloadedIds.contains(tx.id);
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -733,9 +738,6 @@ class _BillingHistoryScreenState extends State<BillingHistoryScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetCtx) {
-        bool isGeneratingPdf = false;
-        bool downloadedInSheet = _downloadedIds.contains(tx.id);
-
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
             return SafeArea(

@@ -122,6 +122,16 @@ class TimelineStore extends ChangeNotifier {
   TimelineStore._();
   static final TimelineStore instance = TimelineStore._();
 
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _favourites.clear();
+    _archived.clear();
+    _milestones.clear();
+    _collections.clear();
+    _pinnedBuiltIns.clear();
+    notifyListeners();
+  }
+
   final Set<String> _favourites = {};
   final Map<String, ArchivedRef> _archived = {};
   final List<Milestone> _milestones = [];

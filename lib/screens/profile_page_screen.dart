@@ -2,6 +2,8 @@ import '../services/sync_engine.dart';
 import '../data/goals_store.dart';
 import '../data/media_store.dart';
 import '../data/dogs_store.dart';
+import '../data/sc_store.dart';
+import '../data/sport_store.dart';
 import '../services/plan.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -14,16 +16,19 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'app_settings_screen.dart';
+import 'contact_support_screen.dart';
+import 'help_centre_screen.dart';
+import 'more_page_screen.dart';
+import 'more_settings_screens.dart';
+import 'support_forms_screens.dart';
+import 'training_screen.dart';
 import 'change_photo_screen.dart';
 import 'edit_profile_screen.dart';
-import 'image_editor_screen.dart';
 import 'login_screen.dart';
-import 'notifications_inbox_screen.dart';
 import 'open_source_licences_screen.dart';
 import 'subscription_details_screen.dart';
 import 'trainer_dashboard_screen.dart';
 import 'trainer_profile_screen.dart';
-import 'two_factor_setup_screen.dart';
 import 'whats_new_screen.dart';
 import '../l10n/app_strings.dart';
 
@@ -94,18 +99,54 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
 
   // Live stats & streak
   int get _dogsCount => DogsStore.instance.all.length;
-  int _sessionsCount = 0;
   int get _goalsCount => GoalsStore.instance.activeCount;
   String get _yearsLabel => _createdAt == null ? '—' : '${_createdAt!.year}';
-  int _streakDays = 0;
 
-  // Live preference subtitles
-  String _unitsAndDate = 'kg · km · DD/MM/YYYY';
-  String _displayPrefs = 'Default home, calendar view';
-  bool _pushOn = true;
-  bool _quietHoursOn = false;
-  bool _biometricsOn = true;
-  bool _dataPermissionsOn = true;
+  /// Date and minutes of every recorded (not draft) session for these dogs.
+  List<(DateTime, int)> get _activity {
+    final dogs = DogsStore.instance.all.map((d) => d.name).toSet();
+    return [
+      for (final s in TrainingSessionStore.sessionsNotifier.value)
+        if (s.status != SessionStatus.draft && dogs.contains(s.dogName))
+          (s.date, s.durationMinutes ?? 0),
+      for (final dog in dogs) ...[
+        for (final s in SCStore.instance.sessions(dog))
+          (s.at, s.durationMinutes ?? 0),
+        for (final s in SportStore.instance.sessions(dog))
+          (s.at, s.durationMinutes ?? 0),
+      ],
+    ];
+  }
+
+  int get _sessionsCount => _activity.length;
+
+  /// Consecutive days with a session; still current if the last was yesterday.
+  int get _streakDays {
+    final days = {for (final a in _activity) DateUtils.dateOnly(a.$1)};
+    var day = DateUtils.dateOnly(DateTime.now());
+    if (!days.contains(day)) day = DateTime(day.year, day.month, day.day - 1);
+    var count = 0;
+    while (days.contains(day)) {
+      count++;
+      day = DateTime(day.year, day.month, day.day - 1);
+    }
+    return count;
+  }
+
+  /// The last 14 days, oldest first.
+  List<(DateTime, int, int)> get _recentDays {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final all = _activity;
+    return [
+      for (var i = 13; i >= 0; i--)
+        () {
+          final day = DateTime(today.year, today.month, today.day - i);
+          final on = all.where((a) => DateUtils.isSameDay(a.$1, day));
+          return (day, on.length, on.fold<int>(0, (t, a) => t + a.$2));
+        }(),
+    ];
+  }
+
   String get _syncedAgo {
     final at = SyncEngine.instance.lastSyncedAt;
     if (at == null) return 'Not synced yet';
@@ -271,9 +312,6 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
       }
       if (result['distanceUnit'] is String) {
         _distanceUnitLabel = result['distanceUnit'] as String;
-      }
-      if (result['unitsAndDate'] is String) {
-        _unitsAndDate = result['unitsAndDate'] as String;
       }
       if (result['bio'] is String) {
         _bio = (result['bio'] as String).trim();
@@ -486,7 +524,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
     }
   }
 
-  void _openStreakAndAnalyticsSheet({int initialSelectedDay = 13}) {
+  void _openStreakAndAnalyticsSheet() {
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -498,23 +536,31 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
           dogsCount: _dogsCount,
           sessionsCount: _sessionsCount,
           goalsCount: _goalsCount,
-          initialSelectedBar: initialSelectedDay,
-          onRecordQuickSession: () {
-            setState(() {
-              _streakDays += 1;
-              _sessionsCount += 1;
-            });
+          history: _recentDays,
+          onRecordSession: () async {
             Navigator.of(sheetCtx).pop();
-            AppSnackbar.show(
-              context,
-              title: 'Streak Extended!',
-              message:
-                  'Current Training Streak is now $_streakDays Days (${_formatInt(_sessionsCount)} total sessions).',
-              type: SnackbarType.success,
-            );
+            await _open(const TrainingScreen());
           },
         );
       },
+    );
+  }
+
+  Future<void> _open(Widget page) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
+    if (mounted) setState(() {});
+  }
+
+  /// The same privacy sheet the More menu opens.
+  void _openPrivacy() {
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierColor: Colors.transparent,
+        pageBuilder: (_, _, _) =>
+            const Offstage(child: MorePageScreen(openSheet: 'privacy')),
+      ),
     );
   }
 
@@ -882,9 +928,11 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
                     Navigator.of(sheetCtx).pop();
-                    Navigator.of(context).pushAndRemoveUntil(
+                    await UlvenikApiClient.instance.logout();
+                    navigator.pushAndRemoveUntil(
                       MaterialPageRoute(builder: (_) => const LoginScreen()),
                       (route) => false,
                     );
@@ -997,13 +1045,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                       icon: Icons.shield_outlined,
                       title: 'Account & Security',
                       subtitle: 'Email, password, Biometric Login, sessions',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const TwoFactorSetupScreen(),
-                          ),
-                        );
-                      },
+                      onTap: _openPrivacy,
                     ),
                   ]),
                   const SizedBox(height: 24),
@@ -1011,24 +1053,26 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                   const SizedBox(height: 8),
                   _buildMembershipCard(),
                   const SizedBox(height: 24),
-                  _buildSectionTitle('TRAINER PACK'),
-                  const SizedBox(height: 8),
-                  _buildGroupCard([
-                    _buildRow(
-                      icon: Icons.work_outline_rounded,
-                      title: 'Trainer Profile',
-                      subtitle: 'Business name, clients, verification',
-                      onTap: () => _openTrainerPackSheet(showClients: false),
-                    ),
-                    _buildRow(
-                      icon: Icons.groups_outlined,
-                      title: 'My Clients',
-                      subtitle:
-                          '${TrainerPackStore.activeClientCount} active ${TrainerPackStore.activeClientCount == 1 ? 'client' : 'clients'}',
-                      onTap: () => _openTrainerPackSheet(showClients: true),
-                    ),
-                  ]),
-                  const SizedBox(height: 24),
+                  if (widget.hasTrainerPack) ...[
+                    _buildSectionTitle('TRAINER PACK'),
+                    const SizedBox(height: 8),
+                    _buildGroupCard([
+                      _buildRow(
+                        icon: Icons.work_outline_rounded,
+                        title: 'Trainer Profile',
+                        subtitle: 'Business name, clients, verification',
+                        onTap: () => _openTrainerPackSheet(showClients: false),
+                      ),
+                      _buildRow(
+                        icon: Icons.groups_outlined,
+                        title: 'My Clients',
+                        subtitle:
+                            '${TrainerPackStore.activeClientCount} active ${TrainerPackStore.activeClientCount == 1 ? 'client' : 'clients'}',
+                        onTap: () => _openTrainerPackSheet(showClients: true),
+                      ),
+                    ]),
+                    const SizedBox(height: 24),
+                  ],
                   _buildSectionTitle('PREFERENCES'),
                   const SizedBox(height: 8),
                   _buildGroupCard([
@@ -1050,33 +1094,21 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     _buildRow(
                       icon: Icons.straighten_rounded,
                       title: 'Units & Date Format',
-                      subtitle: _unitsAndDate,
-                      onTap: () => _openQuickChoiceSheet(
-                        title: 'Units & Date Format',
-                        subtitle: 'Choose measurement and calendar preset',
-                        options: const [
-                          'kg · km · DD/MM/YYYY',
-                          'lb · mi · MM/DD/YYYY',
-                          'kg · km · YYYY-MM-DD',
-                        ],
-                        current: _unitsAndDate,
-                        onSelected: (v) => setState(() => _unitsAndDate = v),
-                      ),
+                      onTap: () => _open(const RegionalPreferencesScreen()),
                     ),
                     _buildRow(
                       icon: Icons.dashboard_customize_outlined,
                       title: 'Display Preferences',
-                      subtitle: _displayPrefs,
+                      subtitle: AppSettings.instance.displayPreference,
                       onTap: () => _openQuickChoiceSheet(
                         title: 'Display Preferences',
                         subtitle: 'Configure landing workspace and calendar layout',
-                        options: const [
-                          'Default home, calendar view',
-                          'Training dashboard, week view',
-                          'My Dogs overview, agenda view',
-                        ],
-                        current: _displayPrefs,
-                        onSelected: (v) => setState(() => _displayPrefs = v),
+                        options: AppSettings.displayPreferences,
+                        current: AppSettings.instance.displayPreference,
+                        onSelected: (v) async {
+                          await AppSettings.instance.setDisplayPreference(v);
+                          if (mounted) setState(() {});
+                        },
                       ),
                     ),
                   ]),
@@ -1087,110 +1119,8 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     _buildRow(
                       icon: Icons.notifications_none_rounded,
                       title: 'Notification Settings',
-                      subtitle:
-                          'Push Notifications: ${_pushOn ? 'On' : 'Off'} · Quiet Hours: ${_quietHoursOn ? 'On' : 'Off'}',
-                      onTap: () {
-                        showModalBottomSheet<void>(
-                          context: context,
-                          useRootNavigator: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (sheetCtx) {
-                            return StatefulBuilder(
-                              builder: (ctx, setModalState) {
-                                return _buildSheetContainer(
-                                  sheetCtx: sheetCtx,
-                                  title: 'Notification Settings',
-                                  subtitle:
-                                      'Configure push alerts and open inbox',
-                                  child: Column(
-                                    children: [
-                                      SwitchListTile.adaptive(
-                                        contentPadding: EdgeInsets.zero,
-                                        title: UText(
-                                          'Push Notifications',
-                                          style: TextStyle(
-                                            fontFamily: 'Inter',
-                                            color:
-                                                AppColors.primaryTextOffWhite,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        value: _pushOn,
-                                        activeTrackColor:
-                                            AppColors.primaryForestGreen,
-                                        activeThumbColor: _mint,
-                                        onChanged: (v) {
-                                          setState(() => _pushOn = v);
-                                          setModalState(() {});
-                                        },
-                                      ),
-                                      SwitchListTile.adaptive(
-                                        contentPadding: EdgeInsets.zero,
-                                        title: UText(
-                                          'Quiet Hours (22:00 – 07:00)',
-                                          style: TextStyle(
-                                            fontFamily: 'Inter',
-                                            color:
-                                                AppColors.primaryTextOffWhite,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        value: _quietHoursOn,
-                                        activeTrackColor:
-                                            AppColors.primaryForestGreen,
-                                        activeThumbColor: _mint,
-                                        onChanged: (v) {
-                                          setState(() => _quietHoursOn = v);
-                                          setModalState(() {});
-                                        },
-                                      ),
-                                      const SizedBox(height: 10),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: OutlinedButton(
-                                          onPressed: () {
-                                            Navigator.of(sheetCtx).pop();
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const NotificationsInboxScreen(),
-                                              ),
-                                            );
-                                          },
-                                          style: OutlinedButton.styleFrom(
-                                            side: BorderSide(
-                                              color: AppColors
-                                                  .primaryForestGreen
-                                                  .withValues(alpha: 0.5),
-                                            ),
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 12,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                            ),
-                                          ),
-                                          child: UText(
-                                            'Open Notifications Inbox',
-                                            style: TextStyle(
-                                              fontFamily: 'Inter',
-                                              color: _mint,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        );
-                      },
+                      subtitle: AppSettings.instance.notify('push') ? 'On' : 'Off',
+                      onTap: () => _open(const NotificationPrefsScreen()),
                     ),
                   ]),
                   const SizedBox(height: 24),
@@ -1200,74 +1130,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     _buildRow(
                       icon: Icons.lock_outline_rounded,
                       title: 'Privacy & Security',
-                      subtitle:
-                          '${_biometricsOn ? 'Biometric Login' : 'Passcode'} · ${_dataPermissionsOn ? 'Data Permissions' : 'Restricted'}',
-                      onTap: () {
-                        showModalBottomSheet<void>(
-                          context: context,
-                          useRootNavigator: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (sheetCtx) {
-                            return StatefulBuilder(
-                              builder: (ctx, setModalState) {
-                                return _buildSheetContainer(
-                                  sheetCtx: sheetCtx,
-                                  title: 'Privacy & Security',
-                                  subtitle:
-                                      'Manage Biometric Login and data permissions',
-                                  child: Column(
-                                    children: [
-                                      SwitchListTile.adaptive(
-                                        contentPadding: EdgeInsets.zero,
-                                        title: UText(
-                                          'Biometric Login',
-                                          style: TextStyle(
-                                            fontFamily: 'Inter',
-                                            color:
-                                                AppColors.primaryTextOffWhite,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        value: _biometricsOn,
-                                        activeTrackColor:
-                                            AppColors.primaryForestGreen,
-                                        activeThumbColor: _mint,
-                                        onChanged: (v) {
-                                          setState(() => _biometricsOn = v);
-                                          setModalState(() {});
-                                        },
-                                      ),
-                                      SwitchListTile.adaptive(
-                                        contentPadding: EdgeInsets.zero,
-                                        title: UText(
-                                          'Client Data Permissions',
-                                          style: TextStyle(
-                                            fontFamily: 'Inter',
-                                            color:
-                                                AppColors.primaryTextOffWhite,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        value: _dataPermissionsOn,
-                                        activeTrackColor:
-                                            AppColors.primaryForestGreen,
-                                        activeThumbColor: _mint,
-                                        onChanged: (v) {
-                                          setState(
-                                              () => _dataPermissionsOn = v);
-                                          setModalState(() {});
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        );
-                      },
+                      onTap: _openPrivacy,
                     ),
                   ]),
                   const SizedBox(height: 24),
@@ -1291,40 +1154,17 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     _buildRow(
                       icon: Icons.help_outline_rounded,
                       title: 'Help Centre',
-                      onTap: () {
-                        AppSnackbar.show(
-                          context,
-                          title: 'Help Centre',
-                          message:
-                              'Trainer documentation & video guides ready.',
-                          type: SnackbarType.info,
-                        );
-                      },
+                      onTap: () => _open(const HelpCentreScreen()),
                     ),
                     _buildRow(
                       icon: Icons.chat_bubble_outline_rounded,
                       title: 'Contact Support',
-                      onTap: () {
-                        AppSnackbar.show(
-                          context,
-                          title: 'Priority Support',
-                          message:
-                              'Connected to Trainer Pack priority concierge.',
-                          type: SnackbarType.info,
-                        );
-                      },
+                      onTap: () => _open(const ContactSupportScreen()),
                     ),
                     _buildRow(
                       icon: Icons.lightbulb_outline_rounded,
                       title: 'Feature Requests',
-                      onTap: () {
-                        AppSnackbar.show(
-                          context,
-                          title: 'Feature Roadmap',
-                          message: '3 trainer pack requests currently open.',
-                          type: SnackbarType.info,
-                        );
-                      },
+                      onTap: () => _open(const SuggestFeatureForm()),
                     ),
                   ]),
                   const SizedBox(height: 24),
@@ -1536,7 +1376,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                 color: AppColors.backgroundObsidian.withValues(alpha: 0.72),
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
-                  onTap: () => _openStreakAndAnalyticsSheet(),
+                  onTap: _openStreakAndAnalyticsSheet,
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 14),
@@ -1670,7 +1510,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
       color: AppColors.cardsCarbon,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        onTap: () => _openStreakAndAnalyticsSheet(),
+        onTap: _openStreakAndAnalyticsSheet,
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -1708,7 +1548,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     ),
                     const SizedBox(height: 3),
                     UText(
-                      '$_streakDays Days',
+                      '$_streakDays ${_streakDays == 1 ? 'Day' : 'Days'}',
                       style: TextStyle(
                         fontFamily: 'Inter',
                         color: AppColors.primaryTextOffWhite,
@@ -2081,16 +1921,16 @@ class _ProfileStreakChartSheet extends StatefulWidget {
   final int dogsCount;
   final int sessionsCount;
   final int goalsCount;
-  final int initialSelectedBar;
-  final VoidCallback onRecordQuickSession;
+  final List<(DateTime, int, int)> history; // day, sessions, minutes
+  final VoidCallback onRecordSession;
 
   const _ProfileStreakChartSheet({
     required this.streakDays,
     required this.dogsCount,
     required this.sessionsCount,
     required this.goalsCount,
-    required this.initialSelectedBar,
-    required this.onRecordQuickSession,
+    required this.history,
+    required this.onRecordSession,
   });
 
   @override
@@ -2102,33 +1942,13 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
     with SingleTickerProviderStateMixin {
   static Color get _mint => AppColors.accentMint;
 
-  static const List<(String, int, int)> _fourteenDayHistory = [
-    ('M', 2, 45),
-    ('T', 3, 65),
-    ('W', 1, 30),
-    ('T', 4, 85),
-    ('F', 2, 50),
-    ('S', 5, 110),
-    ('S', 3, 70),
-    ('M', 2, 48),
-    ('T', 3, 62),
-    ('W', 4, 88),
-    ('T', 2, 42),
-    ('F', 3, 75),
-    ('S', 5, 115),
-    ('Today', 4, 92),
-  ];
-
   late final AnimationController _controller;
   late int _selectedIdx;
 
   @override
   void initState() {
     super.initState();
-    _selectedIdx = widget.initialSelectedBar.clamp(
-      0,
-      _fourteenDayHistory.length - 1,
-    );
+    _selectedIdx = widget.history.length - 1;
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 720),
@@ -2143,7 +1963,11 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
 
   @override
   Widget build(BuildContext context) {
-    final selected = _fourteenDayHistory[_selectedIdx];
+    final selected = widget.history[_selectedIdx];
+    final most = widget.history.fold<int>(1, (m, d) => d.$2 > m ? d.$2 : m);
+    const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug',
+      'Sep', 'Oct', 'Nov', 'Dec'];
 
     return Container(
       decoration: BoxDecoration(
@@ -2201,7 +2025,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                 ],
               ),
               UText(
-                '${widget.dogsCount} Dogs · ${widget.sessionsCount} Total Sessions · ${widget.goalsCount} Goals Achieved',
+                '${widget.dogsCount} ${widget.dogsCount == 1 ? 'Dog' : 'Dogs'} · ${widget.sessionsCount} Total Sessions · ${widget.goalsCount} Active Goals',
                 style: TextStyle(
                   fontFamily: 'Inter',
                   color: AppColors.secondaryTextStoneGrey,
@@ -2223,7 +2047,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         UText(
-                          'Day ${_selectedIdx + 1} (${selected.$1})',
+                          '${selected.$1.day} ${months[selected.$1.month - 1]}',
                           style: TextStyle(
                             fontFamily: 'Inter',
                             color: AppColors.primaryTextOffWhite,
@@ -2232,7 +2056,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                           ),
                         ),
                         UText(
-                          '${selected.$2} sessions · ${selected.$3} min',
+                          '${selected.$2} ${selected.$2 == 1 ? 'session' : 'sessions'} · ${selected.$3} min',
                           style: TextStyle(
                             fontFamily: 'Inter',
                             color: _mint,
@@ -2256,7 +2080,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               for (int i = 0;
-                                  i < _fourteenDayHistory.length;
+                                  i < widget.history.length;
                                   i++)
                                 Expanded(
                                   child: GestureDetector(
@@ -2268,9 +2092,9 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         Container(
-                                          height: (_fourteenDayHistory[i].$3 /
-                                                  115.0) *
-                                              76.0 *
+                                          height: widget.history[i].$2 /
+                                              most *
+                                              70.0 *
                                               anim,
                                           margin: const EdgeInsets.symmetric(
                                             horizontal: 2.5,
@@ -2288,7 +2112,7 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
                                         UText(
                                           i == 13
                                               ? 'Now'
-                                              : _fourteenDayHistory[i].$1,
+                                              : weekdays[widget.history[i].$1.weekday - 1],
                                           style: TextStyle(
                                             fontFamily: 'Inter',
                                             color: _selectedIdx == i
@@ -2317,10 +2141,10 @@ class _ProfileStreakChartSheetState extends State<_ProfileStreakChartSheet>
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: widget.onRecordQuickSession,
+                  onPressed: widget.onRecordSession,
                   icon: const Icon(Icons.add_task_rounded, size: 18),
                   label: const UText(
-                    'Record Quick Session (+1 Day Streak)',
+                    'Record Session',
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 14,

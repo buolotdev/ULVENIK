@@ -245,6 +245,16 @@ class TrainerStore extends ChangeNotifier {
   TrainerStore._();
   static final TrainerStore instance = TrainerStore._();
 
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _clients.clear();
+    _homework.clear();
+    _notes.clear();
+    _access.clear();
+    profile = TrainerProfile();
+    notifyListeners();
+  }
+
   final List<TrainerClient> _clients = [];
   final List<Homework> _homework = [];
   final List<TrainerNote> _notes = [];

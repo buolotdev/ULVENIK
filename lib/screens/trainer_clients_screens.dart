@@ -339,7 +339,7 @@ class _TrainerClientsScreenState extends State<TrainerClientsScreen> {
                         ),
                         IconButton(
                           tooltip: AppStrings.tr('Client options'),
-                          icon: UlvenikIcon(UlvenikIcons.more, size: 20, color: AppColors.secondaryTextStoneGrey),
+                          icon: UlvenikIcon(UlvenikIcons.overflowMenu, size: 20, color: AppColors.secondaryTextStoneGrey),
                           onPressed: () => _menu(c),
                         ),
                       ]),
@@ -578,7 +578,7 @@ class ClientDetailScreen extends StatelessWidget {
           actions: [
             IconButton(
               tooltip: AppStrings.tr('More'),
-              icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+              icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 backgroundColor: AppColors.cardsCarbon,

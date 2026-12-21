@@ -79,7 +79,8 @@ void main() {
     );
     expect(
       AppSettings.resolveLanguageCode('Use device language', const Locale('en', 'US')),
-      'en_US',
+      // British English unless US is chosen in Language settings.
+      'en_GB',
     );
     expect(
       AppSettings.resolveLanguageCode('Use device language', const Locale('ja', 'JP')),

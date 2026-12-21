@@ -369,7 +369,7 @@ class _StrengthConditioningDashboardScreenState
                 child: Column(
                   children: [
                     _buildDetailRow('Total Completed Sessions',
-                        '${activity.sessionCount} sessions'),
+                        '${activity.sessionCount} ${(activity.sessionCount) == 1 ? 'session' : 'sessions'}'),
                     Divider(
                         height: 16, color: AppColors.surfaceElevated),
                     _buildDetailRow('Prescribed Equipment', activity.equipment),

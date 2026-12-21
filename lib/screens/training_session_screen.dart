@@ -303,7 +303,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     if (_loadingWeather) return 'Getting weather…';
     return _weatherProblem.isEmpty
         ? 'Tap to get weather'
-        : '$_weatherProblem · Retry';
+        : '$_weatherProblem\nTap to retry';
   }
 
   /// The recorded moment changed, so the captured weather no longer applies.
@@ -914,7 +914,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
 
     final isCustom = TrainingSessionStore.isCustomSkill(cleanName);
     if (isCustom) {
-      TrainingSessionStore.registerCustomSkill(cleanName);
+      TrainingSessionStore.registerCustomSkill(cleanName, dogName: widget.session.dogName);
     }
 
     setState(() {
@@ -1172,7 +1172,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     );
     final isCustomEx = !isKnownInCatalog;
     if (isCustomEx) {
-      TrainingSessionStore.registerCustomExercise(skill.skillName, exName);
+      TrainingSessionStore.registerCustomExercise(skill.skillName, exName, dogName: widget.session.dogName);
     }
 
     setState(() {
@@ -1361,7 +1361,9 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundObsidian,
-      body: SingleChildScrollView(
+      // The strip keeps scrolled content from showing through the status bar.
+      body: Stack(children: [
+        SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Column(
           children: [
@@ -1389,6 +1391,18 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           ],
         ),
       ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: topSafe,
+          child: IgnorePointer(
+            child: ColoredBox(
+              color: AppColors.backgroundObsidian.withValues(alpha: _headerImage == null ? 1 : 0.75),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -1745,7 +1759,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             maxLines: null,
             minLines: 3,
             onChanged: (_) {
-              if (_isDraft && _started) {
+              if (_isDraft) {
                 _persistToStore();
                 if (!_notesSaved) setState(() => _notesSaved = true);
               }
@@ -2279,7 +2293,8 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   }
 
   /// Camera and gallery files start in a cache the phone may clear.
-  Future<MediaFile> _keep(String path, String name) async {
+  Future<MediaFile> _keep(String path, String original) async {
+    final name = readableMediaName(original, DateTime.now());
     var kept = path;
     var size = 0;
     try {
@@ -2597,6 +2612,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             Expanded(
               child: UText(value,
                   textAlign: TextAlign.right,
+                  maxLines: label == 'Weather' ? 3 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: _ts(
                       14, AppColors.primaryTextOffWhite, FontWeight.w500)),

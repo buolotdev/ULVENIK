@@ -1,3 +1,4 @@
+import '../services/competition_reminders.dart';
 import 'package:flutter/foundation.dart';
 import '../services/sync_engine.dart';
 import '../services/sync_helpers.dart';
@@ -35,6 +36,10 @@ class SportItem {
   String name;
   String description;
   bool linked; // linked from Core Training, not created here
+  String? skillId; // for an exercise: the skill it belongs to
+  String notes;
+  String? photo; // cover picked on this device
+  bool focus; // chosen by the handler, kept on this device
   bool archived;
   bool deleted;
   int recordVersion;
@@ -45,6 +50,10 @@ class SportItem {
     required this.name,
     this.description = '',
     this.linked = false,
+    this.skillId,
+    this.notes = '',
+    this.photo,
+    this.focus = false,
     this.archived = false,
     this.deleted = false,
     this.recordVersion = 1,
@@ -60,7 +69,11 @@ class SportEntry {
   final List<String> itemIds;
   final List<String> itemNames;
   final int? minutes; // only when the user attributed time to this sport
-  const SportEntry(this.sportId, this.sportName, this.itemIds, this.itemNames, this.minutes);
+  /// Repetitions and free-text result per item id, only where the user entered them.
+  final Map<String, int> reps;
+  final Map<String, String> results;
+  const SportEntry(this.sportId, this.sportName, this.itemIds, this.itemNames, this.minutes,
+      {this.reps = const {}, this.results = const {}});
 }
 
 class SportSession {
@@ -151,22 +164,48 @@ class Competition {
   })  : custom = custom ?? [],
         files = files ?? [];
 
+  /// Midnight means no event time was entered.
+  bool get hasTime => date.hour != 0 || date.minute != 0;
+
+  /// The moment the event counts as passed: its time, or the end of its day.
+  DateTime get _passesAt => hasTime ? date : DateTime(date.year, date.month, date.day + 1);
+
   /// An upcoming event: status Upcoming and the date has not passed.
-  bool get isUpcoming {
-    final n = DateTime.now();
-    return status == 'Upcoming' && !date.isBefore(DateTime(n.year, n.month, n.day));
+  bool get isUpcoming => status == 'Upcoming' && DateTime.now().isBefore(_passesAt);
+
+  /// When the reminder should fire; null if off or it cannot be worked out.
+  DateTime? get reminderAt {
+    final r = reminder;
+    if (r == null || status != 'Upcoming' || archived) return null;
+    if (r.startsWith('Custom|')) return DateTime.tryParse(r.substring(7));
+    return switch (r) {
+      'At Event Time' => hasTime ? date : null,
+      '1 Hour Before' => hasTime ? date.subtract(const Duration(hours: 1)) : null,
+      // For a date-only event, 9:00 the day before.
+      '1 Day Before' => hasTime
+          ? DateTime(date.year, date.month, date.day - 1, date.hour, date.minute)
+          : DateTime(date.year, date.month, date.day - 1, 9),
+      _ => null,
+    };
   }
 
   /// A passed date does not prove the event happened, so it asks for review.
-  bool get needsReview {
-    final n = DateTime.now();
-    return status == 'Upcoming' && date.isBefore(DateTime(n.year, n.month, n.day));
-  }
+  bool get needsReview => status == 'Upcoming' && !DateTime.now().isBefore(_passesAt);
 }
 
 class SportStore extends ChangeNotifier {
   SportStore._();
   static final SportStore instance = SportStore._();
+
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _sports.clear();
+    _items.clear();
+    _sessions.clear();
+    _competitions.clear();
+    _drafts.clear();
+    notifyListeners();
+  }
 
   final Map<String, List<Sport>> _sports = {};
   final Map<String, List<SportItem>> _items = {};
@@ -259,6 +298,11 @@ class SportStore extends ChangeNotifier {
     return null;
   }
 
+  void setItemFocus(SportItem i, bool focus) {
+    i.focus = focus;
+    notifyListeners();
+  }
+
   void saveItem(String dog, SportItem i) {
     final l = _items.putIfAbsent(dog, () => []);
     final existed = l.any((x) => x.id == i.id);
@@ -275,7 +319,9 @@ class SportStore extends ChangeNotifier {
           'kind': i.kind == SportItemKind.exercise ? 'EXERCISE' : 'SKILL',
           'name': i.name,
           'description': i.description,
-          'notes': i.sportId,
+          'skillId': i.skillId,
+          // The server has one free-text field: sport id first, the user's notes after it.
+          'notes': i.notes.isEmpty ? i.sportId : '${i.sportId}\n${i.notes}',
           'isArchived': i.archived,
         },
       );
@@ -363,6 +409,10 @@ class SportStore extends ChangeNotifier {
                 'itemIds': en.itemIds,
                 'itemNames': en.itemNames,
                 'minutes': en.minutes,
+                'reps': en.reps,
+                'results': en.results,
+                // Session-wide lists ride along so they survive a new device.
+                if (en == s.entries.first) ...{'rewards': s.rewards, 'equipment': s.equipment, 'media': s.media},
               },
           ],
         },
@@ -503,9 +553,16 @@ class SportStore extends ChangeNotifier {
     final dog = DogsStore.instance.dogNameForId(rec['dogId'] as String?);
     final version = (change['record_version'] as num?)?.toInt() ?? 1;
     final list = _items.putIfAbsent(dog, () => []);
+    final wire = ((rec['notes'] as String?) ?? '').split('\n');
+    final before = list.where((i) => i.id == recordId).firstOrNull;
     final item = SportItem(
       id: recordId,
-      sportId: (rec['notes'] as String?) ?? '',
+      sportId: wire.first,
+      notes: wire.skip(1).join('\n'),
+      skillId: rec['skillId'] as String?,
+      linked: before?.linked ?? false,
+      photo: before?.photo,
+      focus: before?.focus ?? false,
       kind: '${rec['kind'] ?? 'SKILL'}'.toUpperCase() == 'EXERCISE'
           ? SportItemKind.exercise
           : SportItemKind.skill,
@@ -549,6 +606,8 @@ class SportStore extends ChangeNotifier {
           [for (final x in (en['itemIds'] is List ? en['itemIds'] as List : const [])) '$x'],
           [for (final x in (en['itemNames'] is List ? en['itemNames'] as List : const [])) '$x'],
           (en['minutes'] as num?)?.toInt(),
+          reps: {for (final e in ((en['reps'] as Map?) ?? {}).entries) '${e.key}': (e.value as num).toInt()},
+          results: {for (final e in ((en['results'] as Map?) ?? {}).entries) '${e.key}': '${e.value}'},
         ),
     ];
     final ratingMap = rec['rating'] is Map ? rec['rating'] as Map : null;
@@ -558,10 +617,12 @@ class SportStore extends ChangeNotifier {
         : SessionRating.values.where((r) => r.name == ratingName).firstOrNull;
     final list = _sessions.putIfAbsent(dog, () => []);
     final existing = list.where((s) => s.id == recordId).firstOrNull;
+    final extra = entryList.firstOrNull;
+    List<String>? wireList(String k) => extra?[k] is List ? [for (final x in extra![k] as List) '$x'] : null;
     final item = SportSession(
-      rewards: existing?.rewards,
-      equipment: existing?.equipment,
-      media: existing?.media,
+      rewards: wireList('rewards') ?? existing?.rewards,
+      equipment: wireList('equipment') ?? existing?.equipment,
+      media: wireList('media') ?? existing?.media,
       id: recordId,
       name: (rec['name'] as String?) ?? 'Sport Session',
       at: parseSyncDate(rec['sessionDate']) ?? DateTime.now(),
@@ -610,6 +671,7 @@ class SportStore extends ChangeNotifier {
       placement: (rec['placement'] as String?) ?? '',
       judge: (rec['judge'] as String?) ?? '',
       notes: (rec['notes'] as String?) ?? '',
+      files: list.where((c) => c.id == recordId).firstOrNull?.files,
       custom: [
         for (final r in (rec['customResults'] is List ? rec['customResults'] as List : const []).whereType<Map>())
           CompetitionResult('${r['label'] ?? ''}', '${r['value'] ?? ''}'),
@@ -650,19 +712,40 @@ class SportStore extends ChangeNotifier {
   @override
   void notifyListeners() {
     super.notifyListeners();
-    if (!_loading) _save();
+    if (!_loading) {
+      _save();
+      _syncReminders();
+    }
+  }
+
+  void _syncReminders() => CompetitionReminders.schedule([
+        for (final e in _competitions.entries)
+          for (final c in e.value) (dog: e.key, competition: c),
+      ]);
+
+  /// Unfinished Record Sport Session forms, one per dog, kept on this device.
+  final Map<String, Map<String, dynamic>> _drafts = {};
+  Map<String, dynamic>? draft(String dog) => _drafts[dog];
+  void setDraft(String dog, Map<String, dynamic>? d) {
+    if (d == null) {
+      if (_drafts.remove(dog) == null) return;
+    } else {
+      _drafts[dog] = d;
+    }
+    notifyListeners();
   }
 
   void _save() => Persist.write('store.sport', {
+        'drafts': _drafts,
         'sports': {for (final e in _sports.entries) e.key: [for (final s in e.value) {'id': s.id, 'name': s.name, 'description': s.description, 'notes': s.notes, 'archived': s.archived, 'deleted': s.deleted, 'recordVersion': s.recordVersion}]},
-        'items': {for (final e in _items.entries) e.key: [for (final i in e.value) {'id': i.id, 'sportId': i.sportId, 'kind': i.kind.name, 'name': i.name, 'description': i.description, 'linked': i.linked, 'archived': i.archived, 'deleted': i.deleted, 'recordVersion': i.recordVersion}]},
+        'items': {for (final e in _items.entries) e.key: [for (final i in e.value) {'id': i.id, 'sportId': i.sportId, 'kind': i.kind.name, 'name': i.name, 'description': i.description, 'linked': i.linked, 'skillId': i.skillId, 'notes': i.notes, 'photo': i.photo, 'focus': i.focus, 'archived': i.archived, 'deleted': i.deleted, 'recordVersion': i.recordVersion}]},
         'sessions': {
           for (final e in _sessions.entries)
             e.key: [
               for (final s in e.value)
                 {
                   'id': s.id, 'name': s.name, 'at': s.at.toIso8601String(), 'duration': s.durationMinutes,
-                  'entries': [for (final en in s.entries) {'sportId': en.sportId, 'sportName': en.sportName, 'itemIds': en.itemIds, 'itemNames': en.itemNames, 'minutes': en.minutes}],
+                  'entries': [for (final en in s.entries) {'sportId': en.sportId, 'sportName': en.sportName, 'itemIds': en.itemIds, 'itemNames': en.itemNames, 'minutes': en.minutes, 'reps': en.reps, 'results': en.results}],
                   'rewards': s.rewards, 'equipment': s.equipment, 'notes': s.notes, 'media': s.media, 'rating': s.rating?.name, 'recordVersion': s.recordVersion,
                 }
             ]
@@ -695,16 +778,21 @@ class SportStore extends ChangeNotifier {
         ..addAll(M(j['sports'], (m) => Sport(id: m['id'], name: m['name'], description: m['description'] ?? '', notes: m['notes'] ?? '', archived: m['archived'] ?? false, deleted: m['deleted'] ?? false, recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
       _items
         ..clear()
-        ..addAll(M(j['items'], (m) => SportItem(id: m['id'], sportId: m['sportId'], kind: SportItemKind.values.firstWhere((k) => k.name == m['kind']), name: m['name'], description: m['description'] ?? '', linked: m['linked'] ?? false, archived: m['archived'] ?? false, deleted: m['deleted'] ?? false, recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
+        ..addAll(M(j['items'], (m) => SportItem(id: m['id'], sportId: m['sportId'], kind: SportItemKind.values.firstWhere((k) => k.name == m['kind']), name: m['name'], description: m['description'] ?? '',  linked: m['linked'] ?? false, skillId: m['skillId'], notes: m['notes'] ?? '', photo: m['photo'], focus: m['focus'] ?? false, archived: m['archived'] ?? false, deleted: m['deleted'] ?? false, recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
       _sessions
         ..clear()
         ..addAll(M(j['sessions'], (m) => SportSession(
               id: m['id'], name: m['name'], at: DateTime.parse(m['at']), durationMinutes: m['duration'],
-              entries: [for (final en in L(m['entries'])) SportEntry(en['sportId'], en['sportName'], S(en['itemIds']), S(en['itemNames']), en['minutes'])],
+              entries: [for (final en in L(m['entries'])) SportEntry(en['sportId'], en['sportName'], S(en['itemIds']), S(en['itemNames']), en['minutes'],
+                  reps: {for (final e in ((en['reps'] as Map?) ?? {}).entries) '${e.key}': (e.value as num).toInt()},
+                  results: {for (final e in ((en['results'] as Map?) ?? {}).entries) '${e.key}': '${e.value}'})],
               rewards: S(m['rewards']), equipment: S(m['equipment']), notes: m['notes'] ?? '', media: S(m['media']),
               rating: m['rating'] == null ? null : SessionRating.values.firstWhere((r) => r.name == m['rating'], orElse: () => SessionRating.good),
               recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
             )));
+      _drafts
+        ..clear()
+        ..addAll({for (final e in ((j['drafts'] as Map?) ?? {}).entries) '${e.key}': Map<String, dynamic>.from(e.value as Map)});
       _competitions
         ..clear()
         ..addAll(M(j['competitions'], (m) => Competition(
@@ -719,6 +807,7 @@ class SportStore extends ChangeNotifier {
     } finally {
       _loading = false;
       super.notifyListeners();
+      _syncReminders();
     }
   }
 

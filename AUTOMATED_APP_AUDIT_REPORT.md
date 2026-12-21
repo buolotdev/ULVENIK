@@ -1,6 +1,6 @@
 # Automated Full-App Visual & Functional Audit Report
 
-**Generated:** 2026-12-12T07:36:34.177514
+**Generated:** 2026-12-21T23:10:27.584922
 **Audit Scope:** 14 Review Modules | Dark & Light Modes | Visual Blending | Missing Icons | Layout Overflows | Button & Modal Interactions
 
 ## 1. Executive Summary
@@ -59,8 +59,8 @@
 | Auth & Onboarding | `SplashScreen` | Light | 0 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `WelcomeScreen` | Dark | 4 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `WelcomeScreen` | Light | 4 | None | ✅ PASS | ✅ PASS | Clean |
-| Auth & Onboarding | `LoginScreen` | Dark | 7 | None | ✅ PASS | ✅ PASS | Clean |
-| Auth & Onboarding | `LoginScreen` | Light | 7 | None | ✅ PASS | ✅ PASS | Clean |
+| Auth & Onboarding | `LoginScreen` | Dark | 6 | None | ✅ PASS | ✅ PASS | Clean |
+| Auth & Onboarding | `LoginScreen` | Light | 6 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `RegisterScreen` | Dark | 5 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `RegisterScreen` | Light | 5 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `OnboardingScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
@@ -69,16 +69,16 @@
 | Auth & Onboarding | `ForgotPasswordScreen` | Light | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `CreatePasswordScreen` | Dark | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `CreatePasswordScreen` | Light | 3 | None | ✅ PASS | ✅ PASS | Clean |
-| Auth & Onboarding | `EmailVerificationScreen` | Dark | 2 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Auth & Onboarding | `EmailVerificationScreen` | Light | 2 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Auth & Onboarding | `EmailVerificationScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
+| Auth & Onboarding | `EmailVerificationScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `TwoFactorSetupScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `TwoFactorSetupScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `PasswordUpdatedScreen` | Dark | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Auth & Onboarding | `PasswordUpdatedScreen` | Light | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Dogs & Profiles | `MyDogsScreen` | Dark | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Dogs & Profiles | `MyDogsScreen` | Light | 3 | None | ✅ PASS | ✅ PASS | Clean |
-| Dogs & Profiles | `DogProfileScreen` | Dark | 7 | BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Dogs & Profiles | `DogProfileScreen` | Light | 7 | BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Dogs & Profiles | `DogProfileScreen` | Dark | 5 | BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Dogs & Profiles | `DogProfileScreen` | Light | 5 | BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Dogs & Profiles | `DogsAllWorkspacesScreen` | Dark | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Dogs & Profiles | `DogsAllWorkspacesScreen` | Light | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Dogs & Profiles | `ArchivedDogsScreen` | Dark | 1 | None | ✅ PASS | ✅ PASS | Clean |
@@ -89,8 +89,8 @@
 | Dogs & Profiles | `EditProfileScreen` | Light | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Dogs & Profiles | `ChangePhotoScreen` | Dark | 2 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Dogs & Profiles | `ChangePhotoScreen` | Light | 2 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Core Training | `TrainingScreen` | Dark | 1 | None | ✅ PASS | ✅ PASS | Clean |
-| Core Training | `TrainingScreen` | Light | 1 | None | ✅ PASS | ✅ PASS | Clean |
+| Core Training | `TrainingScreen` | Dark | 0 | None | ✅ PASS | ✅ PASS | Clean |
+| Core Training | `TrainingScreen` | Light | 0 | None | ✅ PASS | ✅ PASS | Clean |
 | Core Training | `RecordSessionScreen` | Dark | 4 | None | ✅ PASS | ✅ PASS | Clean |
 | Core Training | `RecordSessionScreen` | Light | 4 | None | ✅ PASS | ✅ PASS | Clean |
 | Core Training | `SessionDetailsScreen` | Dark | 4 | None | ✅ PASS | ✅ PASS | Clean |
@@ -101,14 +101,14 @@
 | Core Training | `SessionTemplatesScreen` | Light | 6 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Skills & Activities | `SkillsListScreen` | Dark | 3 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Skills & Activities | `SkillsListScreen` | Light | 3 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Skills & Activities | `SkillDetailsScreen` | Dark | 5 | None | ✅ PASS | ✅ PASS | Clean |
-| Skills & Activities | `SkillDetailsScreen` | Light | 5 | None | ✅ PASS | ✅ PASS | Clean |
+| Skills & Activities | `SkillDetailsScreen` | Dark | 7 | None | ✅ PASS | ✅ PASS | Clean |
+| Skills & Activities | `SkillDetailsScreen` | Light | 7 | None | ✅ PASS | ✅ PASS | Clean |
 | Skills & Activities | `AddSkillScreen` | Dark | 0 | None | ✅ PASS | ✅ PASS | Clean |
 | Skills & Activities | `AddSkillScreen` | Light | 0 | None | ✅ PASS | ✅ PASS | Clean |
-| Skills & Activities | `EditExerciseScreen` | Dark | 4 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Skills & Activities | `EditExerciseScreen` | Light | 4 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Skills & Activities | `ExerciseDetailsScreen` | Dark | 4 | None | ✅ PASS | ✅ PASS | Clean |
-| Skills & Activities | `ExerciseDetailsScreen` | Light | 4 | None | ✅ PASS | ✅ PASS | Clean |
+| Skills & Activities | `EditExerciseScreen` | Dark | 3 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Skills & Activities | `EditExerciseScreen` | Light | 3 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Skills & Activities | `ExerciseDetailsScreen` | Dark | 4 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Skills & Activities | `ExerciseDetailsScreen` | Light | 4 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Skills & Activities | `ActivityLibraryScreen` | Dark | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Skills & Activities | `ActivityLibraryScreen` | Light | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Skills & Activities | `ActivityDetailsScreen` | Dark | 3 | None | ✅ PASS | ✅ PASS | Clean |
@@ -191,10 +191,10 @@
 | Sport & Competition | `RecordCompetitionResultScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Sport & Competition | `CreateSportScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Sport & Competition | `CreateSportScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
-| Sport & Competition | `MySportsScreen` | Dark | 4 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Sport & Competition | `MySportsScreen` | Light | 4 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Sport & Competition | `SportPackOverviewScreen` | Dark | 3 | None | ✅ PASS | ✅ PASS | Clean |
-| Sport & Competition | `SportPackOverviewScreen` | Light | 3 | None | ✅ PASS | ✅ PASS | Clean |
+| Sport & Competition | `MySportsScreen` | Dark | 5 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Sport & Competition | `MySportsScreen` | Light | 5 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Sport & Competition | `SportPackOverviewScreen` | Dark | 4 | None | ✅ PASS | ✅ PASS | Clean |
+| Sport & Competition | `SportPackOverviewScreen` | Light | 4 | None | ✅ PASS | ✅ PASS | Clean |
 | Sport & Competition | `SportStatisticsScreen` | Dark | 3 | BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Sport & Competition | `SportStatisticsScreen` | Light | 3 | BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Sport & Competition | `SportDetailsIgpScreen` | Dark | 3 | BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
@@ -225,14 +225,14 @@
 | Timeline & Journey | `TimelineFavouritesScreen` | Light | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Timeline & Journey | `TimelineFiltersScreen` | Dark | 6 | None | ✅ PASS | ✅ PASS | Clean |
 | Timeline & Journey | `TimelineFiltersScreen` | Light | 6 | None | ✅ PASS | ✅ PASS | Clean |
-| Timeline & Journey | `TimelineInsightsScreen` | Dark | 4 | None | ✅ PASS | ✅ PASS | Clean |
-| Timeline & Journey | `TimelineInsightsScreen` | Light | 4 | None | ✅ PASS | ✅ PASS | Clean |
+| Timeline & Journey | `TimelineInsightsScreen` | Dark | 5 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Timeline & Journey | `TimelineInsightsScreen` | Light | 5 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Timeline & Journey | `TimelineSearchScreen` | Dark | 6 | None | ✅ PASS | ✅ PASS | Clean |
 | Timeline & Journey | `TimelineSearchScreen` | Light | 6 | None | ✅ PASS | ✅ PASS | Clean |
 | Timeline & Journey | `TimelineSettingsScreen` | Dark | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Timeline & Journey | `TimelineSettingsScreen` | Light | 1 | None | ✅ PASS | ✅ PASS | Clean |
-| Timeline & Journey | `TimelineStatisticsScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
-| Timeline & Journey | `TimelineStatisticsScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
+| Timeline & Journey | `TimelineStatisticsScreen` | Dark | 5 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Timeline & Journey | `TimelineStatisticsScreen` | Light | 5 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Timeline & Journey | `TimelineActivityMapScreen` | Dark | 4 | BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Timeline & Journey | `TimelineActivityMapScreen` | Light | 4 | BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Timeline & Journey | `TimelineSmartCollectionsScreen` | Dark | 4 | None | ✅ PASS | ✅ PASS | Clean |
@@ -291,8 +291,8 @@
 | Trainer & Client Workspace | `BillingHistoryScreen` | Light | 0 | None | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `HomepageScreen` | Dark | 2 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `HomepageScreen` | Light | 2 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Home & Quick Actions | `StatisticsTab` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
-| Home & Quick Actions | `StatisticsTab` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
+| Home & Quick Actions | `StatisticsTab` | Dark | 0 | None | ✅ PASS | ✅ PASS | Clean |
+| Home & Quick Actions | `StatisticsTab` | Light | 0 | None | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `HomeWidgetsScreen` | Dark | 7 | BottomSheet, BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `HomeWidgetsScreen` | Light | 7 | BottomSheet, BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `EditHomeLayoutScreen` | Dark | 3 | None | ✅ PASS | ✅ PASS | Clean |
@@ -341,8 +341,8 @@
 | Settings & Preferences | `OfflineModeScreen` | Light | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Settings & Preferences | `RestorePurchasesScreen` | Dark | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Settings & Preferences | `RestorePurchasesScreen` | Light | 1 | None | ✅ PASS | ✅ PASS | Clean |
-| Settings & Preferences | `SubscriptionDetailsScreen` | Dark | 0 | None | ✅ PASS | ✅ PASS | Clean |
-| Settings & Preferences | `SubscriptionDetailsScreen` | Light | 0 | None | ✅ PASS | ✅ PASS | Clean |
+| Settings & Preferences | `SubscriptionDetailsScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
+| Settings & Preferences | `SubscriptionDetailsScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Legal & Support | `PrivacyPolicyScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Legal & Support | `PrivacyPolicyScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Legal & Support | `TermsConditionsScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |

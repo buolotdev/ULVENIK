@@ -239,7 +239,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
           ],
         ),
         content: UText(
-          'Are you sure you want to permanently delete "${item.title}"?\n\nThis will remove historical links to ${item.linkedSessions} sessions and cannot be undone.',
+          'Are you sure you want to permanently delete "${item.title}"?\n\nThis will remove historical links to ${item.linkedSessions} ${(item.linkedSessions) == 1 ? 'session' : 'sessions'} and cannot be undone.',
           style: TextStyle(color: _stoneGrey, fontSize: 13, height: 1.4),
         ),
         actions: [
@@ -843,7 +843,7 @@ class _SCArchiveScreenState extends State<SCArchiveScreen>
                     ),
                     const SizedBox(height: 4),
                     UText(
-                      '${item.archivedAgo} · ${item.lastUsedAgo} · Linked to ${item.linkedSessions} sessions',
+                      '${item.archivedAgo} · ${item.lastUsedAgo} · Linked to ${item.linkedSessions} ${(item.linkedSessions) == 1 ? 'session' : 'sessions'}',
                       style: TextStyle(
                         color: _muted,
                         fontSize: 12,

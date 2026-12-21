@@ -76,6 +76,33 @@ class AppSettings extends ChangeNotifier {
 
   Future<bool> setThemeMode(String v) => _set('app.themeMode', v);
 
+  // ── Landing workspace ───────────────────────────────────────────────────
+  static const displayPreferences = [
+    'Default home, calendar view',
+    'Training dashboard, week view',
+    'My Dogs overview, agenda view',
+  ];
+
+  /// Which bottom tab and which calendar view mode open by default.
+  String get displayPreference => _s('app.displayPreference', displayPreferences[0]);
+
+  Future<bool> setDisplayPreference(String v) => _set('app.displayPreference', v);
+
+  /// Index of [MainLayout]'s tabs (Home, Dogs, Training, Timeline, More) to
+  /// land on, derived from [displayPreference].
+  int get landingTabIndex => switch (displayPreference) {
+        'Training dashboard, week view' => 2,
+        'My Dogs overview, agenda view' => 1,
+        _ => 0,
+      };
+
+  /// Default calendar view mode: 'month', 'week' or 'agenda'.
+  String get defaultCalendarView => switch (displayPreference) {
+        'Training dashboard, week view' => 'week',
+        'My Dogs overview, agenda view' => 'agenda',
+        _ => 'month',
+      };
+
   /// The effective brightness right now, resolving 'Device' against the
   /// OS setting and staying live if the OS setting changes mid-session.
   bool get isDark {
@@ -159,7 +186,8 @@ class AppSettings extends ChangeNotifier {
           case 'sv':
             return 'sv';
           case 'en':
-            return loc.countryCode?.toUpperCase() == 'US' ? 'en_US' : 'en_GB';
+            // British English is the app's house style; US spelling only when chosen.
+            return 'en_GB';
           default:
             return 'en_GB';
         }

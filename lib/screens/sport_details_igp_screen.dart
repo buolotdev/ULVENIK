@@ -1551,7 +1551,7 @@ class _SportDetailsIgpScreenState extends State<SportDetailsIgpScreen>
           ),
           IconButton(
             onPressed: () => _openOverflowMenu(sport),
-            icon: UlvenikIcon(UlvenikIcons.more,
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu,
               color: AppColors.secondaryTextStoneGrey,
               size: 22,
             ),

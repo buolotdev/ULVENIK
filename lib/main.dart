@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'data/account_data.dart';
 import 'data/app_settings.dart';
 import 'l10n/app_strings.dart';
 import 'data/dogs_store.dart';
@@ -25,6 +26,8 @@ import 'services/sync_helpers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AuthSessionStore.instance.load();
+  await AccountData.prepare(AuthSessionStore.instance.user?['id']?.toString());
   await AppSettings.instance.load();
   await ItemLibraryStore.instance.load();
   await TrainerStore.instance.load();
@@ -40,7 +43,6 @@ Future<void> main() async {
   await InboxState.instance.load();
   MediaStore.linkResolver = MediaLinks.fromKey;
   await MediaStore.instance.load();
-  await AuthSessionStore.instance.load();
   SyncEngine.instance.onApplyDeltas = (changes) async {
     for (final change in changes) {
       final type = change['entity_type'] as String?;
@@ -153,13 +155,33 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     }
   }
 
+  bool? _wasDark;
+
+  // Widgets read AppColors directly, so const ones would keep the old theme's
+  // colours: rebuild the whole tree once when light/dark changes.
+  void _repaintOnThemeChange(bool dark) {
+    if (_wasDark != null && _wasDark != dark) {
+      void visit(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(visit);
+      }
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) (context as Element).visitChildren(visit);
+      });
+    }
+    _wasDark = dark;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: AppSettings.instance,
       builder: (context, _) {
         final s = AppSettings.instance;
+        _repaintOnThemeChange(s.isDark);
         return MaterialApp(
+          navigatorObservers: [_DropFocusOnPush()],
           title: 'Ulvenik',
           debugShowCheckedModeBanner: false,
           locale: s.appLocale,
@@ -215,4 +237,12 @@ class _WeekStartDelegate extends LocalizationsDelegate<MaterialLocalizations> {
 
   @override
   bool shouldReload(_WeekStartDelegate old) => old.weekStart != weekStart;
+}
+
+/// Drops text focus when another screen, dialog or sheet opens, so the
+/// keyboard does not come back by itself on return.
+class _DropFocusOnPush extends NavigatorObserver {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      FocusManager.instance.primaryFocus?.unfocus();
 }

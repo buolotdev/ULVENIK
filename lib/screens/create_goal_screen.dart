@@ -28,6 +28,7 @@ class CreateGoalScreen extends StatefulWidget {
   bool get hasTrainerPack => _hasTrainerPack ?? Plan.trainer;
   final GoalInfo? editGoal;
   final List<String> initialLinked;
+  final String? initialCategory;
 
   const CreateGoalScreen({
     super.key,
@@ -37,6 +38,7 @@ class CreateGoalScreen extends StatefulWidget {
     bool? hasTrainerPack,
     this.editGoal,
     this.initialLinked = const [],
+    this.initialCategory,
   }) : _hasTrainerPack = hasTrainerPack, _hasSportPack = hasSportPack;
 
   @override
@@ -95,7 +97,10 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
       _priority = e.priority;
       _dueDate = e.dueDate;
     }
-    if (e == null) _linked.addAll(widget.initialLinked);
+    if (e == null) {
+      _category = widget.initialCategory ?? _category;
+      _linked.addAll(widget.initialLinked);
+    }
     _title.addListener(() => setState(() {}));
   }
 

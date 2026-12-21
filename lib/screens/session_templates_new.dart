@@ -65,6 +65,13 @@ class SessionTemplate {
 class TemplateStore extends ChangeNotifier {
   TemplateStore._();
   static final TemplateStore instance = TemplateStore._();
+
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _items.clear();
+    _seq = 0;
+    notifyListeners();
+  }
   final List<SessionTemplate> _items = [];
   int _seq = 0;
   String newId() => 'tpl${DateTime.now().microsecondsSinceEpoch}_${_seq++}';
@@ -367,7 +374,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
         ),
         IconButton(
           tooltip: AppStrings.tr('More'),
-          icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
           onPressed: () => showModalBottomSheet<void>(
             context: context,
             backgroundColor: AppColors.cardsCarbon,

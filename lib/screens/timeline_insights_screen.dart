@@ -1,3 +1,4 @@
+import '../widgets/record_session_route.dart';
 import 'dart:math' as math;
 import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +19,6 @@ import 'timeline_settings_screen.dart';
 import 'homepage_screen.dart';
 import 'my_dogs_screen.dart';
 import 'training_screen.dart';
-import 'record_session_screen.dart';
 import '../l10n/app_strings.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
@@ -326,6 +326,8 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
   }
 
   void _showFilterModal() {
+    // Kept outside the builder: a redraw must not reset the choice.
+    String? tempFilter = _selectedCategoryFilter;
     showModalBottomSheet(
       context: context,
       backgroundColor: _carbon,
@@ -333,7 +335,6 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        String? tempFilter = _selectedCategoryFilter;
         return StatefulBuilder(
           builder: (modalCtx, setModalState) {
             return SafeArea(
@@ -732,12 +733,7 @@ class _TimelineInsightsScreenState extends State<TimelineInsightsScreen>
                         elevation: 0,
                       ),
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const RecordSessionScreen(),
-                          ),
-                        );
+                        openRecordSession(context);
                       },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,

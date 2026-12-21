@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import '../widgets/record_media.dart';
 import '../data/media_store.dart';
 import '../data/sport_store.dart';
+import '../services/competition_reminders.dart';
+import '../widgets/action_menu.dart';
+import '../widgets/period_sheet.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
@@ -9,8 +13,16 @@ import 'media_links.dart';
 import 'sport_screens.dart';
 import '../l10n/app_strings.dart';
 
+String competitionWhen(Competition c) => c.hasTime ? '${fmtDate(c.date)} · ${fmtTime(c.date)}' : fmtDate(c.date);
+
+/// What deleting a competition removes and keeps.
+const competitionDeleteMessage =
+    'Will be deleted: the competition, its results, notes and reminder, and its calendar entry.\n\n'
+    'Will be kept: your sport, training sessions, and the photos and videos in your media library.\n\n'
+    'This action cannot be undone.';
+
 Widget _cardFor(BuildContext context, Competition c, VoidCallback onTap, {Widget? trailing, bool history = false}) {
-  final parts = [fmtDate(c.date), c.sportName, if (c.location.isNotEmpty) c.location];
+  final parts = [competitionWhen(c), c.sportName, if (c.location.isNotEmpty) c.location];
   final outcome = [
     if (c.needsReview) 'Needs review' else if (c.status != 'Upcoming' && c.status != 'Completed') c.status,
     if (c.placement.isNotEmpty) c.placement,
@@ -21,7 +33,7 @@ Widget _cardFor(BuildContext context, Competition c, VoidCallback onTap, {Widget
     child: HealthCard(
       onTap: onTap,
       child: Row(children: [
-        UlvenikIcon(UlvenikIcons.completed, size: 22, color: AppColors.secondarySage),
+        Icon(Icons.military_tech_outlined, size: 24, color: AppColors.secondarySage),
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -38,6 +50,11 @@ Widget _cardFor(BuildContext context, Competition c, VoidCallback onTap, {Widget
               ),
           ]),
         ),
+        if (c.reminder != null && c.isUpcoming)
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Icon(Icons.notifications_active_outlined, size: 18, color: AppColors.secondarySage),
+          ),
         trailing ?? UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
       ]),
     ),
@@ -47,17 +64,35 @@ Widget _cardFor(BuildContext context, Competition c, VoidCallback onTap, {Widget
 /// Competitions & Trials. From the Sport tab it lists every sport; from an
 /// individual sport it filters the same records to that sport (no copies).
 /// A competition moves from Upcoming to History by itself once its date passes.
-class CompetitionsScreen extends StatelessWidget {
+class CompetitionsScreen extends StatefulWidget {
   final String dogName;
   final String? sportId;
   const CompetitionsScreen({super.key, required this.dogName, this.sportId});
 
-  void _add(BuildContext context) => Navigator.push(
+  @override
+  State<CompetitionsScreen> createState() => _CompetitionsScreenState();
+}
+
+class _CompetitionsScreenState extends State<CompetitionsScreen> {
+  final _search = TextEditingController();
+  String _period = 'Lifetime';
+  bool _reverse = false;
+  String? _sportFilter;
+  String get dogName => widget.dogName;
+  String? get sportId => widget.sportId;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _add() => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => CompetitionFormScreen(dogName: dogName, sportId: sportId)),
       );
 
-  void _open(BuildContext context, Competition c) => Navigator.push(
+  void _open(Competition c) => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => CompetitionDetailsScreen(dogName: dogName, competitionId: c.id)),
       );
@@ -69,61 +104,109 @@ class CompetitionsScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         final all = store.competitions(dogName, sportId: sportId);
-        final upcoming = all.where((c) => c.isUpcoming).toList()..sort((a, b) => a.date.compareTo(b.date));
-        final history = all.where((c) => !c.isUpcoming).toList()..sort((a, b) => b.date.compareTo(a.date));
+        final q = _search.text.trim().toLowerCase();
+        final from = periodStart(_period);
+        final sports = {for (final c in all) c.sportId: c.sportName};
+        final shown = all
+            .where((c) =>
+                (q.isEmpty ||
+                    [c.name, c.sportName, c.location, c.organisation].any((t) => t.toLowerCase().contains(q))) &&
+                (from == null || !c.date.isBefore(from)) &&
+                (_sportFilter == null || c.sportId == _sportFilter))
+            .toList();
+        // Upcoming nearest first and history newest first, unless reversed.
+        final dir = _reverse ? -1 : 1;
+        final upcoming = shown.where((c) => c.isUpcoming).toList()..sort((a, b) => dir * a.date.compareTo(b.date));
+        final history = shown.where((c) => !c.isUpcoming).toList()..sort((a, b) => dir * b.date.compareTo(a.date));
         return HealthScaffold(
           title: 'Competitions & Trials',
+          nav: true,
           actions: [
-            IconButton(
-              tooltip: AppStrings.tr('More'),
-              icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                backgroundColor: AppColors.cardsCarbon,
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-                builder: (ctx) => SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      ListTile(
-                        title: UText('Archived Competitions', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => ArchivedCompetitionsScreen(dogName: dogName, sportId: sportId)),
-                          );
-                        },
-                      ),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
+            overflowButton(context, [
+              MenuAction(
+                  'Archived Competitions & Trials',
+                  archiveIcon,
+                  () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => ArchivedCompetitionsScreen(dogName: dogName, sportId: sportId)),
+                      )),
+            ]),
           ],
-          bottom: all.isEmpty ? null : PrimaryButton(label: 'Add Competition', icon: UlvenikIcons.add, onPressed: () => _add(context)),
+          bottom: all.isEmpty
+              ? null
+              : PrimaryButton(label: 'Add Competition or Trial', icon: UlvenikIcons.add, onPressed: _add),
           body: all.isEmpty
               ? Center(
                   child: EmptyState(
-                    icon: Icons.emoji_events_outlined,
-                    title: 'No Competitions Yet',
-                    message: 'Add your first competition to start building your dog’s competition history.',
-                    actionLabel: 'Add Competition',
-                    onAction: () => _add(context),
+                    icon: Icons.military_tech_outlined,
+                    title: 'No Competitions or Trials Yet',
+                    message:
+                        'Add your first competition or trial to start building your dog\u2019s competition history.',
+                    actionLabel: 'Add Competition or Trial',
+                    onAction: _add,
                   ),
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   children: [
+                    TextField(
+                      controller: _search,
+                      onChanged: (_) => setState(() {}),
+                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+                      decoration: healthDecoration('Search competitions and trials...').copyWith(
+                        suffixIcon: q.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: AppStrings.tr('Clear search'),
+                                icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
+                                onPressed: () => setState(_search.clear),
+                              ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(alignment: WrapAlignment.spaceBetween, children: [
+                      TextButton.icon(
+                        onPressed: () async {
+                          final p = await showPeriodSheet(context, _period);
+                          if (p != null && mounted) setState(() => _period = p);
+                        },
+                        icon: const Icon(Icons.date_range, size: 18),
+                        label: UText(_period),
+                      ),
+                      TextButton.icon(
+                        onPressed: () => setState(() => _reverse = !_reverse),
+                        icon: const Icon(Icons.swap_vert, size: 18),
+                        label: UText(_reverse ? 'Sort: reversed' : 'Sort: by date'),
+                      ),
+                    ]),
+                    ),
+                    if (sportId == null && sports.length > 1) ...[
+                      ChoiceRow(
+                        options: ['All Sports', ...sports.values],
+                        value: sports[_sportFilter] ?? 'All Sports',
+                        onChanged: (n) => setState(() =>
+                            _sportFilter = sports.entries.where((e) => e.value == n).map((e) => e.key).firstOrNull),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    if (shown.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 32),
+                        child: Center(
+                          child: UText('No matching competitions or trials.',
+                              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14)),
+                        ),
+                      ),
                     if (upcoming.isNotEmpty) ...[
-                      const SectionLabel('Upcoming Competitions'),
-                      for (final c in upcoming) _cardFor(context, c, () => _open(context, c)),
+                      const SectionLabel('Upcoming Competitions & Trials'),
+                      for (final c in upcoming) _cardFor(context, c, () => _open(c)),
                       const SizedBox(height: 10),
                     ],
                     if (history.isNotEmpty) ...[
                       const SectionLabel('Competition History'),
-                      for (final c in history) _cardFor(context, c, () => _open(context, c), history: true),
+                      for (final c in history) _cardFor(context, c, () => _open(c), history: true),
                     ],
                   ],
                 ),
@@ -147,7 +230,8 @@ class ArchivedCompetitionsScreen extends StatelessWidget {
         final list = store.competitions(dogName, sportId: sportId, archived: true)
           ..sort((a, b) => b.date.compareTo(a.date));
         return HealthScaffold(
-          title: 'Archived Competitions',
+          title: 'Archived Competitions & Trials',
+          nav: true,
           body: list.isEmpty
               ? const Center(
                   child: EmptyState(
@@ -168,7 +252,7 @@ class ArchivedCompetitionsScreen extends StatelessWidget {
                         trailing: TextButton(
                           onPressed: () {
                             c.archived = false;
-                            store.touch();
+                            store.saveCompetition(dogName, c);
                             AppSnackbar.show(context, message: 'Competition restored', type: SnackbarType.success);
                           },
                           child: UText('Restore',
@@ -208,73 +292,66 @@ class CompetitionDetailsScreen extends StatelessWidget {
                 ]),
               );
 
-        return HealthScaffold(
-          title: 'Competition Details',
-          actions: [
-            IconButton(
-              tooltip: AppStrings.tr('More'),
-              icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                backgroundColor: AppColors.cardsCarbon,
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-                builder: (ctx) => SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      ListTile(
-                        leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                        title: UText('Edit Competition', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => CompetitionFormScreen(dogName: dogName, competition: c)),
-                          );
-                        },
-                      ),
-                      ListTile(
-                        title: UText('Archive Competition', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          c.archived = true;
-                          store.touch();
-                          AppSnackbar.show(context, message: 'Competition archived', type: SnackbarType.success);
-                          Navigator.pop(context);
-                        },
-                      ),
-                      ListTile(
-                        leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                        title: UText('Delete Competition', style: TextStyle(color: AppColors.destructiveText)),
-                        onTap: () async {
-                          Navigator.pop(ctx);
-                          final ok = await confirmDelete(context,
-                              title: 'Delete competition?',
-                              message: 'This competition and its results will be permanently deleted.');
-                          if (!ok || !context.mounted) return;
-                          MediaStore.instance.unlinkRecord(dogName, 'competition:${c.id}');
-                          store.deleteCompetition(dogName, c.id);
-                          AppSnackbar.show(context, message: 'Competition deleted', type: SnackbarType.success);
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ]),
+        List<Widget> group(String title, List<(String, String)> rows) => rows.every((r) => r.$2.isEmpty)
+            ? const []
+            : [
+                const SizedBox(height: 18),
+                SectionLabel(title),
+                HealthCard(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [for (final r in rows) row(r.$1, r.$2)]),
                   ),
                 ),
-              ),
-            ),
+              ];
+
+        return HealthScaffold(
+          title: 'Competition Details',
+          nav: true,
+          actions: [
+            overflowButton(context, [
+              MenuAction('Edit Competition', Icons.edit_outlined, () {
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => CompetitionFormScreen(dogName: dogName, competition: c)));
+              }),
+              MenuAction('Archive Competition', archiveIcon, () {
+                c.archived = true;
+                store.saveCompetition(dogName, c);
+                AppSnackbar.show(context, message: 'Competition archived', type: SnackbarType.success);
+                Navigator.pop(context);
+              }),
+              MenuAction('Delete Competition', Icons.delete_outline, () async {
+                final ok = await confirmDelete(context,
+                    title: 'Delete competition?', message: competitionDeleteMessage);
+                if (!ok || !context.mounted) return;
+                MediaStore.instance.unlinkRecord(dogName, 'competition:${c.id}');
+                store.deleteCompetition(dogName, c.id);
+                AppSnackbar.show(context, message: 'Competition deleted', type: SnackbarType.success);
+                Navigator.pop(context);
+              }, destructive: true),
+            ]),
           ],
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              UText(c.name,
-                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
+              Row(children: [
+                Expanded(
+                  child: UText(c.name,
+                      style:
+                          TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 24, fontWeight: FontWeight.w700)),
+                ),
+                if (c.reminder != null && c.isUpcoming)
+                  Icon(Icons.notifications_active_outlined, color: AppColors.secondarySage),
+              ]),
               if (c.needsReview) ...[
                 const SizedBox(height: 14),
                 HealthCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     UText('Did this competition take place?',
-                        style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                        style:
+                            TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     UText('The date has passed, but it is still marked Upcoming.',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
@@ -286,7 +363,7 @@ class CompetitionDetailsScreen extends StatelessWidget {
                           onPressed: () {
                             c.status = st;
                             c.reminder = null;
-                            store.touch();
+                            store.saveCompetition(dogName, c);
                           },
                           backgroundColor: AppColors.backgroundObsidian,
                           side: BorderSide(color: AppColors.cardBorder),
@@ -296,24 +373,29 @@ class CompetitionDetailsScreen extends StatelessWidget {
                   ]),
                 ),
               ],
-              const SizedBox(height: 16),
-              HealthCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  row('Status', c.needsReview ? 'Upcoming (date has passed)' : c.status),
-                  row('Sport', c.sportName),
-                  row('Date', fmtDate(c.date)),
-                  row('Location', c.location),
-                  row('Organisation / Club', c.organisation),
-                  row('Competition Level / Class', c.level),
-                  row('Result / Score', c.result),
-                  row('Placement', c.placement),
-                  row('Judge', c.judge),
-                  for (final r in c.custom) row(r.label, r.value),
-                  row('Notes', c.notes),
-                  row('Photos, Videos & Documents', c.files.join(', ')),
-                  if (c.reminder != null) row('Reminder', c.reminder!),
-                ]),
-              ),
+              ...group('Overview', [
+                ('Status', c.needsReview ? 'Upcoming (date has passed)' : c.status),
+                ('Date', competitionWhen(c)),
+                ('Sport', c.sportName),
+              ]),
+              ...group('Score Summary', [
+                ('Result / Score', c.result),
+                ('Placement', c.placement),
+                ('Judge', c.judge),
+              ]),
+              ...group('Event', [
+                ('Location', c.location),
+                ('Organisation / Club', c.organisation),
+                ('Competition Level / Class', c.level),
+                ('Reminder', c.reminder == null ? '' : reminderText(c)),
+              ]),
+              ...group('Custom Results', [for (final r in c.custom) (r.label.isEmpty ? 'Result' : r.label, r.value)]),
+              ...group('Notes', [('Notes', c.notes)]),
+              if (c.files.isNotEmpty) ...[
+                const SectionLabel('Attachments'),
+                RecordMedia(dog: dogName, names: c.files, linkKey: 'competition:${c.id}'),
+                const SizedBox(height: 18),
+              ],
             ],
           ),
         );
@@ -322,13 +404,23 @@ class CompetitionDetailsScreen extends StatelessWidget {
   }
 }
 
+String reminderText(Competition c) {
+  final r = c.reminder ?? '';
+  if (!r.startsWith('Custom|')) return r;
+  final at = DateTime.tryParse(r.substring(7));
+  return at == null ? 'Custom' : '${fmtDate(at)} · ${fmtTime(at)}';
+}
+
 /// Add / Edit Competition. Name, sport and date are required; everything else
 /// is optional and free-form (including any number of custom result fields).
 class CompetitionFormScreen extends StatefulWidget {
   final String dogName;
   final String? sportId; // preselected, still changeable
   final Competition? competition;
-  const CompetitionFormScreen({super.key, required this.dogName, this.sportId, this.competition});
+  /// A status to propose, still needing Save (used by the calendar's Complete).
+  final String? initialStatus;
+  const CompetitionFormScreen(
+      {super.key, required this.dogName, this.sportId, this.competition, this.initialStatus});
 
   @override
   State<CompetitionFormScreen> createState() => _CompetitionFormScreenState();
@@ -347,14 +439,20 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
   late final _judge = TextEditingController(text: _c?.judge ?? '');
   late final _notes = TextEditingController(text: _c?.notes ?? '');
   late String? _sportId = _c?.sportId ?? widget.sportId;
-  late DateTime? _date = _c?.date;
+  late DateTime? _date = _c == null ? null : DateTime(_c.date.year, _c.date.month, _c.date.day);
+  late TimeOfDay? _time = _c != null && _c.hasTime ? TimeOfDay.fromDateTime(_c.date) : null;
   late List<String> _files = [...?_c?.files];
   final Map<String, MediaFile> _pickedFiles = {};
   late bool _remind = _c?.reminder != null;
-  late String _status = _c?.status ?? 'Upcoming';
+  late String _status = widget.initialStatus ?? _c?.status ?? 'Upcoming';
   late String _timing = _c?.reminder == null
-      ? _timings.first
+      ? '1 Day Before'
       : (_timings.contains(_c!.reminder) ? _c.reminder! : 'Custom');
+  late DateTime? _customAt =
+      (_c?.reminder?.startsWith('Custom|') ?? false) ? DateTime.tryParse(_c!.reminder!.substring(7)) : null;
+  String? _reminderError;
+  bool _noPermission = false;
+  late final String _initial = _snapshot();
   late final List<({TextEditingController label, TextEditingController value})> _custom = [
     for (final r in _c?.custom ?? <CompetitionResult>[])
       (label: TextEditingController(text: r.label), value: TextEditingController(text: r.value)),
@@ -363,6 +461,51 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
   String? _sportError;
   String? _dateError;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initial; // remember what the form opened with
+  }
+
+  String _snapshot() => [
+        for (final c in [_name, _location, _org, _level, _result, _placement, _judge, _notes]) c.text,
+        for (final r in _custom) '${r.label.text}=${r.value.text}',
+        _sportId,
+        _date,
+        _time,
+        _files.join(','),
+        _remind,
+        _timing,
+        _customAt,
+        widget.initialStatus == null ? _status : _c?.status ?? _status,
+      ].join('|');
+
+  DateTime get _when => DateTime(_date!.year, _date!.month, _date!.day, _time?.hour ?? 0, _time?.minute ?? 0);
+
+  Future<void> _pickCustom() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _customAt != null && _customAt!.isAfter(now) ? _customAt! : now,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 10),
+    );
+    if (d == null || !mounted) return;
+    final t = await pickTime24(context, TimeOfDay.fromDateTime(_customAt ?? DateTime(2000, 1, 1, 9)));
+    if (t == null || !mounted) return;
+    setState(() {
+      _customAt = DateTime(d.year, d.month, d.day, t.hour, t.minute);
+      _reminderError = null;
+    });
+  }
+
+  Future<void> _setReminder(bool on) async {
+    setState(() => _remind = on);
+    if (!on) return;
+    final granted = await CompetitionReminders.requestPermission();
+    if (mounted) setState(() => _noPermission = !granted);
+  }
 
   @override
   void dispose() {
@@ -380,19 +523,32 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
     if (_saving) return;
     setState(() {
       _nameError = _name.text.trim().isEmpty ? 'Please enter a competition name.' : null;
+      _reminderError = null;
+      if (_remind && _status == 'Upcoming' && _date != null && _when.isAfter(DateTime.now())) {
+        if (_timing == 'Custom' && _customAt == null) {
+          _reminderError = 'Choose the reminder date and time.';
+        } else if (_time == null && (_timing == 'At Event Time' || _timing == '1 Hour Before')) {
+          _reminderError = 'Add an event time, or choose 1 Day Before or Custom.';
+        }
+      }
       _sportError = _sportId == null ? 'Please choose a sport.' : null;
       _dateError = _date == null ? 'Please choose a date.' : null;
     });
-    if (_nameError != null || _sportError != null || _dateError != null) return;
+    // Save is pinned to the bottom, so the field with the problem may be scrolled out of view.
+    final problem = _nameError ?? _sportError ?? _dateError ?? _reminderError;
+    if (problem != null) {
+      AppSnackbar.show(context, message: problem, type: SnackbarType.error);
+      return;
+    }
     _saving = true;
     final sport = _store.sport(widget.dogName, _sportId!);
     final c = _c ??
-        Competition(id: _store.newId(), name: '', sportId: _sportId!, sportName: sport?.name ?? '', date: _date!);
+        Competition(id: _store.newId(), name: '', sportId: _sportId!, sportName: sport?.name ?? '', date: _when);
     c
       ..name = _name.text.trim()
       ..sportId = _sportId!
       ..sportName = sport?.name ?? c.sportName
-      ..date = _date!
+      ..date = _when
       ..location = _location.text.trim()
       ..organisation = _org.text.trim()
       ..level = _level.text.trim()
@@ -407,7 +563,11 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
             CompetitionResult(r.label.text.trim(), r.value.text.trim()),
       ]
       ..status = _status
-      ..reminder = (_remind && _status == 'Upcoming' && !_date!.isBefore(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day))) ? _timing : null;
+      ..reminder = (_remind && _status == 'Upcoming')
+          ? (_timing == 'Custom' ? (_customAt == null ? null : 'Custom|${_customAt!.toIso8601String()}') : _timing)
+          : null;
+    // Past events go to History; they stay marked Upcoming until you say what happened.
+    if (c.reminder != null && !c.isUpcoming) c.reminder = null;
     _store.saveCompetition(widget.dogName, c);
     MediaStore.instance.attach(widget.dogName,
         [for (final n in _files) if (_pickedFiles[n] != null) _pickedFiles[n]!], MediaLinks.competition(widget.dogName, c.id),
@@ -445,9 +605,13 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
   @override
   Widget build(BuildContext context) {
     final sports = _store.sports(widget.dogName);
-    final upcoming = _status == 'Upcoming' && _date != null && !_date!.isBefore(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
-    return HealthScaffold(
-      title: _c == null ? 'Add Competition' : 'Edit Competition',
+    final upcoming = _status == 'Upcoming' &&
+        _date != null &&
+        !_date!.isBefore(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
+    return DiscardGuard(
+      dirty: () => !_saving && _snapshot() != _initial,
+      child: HealthScaffold(
+      title: _c == null ? 'Add Competition or Trial' : 'Edit Competition',
       bottom: PrimaryButton(label: 'Save Competition', icon: UlvenikIcons.save, onPressed: _save),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -488,6 +652,30 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
               _dateError = null;
             }),
           ),
+          const FieldLabel('Time'),
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () async {
+              final t = await pickTime24(context, _time ?? const TimeOfDay(hour: 9, minute: 0));
+              if (t != null && mounted) setState(() => _time = t);
+            },
+            child: InputDecorator(
+              decoration: healthDecoration('Select time').copyWith(
+                suffixIcon: _time == null
+                    ? null
+                    : IconButton(
+                        tooltip: AppStrings.tr('Clear time'),
+                        icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
+                        onPressed: () => setState(() => _time = null),
+                      ),
+              ),
+              child: UText(
+                  _time == null
+                      ? 'Not set (optional)'
+                      : '${_time!.hour.toString().padLeft(2, '0')}:${_time!.minute.toString().padLeft(2, '0')}',
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+            ),
+          ),
           const FieldLabel('Status'),
           ChoiceRow(
             options: const ['Upcoming', 'Completed', 'Withdrawn', 'Cancelled'],
@@ -505,9 +693,9 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
             ),
           _field(_location, 'Location', 'Add location'),
           _field(_org, 'Organisation / Club', 'Add organisation or club'),
-          _field(_level, 'Competition Level / Class', 'e.g. Grade 3'),
+          _field(_level, 'Competition Level / Class', 'Enter level or class'),
           _field(_result, 'Result / Score', 'Add result or score'),
-          _field(_placement, 'Placement', 'e.g. 2nd'),
+          _field(_placement, 'Placement', 'Enter placement'),
           _field(_judge, 'Judge', 'Add judge'),
           const SizedBox(height: 22),
           const SectionLabel('Custom Results'),
@@ -519,7 +707,7 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
                   child: TextField(
                     controller: _custom[i].label,
                     style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-                    decoration: healthDecoration('Label'),
+                    decoration: healthDecoration('Result name'),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -587,15 +775,54 @@ class _CompetitionFormScreenState extends State<CompetitionFormScreen> {
               contentPadding: EdgeInsets.zero,
               activeThumbColor: AppColors.primaryForestGreen,
               title: UText('Reminder', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
-              subtitle: UText('Device alerts need notification permission and are optional.',
+              subtitle: UText('Receive a notification before your competition or trial.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               value: _remind,
-              onChanged: (v) => setState(() => _remind = v),
+              onChanged: _setReminder,
             ),
-            if (_remind) ChoiceRow(options: _timings, value: _timing, onChanged: (v) => setState(() => _timing = v)),
+            if (_remind) ...[
+              ChoiceRow(
+                options: _timings,
+                value: _timing,
+                onChanged: (v) {
+                  setState(() {
+                    _timing = v;
+                    _reminderError = null;
+                  });
+                  if (v == 'Custom') _pickCustom();
+                },
+              ),
+              if (_timing == 'Custom')
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: OutlinedButton.icon(
+                    onPressed: _pickCustom,
+                    icon: const Icon(Icons.schedule, size: 18),
+                    label: UText(_customAt == null
+                        ? 'Choose date and time'
+                        : '${fmtDate(_customAt!)} · ${fmtTime(_customAt!)}'),
+                    style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primaryTextOffWhite,
+                        side: BorderSide(color: AppColors.cardBorder),
+                        minimumSize: const Size(0, 44)),
+                  ),
+                ),
+              if (_reminderError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: UText(_reminderError!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+                ),
+              if (_noPermission)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: UText('Enable notifications to receive event reminders.',
+                      style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                ),
+            ],
           ],
         ],
       ),
+    ),
     );
   }
 }

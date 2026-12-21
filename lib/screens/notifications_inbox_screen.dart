@@ -13,6 +13,13 @@ import '../l10n/app_strings.dart';
 class InboxState extends ChangeNotifier {
   InboxState._();
   static final InboxState instance = InboxState._();
+
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    read.clear();
+    archived.clear();
+    notifyListeners();
+  }
   final Set<String> read = {};
   final Set<String> archived = {};
 

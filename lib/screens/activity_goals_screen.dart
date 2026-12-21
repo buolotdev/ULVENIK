@@ -699,7 +699,7 @@ class _ActivityGoalsScreenState extends State<ActivityGoalsScreen>
             onPressed: _toggleState,
           ),
           PopupMenuButton<String>(
-            icon: UlvenikIcon(UlvenikIcons.more, color: _stoneGrey, size: 22),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey, size: 22),
             color: _carbon,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),

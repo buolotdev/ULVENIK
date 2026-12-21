@@ -404,7 +404,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
           ),
           IconButton(
             tooltip: AppStrings.tr('Options'),
-            icon: UlvenikIcon(UlvenikIcons.more, color: _muted),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _muted),
             onPressed: _showDogSelectorSheet,
           ),
         ],

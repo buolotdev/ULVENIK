@@ -4,26 +4,34 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import '../widgets/action_menu.dart';
 import 'sport_competition_screens.dart';
 import 'sport_items_screens.dart';
 import 'sport_progress_screen.dart';
 import 'sport_session_screens.dart';
 import '../l10n/app_strings.dart';
 
-Widget _iconBox(String icon) => Container(
+/// A sport is marked with an outline trophy, a competition with a medal.
+const sportIcon = Icons.emoji_events_outlined;
+const competitionIcon = Icons.military_tech_outlined;
+
+Widget _iconBox(Object icon) => Container(
       width: 44,
       height: 44,
       decoration: BoxDecoration(
           color: AppColors.primaryForestGreen.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
-      child: Padding(padding: const EdgeInsets.all(11), child: UlvenikIcon(icon, color: AppColors.secondarySage)),
+      child: icon is IconData
+          ? Icon(icon, size: 24, color: AppColors.secondarySage)
+          : Padding(
+              padding: const EdgeInsets.all(11), child: UlvenikIcon(icon as String, color: AppColors.secondarySage)),
     );
 
 Widget _chevron() => UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey);
 
 void _go(BuildContext c, Widget w) => Navigator.push(c, MaterialPageRoute(builder: (_) => w));
 
-/// Dog Profile › Sport tab: My Sports, Sport Sessions (with Record Sport
-/// Session) and Competitions & Trials, directly — no dashboard.
+/// Dog Profile › Sport tab: Record Sport Session, then My Sports, Competitions
+/// & Trials and Sport Sessions, directly — no dashboard.
 class SportTab extends StatelessWidget {
   final String dogName;
   const SportTab({super.key, required this.dogName});
@@ -37,70 +45,43 @@ class SportTab extends StatelessWidget {
         final sports = store.sports(dogName).length;
         final sessions = store.sessions(dogName).length;
         final comps = store.competitions(dogName).length;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
-          children: [
-            HealthCard(
-              onTap: () => _go(context, MySportsScreen(dogName: dogName)),
-              child: Row(children: [
-                _iconBox(UlvenikIcons.goals),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    UText('My Sports',
-                        style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 2),
-                    UText('$sports ${sports == 1 ? 'sport' : 'sports'}',
-                        style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                  ]),
-                ),
-                _chevron(),
-              ]),
-            ),
-            const SizedBox(height: 10),
-            HealthCard(
-              onTap: () => _go(context, SportSessionsHistoryScreen(dogName: dogName)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  _iconBox(UlvenikIcons.recordSession),
+
+        Widget card(Object icon, String title, String subtitle, Widget to) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: HealthCard(
+                onTap: () => _go(context, to),
+                child: Row(children: [
+                  _iconBox(icon),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      UText('Sport Sessions',
-                          style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
+                      UText(title,
+                          style: TextStyle(
+                              color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      UText('$sessions ${sessions == 1 ? 'session' : 'sessions'} recorded',
-                          style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                      UText(subtitle, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                     ]),
                   ),
                   _chevron(),
                 ]),
-                const SizedBox(height: 14),
-                PrimaryButton(
-                  label: 'Record Sport Session',
-                  icon: UlvenikIcons.recordSession,
-                  onPressed: () => _go(context, SportRecordSessionScreen(dogName: dogName)),
-                ),
-              ]),
+              ),
+            );
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+          children: [
+            PrimaryButton(
+              label: 'Record Sport Session',
+              icon: UlvenikIcons.recordSession,
+              onPressed: () => _go(context, SportRecordSessionScreen(dogName: dogName)),
             ),
-            const SizedBox(height: 10),
-            HealthCard(
-              onTap: () => _go(context, CompetitionsScreen(dogName: dogName)),
-              child: Row(children: [
-                _iconBox(UlvenikIcons.completed),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    UText('Competitions & Trials',
-                        style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 2),
-                    UText('$comps ${comps == 1 ? 'competition' : 'competitions'}',
-                        style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                  ]),
-                ),
-                _chevron(),
-              ]),
-            ),
+            const SizedBox(height: 14),
+            card(sportIcon, 'My Sports', '$sports ${sports == 1 ? 'sport' : 'sports'}',
+                MySportsScreen(dogName: dogName)),
+            card(competitionIcon, 'Competitions & Trials', '$comps ${comps == 1 ? 'entry' : 'entries'}',
+                CompetitionsScreen(dogName: dogName)),
+            card(UlvenikIcons.history, 'Sport Sessions', '$sessions ${sessions == 1 ? 'session' : 'sessions'} recorded',
+                SportSessionsHistoryScreen(dogName: dogName)),
           ],
         );
       },
@@ -119,7 +100,7 @@ class MySportsScreen extends StatefulWidget {
 }
 
 class _MySportsScreenState extends State<MySportsScreen> {
-  static const _sortLabels = ['Most Sessions', 'Most Skills', 'Most Competitions', 'Alphabetical'];
+  static const _sortLabels = ['Name A–Z', 'Most Recently Trained', 'Date Added (Newest)'];
   final _store = SportStore.instance;
   final _search = TextEditingController();
   int _sort = 0;
@@ -169,44 +150,26 @@ class _MySportsScreenState extends State<MySportsScreen> {
         ),
       );
 
-  void _openMenu() => showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: AppColors.cardsCarbon,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-        builder: (ctx) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              ListTile(
-                title: UText('Archived Sports', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _go(context, ArchivedSportsScreen(dogName: widget.dogName));
-                },
-              ),
-            ]),
-          ),
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
     final dog = widget.dogName;
     final all = _store.sports(dog);
     final q = _search.text.trim().toLowerCase();
     final list = all.where((s) => q.isEmpty || s.name.toLowerCase().contains(q)).toList();
-    int sessions(Sport s) => _store.sessions(dog, sportId: s.id).length;
-    int skills(Sport s) => _store.items(dog, s.id, kind: SportItemKind.skill).length;
-    int comps(Sport s) => _store.competitions(dog, sportId: s.id).length;
+    DateTime lastTrained(Sport s) =>
+        _store.sessions(dog, sportId: s.id).fold(DateTime(0), (t, x) => x.at.isAfter(t) ? x.at : t);
+    int byName(Sport a, Sport b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
     switch (_sort) {
       case 1:
-        list.sort((a, b) => skills(b).compareTo(skills(a)));
+        list.sort((a, b) {
+          final n = lastTrained(b).compareTo(lastTrained(a));
+          return n != 0 ? n : byName(a, b);
+        });
       case 2:
-        list.sort((a, b) => comps(b).compareTo(comps(a)));
-      case 3:
-        list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        // Sports are kept in the order they were added.
+        list.sort((a, b) => all.indexOf(b).compareTo(all.indexOf(a)));
       default:
-        list.sort((a, b) => sessions(b).compareTo(sessions(a)));
+        list.sort(byName);
     }
 
     return HealthScaffold(
@@ -217,16 +180,15 @@ class _MySportsScreenState extends State<MySportsScreen> {
           icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryForestGreen),
           onPressed: _add,
         ),
-        IconButton(
-          tooltip: AppStrings.tr('More'),
-          icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
-          onPressed: _openMenu,
-        ),
+        overflowButton(context, [
+          MenuAction('Archived Sports', archiveIcon, () => _go(context, ArchivedSportsScreen(dogName: widget.dogName))),
+        ]),
       ],
+      nav: true,
       body: all.isEmpty
           ? Center(
               child: EmptyState(
-                icon: Icons.emoji_events_outlined,
+                icon: sportIcon,
                 title: 'No Sports Yet',
                 message: 'Add your first sport to start organising your dog’s sport training.',
                 actionLabel: 'Add Sport',
@@ -236,6 +198,9 @@ class _MySportsScreenState extends State<MySportsScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
+                UText('${all.length} ${all.length == 1 ? 'sport' : 'sports'}',
+                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
+                const SizedBox(height: 10),
                 Row(children: [
                   Expanded(
                     child: TextField(
@@ -304,7 +269,7 @@ class SportCard extends StatelessWidget {
     return HealthCard(
       onTap: onTap,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _iconBox(UlvenikIcons.goals),
+        _iconBox(sportIcon),
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -345,10 +310,11 @@ class ArchivedSportsScreen extends StatelessWidget {
         final list = store.sports(dogName, archived: true);
         return HealthScaffold(
           title: 'Archived Sports',
+          nav: true,
           body: list.isEmpty
               ? const Center(
                   child: EmptyState(
-                    icon: Icons.inventory_2_outlined,
+                    icon: sportIcon,
                     title: 'No Archived Sports',
                     message: 'Sports you archive will appear here.',
                   ),
@@ -429,7 +395,13 @@ class _SportFormScreenState extends State<SportFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return HealthScaffold(
+    return DiscardGuard(
+      dirty: () =>
+          !_saving &&
+          (_name.text != (widget.sport?.name ?? '') ||
+              _desc.text != (widget.sport?.description ?? '') ||
+              _notes.text != (widget.sport?.notes ?? '')),
+      child: HealthScaffold(
       title: widget.sport == null ? 'Add Sport' : 'Edit Sport',
       bottom: PrimaryButton(label: 'Save Sport', icon: UlvenikIcons.save, onPressed: _save),
       body: ListView(
@@ -461,6 +433,7 @@ class _SportFormScreenState extends State<SportFormScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -485,7 +458,7 @@ class SportDetailScreen extends StatelessWidget {
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             UText(
-              'This sport will be hidden from My Sports. Its skills, exercises, sessions, competitions and attachments are kept, and you can restore it at any time.',
+              'This sport will be hidden from My Sports. Its skills, exercises, sessions, competitions and attachments are kept. It will not be offered for new sessions or competitions until you restore it.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 14, height: 1.4),
             ),
@@ -515,7 +488,9 @@ class SportDetailScreen extends StatelessWidget {
     final ok = await confirmDelete(context,
         title: 'Delete Sport?',
         message:
-            'This sport will be removed from My Sports. Your previous sport sessions and competitions will be kept and will still show this sport’s name. Other sports are not affected.');
+            'Will be deleted: this sport, along with access to its skills, exercises and sport notes.\n\n'
+            'Will be kept: your past sport sessions and competitions, which keep their names, durations and attachments, media in your library, and all other sports.\n\n'
+            'This action cannot be undone.');
     if (!ok || !context.mounted) return;
     SportStore.instance.deleteSport(dogName, s.id);
     AppSnackbar.show(context, message: 'Sport deleted', type: SnackbarType.success);
@@ -535,7 +510,7 @@ class SportDetailScreen extends StatelessWidget {
         final sessions = store.sessions(dogName, sportId: s.id).length;
         final comps = store.competitions(dogName, sportId: s.id).length;
 
-        Widget card(String icon, String title, String subtitle, String action, VoidCallback onTap) => Padding(
+        Widget card(Object icon, String title, String subtitle, String action, VoidCallback onTap) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: HealthCard(
                 onTap: onTap,
@@ -563,46 +538,14 @@ class SportDetailScreen extends StatelessWidget {
 
         return HealthScaffold(
           title: s.name,
+          nav: true,
           actions: [
-            IconButton(
-              tooltip: AppStrings.tr('More'),
-              icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                backgroundColor: AppColors.cardsCarbon,
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-                builder: (ctx) => SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      ListTile(
-                        leading: UlvenikIcon(UlvenikIcons.edit, color: AppColors.primaryTextOffWhite),
-                        title: UText('Edit Sport', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          _go(context, SportFormScreen(dogName: dogName, sport: s));
-                        },
-                      ),
-                      ListTile(
-                        title: UText('Archive Sport', style: TextStyle(color: AppColors.primaryTextOffWhite)),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          _archive(context, s);
-                        },
-                      ),
-                      ListTile(
-                        leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
-                        title: UText('Delete Sport', style: TextStyle(color: AppColors.destructiveText)),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          _delete(context, s);
-                        },
-                      ),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
+            overflowButton(context, [
+              MenuAction('Edit Sport', Icons.edit_outlined,
+                  () => _go(context, SportFormScreen(dogName: dogName, sport: s))),
+              MenuAction('Archive Sport', archiveIcon, () => _archive(context, s)),
+              MenuAction('Delete Sport', Icons.delete_outline, () => _delete(context, s), destructive: true),
+            ]),
           ],
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -616,12 +559,20 @@ class SportDetailScreen extends StatelessWidget {
               card(UlvenikIcons.skills, 'Sport Skills & Exercises',
                   '$skills ${skills == 1 ? 'skill' : 'skills'} · $exercises ${exercises == 1 ? 'exercise' : 'exercises'}',
                   'View Skills & Exercises', () => _go(context, SportItemsScreen(dogName: dogName, sportId: s.id))),
-              card(UlvenikIcons.recordSession, 'Sport Sessions', '$sessions ${sessions == 1 ? 'session' : 'sessions'} recorded',
+              card(UlvenikIcons.history, 'Sport Sessions', '$sessions ${sessions == 1 ? 'session' : 'sessions'} recorded',
                   'View Sport Sessions', () => _go(context, SportSessionsHistoryScreen(dogName: dogName, sportId: s.id))),
-              card(UlvenikIcons.progress, 'Sport Progress', 'Training in ${s.name}', 'View Progress',
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: PrimaryButton(
+                  label: 'Record Sport Session',
+                  icon: UlvenikIcons.recordSession,
+                  onPressed: () => _go(context, SportRecordSessionScreen(dogName: dogName, sportId: s.id)),
+                ),
+              ),
+              card(UlvenikIcons.progress, 'Sport Progress', 'Track training activity and progress', 'View Progress',
                   () => _go(context, SportProgressScreen(dogName: dogName, sportId: s.id))),
-              card(UlvenikIcons.completed, 'Competitions & Trials',
-                  '$comps ${comps == 1 ? 'competition' : 'competitions'}', 'View Competitions',
+              card(competitionIcon, 'Competitions & Trials', '$comps ${comps == 1 ? 'entry' : 'entries'}',
+                  'View Competitions & Trials',
                   () => _go(context, CompetitionsScreen(dogName: dogName, sportId: s.id))),
               if (s.notes.trim().isNotEmpty) ...[
                 const SizedBox(height: 8),

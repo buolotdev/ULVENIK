@@ -993,7 +993,7 @@ class _TrainerAnalyticsScreenState extends State<TrainerAnalyticsScreen> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  UlvenikIcon(UlvenikIcons.more, color: _alpineBlue, size: 16),
+                  UlvenikIcon(UlvenikIcons.overflowMenu, color: _alpineBlue, size: 16),
                   const SizedBox(width: 5),
                   UText(
                     'Homework Submissions',

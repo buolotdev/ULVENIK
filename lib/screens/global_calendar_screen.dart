@@ -1,3 +1,7 @@
+import '../data/app_settings.dart';
+import '../data/media_store.dart';
+import '../widgets/health_ui.dart';
+import 'sport_competition_screens.dart';
 import 'sc_session_details_screen.dart';
 import '../services/plan.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +30,8 @@ class _CalendarEventItem {
   final String detailOrLocation;
   final _EventCategory category;
   final bool isPlannedBadge;
+  /// Set when the record has its own status (a competition's Cancelled…).
+  final String? status;
   final bool isCompleted;
 
   const _CalendarEventItem({
@@ -37,6 +43,7 @@ class _CalendarEventItem {
     required this.detailOrLocation,
     required this.category,
     this.isPlannedBadge = false,
+    this.status,
     this.isCompleted = false,
   });
 
@@ -55,6 +62,7 @@ class _CalendarEventItem {
       detailOrLocation: detailOrLocation ?? this.detailOrLocation,
       category: category,
       isPlannedBadge: isPlannedBadge ?? this.isPlannedBadge,
+      status: status,
       isCompleted: isCompleted ?? this.isCompleted,
     );
   }
@@ -151,7 +159,11 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
 
   String _selectedDogFilter = 'All Dogs';
   _EventCategory? _selectedCategoryFilter; // null == All Categories
-  _CalendarViewTab _activeTab = _CalendarViewTab.month;
+  late _CalendarViewTab _activeTab = switch (AppSettings.instance.defaultCalendarView) {
+    'week' => _CalendarViewTab.week,
+    'agenda' => _CalendarViewTab.agenda,
+    _ => _CalendarViewTab.month,
+  };
 
   bool _searchVisible = false;
   final TextEditingController _searchController = TextEditingController();
@@ -257,17 +269,18 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         if (c.archived) continue;
         final id = 'cmp:${c.id}';
         if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
-        final done = _completedOverrides[id] ?? (c.status == 'Completed');
+        final done = c.status == 'Completed';
         items.add(
           _CalendarEventItem(
             id: id,
             date: DateTime(c.date.year, c.date.month, c.date.day),
             title: c.name,
             dogName: dog.name,
-            timeOrDue: c.sportName.isNotEmpty ? c.sportName : 'Event',
-            detailOrLocation: c.location.isNotEmpty ? c.location : c.status,
+            timeOrDue: c.hasTime ? _hhmm(c.date) : 'Event',
+            detailOrLocation: [c.sportName, if (c.location.isNotEmpty) c.location].join(' · '),
             category: _EventCategory.competition,
-            isPlannedBadge: !done && c.status == 'Upcoming',
+            isPlannedBadge: !done,
+            status: c.status,
             isCompleted: done,
           ),
         );
@@ -395,7 +408,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       case _EventCategory.physio:
         return Icons.waves_rounded;
       case _EventCategory.competition:
-        return Icons.emoji_events_outlined;
+        return Icons.military_tech_outlined;
     }
   }
 
@@ -447,7 +460,8 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       final isAfterSelected = e.date.isAfter(
         DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day),
       );
-      return isAfterSelected && _matchesActiveFilters(e);
+      final dropped = e.status == 'Cancelled' || e.status == 'Withdrawn';
+      return isAfterSelected && !dropped && _matchesActiveFilters(e);
     }).toList();
     list.sort((a, b) => a.date.compareTo(b.date));
     return list.take(6).toList();
@@ -781,6 +795,10 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
   }
 
   void _openEventDetailsSheet(_CalendarEventItem item) {
+    if (item.id.startsWith('cmp:')) {
+      _openCompetitionSheet(item);
+      return;
+    }
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -963,7 +981,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                           AppSnackbar.show(
                             context,
                             title: item.isCompleted
-                                ? 'Marked Planned'
+                                ? 'Marked Upcoming'
                                 : 'Marked Completed',
                             message: 'Updated status for "${item.title}".',
                             type: SnackbarType.success,
@@ -976,7 +994,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                           size: 18,
                         ),
                         label: UText(
-                          item.isCompleted ? 'Mark Planned' : 'Complete',
+                          item.isCompleted ? 'Mark Upcoming' : 'Complete',
                           style: const TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 13.5,
@@ -992,6 +1010,100 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// A competition's preview acts on the record itself, so the Sport tab,
+  /// history and reminders all follow.
+  void _openCompetitionSheet(_CalendarEventItem item) {
+    final store = SportStore.instance;
+    final dog = item.dogName;
+    final c = store.competition(dog, item.id.substring(4));
+    if (c == null) return;
+    final closed = c.status == 'Cancelled' || c.status == 'Withdrawn';
+    final line = TextStyle(fontFamily: 'Inter', fontSize: 13, color: _stoneGrey, height: 1.5);
+
+    void open(BuildContext sheetCtx, Widget screen) {
+      Navigator.of(sheetCtx).pop();
+      Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(builder: (_) => screen));
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      backgroundColor: _carbon,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _buildSheetHandle(),
+            const SizedBox(height: 16),
+            Row(children: [
+              Icon(Icons.military_tech_outlined, color: _categoryColor(item.category), size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: UText(c.name,
+                    style: TextStyle(fontFamily: 'Inter', fontSize: 17, fontWeight: FontWeight.w700, color: _offWhite)),
+              ),
+              if (c.reminder != null && c.isUpcoming)
+                Icon(Icons.notifications_active_outlined, color: _stoneGrey, size: 20),
+            ]),
+            const SizedBox(height: 10),
+            UText('$dog · ${competitionWhen(c)}', style: line),
+            UText(item.detailOrLocation, style: line),
+            UText('Status: ${c.status}', style: line),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => open(sheetCtx, CompetitionDetailsScreen(dogName: dog, competitionId: c.id)),
+              child: const UText('View Competition Details'),
+            ),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _destructive,
+                    side: BorderSide(color: _destructive.withValues(alpha: 0.45)),
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: () async {
+                    final ok = await confirmDelete(sheetCtx,
+                        title: 'Delete competition?', message: competitionDeleteMessage);
+                    if (!ok || !sheetCtx.mounted) return;
+                    Navigator.of(sheetCtx).pop();
+                    MediaStore.instance.unlinkRecord(dog, 'competition:${c.id}');
+                    store.deleteCompetition(dog, c.id);
+                    if (mounted) {
+                      AppSnackbar.show(context, message: 'Competition deleted', type: SnackbarType.success);
+                    }
+                  },
+                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  label: const UText('Delete'),
+                ),
+              ),
+              if (!closed && c.status != 'Completed') ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _forest,
+                      foregroundColor: _offWhite,
+                      elevation: 0,
+                      minimumSize: const Size(0, 48),
+                    ),
+                    // Opens the form with Completed selected; nothing changes until Save.
+                    onPressed: () => open(
+                        sheetCtx, CompetitionFormScreen(dogName: dog, competition: c, initialStatus: 'Completed')),
+                    icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                    label: const UText('Complete'),
+                  ),
+                ),
+              ],
+            ]),
+          ]),
+        ),
+      ),
     );
   }
 
@@ -2702,7 +2814,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                                 if (item.isPlannedBadge || item.isCompleted) ...[
                                   const SizedBox(width: 8),
                                   _buildStatusPill(
-                                    item.isCompleted ? 'DONE' : 'PLANNED',
+                                    (item.status ?? (item.isCompleted ? 'Completed' : 'Upcoming')).toUpperCase(),
                                     isDone: item.isCompleted,
                                   ),
                                 ],
@@ -2858,7 +2970,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                         if (item.isPlannedBadge || item.isCompleted) ...[
                           const SizedBox(width: 8),
                           _buildStatusPill(
-                            item.isCompleted ? 'DONE' : 'PLANNED',
+                            (item.status ?? (item.isCompleted ? 'Completed' : 'Upcoming')).toUpperCase(),
                             isDone: item.isCompleted,
                           ),
                         ],

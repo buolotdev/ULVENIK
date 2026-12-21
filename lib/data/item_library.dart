@@ -46,6 +46,15 @@ class ItemLibraryStore extends ChangeNotifier {
   ItemLibraryStore._();
   static final ItemLibraryStore instance = ItemLibraryStore._();
 
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    for (final k in LibraryKind.values) {
+      _items[k] = [];
+      _types[k] = [];
+    }
+    notifyListeners();
+  }
+
   final Map<LibraryKind, List<LibraryItem>> _items = {LibraryKind.rewards: [], LibraryKind.equipment: []};
   final Map<LibraryKind, List<String>> _types = {LibraryKind.rewards: [], LibraryKind.equipment: []};
   SharedPreferences? _p;

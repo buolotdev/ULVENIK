@@ -943,7 +943,7 @@ class _MySportsScreenState extends State<MySportsScreen>
                     Expanded(
                       child: UText(
                         selectedSport != null
-                            ? '${selectedSport.name}: ${selectedSport.sessionsCount} sessions (${((selectedSport.sessionsCount / totalSessions) * 100).round()}%)'
+                            ? '${selectedSport.name}: ${selectedSport.sessionsCount} ${(selectedSport.sessionsCount) == 1 ? 'session' : 'sessions'} (${((selectedSport.sessionsCount / totalSessions) * 100).round()}%)'
                             : 'Session Share · Tap bar segment to focus',
                         style: TextStyle(
                           color: AppColors.secondaryTextStoneGrey,

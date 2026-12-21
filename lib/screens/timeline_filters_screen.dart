@@ -1096,7 +1096,7 @@ class _TimelineFiltersScreenState extends State<TimelineFiltersScreen>
                               ),
                               children: [
                                 TextSpan(
-                                  text: AppStrings.tr('${rod.toY.toInt()} events'),
+                                  text: AppStrings.tr('${rod.toY.toInt()} ${(rod.toY.toInt()) == 1 ? 'event' : 'events'}'),
                                   style: TextStyle(
                                     color: _mint,
                                     fontSize: 11,

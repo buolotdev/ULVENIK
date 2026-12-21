@@ -126,7 +126,8 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
     }
     var start = periodStart(_period) ?? (_all.isEmpty ? DateTime(now.year, now.month) : _all.last.at);
     start = DateTime(start.year, start.month);
-    for (var m = start; !m.isAfter(DateTime(now.year, now.month)); m = DateTime(m.year, m.month + 1)) {
+    final end = _period == 'This Year' ? DateTime(now.year, 12) : DateTime(now.year, now.month);
+    for (var m = start; !m.isAfter(end); m = DateTime(m.year, m.month + 1)) {
       final n = sessions.where((s) => s.at.year == m.year && s.at.month == m.month).length;
       out.add((_monthShort[m.month - 1], '${_monthLong[m.month - 1]} ${m.year}', n));
     }
@@ -145,6 +146,8 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
               SizedBox(
                 height: 160,
                 child: LineChart(LineChartData(
+                  minX: 0,
+                  maxX: (b.length - 1).toDouble(),
                   minY: 0,
                   maxY: (maxV + 1).toDouble(),
                   gridData: FlGridData(
@@ -170,13 +173,14 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                       sideTitles: SideTitles(
                         showTitles: true,
                         reservedSize: 22,
-                        interval: b.length > 8 ? (b.length / 6).ceilToDouble() : 1,
+                        interval: b.length > 12 ? (b.length / 6).ceilToDouble() : 1,
                         getTitlesWidget: (v, m) {
                           final i = v.round();
                           if (i < 0 || i >= b.length || v != v.roundToDouble()) return const SizedBox.shrink();
                           return Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: UText(b[i].$1, style: ChartKit.axisStyle),
+                            child: UText(b[i].$1,
+                                style: b.length > 8 ? ChartKit.axisStyle.copyWith(fontSize: 8.5) : ChartKit.axisStyle),
                           );
                         },
                       ),
@@ -200,7 +204,12 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                   ),
                   lineBarsData: [
                     LineChartBarData(
-                      spots: [for (var i = 0; i < b.length; i++) FlSpot(i.toDouble(), b[i].$3.toDouble())],
+                      // Months that have not happened yet keep their label but no point.
+                      spots: [
+                        for (var i = 0; i < b.length; i++)
+                          if (_period != 'This Year' || i < DateTime.now().month)
+                            FlSpot(i.toDouble(), b[i].$3.toDouble())
+                      ],
                       color: _green,
                       barWidth: 2.5,
                       dotData: FlDotData(
@@ -214,7 +223,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
               if (sel != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: UText('${sel.$2}: ${sel.$3} sessions',
+                  child: UText('${sel.$2}: ${ChartKit.count(sel.$3, 'session')}',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
                 ),
             ])
@@ -291,7 +300,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
         if (sd != null && sd.year == first.year && sd.month == first.month)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: UText('${fmtDate(sd)}: ${on(sd.day)} sessions',
+            child: UText('${fmtDate(sd)}: ${ChartKit.count(on(sd.day), 'session')}',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
           ),
         Wrap(spacing: 12, runSpacing: 6, children: [
@@ -366,7 +375,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
               if (_selectedWeekday != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: UText('${_dayLong[_selectedWeekday!]}: ${counts[_selectedWeekday!]} sessions',
+                  child: UText('${_dayLong[_selectedWeekday!]}: ${ChartKit.count(counts[_selectedWeekday!], 'session')}',
                       style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, fontWeight: FontWeight.w600)),
                 ),
             ]),
@@ -380,9 +389,9 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
     );
   }
 
-  Widget _skillsAndExercises() {
+  /// Each skill or exercise counted once per saved session.
+  Map<String, ({String name, SportItemKind? kind, int sessions})> _perItem() {
     final s = _inPeriod;
-    // count each item once per saved session
     final perItem = <String, ({String name, SportItemKind? kind, int sessions})>{};
     for (final sess in s) {
       for (final e in sess.entries.where((e) => e.sportId == widget.sportId)) {
@@ -397,22 +406,28 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
         }
       }
     }
-    final skills = perItem.values.where((e) => e.kind == SportItemKind.skill).length;
-    final exercises = perItem.values.where((e) => e.kind == SportItemKind.exercise).length;
+    return perItem;
+  }
+
+  /// What was actually recorded for an item: total repetitions and latest result.
+  String _metrics(String id) {
+    var reps = 0;
+    String? latest;
+    for (final sess in _inPeriod) {
+      // newest first
+      for (final e in sess.entries.where((e) => e.sportId == widget.sportId)) {
+        reps += e.reps[id] ?? 0;
+        latest ??= e.results[id];
+      }
+    }
+    return [if (reps > 0) '$reps ${reps == 1 ? 'rep' : 'reps'}', if (latest != null) 'Latest: $latest'].join(' · ');
+  }
+
+  Widget _skillsAndExercises() {
+    final perItem = _perItem();
     final ranked = perItem.entries.toList()..sort((a, b) => b.value.sessions.compareTo(a.value.sessions));
     final maxS = ranked.isEmpty ? 1 : ranked.first.value.sessions;
     return Column(children: [
-      const SizedBox(height: 0),
-      Padding(
-        padding: const EdgeInsets.only(top: 18),
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _stat('Skills Trained', '$skills'),
-            const SizedBox(width: 10),
-            _stat('Exercises Completed', '$exercises'),
-          ]),
-        ),
-      ),
       _card(
         'Most Trained Skills & Exercises',
         ranked.isEmpty
@@ -429,28 +444,31 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                             ),
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(children: [
-                        SizedBox(
-                          width: 96,
-                          child: UText(r.value.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
-                        ),
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(5),
-                            child: LinearProgressIndicator(
-                              value: r.value.sessions / maxS,
-                              minHeight: 12,
-                              backgroundColor: _charcoal,
-                              valueColor: AlwaysStoppedAnimation(_green),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        UText(r.value.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                        const SizedBox(height: 4),
+                        Row(children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(5),
+                              child: LinearProgressIndicator(
+                                value: r.value.sessions / maxS,
+                                minHeight: 12,
+                                backgroundColor: _charcoal,
+                                valueColor: AlwaysStoppedAnimation(_green),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        UText('${r.value.sessions}',
-                            style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                          const SizedBox(width: 8),
+                          UText(ChartKit.count(r.value.sessions, 'session'),
+                              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                        ]),
+                        if (_metrics(r.key).isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: UText(_metrics(r.key),
+                                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                          ),
                       ]),
                     ),
                   ),
@@ -470,6 +488,7 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
 
     return HealthScaffold(
       title: 'Sport Progress',
+      nav: true,
       body: all.isEmpty
           ? Center(
               child: EmptyState(
@@ -523,13 +542,26 @@ class _SportProgressScreenState extends State<SportProgressScreen> {
                   ),
                 ]),
                 const SizedBox(height: 14),
-                IntrinsicHeight(
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    _stat('Total Sport Sessions', '${s.length}'),
-                    const SizedBox(width: 10),
-                    _stat('Total Training Duration', timed.isEmpty ? 'Not recorded' : sportDuration(total)),
-                  ]),
-                ),
+                for (final row in [
+                  [
+                    ('Total Sport Sessions', '${s.length}'),
+                    ('Total Training Duration', timed.isEmpty ? 'Not recorded' : sportDuration(total)),
+                  ],
+                  [
+                    ('Skills Trained', '${_perItem().values.where((e) => e.kind == SportItemKind.skill).length}'),
+                    ('Exercises Trained', '${_perItem().values.where((e) => e.kind == SportItemKind.exercise).length}'),
+                  ],
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: IntrinsicHeight(
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        _stat(row[0].$1, row[0].$2),
+                        const SizedBox(width: 10),
+                        _stat(row[1].$1, row[1].$2),
+                      ]),
+                    ),
+                  ),
                 _line(),
                 _heatmap(),
                 _skillsAndExercises(),

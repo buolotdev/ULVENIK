@@ -152,7 +152,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
           ),
           IconButton(
             tooltip: AppStrings.tr('More'),
-            icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
             onPressed: _menu,
           ),
         ],

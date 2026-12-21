@@ -410,7 +410,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
               if (onMenu != null)
                 IconButton(
                   tooltip: AppStrings.tr('Collection options'),
-                  icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.secondaryTextStoneGrey),
+                  icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.secondaryTextStoneGrey),
                   onPressed: onMenu,
                 )
               else
@@ -640,7 +640,7 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
             ),
             IconButton(
               tooltip: AppStrings.tr('More'),
-              icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+              icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 backgroundColor: AppColors.cardsCarbon,

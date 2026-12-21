@@ -1,3 +1,4 @@
+import '../widgets/record_session_route.dart';
 import '../services/plan.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -12,7 +13,6 @@ import '../theme/app_colors.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'timeline_calendar_screen.dart';
-import 'record_session_screen.dart';
 import 'timeline_export_screen.dart';
 import 'timeline_favourites_screen.dart';
 import 'timeline_archive_screen.dart';
@@ -494,10 +494,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                 MaterialPageRoute(builder: (_) => const TimelineCalendarScreen()),
               );
             } else if (val == 'record') {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RecordSessionScreen()),
-              );
+              openRecordSession(context);
             }
           },
           itemBuilder: (ctx) => [
@@ -1502,10 +1499,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
                       elevation: 0,
                     ),
                     onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const RecordSessionScreen()),
-                      );
+                      openRecordSession(context);
                     },
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -1674,10 +1668,7 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen>
               _showDogSelectorModal();
             }),
             _buildNavItem(Icons.fitness_center_outlined, 'Training', false, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RecordSessionScreen()),
-              );
+              openRecordSession(context);
             }),
             _buildNavItem(Icons.event_note, 'Timeline', true, () {
               // Active tab

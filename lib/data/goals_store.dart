@@ -103,6 +103,12 @@ class GoalsStore extends ChangeNotifier {
   GoalsStore._();
   static final GoalsStore instance = GoalsStore._();
 
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _goals.clear();
+    notifyListeners();
+  }
+
   final List<GoalInfo> _goals = [];
   int get activeCount => _goals.where((g) => !g.archived).length;
   String newId() => newSyncUuid();

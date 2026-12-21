@@ -140,7 +140,7 @@ class _ExerciseDetailsScreenState extends State<ExerciseDetailsScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
             onPressed: _showMoreMenu,
           ),
         ],

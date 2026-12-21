@@ -7,7 +7,7 @@ import 'client_permissions_screen.dart';
 import 'client_profile_screen.dart';
 import 'dog_media_library.dart';
 import 'goals_list_screen.dart';
-import 'record_session_screen.dart';
+import 'trainer_record_session_screen.dart';
 import 'sc_tab.dart';
 import 'statistics_tab.dart';
 import 'timeline_screen.dart';
@@ -538,6 +538,7 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
   }
 
   Widget _buildSessionCtaButtons(TrainerClientDog dog) {
+    final client = TrainerPackStore.findClient(widget.clientId);
     return Column(
       children: [
         SizedBox(
@@ -547,7 +548,11 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => RecordSessionScreen(
+                  builder: (_) => TrainerRecordSessionScreen(
+                    clientId: client.id,
+                    clientName: client.fullName,
+                    dogId: dog.id,
+                    dogName: dog.name,
                     initialActivityName: '${dog.name} · Obedience Session',
                     initialCategory: 'Obedience',
                   ),
@@ -581,7 +586,11 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => RecordSessionScreen(
+                  builder: (_) => TrainerRecordSessionScreen(
+                    clientId: client.id,
+                    clientName: client.fullName,
+                    dogId: dog.id,
+                    dogName: dog.name,
                     initialActivityName: '${dog.name} · S&C Conditioning',
                     initialCategory: 'Conditioning',
                   ),
@@ -908,7 +917,11 @@ class _ClientDogProfileScreenState extends State<ClientDogProfileScreen>
         () {
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => RecordSessionScreen(
+              builder: (_) => TrainerRecordSessionScreen(
+                clientId: client.id,
+                clientName: client.fullName,
+                dogId: dog.id,
+                dogName: dog.name,
                 initialActivityName: '${dog.name} · Training',
               ),
             ),

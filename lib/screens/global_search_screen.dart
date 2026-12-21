@@ -15,7 +15,7 @@ import 'dog_media_library.dart';
 import 'dog_profile_screen.dart';
 import 'goal_details_screen.dart';
 import 'timeline_screen.dart';
-import 'trainer_clients_screens.dart';
+import 'clients_page_screen.dart';
 import 'training_screen.dart';
 import '../l10n/app_strings.dart';
 
@@ -109,7 +109,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               ? 'Client Owner: ${d.ownerName} · ${d.breed} · ${d.sex}'
               : '${d.breed} · ${d.age} · ${d.sex}',
           metricLine:
-              '${d.sessionCount} sessions · ${GoalsStore.instance.goalsFor(d.name).where((g) => g.status == GoalStatus.active && !g.archived).length} active goals',
+              '${d.sessionCount} ${(d.sessionCount) == 1 ? 'session' : 'sessions'} · ${GoalsStore.instance.goalsFor(d.name).where((g) => g.status == GoalStatus.active && !g.archived).length} active goals',
         ),
       );
     }
@@ -139,7 +139,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       for (final sc in SCStore.instance.sessions(d.name)) {
         final dur = sc.durationSeconds != null
             ? scDurationSeconds(sc.durationSeconds!)
-            : '${sc.entries.length} exercises';
+            : '${sc.entries.length} ${(sc.entries.length) == 1 ? 'exercise' : 'exercises'}';
         out.add(
           _GlobalSearchItem(
             id: 'sc:${sc.id}',
@@ -758,7 +758,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         );
         break;
       case _SearchScope.clients:
-        screen = const TrainerClientsScreen();
+        screen = const ClientsPageScreen();
         break;
       case _SearchScope.all:
         AppSnackbar.show(
@@ -1236,13 +1236,13 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             _buildDiscoveryCard(
               icon: Icons.fitness_center_rounded,
               label: 'Training',
-              count: '${_countForScope(_SearchScope.training)} sessions',
+              count: '${_countForScope(_SearchScope.training)} ${(_countForScope(_SearchScope.training)) == 1 ? 'session' : 'sessions'}',
               scope: _SearchScope.training,
             ),
             _buildDiscoveryCard(
               icon: Icons.adjust_rounded,
               label: 'Goals',
-              count: '${_countForScope(_SearchScope.goals)} goals',
+              count: '${_countForScope(_SearchScope.goals)} ${(_countForScope(_SearchScope.goals)) == 1 ? 'goal' : 'goals'}',
               scope: _SearchScope.goals,
             ),
             _buildDiscoveryCard(
@@ -1254,13 +1254,13 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             _buildDiscoveryCard(
               icon: Icons.timeline_rounded,
               label: 'Timeline',
-              count: '${_countForScope(_SearchScope.timeline)} events',
+              count: '${_countForScope(_SearchScope.timeline)} ${(_countForScope(_SearchScope.timeline)) == 1 ? 'event' : 'events'}',
               scope: _SearchScope.timeline,
             ),
             _buildDiscoveryCard(
               icon: Icons.perm_media_outlined,
               label: 'Media',
-              count: '${_countForScope(_SearchScope.media)} items',
+              count: '${_countForScope(_SearchScope.media)} ${(_countForScope(_SearchScope.media)) == 1 ? 'item' : 'items'}',
               scope: _SearchScope.media,
             ),
             _buildDiscoveryCard(

@@ -119,3 +119,34 @@ class SessionPdfScreen extends StatelessWidget {
         body: PdfViewer.data(bytes, sourceName: fileName),
       );
 }
+
+/// A branded PDF from a title, label/value facts and titled sections of lines.
+Future<Uint8List> buildRecordPdf(String title, List<(String, String)> facts, List<(String, List<String>)> sections) {
+  const green = PdfColor.fromInt(0xFF2F5D45);
+  final doc = pw.Document();
+  doc.addPage(pw.MultiPage(
+    build: (_) => [
+      pw.Text('ULVENIK', style: pw.TextStyle(color: green, fontSize: 11, fontWeight: pw.FontWeight.bold)),
+      pw.SizedBox(height: 6),
+      pw.Text(_latin(title), style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
+      pw.SizedBox(height: 10),
+      for (final f in facts)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 3),
+          child: pw.Row(children: [
+            pw.SizedBox(width: 90, child: pw.Text(f.$1, style: const pw.TextStyle(color: PdfColors.grey700))),
+            pw.Expanded(child: pw.Text(_latin(f.$2))),
+          ]),
+        ),
+      for (final s in sections) ...[
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 14, bottom: 6),
+          child: pw.Text(_latin(s.$1.toUpperCase()),
+              style: pw.TextStyle(color: green, fontSize: 12, fontWeight: pw.FontWeight.bold)),
+        ),
+        for (final l in s.$2) pw.Paragraph(text: _latin(l), margin: const pw.EdgeInsets.only(bottom: 3)),
+      ],
+    ],
+  ));
+  return doc.save();
+}

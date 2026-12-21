@@ -196,7 +196,7 @@ class _HealthReminderFormState extends State<HealthReminderForm> {
         if (editing)
           PopupMenuButton<String>(
             color: AppColors.cardsCarbon,
-            icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
             onSelected: (v) => v == 'done' ? _complete() : _delete(),
             itemBuilder: (_) => [
               PopupMenuItem(

@@ -12,7 +12,7 @@ import 'client_notes_screen.dart';
 import 'client_permissions_screen.dart';
 import 'client_progress_screen.dart';
 import 'create_goal_screen.dart';
-import 'record_session_screen.dart';
+import 'trainer_record_session_screen.dart';
 import 'session_records_screen.dart';
 import 'shared_records_screen.dart';
 import 'edit_client_screen.dart';
@@ -539,7 +539,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             tooltip: AppStrings.tr('Client Options'),
             visualDensity: VisualDensity.compact,
             onPressed: () => _showOverflowClientActions(client),
-            icon: UlvenikIcon(UlvenikIcons.more,
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu,
               color: _textSecondary,
               size: 21,
             ),
@@ -1206,9 +1206,17 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
                 icon: Icons.add_rounded,
                 label: 'Record Session',
                 onTap: () {
+                  final dog = client.dogs.isNotEmpty
+                      ? client.dogs.first
+                      : const TrainerClientDog(id: '', name: 'Dog', breed: '', ageLabel: '');
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => const RecordSessionScreen(),
+                      builder: (_) => TrainerRecordSessionScreen(
+                        clientId: client.id,
+                        clientName: client.fullName,
+                        dogId: dog.id,
+                        dogName: dog.name,
+                      ),
                     ),
                   );
                 },
@@ -1556,7 +1564,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen>
             children: List.generate(math.min(2, displayDogs.length), (i) {
               final dog = displayDogs[i];
               final focusLabel = dog.focusArea.trim();
-              final lastText = '${dog.sessionsCompleted} sessions';
+              final lastText = '${dog.sessionsCompleted} ${(dog.sessionsCompleted) == 1 ? 'session' : 'sessions'}';
               return Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(

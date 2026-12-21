@@ -166,7 +166,7 @@ class _SessionItemsSheetState extends State<_SessionItemsSheet> {
               child: const UText('Cancel')),
           TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const UText('Delete')),
+              child: UText('Delete', style: TextStyle(color: AppColors.destructiveText))),
         ],
       ),
     );
@@ -234,8 +234,7 @@ class _SessionItemsSheetState extends State<_SessionItemsSheet> {
                     IconButton(
                       tooltip: 'Delete',
                       visualDensity: VisualDensity.compact,
-                      icon: Icon(Icons.delete_outline,
-                          size: 18, color: AppColors.secondaryTextStoneGrey),
+                      icon: Icon(Icons.delete_outline, size: 18, color: AppColors.destructiveText),
                       onPressed: () => _delete(item),
                     ),
                   ]),

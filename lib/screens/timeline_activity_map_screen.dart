@@ -807,7 +807,7 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen>
           onPressed: _showMapFilterSheet,
         ),
         PopupMenuButton<String>(
-          icon: UlvenikIcon(UlvenikIcons.more, color: _stoneGrey, size: 21),
+          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey, size: 21),
           color: _carbon,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),

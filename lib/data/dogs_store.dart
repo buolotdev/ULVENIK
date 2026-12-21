@@ -122,6 +122,15 @@ class DogsStore extends ChangeNotifier {
   DogsStore._();
   static final DogsStore instance = DogsStore._();
 
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _dogs.clear();
+    _uploadingCoverIds.clear();
+    _pendingCoverUploadIds.clear();
+    _failedCoverPaths.clear();
+    notifyListeners();
+  }
+
   static const _uuid = Uuid();
   final List<DogInfo> _dogs = [];
   final Set<String> _uploadingCoverIds = {};

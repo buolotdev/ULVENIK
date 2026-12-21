@@ -203,7 +203,7 @@ class _ChangePhotoScreenState extends State<ChangePhotoScreen> {
                       ),
                       IconButton(
                         onPressed: _openModalPhotoSheet,
-                        icon: UlvenikIcon(UlvenikIcons.more,
+                        icon: UlvenikIcon(UlvenikIcons.overflowMenu,
                           size: 22,
                           color: AppColors.secondaryTextStoneGrey,
                         ),

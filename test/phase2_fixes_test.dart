@@ -201,7 +201,7 @@ void main() {
       matching: find.byType(HealthCard),
     );
     final exCard = find.ancestor(
-      of: find.text('Exercises Completed'),
+      of: find.text('Exercises Trained'),
       matching: find.byType(HealthCard),
     );
     expect(skillsCard, findsOneWidget);

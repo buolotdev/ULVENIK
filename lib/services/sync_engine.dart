@@ -53,6 +53,19 @@ class SyncEngine extends ChangeNotifier {
   bool _isRunning = false;
   Timer? _autoSyncTimer;
 
+  bool get isRunning => _isRunning;
+
+  /// Forgets the queue and position in memory, for a change of account.
+  void reset() {
+    outbox.clearMemory();
+    _cursor = null;
+    _lastSyncedAt = null;
+    _openConflictsCount = 0;
+    _lastError = null;
+    _state = SyncVisualState.idle;
+    notifyListeners();
+  }
+
   SyncVisualState get state => _state;
   String? get cursor => _cursor;
   DateTime? get lastSyncedAt => _lastSyncedAt;

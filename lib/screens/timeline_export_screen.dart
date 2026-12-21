@@ -1,3 +1,4 @@
+import '../widgets/record_session_route.dart';
 import 'package:flutter/material.dart';
 import '../widgets/app_image.dart';
 import '../data/app_settings.dart';
@@ -6,7 +7,6 @@ import '../widgets/ulvenik_icon.dart';
 import 'timeline_statistics_screen.dart';
 import 'timeline_favourites_screen.dart';
 import 'timeline_archive_screen.dart';
-import 'record_session_screen.dart';
 import '../l10n/app_strings.dart';
 
 /// Timeline Export Screen
@@ -903,10 +903,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
                       elevation: 0,
                     ),
                     onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const RecordSessionScreen()),
-                      );
+                      openRecordSession(context);
                     },
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -1027,10 +1024,7 @@ class _TimelineExportScreenState extends State<TimelineExportScreen>
               _showDogSelectorModal();
             }),
             _buildNavItem(Icons.fitness_center_outlined, 'Training', false, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RecordSessionScreen()),
-              );
+              openRecordSession(context);
             }),
             _buildNavItem(Icons.event_note, 'Timeline', true, () {
               // Active

@@ -1,3 +1,4 @@
+import '../widgets/record_session_route.dart';
 import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../data/skill_library.dart';
@@ -14,7 +15,6 @@ import 'goals_list_screen.dart';
 import 'statistics_tab.dart';
 import 'training_screen.dart';
 import 'training_session_screen.dart';
-import 'record_session_screen.dart';
 import 'global_calendar_screen.dart';
 import 'health_tab.dart';
 import 'sc_tab.dart';
@@ -680,12 +680,13 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
               tabs: [
                 for (final t in _tabs)
                   Tab(
-                    icon: UlvenikIcon(
+                    icon: t == 'Sport'
+                        ? const Icon(Icons.emoji_events_outlined, size: 18)
+                        : UlvenikIcon(
                       switch (t) {
                         'Overview' => UlvenikIcons.dogs,
                         'Training' => UlvenikIcons.training,
                         'S&C' => UlvenikIcons.strengthConditioning,
-                        'Sport' => UlvenikIcons.goals,
                         'Health' => UlvenikIcons.health,
                         _ => UlvenikIcons.play,
                       },
@@ -761,7 +762,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
         ? [
             for (final s in sessions)
               if (s.dogName == _dog.name && s.status == SessionStatus.draft)
-                _Draft(s.title, 'Training', s.date, session: s),
+                _Draft(s.title, 'Training', s.savedAt ?? s.date, session: s),
           ]
         : <_Draft>[];
 
@@ -827,8 +828,11 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
       _FocusKind.sc => 'S&C',
       _FocusKind.health => 'Health',
     };
+    // Recorded sessions were not necessarily scheduled: show their time only.
     final when = f.kind == _FocusKind.health
         ? (f.time == null ? 'Due Today' : 'Due ${_hm(f.time!)}')
+        : f.state == _FocusState.completed
+        ? (f.time == null ? 'Today' : _hm(f.time!))
         : (f.time == null ? 'Scheduled Today' : 'Scheduled ${_hm(f.time!)}');
 
     Widget trailing;
@@ -882,7 +886,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
           openNewTrainingSession(context, dogName: _dog.name);
         }
       case _FocusKind.sc:
-        _push(RecordSessionScreen(initialActivityName: f.title));
+        openRecordSession(context, type: 'sc', dog: _dog.name);
     }
   }
 
@@ -944,7 +948,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
 
   void _resume(_Draft d) {
     if (d.type == 'S&C') {
-      _push(RecordSessionScreen(initialActivityName: d.title));
+      openRecordSession(context, type: 'sc', dog: _dog.name);
       return;
     }
     if (d.session != null) {
@@ -1078,7 +1082,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
                         Navigator.pop(ctx);
                         u.category == 'Training'
                             ? openNewTrainingSession(context, dogName: _dog.name)
-                            : _push(RecordSessionScreen(initialActivityName: u.title));
+                            : openRecordSession(context, type: 'sc', dog: _dog.name);
                       },
                       icon: const UlvenikIcon(UlvenikIcons.recordSession, size: 20),
                       label: const UText('Start Session', style: TextStyle(fontWeight: FontWeight.w600)),

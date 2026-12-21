@@ -1251,6 +1251,8 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
   // MODAL: ALL ICONS BROWSER
   // ==========================================
   void _showAllIconsBottomSheet() {
+    // Kept outside the builder: a redraw must not reset the choice.
+    String query = '';
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -1259,7 +1261,6 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        String query = '';
         return StatefulBuilder(
           builder: (context, setModalState) {
             final filtered = _allIcons.where((item) {

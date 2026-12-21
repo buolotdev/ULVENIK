@@ -185,7 +185,7 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
       actions: [
         IconButton(
           tooltip: AppStrings.tr('More'),
-          icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
           onPressed: () => showModalBottomSheet<void>(
             context: context,
             backgroundColor: AppColors.cardsCarbon,
@@ -323,7 +323,7 @@ class SmartCollectionDetailScreen extends StatelessWidget {
           actions: [
             IconButton(
               tooltip: AppStrings.tr('More'),
-              icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+              icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 backgroundColor: AppColors.cardsCarbon,

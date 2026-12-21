@@ -1,3 +1,4 @@
+import 'ulvenik_bottom_nav.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../data/app_settings.dart';
@@ -43,7 +44,10 @@ class HealthScaffold extends StatelessWidget {
   final Widget body;
   final List<Widget>? actions;
   final Widget? bottom;
-  const HealthScaffold({super.key, required this.title, required this.body, this.actions, this.bottom});
+  /// Browsing and detail screens keep the app's bottom navigation; forms do not.
+  final bool nav;
+  const HealthScaffold(
+      {super.key, required this.title, required this.body, this.actions, this.bottom, this.nav = false});
 
   @override
   Widget build(BuildContext context) {
@@ -64,9 +68,14 @@ class HealthScaffold extends StatelessWidget {
         actions: actions,
       ),
       body: body,
-      bottomNavigationBar: bottom == null
-          ? null
-          : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: bottom)),
+      bottomNavigationBar: nav
+          ? Column(mainAxisSize: MainAxisSize.min, children: [
+              if (bottom != null) Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: bottom),
+              const UlvenikBottomNav(activeTab: UlvenikNavTab.dogs),
+            ])
+          : bottom == null
+              ? null
+              : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: bottom)),
     );
   }
 }

@@ -1,3 +1,4 @@
+import '../data/account_data.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -103,6 +104,12 @@ class UlvenikApiClient {
       },
     ) as Map<String, dynamic>;
 
+    final user = data['user'];
+    final userId = user is Map ? user['id']?.toString() : null;
+    if (userId != null && data['access_token'] != null) {
+      if (_session.isAuthenticated && _session.user?['id'] != userId) await _session.clearSession();
+      await AccountData.switchTo(userId);
+    }
     await _session.saveAuthResponse(data);
     return data;
   }

@@ -12,7 +12,7 @@ import 'clients_page_screen.dart';
 import 'create_goal_screen.dart';
 import 'edit_client_screen.dart';
 import 'global_calendar_screen.dart';
-import 'record_session_screen.dart';
+import 'trainer_record_session_screen.dart';
 import 'trainer_analytics_screen.dart';
 import 'trainer_notifications_screen.dart';
 import 'trainer_profile_screen.dart';
@@ -833,9 +833,17 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                   child: ElevatedButton.icon(
                     onPressed: () {
                       Navigator.pop(ctx);
+                      final (client, dog) = TrainerPackStore.findClientAndDog(
+                        clientId: lesson.clientId,
+                        dogId: lesson.dogId,
+                      );
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => RecordSessionScreen(
+                          builder: (_) => TrainerRecordSessionScreen(
+                            clientId: client.id,
+                            clientName: client.fullName,
+                            dogId: dog.id,
+                            dogName: dog.name,
                             initialActivityName: lesson.sessionType,
                             initialCategory: 'Obedience',
                           ),
@@ -984,11 +992,16 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                     contentPadding: EdgeInsets.zero,
                     onTap: () {
                       Navigator.pop(ctx);
+                      final dog = client.dogs.isNotEmpty
+                          ? client.dogs.first
+                          : const TrainerClientDog(id: '', name: 'Dog', breed: '', ageLabel: '');
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => RecordSessionScreen(
-                            initialActivityName:
-                                '${client.firstName} · ${client.dogNamesSummary}',
+                          builder: (_) => TrainerRecordSessionScreen(
+                            clientId: client.id,
+                            clientName: client.fullName,
+                            dogId: dog.id,
+                            dogName: dog.name,
                             initialCategory: 'Obedience',
                           ),
                         ),
@@ -2228,13 +2241,7 @@ class _TrainerDashboardScreenState extends State<TrainerDashboardScreen>
                         icon: Icons.fitness_center_rounded,
                         rotateIcon: true,
                         label: 'Record\nSession',
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const RecordSessionScreen(),
-                            ),
-                          );
-                        },
+                        onTap: _showStartLessonPicker,
                       ),
                     ),
                     const SizedBox(width: 10),

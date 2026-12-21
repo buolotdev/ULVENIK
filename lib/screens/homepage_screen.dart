@@ -1,4 +1,7 @@
+import '../widgets/record_session_route.dart';
 import '../services/plan.dart';
+import 'sport_screens.dart' show sportIcon;
+import 'sport_session_screens.dart';
 import 'home_widgets.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -16,9 +19,8 @@ import 'dog_profile_screen.dart';
 import 'health_reminders_list_screen.dart';
 import 'sc_session_details_screen.dart';
 import 'training_screen.dart';
-import 'record_session_screen.dart';
 import 'global_calendar_screen.dart';
-import 'timeline_statistics_screen.dart';
+import 'timeline_analysis_screens.dart';
 import 'profile_page_screen.dart';
 
 /// Rotating Home greetings (Frontend Review v07, Screen 02 — approved).
@@ -402,6 +404,7 @@ class _HomepageScreenState extends State<HomepageScreen> {
                 if (widget.hasSportPack)
                   _SheetOption(
                     icon: UlvenikIcons.goals,
+                    material: sportIcon,
                     title: 'Sport',
                     subtitle: 'Your sports, skills and exercises',
                     onTap: () => Navigator.pop(ctx, 'sport'),
@@ -414,7 +417,7 @@ class _HomepageScreenState extends State<HomepageScreen> {
     );
     if (!mounted || chosen == null) return;
     if (chosen == 'sc') {
-      _push(const RecordSessionScreen(startWithActivity: false));
+      openRecordSession(context, type: 'sc');
     } else {
       openNewTrainingSession(context);
     }
@@ -673,12 +676,15 @@ class _HomepageScreenState extends State<HomepageScreen> {
                 } else if (s.kind == _SessionKind.sc && s.id != null) {
                   _push(SCSessionDetailsScreen(dogName: s.dog, sessionId: s.id!));
                 } else if (s.kind == _SessionKind.sport) {
-                  _push(DogProfileScreen(dogName: s.dog, initialTab: 'Sport'));
+                  _push(s.id == null
+                      ? DogProfileScreen(dogName: s.dog, initialTab: 'Sport')
+                      : SportSessionDetailsScreen(dogName: s.dog, sessionId: s.id!));
                 } else {
                   _push(DogProfileScreen(dogName: s.dog, initialTab: 'Training'));
                 }
               },
               leading: _IconBox(
+                material: s.kind == _SessionKind.sport ? sportIcon : null,
                 icon: switch (s.kind) {
                   _SessionKind.training => UlvenikIcons.training,
                   _SessionKind.sc => UlvenikIcons.strengthConditioning,
@@ -805,7 +811,9 @@ class _HomepageScreenState extends State<HomepageScreen> {
                 if (s.kind == _SessionKind.sc && s.id != null) {
                   _push(SCSessionDetailsScreen(dogName: s.dog, sessionId: s.id!));
                 } else if (s.kind == _SessionKind.sport) {
-                  _push(DogProfileScreen(dogName: s.dog, initialTab: 'Sport'));
+                  _push(s.id == null
+                      ? DogProfileScreen(dogName: s.dog, initialTab: 'Sport')
+                      : SportSessionDetailsScreen(dogName: s.dog, sessionId: s.id!));
                 } else {
                   _push(DogProfileScreen(dogName: s.dog, initialTab: 'Training'));
                 }
@@ -847,7 +855,7 @@ class _HomepageScreenState extends State<HomepageScreen> {
           title: 'Insights',
           trailing: _TextAction(
             label: 'View Analytics',
-            onTap: () => _push(TimelineStatisticsScreen(hasSportPack: widget.hasSportPack)),
+            onTap: () => _push(const TimelineStatisticsScreen()),
           ),
         ),
         if (thisWeek.isEmpty)
@@ -1046,7 +1054,8 @@ class _ListCard extends StatelessWidget {
 
 class _IconBox extends StatelessWidget {
   final String icon;
-  const _IconBox({required this.icon});
+  final IconData? material; // used instead of [icon]
+  const _IconBox({required this.icon, this.material});
 
   @override
   Widget build(BuildContext context) {
@@ -1058,7 +1067,9 @@ class _IconBox extends StatelessWidget {
         color: AppColors.primaryForestGreen.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: UlvenikIcon(icon, size: 20, color: AppColors.primaryTextOffWhite),
+      child: material != null
+          ? Icon(material, size: 20, color: AppColors.primaryTextOffWhite)
+          : UlvenikIcon(icon, size: 20, color: AppColors.primaryTextOffWhite),
     );
   }
 }
@@ -1137,13 +1148,15 @@ class _SheetOption extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  const _SheetOption({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  final IconData? material;
+  const _SheetOption(
+      {required this.icon, required this.title, required this.subtitle, required this.onTap, this.material});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: _IconBox(icon: icon),
+      leading: _IconBox(icon: icon, material: material),
       title: Text(context.tr(title), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
       subtitle: Text(context.tr(subtitle), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
       trailing: UlvenikIcon(UlvenikIcons.details, size: 18, color: AppColors.secondaryTextStoneGrey),

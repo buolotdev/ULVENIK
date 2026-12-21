@@ -20,6 +20,13 @@ class Persist {
     }
   }
 
+  /// Waits until every queued write has reached the device.
+  static Future<void> flush() async {
+    while (_running.isNotEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
+
   static Future<void> write(String key, Object value) async {
     _pending[key] = jsonEncode(value);
     if (_running.contains(key)) return; // the running loop will pick up the newest value

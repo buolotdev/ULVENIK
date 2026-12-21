@@ -130,6 +130,8 @@ class SyncOutboxQueue {
   int get conflictCount =>
       _items.where((op) => op.status == 'CONFLICT_DETECTED').length;
 
+  void clearMemory() => _items.clear();
+
   Future<void> load() async {
     final raw = await Persist.read(storageKey);
     if (raw is List) {

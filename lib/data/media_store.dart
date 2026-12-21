@@ -103,6 +103,18 @@ MediaType mediaTypeFor(String fileName) {
   return MediaType.document;
 }
 
+/// The camera and gallery hand over files named with a random id. Those get a
+/// readable name from the time they were added; real file names are kept.
+String readableMediaName(String name, DateTime now) {
+  final random = RegExp(r'^(scaled_|image_picker_?)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-', caseSensitive: false);
+  if (!random.hasMatch(name) && !name.startsWith('image_picker')) return name;
+  String two(int n) => n.toString().padLeft(2, '0');
+  final ext = name.contains('.') ? name.substring(name.lastIndexOf('.')) : '';
+  final noun = mediaTypeFor(name) == MediaType.video ? 'Video' : 'Photo';
+  return '$noun ${now.year}-${two(now.month)}-${two(now.day)} '
+      '${two(now.hour)}.${two(now.minute)}.${two(now.second)}$ext';
+}
+
 /// A file chosen by the user (name, where it lives on the device, size).
 class MediaFile {
   final String name;
@@ -218,6 +230,13 @@ class MediaCollection {
 class MediaStore extends ChangeNotifier {
   MediaStore._();
   static final MediaStore instance = MediaStore._();
+
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _items.clear();
+    _collections.clear();
+    notifyListeners();
+  }
 
   final Map<String, List<MediaItem>> _items = {};
   final Map<String, List<MediaCollection>> _collections = {};

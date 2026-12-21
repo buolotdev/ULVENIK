@@ -156,13 +156,14 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
       return;
     }
     final chosen = {for (final e in _entries) e.activityId};
+    // Kept outside the builder: a redraw must not reset the choice.
+    final draft = {...chosen};
     final result = await showModalBottomSheet<Set<String>>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.cardsCarbon,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) {
-        final draft = {...chosen};
         return StatefulBuilder(
           builder: (ctx, setSheet) => SafeArea(
             child: ConstrainedBox(

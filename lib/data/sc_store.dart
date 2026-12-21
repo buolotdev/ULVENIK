@@ -117,6 +117,13 @@ class SCStore extends ChangeNotifier {
   SCStore._();
   static final SCStore instance = SCStore._();
 
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _activities.clear();
+    _sessions.clear();
+    notifyListeners();
+  }
+
   final Map<String, List<SCActivity>> _activities = {};
   final Map<String, List<SCSession>> _sessions = {};
   String newId() => newSyncUuid();

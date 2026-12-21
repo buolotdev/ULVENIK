@@ -543,7 +543,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                         ),
                         const SizedBox(height: 4),
                         UText(
-                          '${album.itemCount} items · ${album.updatedLabel} · ${album.dogName}',
+                          '${album.itemCount} ${(album.itemCount) == 1 ? 'item' : 'items'} · ${album.updatedLabel} · ${album.dogName}',
                           style: TextStyle(
                             color: _stoneGrey,
                             fontSize: 12.5,
@@ -959,7 +959,7 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                     ),
                     const SizedBox(height: 6),
                     UText(
-                      '${album.itemCount} items · ${album.updatedLabel}',
+                      '${album.itemCount} ${(album.itemCount) == 1 ? 'item' : 'items'} · ${album.updatedLabel}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

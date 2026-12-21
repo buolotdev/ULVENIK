@@ -397,7 +397,7 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen>
           onPressed: _showChangeDatesSheet,
         ),
         PopupMenuButton<String>(
-          icon: UlvenikIcon(UlvenikIcons.more, color: _stoneGrey, size: 20),
+          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey, size: 20),
           color: _carbon,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),

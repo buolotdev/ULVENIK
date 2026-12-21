@@ -10,6 +10,7 @@ import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'app_lock.dart';
 import 'login_screen.dart';
+import '../services/api_client.dart';
 import 'open_source_licences_screen.dart';
 import 'profile_page_screen.dart';
 import 'signed_in_devices_screen.dart';
@@ -865,9 +866,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
                     Navigator.of(sheetCtx).pop();
-                    Navigator.of(context).pushAndRemoveUntil(
+                    await UlvenikApiClient.instance.logout();
+                    navigator.pushAndRemoveUntil(
                       MaterialPageRoute(builder: (_) => const LoginScreen()),
                       (route) => false,
                     );

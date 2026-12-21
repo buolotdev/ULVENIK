@@ -853,7 +853,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen>
                             ),
                             children: [
                               TextSpan(
-                                text: AppStrings.tr('${rod.toY.round()} sessions'),
+                                text: AppStrings.tr('${rod.toY.round()} ${(rod.toY.round()) == 1 ? 'session' : 'sessions'}'),
                                 style: TextStyle(
                                   color: _offWhite,
                                   fontSize: 11,

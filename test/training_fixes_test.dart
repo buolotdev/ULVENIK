@@ -23,6 +23,7 @@ TrainingSession _session({
       title: 'Morning – recall',
       dateLabel: '',
       date: DateTime.now(),
+      startTime: const TimeOfDay(hour: 0, minute: 0), // the 09:00 default is "in the future" before 9 am
       status: status,
       recordedDurationMinutes: status == SessionStatus.completed ? 45 : null,
       recordedSkills: skills,

@@ -327,7 +327,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 PopupMenuButton<String>(
                   color: AppColors.cardsCarbon,
                   tooltip: context.tr('More'),
-                  icon: UlvenikIcon(UlvenikIcons.more, size: 20, color: AppColors.secondaryTextStoneGrey),
+                  icon: UlvenikIcon(UlvenikIcons.overflowMenu, size: 20, color: AppColors.secondaryTextStoneGrey),
                   onSelected: (_) {
                     _store.archive(e);
                     AppSnackbar.show(context, message: 'Event archived', type: SnackbarType.success);
@@ -359,7 +359,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
           ),
           IconButton(
             tooltip: context.tr('More'),
-            icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.primaryTextOffWhite),
             onPressed: _menu,
           ),
         ],

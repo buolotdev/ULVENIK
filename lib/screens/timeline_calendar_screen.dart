@@ -1,3 +1,4 @@
+import '../widgets/record_session_route.dart';
 import '../services/plan.dart';
 import 'package:flutter/material.dart';
 import '../widgets/app_image.dart';
@@ -7,7 +8,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'timeline_event_details_screen.dart';
 import 'timeline_filters_screen.dart';
 import 'timeline_search_screen.dart';
-import 'record_session_screen.dart';
 import 'add_health_record_screen.dart';
 import 'timeline_statistics_screen.dart';
 import '../l10n/app_strings.dart';
@@ -545,7 +545,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
         ),
         // More Options
         PopupMenuButton<String>(
-          icon: UlvenikIcon(UlvenikIcons.more, color: _stoneGrey, size: 22),
+          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey, size: 22),
           color: _carbon,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -2418,32 +2418,11 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen>
 
   void _openRecordEvent(String type) {
     if (type == 'training') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const RecordSessionScreen(
-            initialCategory: 'Training',
-          ),
-        ),
-      );
+      openRecordSession(context);
     } else if (type == 'sc') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const RecordSessionScreen(
-            initialCategory: 'Strength & Conditioning',
-          ),
-        ),
-      );
+      openRecordSession(context, type: 'sc');
     } else if (type == 'sport') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const RecordSessionScreen(
-            initialCategory: 'Sport',
-          ),
-        ),
-      );
+      openRecordSession(context, type: 'sport');
     } else {
       Navigator.push(
         context,

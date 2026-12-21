@@ -393,7 +393,7 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
           onPressed: _showFilterCategoriesSheet,
         ),
         PopupMenuButton<String>(
-          icon: UlvenikIcon(UlvenikIcons.more, color: _stoneGrey, size: 20),
+          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _stoneGrey, size: 20),
           color: _carbon,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),

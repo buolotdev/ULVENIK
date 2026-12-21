@@ -25,7 +25,7 @@ import 'session_templates_new.dart';
 import 'subscription_details_screen.dart';
 import 'support_forms_screens.dart';
 import 'terms_conditions_screen.dart';
-import 'trainer_clients_screens.dart';
+import 'clients_page_screen.dart';
 import 'trainer_profile_new_screens.dart';
 import 'trainer_workspace_settings_screen.dart';
 import '../data/item_library.dart';
@@ -217,7 +217,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                 ?_row(icon: Icons.copy_all_outlined, title: 'Session Templates', onTap: () => _templates(context)),
                 ?_row(icon: Icons.card_giftcard, title: 'Rewards', onTap: () => _go(context, const ItemLibraryScreen(kind: LibraryKind.rewards))),
                 ?_row(icon: Icons.construction, title: 'Equipment', onTap: () => _go(context, const ItemLibraryScreen(kind: LibraryKind.equipment))),
-                if (Plan.trainer) ?_row(icon: Icons.person_outline, title: 'Clients', onTap: () => _go(context, const TrainerClientsScreen())),
+                if (Plan.trainer) ?_row(icon: Icons.person_outline, title: 'Clients', onTap: () => _go(context, const ClientsPageScreen())),
                 if (Plan.trainer) ?_row(icon: Icons.badge_outlined, title: 'Trainer Profile', onTap: () => _go(context, const TrainerProfileScreen())),
                 if (Plan.trainer) ?_row(icon: Icons.groups_outlined, title: 'Trainer Workspace', onTap: () => _go(context, const TrainerWorkspaceSettingsScreen())),
               ]),

@@ -228,7 +228,7 @@ class _TimelineEventDetailsScreenState extends State<TimelineEventDetailsScreen>
       centerTitle: true,
       actions: [
         PopupMenuButton<String>(
-          icon: UlvenikIcon(UlvenikIcons.more, color: _secondary, size: 24),
+          icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _secondary, size: 24),
           color: _carbon,
           onSelected: (val) {
             if (val == 'toggle_variant') {

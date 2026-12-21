@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
-import 'record_session_screen.dart';
 import 'session_details_screen.dart';
 import 'trainer_dashboard_screen.dart';
+import 'trainer_record_session_screen.dart';
+import '../data/trainer_session_store.dart';
 import '../l10n/app_strings.dart';
 
 class SessionRecordItem {
@@ -113,7 +114,29 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
     );
   }
 
-  final List<SessionRecordItem> _records = const [];
+  static const _monthNames = [
+    'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+    'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
+  ];
+
+  List<SessionRecordItem> get _records {
+    final recs = TrainerSessionStore.forClient(widget.clientId);
+    return recs
+        .map((r) => SessionRecordItem(
+              id: r.id,
+              dateText: '${r.date.day} ${_monthNames[r.date.month - 1].substring(0, 3)}',
+              timeText:
+                  '${r.date.hour.toString().padLeft(2, '0')}:${r.date.minute.toString().padLeft(2, '0')}',
+              category: r.category.toUpperCase(),
+              title: r.activityName,
+              dogs: [r.dogName],
+              location: r.clientName,
+              durationText: '${r.durationMinutes} min',
+              hasHomework: r.homework,
+              monthGroup: '${_monthNames[r.date.month - 1]} ${r.date.year}',
+            ))
+        .toList();
+  }
 
   @override
   void dispose() {
@@ -122,9 +145,15 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
   }
 
   void _openRecordSession() {
+    final (client, dog) = TrainerPackStore.findClientAndDog(clientId: widget.clientId);
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => const RecordSessionScreen(),
+        builder: (_) => TrainerRecordSessionScreen(
+          clientId: client.id,
+          clientName: client.fullName,
+          dogId: dog.id,
+          dogName: dog.name,
+        ),
       ),
     );
   }
@@ -155,60 +184,57 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
           valueListenable: TrainerPackStore.clientsNotifier,
           builder: (context, _, _) {
             final client = TrainerPackStore.findClient(widget.clientId);
-            final clientName = client.fullName.isNotEmpty ? client.fullName : 'Emma Johnson';
-            final bannerSubtitle = '$clientName · Murphy & Bella · 12 Sessions Total';
+            final clientName = client.fullName.isNotEmpty ? client.fullName : 'Trainer client';
+            return ValueListenableBuilder<List<TrainerSessionRecord>>(
+              valueListenable: TrainerSessionStore.recordsNotifier,
+              builder: (context, _, _) {
+                final records = _filteredRecords;
+                final groups = records.map((r) => r.monthGroup).toSet().toList();
+                final bannerSubtitle = '$clientName · ${records.length} ${records.length == 1 ? 'Session' : 'Sessions'} Total';
 
-            return Column(
-              children: [
-                _buildTopBar(),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-                    children: [
-                      _buildHeaderBanner(client, bannerSubtitle),
-                      const SizedBox(height: 16),
-                      if (_filteredRecords.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 40),
-                          child: Center(
-                            child: UText(
-                              'No session records match your filter.',
-                              style: TextStyle(color: _textSecondary, fontSize: 14),
+                return Column(
+                  children: [
+                    _buildTopBar(),
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+                        children: [
+                          _buildHeaderBanner(client, bannerSubtitle),
+                          const SizedBox(height: 16),
+                          if (records.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 40),
+                              child: Center(
+                                child: UText(
+                                  'No session records yet.',
+                                  style: TextStyle(color: _textSecondary, fontSize: 14),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      // September items
-                      ..._filteredRecords
-                          .where((r) => r.monthGroup == 'SEPTEMBER 2026')
-                          .map((r) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: _buildSessionCard(r),
-                              )),
-                      if (_filteredRecords.any((r) => r.monthGroup == 'AUGUST 2026')) ...[
-                        const SizedBox(height: 8),
-                        // August header
-                        UText(
-                          'AUGUST 2026',
-                          style: TextStyle(
-                            color: _textSecondary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.1,
-                            fontFamily: 'Inter',
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        ..._filteredRecords
-                            .where((r) => r.monthGroup == 'AUGUST 2026')
-                            .map((r) => Padding(
+                          for (final group in groups) ...[
+                            UText(
+                              group,
+                              style: TextStyle(
+                                color: _textSecondary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.1,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            ...records.where((r) => r.monthGroup == group).map((r) => Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
                                   child: _buildSessionCard(r),
                                 )),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+                            const SizedBox(height: 8),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             );
           },
         ),

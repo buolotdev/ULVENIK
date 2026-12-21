@@ -1017,6 +1017,12 @@ class TrainingSessionStore {
   /// Restores saved sessions and the custom-skill catalog from the device.
   /// If nothing was saved yet (fresh install), the illustrative defaults
   /// already loaded into the notifiers above are left in place.
+  /// Forgets what is in memory, for a change of account.
+  static void reset() {
+    sessionsNotifier.value = [];
+    skillCatalogNotifier.value = [];
+  }
+
   static Future<void> load() async {
     _loading = true;
     try {

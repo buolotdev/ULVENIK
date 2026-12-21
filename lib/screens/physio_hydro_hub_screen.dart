@@ -1089,7 +1089,7 @@ class _PhysioHydroHubScreenState extends State<PhysioHydroHubScreen>
             ),
             const SizedBox(width: 8),
             UText(
-              '${list.length} sessions',
+              '${list.length} ${(list.length) == 1 ? 'session' : 'sessions'}',
               style: TextStyle(
                 color: AppColors.secondaryTextStoneGrey,
                 fontSize: 12,

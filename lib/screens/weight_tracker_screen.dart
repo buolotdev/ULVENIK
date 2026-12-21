@@ -483,7 +483,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
             border: Border.all(color: const Color(0xFF2F5D50)),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: UlvenikIcon(UlvenikIcons.more,
+          child: UlvenikIcon(UlvenikIcons.overflowMenu,
             color: AppColors.accentMint,
             size: 28,
           ),

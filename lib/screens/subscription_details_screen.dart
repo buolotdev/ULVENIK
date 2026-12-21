@@ -86,8 +86,8 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
         'Trainer Dashboard',
       ],
       twoColumnFeatures: true,
-      monthlyPriceLabel: '£4.99',
-      annualPriceLabel: '£39.99',
+      monthlyPriceLabel: '£12.99',
+      annualPriceLabel: '£129.99',
       isActive: widget.hasTrainerPack,
       isAnnual: false,
     ),
@@ -104,8 +104,8 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
         'Achievement Tracking',
       ],
       twoColumnFeatures: true,
-      monthlyPriceLabel: '£3.99',
-      annualPriceLabel: '£29.99',
+      monthlyPriceLabel: '£4.99',
+      annualPriceLabel: '£49.99',
       isActive: widget.hasSportPack,
       isAnnual: true,
     ),
@@ -162,6 +162,10 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildCoreHeroCard(activePacks),
+                    const SizedBox(height: 26),
+                    _buildSectionHeader('PLANS AND PRICES'),
+                    const SizedBox(height: 10),
+                    _buildPriceList(),
                     if (_redeemedPromoBanner != null) ...[
                       const SizedBox(height: 12),
                       _buildPromoBanner(_redeemedPromoBanner!),
@@ -376,13 +380,15 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                UText(
-                  'Manage Subscription',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: _forest,
+                Flexible(
+                  child: UText(
+                    'Manage Subscription',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: _forest,
+                    ),
                   ),
                 ),
                 Icon(Icons.open_in_new_rounded,
@@ -394,6 +400,49 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// UK prices: (plan, per month, per year).
+  static const _prices = [
+    ('Core', '£7.99', '£79.99'),
+    ('Core + Sport', '£12.98', '£129.98'),
+    ('Core + Trainer', '£20.98', '£209.98'),
+    ('Complete', '£25.97', '£259.97'),
+  ];
+
+  Widget _buildPriceList() {
+    final current = _currentMembershipTitle;
+    final grey = TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: _stoneGrey, height: 1.4);
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: _carbon,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _cardBorder, width: 1),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final p in _prices)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(children: [
+              Expanded(
+                child: UText(p.$1 == current ? '${p.$1} (your plan)' : p.$1,
+                    style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 14,
+                        fontWeight: p.$1 == current ? FontWeight.w700 : FontWeight.w500,
+                        color: p.$1 == current ? _sage : _offWhite)),
+              ),
+              UText('${p.$2} / month\n${p.$3} / year', textAlign: TextAlign.right, style: grey),
+            ]),
+          ),
+        UText(
+            'Add-ons: Sport £4.99 / month or £49.99 / year. Trainer £12.99 / month or £129.99 / year.\n'
+            'Annual billing saves about 16.6% (two months). 14-day free trial. Prices in GBP.',
+            style: grey),
+      ]),
     );
   }
 
@@ -972,6 +1021,10 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
   }
 
   void _openAddPackSheet(_AddonPackState pack) {
+    // Kept outside the builder: a redraw must not reset the choice.
+    bool pickAnnual = false;
+    bool isSubmitting = false;
+    String? errorText;
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -980,10 +1033,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetCtx) {
-        bool pickAnnual = false;
-        bool isSubmitting = false;
-        String? errorText;
-
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
             return SafeArea(
@@ -1031,7 +1080,7 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                           child: _buildCycleOptionCard(
                             title: 'Annual',
                             price: '${pack.annualPriceLabel} / yr',
-                            badge: 'SAVE 33%',
+                            badge: 'SAVE ABOUT 16.6%',
                             selected: pickAnnual,
                             onTap: () => setSheetState(() => pickAnnual = true),
                           ),
@@ -1161,6 +1210,9 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
   void _openRedeemCodeSheet() {
     final codeCtrl = TextEditingController();
 
+    // Kept outside the builder: a redraw must not reset the choice.
+    String? errorText;
+    bool isSubmitting = false;
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -1170,9 +1222,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetCtx) {
-        String? errorText;
-        bool isSubmitting = false;
-
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
             return Padding(

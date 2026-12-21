@@ -23,7 +23,7 @@ class MainLayout extends StatefulWidget {
 }
 
 class _MainLayoutState extends State<MainLayout> {
-  int _currentIndex = 0;
+  late int _currentIndex = AppSettings.instance.landingTabIndex;
 
   // Not const: the tabs must rebuild when the account's packs change.
   // ignore_for_file: prefer_const_constructors

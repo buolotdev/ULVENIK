@@ -1021,7 +1021,7 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
         centerTitle: true,
         actions: [
           PopupMenuButton<String>(
-            icon: UlvenikIcon(UlvenikIcons.more, color: _mint),
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: _mint),
             color: _carbon,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),

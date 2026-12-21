@@ -106,6 +106,15 @@ class HealthStore extends ChangeNotifier {
   HealthStore._();
   static final HealthStore instance = HealthStore._();
 
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _weights.clear();
+    _bcs.clear();
+    _reminders.clear();
+    _logs.clear();
+    notifyListeners();
+  }
+
   final Map<String, List<WeightEntry>> _weights = {};
   final Map<String, List<BcsEntry>> _bcs = {};
   final Map<String, List<HealthReminder>> _reminders = {};

@@ -255,11 +255,12 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
   }
 
   void _openFullscreenOverlay() {
+    // Kept outside the builder: a redraw must not reset the choice.
+    bool fsChrome = true;
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
         builder: (ctx) {
-          bool fsChrome = true;
           return StatefulBuilder(
             builder: (ctx, setFsState) {
               return Scaffold(

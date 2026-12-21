@@ -46,6 +46,12 @@ class HomeWidgetsStore extends ChangeNotifier {
   HomeWidgetsStore._();
   static final HomeWidgetsStore instance = HomeWidgetsStore._();
 
+  /// Forgets what is in memory, for a change of account.
+  void reset() {
+    _items.clear();
+    notifyListeners();
+  }
+
   final List<HomeWidgetCfg> _items = [];
   List<HomeWidgetCfg> get items => List.of(_items);
   HomeWidgetCfg? byType(String t) => _items.where((w) => w.type == t).firstOrNull;

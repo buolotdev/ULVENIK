@@ -1,10 +1,10 @@
+import '../widgets/record_session_route.dart';
 import '../services/plan.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_image.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'record_session_screen.dart';
 import 'weight_tracker_screen.dart';
 import 'strength_conditioning_dashboard_screen.dart';
 import 'timeline_event_details_screen.dart';
@@ -1065,15 +1065,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen>
                     trailing: UlvenikIcon(UlvenikIcons.details, color: _alpineBlue, size: 14),
                     onTap: () {
                       Navigator.pop(modalCtx);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const RecordSessionScreen(
-                            initialCategory: 'Training',
-                            initialActivityName: 'Obedience Drills',
-                          ),
-                        ),
-                      );
+                      openRecordSession(context);
                     },
                   ),
                   Divider(color: AppColors.cardBorder, height: 1),

@@ -1171,7 +1171,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
                     padding: EdgeInsets.only(left: 8, bottom: 8),
-                    child: UlvenikIcon(UlvenikIcons.more,
+                    child: UlvenikIcon(UlvenikIcons.overflowMenu,
                       color: _textSecondary,
                       size: 18,
                     ),

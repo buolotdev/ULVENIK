@@ -24,6 +24,7 @@ TrainingSession _training(DateTime at) => TrainingSession(
       title: 'One session',
       dateLabel: '',
       date: at,
+      startTime: const TimeOfDay(hour: 0, minute: 0), // the 09:00 default is "in the future" before 9 am
       status: SessionStatus.completed,
       recordedDurationMinutes: 45,
       location: 'Field',

@@ -738,7 +738,7 @@ class _CompetitionDetailsScreenState extends State<CompetitionDetailsScreen>
           ),
           IconButton(
             onPressed: () => _openMoreMenu(comp),
-            icon: UlvenikIcon(UlvenikIcons.more,
+            icon: UlvenikIcon(UlvenikIcons.overflowMenu,
               color: AppColors.secondaryTextStoneGrey,
               size: 22,
             ),
