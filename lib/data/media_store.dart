@@ -340,6 +340,13 @@ class MediaStore extends ChangeNotifier {
   void delete(String dog, Iterable<String> ids) {
     final set = ids.toSet();
     _items[dog]?.removeWhere((i) => set.contains(i.id));
+    if (AuthSessionStore.instance.isAuthenticated) {
+      for (final id in set) {
+        unawaited(
+          UlvenikApiClient.instance.delete('/media/$id').catchError((_) => null),
+        );
+      }
+    }
     notifyListeners();
   }
 
@@ -540,8 +547,8 @@ class MediaStore extends ChangeNotifier {
           'limit': '100',
         },
       );
-      final rawItems = res is Map && res['items'] is List ? res['items'] as List : const [];
-      if (rawItems.isEmpty) return;
+      if (res is! Map || res['items'] is! List) return;
+      final rawItems = res['items'] as List;
 
       final list = _items.putIfAbsent(dogName, () => []);
       final remoteIds = <String>{};

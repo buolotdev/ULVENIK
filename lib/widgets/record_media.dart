@@ -36,7 +36,10 @@ class RecordMedia extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                             builder: (_) => MediaViewerScreen(
-                                dogName: dog, items: items, initialIndex: items.indexOf(f.item!))),
+                                dogName: dog,
+                                items: items,
+                                initialIndex: items.indexOf(f.item!),
+                                originRecordKey: linkKey)),
                       ),
               child: SizedBox(
                 width: 84,

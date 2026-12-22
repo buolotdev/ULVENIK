@@ -8,22 +8,35 @@ import '../widgets/health_ui.dart';
 import '../l10n/app_strings.dart';
 
 /// "Add to Collection" sheet: pick one or more personal collections (or create
-/// one) and add the existing items to them. No file is copied.
+/// one) and update collection memberships without copying any files.
 Future<bool> showAddToCollectionSheet(BuildContext context, String dog, List<MediaItem> items) async {
   final store = MediaStore.instance;
+  final cols = store.collections(dog);
+  final initial = <String>{
+    for (final c in cols)
+      if (items.isNotEmpty && items.every((i) => i.collectionIds.contains(c.id))) c.id,
+  };
   final chosen = await showModalBottomSheet<Set<String>>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: AppColors.cardsCarbon,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-    builder: (_) => _AddToCollectionSheet(dog: dog),
+    builder: (_) => _AddToCollectionSheet(dog: dog, initialSelected: initial),
   );
-  if (chosen != null && chosen.isNotEmpty) {
-    for (final id in chosen) {
-      store.addToCollection(items, id);
+  if (chosen != null) {
+    final allCols = store.collections(dog);
+    for (final c in allCols) {
+      if (chosen.contains(c.id)) {
+        store.addToCollection(items, c.id);
+      } else if (initial.contains(c.id)) {
+        for (final item in items) {
+          store.removeFromCollection(item, c.id);
+        }
+      }
     }
     if (context.mounted) {
-      AppSnackbar.show(context, message: 'Added to collection', type: SnackbarType.success);
+      AppSnackbar.show(context, message: 'Collections updated', type: SnackbarType.success);
     }
     return true;
   }
@@ -32,7 +45,8 @@ Future<bool> showAddToCollectionSheet(BuildContext context, String dog, List<Med
 
 class _AddToCollectionSheet extends StatefulWidget {
   final String dog;
-  const _AddToCollectionSheet({required this.dog});
+  final Set<String> initialSelected;
+  const _AddToCollectionSheet({required this.dog, this.initialSelected = const {}});
 
   @override
   State<_AddToCollectionSheet> createState() => _AddToCollectionSheetState();
@@ -40,7 +54,7 @@ class _AddToCollectionSheet extends StatefulWidget {
 
 class _AddToCollectionSheetState extends State<_AddToCollectionSheet> {
   final TextEditingController _nameCtrl = TextEditingController();
-  final Set<String> _chosen = <String>{};
+  late final Set<String> _chosen = {...widget.initialSelected};
 
   @override
   void dispose() {
@@ -98,8 +112,8 @@ class _AddToCollectionSheetState extends State<_AddToCollectionSheet> {
               ]),
               const SizedBox(height: 14),
               PrimaryButton(
-                label: 'Add',
-                onPressed: () => Navigator.pop(context, _chosen.isEmpty ? null : _chosen),
+                label: widget.initialSelected.isEmpty ? 'Add' : 'Save',
+                onPressed: () => Navigator.pop(context, _chosen),
               ),
             ],
           ),

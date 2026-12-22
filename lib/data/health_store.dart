@@ -41,15 +41,28 @@ class BcsEntry {
   });
 }
 
-enum ReminderType { medication, supplement, vaccination, parasite, vetAppointment, other }
+enum ReminderType {
+  medication,
+  supplement,
+  vaccination,
+  titreTest,
+  parasite,
+  vetAppointment,
+  rehabAppointment,
+  reproductiveHealth,
+  other,
+}
 
 extension ReminderTypeLabel on ReminderType {
   String get label => switch (this) {
         ReminderType.medication => 'Medication',
         ReminderType.supplement => 'Supplement',
         ReminderType.vaccination => 'Vaccination',
+        ReminderType.titreTest => 'Titre Test',
         ReminderType.parasite => 'Parasite Prevention',
         ReminderType.vetAppointment => 'Vet Appointment',
+        ReminderType.rehabAppointment => 'Rehabilitation Appointment',
+        ReminderType.reproductiveHealth => 'Reproductive Health',
         ReminderType.other => 'Other',
       };
 }
@@ -471,8 +484,11 @@ class HealthStore extends ChangeNotifier {
         ReminderType.medication => 'MEDICATION',
         ReminderType.supplement => 'SUPPLEMENT',
         ReminderType.vaccination => 'VACCINATION',
+        ReminderType.titreTest => 'TITRE_TEST',
         ReminderType.parasite => 'PARASITE',
         ReminderType.vetAppointment => 'VET_APPOINTMENT',
+        ReminderType.rehabAppointment => 'REHAB_APPOINTMENT',
+        ReminderType.reproductiveHealth => 'REPRODUCTIVE_HEALTH',
         ReminderType.other => 'OTHER',
       };
 
@@ -480,8 +496,11 @@ class HealthStore extends ChangeNotifier {
         'MEDICATION' => ReminderType.medication,
         'SUPPLEMENT' => ReminderType.supplement,
         'VACCINATION' => ReminderType.vaccination,
+        'TITRE_TEST' => ReminderType.titreTest,
         'PARASITE' => ReminderType.parasite,
         'VET_APPOINTMENT' => ReminderType.vetAppointment,
+        'REHAB_APPOINTMENT' => ReminderType.rehabAppointment,
+        'REPRODUCTIVE_HEALTH' => ReminderType.reproductiveHealth,
         _ => ReminderType.other,
       };
 

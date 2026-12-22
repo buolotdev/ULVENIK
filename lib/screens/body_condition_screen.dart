@@ -134,6 +134,7 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
           ? Center(
               child: EmptyState(
                 icon: Icons.accessibility_new_outlined,
+                iconWidget: bcsDogIcon(size: 32),
                 title: 'No Body Condition Records Yet',
                 message: 'Add your dog’s first body condition score to track changes over time.',
                 actionLabel: 'Add Body Condition Record',
@@ -146,7 +147,7 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
                 HealthCard(
                   onTap: _showGuide,
                   child: Row(children: [
-                    Icon(Icons.accessibility_new_outlined, color: kHealthGreen, size: 26),
+                    bcsDogIcon(size: 30),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -9,10 +9,17 @@ import '../l10n/app_strings.dart';
 
 /// Pick records of this dog to link media to. Returns the chosen links.
 Future<List<MediaLink>?> pickRecordLinks(BuildContext context, String dog, {Set<String> exclude = const {}}) {
-  final options = MediaLinks.available(dog).where((l) => !exclude.contains(l.key)).toList();
+  FocusScope.of(context).unfocus();
+  List<MediaLink> options;
+  try {
+    options = MediaLinks.available(dog).where((l) => !exclude.contains(l.key)).toList();
+  } catch (_) {
+    options = const [];
+  }
   final chosen = <String>{};
   return showModalBottomSheet<List<MediaLink>>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: AppColors.cardsCarbon,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),

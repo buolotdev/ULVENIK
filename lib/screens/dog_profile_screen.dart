@@ -484,21 +484,39 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
         headerSliverBuilder: (context, _) => [
           _buildCover(),
           SliverToBoxAdapter(child: _buildStatCards()),
-          SliverPersistentHeader(pinned: true, delegate: _StickyTabBarDelegate(tabBar: _buildTabBar())),
+          SliverOverlapAbsorber(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+            sliver: SliverPersistentHeader(
+              pinned: true,
+              delegate: _StickyTabBarDelegate(tabBar: _buildTabBar()),
+            ),
+          ),
         ],
-        body: TabBarView(
-          controller: _tabController,
-          children: [
-            for (final t in _tabs)
-              switch (t) {
-                'Overview' => _buildOverview(),
-                'Training' => _buildTrainingTab(),
-                'S&C' => _buildStrengthConditioningTab(),
-                'Sport' => _buildSportTab(),
-                'Health' => _buildHealthTab(),
-                _ => _buildMediaTab(),
-              },
-          ],
+        body: Builder(
+          builder: (ctx) {
+            final handle = NestedScrollView.sliverOverlapAbsorberHandleFor(ctx);
+            return ListenableBuilder(
+              listenable: handle,
+              builder: (_, child) => Padding(
+                padding: EdgeInsets.only(top: (handle.layoutExtent ?? 0.0).clamp(0.0, 200.0)),
+                child: child,
+              ),
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  for (final t in _tabs)
+                    switch (t) {
+                      'Overview' => _buildOverview(),
+                      'Training' => _buildTrainingTab(),
+                      'S&C' => _buildStrengthConditioningTab(),
+                      'Sport' => _buildSportTab(),
+                      'Health' => _buildHealthTab(),
+                      _ => _buildMediaTab(),
+                    },
+                ],
+              ),
+            );
+          },
         ),
       ),
     );

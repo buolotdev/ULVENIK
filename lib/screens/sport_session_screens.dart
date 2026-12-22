@@ -896,7 +896,25 @@ class SportSessionDetailsScreen extends StatelessWidget {
               if (s.equipment.isNotEmpty)
                 section(SessionItemKind.equipment.usedTitle, UText(s.equipment.join(', '), style: _body)),
               if (s.notes.isNotEmpty) section('Notes', UText(s.notes, style: _body)),
-              if (s.media.isNotEmpty) section('Photos and Videos', RecordMedia(dog: dogName, names: s.media, linkKey: 'sport:${s.id}')),
+              ListenableBuilder(
+                listenable: MediaStore.instance,
+                builder: (context, _) {
+                  final linkedNames = [
+                    for (final m in MediaStore.instance.items(dogName))
+                      if (m.links.any((l) => l.key == 'sport:${s.id}')) m.name,
+                  ];
+                  final mergedMedia = <String>[
+                    ...s.media,
+                    for (final n in linkedNames)
+                      if (!s.media.contains(n)) n,
+                  ];
+                  if (mergedMedia.isEmpty) return const SizedBox.shrink();
+                  return section(
+                    'Photos and Videos',
+                    RecordMedia(dog: dogName, names: mergedMedia, linkKey: 'sport:${s.id}'),
+                  );
+                },
+              ),
               if (s.rating != null) section('Session Rating', SessionRatingBadge(rating: s.rating)),
             ],
           ),

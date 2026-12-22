@@ -140,9 +140,17 @@ class HealthCard extends StatelessWidget {
   }
 }
 
+Widget bcsDogIcon({double size = 26}) => Image.asset(
+      'assets/icons/Ulvenik_Body_Condition_Icon.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+    );
+
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String? svg; // an Ulvenik icon used instead of [icon]
+  final Widget? iconWidget;
   final String title;
   final String message;
   final String? actionLabel;
@@ -151,6 +159,7 @@ class EmptyState extends StatelessWidget {
       {super.key,
       required this.icon,
       this.svg,
+      this.iconWidget,
       required this.title,
       required this.message,
       this.actionLabel,
@@ -165,9 +174,11 @@ class EmptyState extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primaryForestGreen.withValues(alpha: 0.15)),
-          child: svg == null
-              ? Icon(icon, color: kHealthGreen, size: 26)
-              : Padding(padding: const EdgeInsets.all(15), child: UlvenikIcon(svg!, color: kHealthGreen)),
+          child: iconWidget != null
+              ? Center(child: iconWidget)
+              : svg == null
+                  ? Icon(icon, color: kHealthGreen, size: 26)
+                  : Padding(padding: const EdgeInsets.all(15), child: UlvenikIcon(svg!, color: kHealthGreen)),
         ),
         const SizedBox(height: 16),
         Text(context.tr(title),

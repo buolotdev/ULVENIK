@@ -193,7 +193,7 @@ final titreConfig = LogConfig(
   nameLabel: 'Diseases Tested',
   dateLabel: 'Test Date',
   reminderFrom: 'Next Test Date',
-  reminderType: ReminderType.vaccination,
+  reminderType: ReminderType.titreTest,
   sections: [LogSection('Titre Test Records', (l) => true)],
   fields: const [
     LogField('Test Results', type: LogFieldType.multiline, hint: 'As supplied by the laboratory', required: true),
@@ -293,7 +293,7 @@ final rehabConfig = LogConfig(
   nameLabel: 'Rehabilitation Activity',
   dateLabel: 'Session Date',
   reminderFrom: 'Next Appointment',
-  reminderType: ReminderType.vetAppointment,
+  reminderType: ReminderType.rehabAppointment,
   sections: [
     LogSection('Active Rehabilitation Programmes', (l) => !_fieldIs(l, 'Status', 'Completed')),
     LogSection('Completed Rehabilitation', (l) => true),
@@ -337,6 +337,7 @@ final heatCycleConfig = LogConfig(
   addLabel: 'Add Heat Cycle',
   dateLabel: 'Cycle Start Date',
   reminderFrom: 'Next Expected Season',
+  reminderType: ReminderType.reproductiveHealth,
   sections: [LogSection('Heat Cycles', (l) => true)],
   fields: const [
     LogField('Cycle End Date', type: LogFieldType.date),
@@ -379,6 +380,7 @@ final pregnancyConfig = LogConfig(
   addLabel: 'Add Pregnancy Record',
   dateLabel: 'Mating / Start Date',
   reminderFrom: 'Expected Due Date',
+  reminderType: ReminderType.reproductiveHealth,
   sections: [LogSection('Pregnancy Records', (l) => true)],
   fields: const [
     LogField('Status', type: LogFieldType.choice, options: ['Suspected', 'Confirmed', 'Completed', 'Unsuccessful']),
@@ -802,7 +804,12 @@ class _LogDetailState extends State<_LogDetail> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => MediaViewerScreen(dogName: dogName, items: pool, initialIndex: idx),
+          builder: (_) => MediaViewerScreen(
+            dogName: dogName,
+            items: pool,
+            initialIndex: idx,
+            originRecordKey: 'health:$logId',
+          ),
         ),
       );
       return;
@@ -895,6 +902,42 @@ class _LogFormState extends State<_LogForm> {
 
   String _value(LogField f) => _text[f.label]?.text.trim() ?? _other[f.label] ?? '';
 
+  String? _validateWhelpingCounts(String Function(LogField) read) {
+    int? parseWhole(String label) {
+      final raw = read(LogField(label));
+      if (raw.isEmpty) return null;
+      final n = int.tryParse(raw);
+      return (n == null || n < 0) ? -1 : n;
+    }
+
+    final total = parseWhole('Total Puppies Born');
+    if (total == null || total < 0) {
+      return 'Total Puppies Born must be a non-negative whole number.';
+    }
+    final male = parseWhole('Male Puppies');
+    final female = parseWhole('Female Puppies');
+    final live = parseWhole('Live Births');
+    final still = parseWhole('Stillbirths');
+    for (final e in [
+      ('Male Puppies', male),
+      ('Female Puppies', female),
+      ('Live Births', live),
+      ('Stillbirths', still),
+    ]) {
+      if (e.$2 == -1) return '${e.$1} must be a non-negative whole number.';
+      if (e.$2 != null && e.$2! > total) {
+        return '${e.$1} (${e.$2}) cannot exceed Total Puppies Born ($total).';
+      }
+    }
+    if (male != null && female != null && male + female != total) {
+      return 'Male ($male) + Female ($female) must equal Total Puppies Born ($total).';
+    }
+    if (live != null && still != null && live + still != total) {
+      return 'Live Births ($live) + Stillbirths ($still) must equal Total Puppies Born ($total).';
+    }
+    return null;
+  }
+
   void _save() {
     final cfg = widget.config;
     if (_saving) return;
@@ -908,6 +951,13 @@ class _LogFormState extends State<_LogForm> {
       return;
     }
     if (_date == null) return;
+    if (cfg.area == 'whelping') {
+      final err = _validateWhelpingCounts(_value);
+      if (err != null) {
+        AppSnackbar.show(context, title: 'Invalid Counts', message: err, type: SnackbarType.error);
+        return;
+      }
+    }
     _saving = true;
     final store = HealthStore.instance;
     final fields = <String, String>{
@@ -937,7 +987,12 @@ class _LogFormState extends State<_LogForm> {
       }
     }
     var reminderId = widget.entry?.fields['_reminderId'] ?? '';
-    if (_remind && due != null) {
+    final status = fields['Status'] ?? '';
+    final isResolvedStatus = status == 'Completed' ||
+        status == 'Discontinued' ||
+        status == 'Resolved' ||
+        status == 'Unsuccessful';
+    if (_remind && due != null && !isResolvedStatus) {
       reminderId = reminderId.isEmpty ? store.newId() : reminderId;
       store.saveReminder(
         widget.dogName,

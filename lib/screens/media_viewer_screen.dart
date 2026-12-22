@@ -31,7 +31,16 @@ class MediaViewerScreen extends StatefulWidget {
   final String dogName;
   final List<MediaItem> items;
   final int initialIndex;
-  const MediaViewerScreen({super.key, required this.dogName, required this.items, required this.initialIndex});
+  final String? originRecordKey;
+  final String? collectionId;
+  const MediaViewerScreen({
+    super.key,
+    required this.dogName,
+    required this.items,
+    required this.initialIndex,
+    this.originRecordKey,
+    this.collectionId,
+  });
 
   @override
   State<MediaViewerScreen> createState() => _MediaViewerScreenState();
@@ -98,6 +107,23 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 showAddToCollectionSheet(context, widget.dogName, [i]);
               },
             ),
+            if (widget.collectionId != null && i.collectionIds.contains(widget.collectionId))
+              ListTile(
+                title: UText('Remove from Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _store.removeFromCollection(i, widget.collectionId!);
+                  AppSnackbar.show(context, message: 'Removed from collection', type: SnackbarType.info);
+                  if (_items.length <= 1) {
+                    Navigator.pop(context);
+                  } else {
+                    setState(() {
+                      _items.removeAt(_index);
+                      if (_index >= _items.length) _index = _items.length - 1;
+                    });
+                  }
+                },
+              ),
             ListTile(
               title: UText('Download / Save', style: TextStyle(color: AppColors.primaryTextOffWhite)),
               onTap: () {
@@ -173,7 +199,13 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             },
           ),
         ),
-        _InfoPanel(item: i, showDocActions: isDoc, onShare: _share, onDownload: () => downloadItems(context, [i])),
+        _InfoPanel(
+          item: i,
+          showDocActions: isDoc,
+          originRecordKey: widget.originRecordKey,
+          onShare: _share,
+          onDownload: () => downloadItems(context, [i]),
+        ),
       ]),
     );
   }
@@ -335,10 +367,16 @@ class _DocumentPage extends StatelessWidget {
 class _InfoPanel extends StatelessWidget {
   final MediaItem item;
   final bool showDocActions;
+  final String? originRecordKey;
   final VoidCallback onShare;
   final VoidCallback onDownload;
-  const _InfoPanel(
-      {required this.item, required this.showDocActions, required this.onShare, required this.onDownload});
+  const _InfoPanel({
+    required this.item,
+    required this.showDocActions,
+    this.originRecordKey,
+    required this.onShare,
+    required this.onDownload,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -374,7 +412,13 @@ class _InfoPanel extends StatelessWidget {
                         style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
                     backgroundColor: AppColors.backgroundObsidian,
                     side: BorderSide(color: AppColors.cardBorder),
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: l.open)),
+                    onPressed: () {
+                      if (originRecordKey != null && l.key == originRecordKey) {
+                        Navigator.pop(context);
+                        return;
+                      }
+                      Navigator.push(context, MaterialPageRoute(builder: l.open));
+                    },
                   ),
               ]),
             ],

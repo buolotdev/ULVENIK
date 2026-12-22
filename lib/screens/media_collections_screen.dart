@@ -555,9 +555,32 @@ class _MediaCollectionsScreenState extends State<MediaCollectionsScreen> {
                   ),
                   IconButton(
                     tooltip: AppStrings.tr('Delete collection'),
-                    onPressed: () {
+                    onPressed: () async {
+                      final ok = await showDialog<bool>(
+                        context: ctx,
+                        builder: (dlg) => AlertDialog(
+                          backgroundColor: _carbon,
+                          title: UText('Delete collection?', style: TextStyle(color: _offWhite)),
+                          content: UText(
+                            'This will remove the collection, but all files will remain in your Media Library.',
+                            style: TextStyle(color: _stoneGrey),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dlg, false),
+                              child: UText('Cancel', style: TextStyle(color: _stoneGrey)),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(dlg, true),
+                              child: UText('Delete Collection', style: TextStyle(color: AppColors.destructiveText)),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (ok != true) return;
+                      if (!mounted) return;
                       setState(() => _collections.remove(album));
-                      Navigator.pop(ctx);
+                      if (ctx.mounted) Navigator.pop(ctx);
                       AppSnackbar.show(
                         context,
                         message: 'Deleted collection "${album.title}".',

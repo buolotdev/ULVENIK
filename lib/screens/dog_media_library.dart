@@ -133,10 +133,22 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
 
   void _add() => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaAddScreen(dogName: _dog)));
 
-  void _openViewer(List<MediaItem> list, int index) => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => MediaViewerScreen(dogName: _dog, items: list, initialIndex: index)),
-      );
+  void _openViewer(List<MediaItem> list, int index) {
+    final colId = (_openCollection != null && _openCollection!.startsWith('p:'))
+        ? _openCollection!.substring(2)
+        : null;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MediaViewerScreen(
+          dogName: _dog,
+          items: list,
+          initialIndex: index,
+          collectionId: colId,
+        ),
+      ),
+    );
+  }
 
   void _toggleSelect(MediaItem i) => setState(() => _selected.contains(i.id) ? _selected.remove(i.id) : _selected.add(i.id));
 
@@ -488,9 +500,32 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
                 title: UText('Delete Collection', style: TextStyle(color: AppColors.destructiveText)),
                 subtitle: UText('The files in it are kept.',
                     style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
-                onTap: () {
+                onTap: () async {
                   Navigator.pop(ctx);
-                  _store.deleteCollection(_dog, c.id);
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (dlg) => AlertDialog(
+                      backgroundColor: AppColors.cardsCarbon,
+                      title: UText('Delete collection?', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                      content: UText(
+                        'This will remove the collection, but all files will remain in your Media Library.',
+                        style: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dlg, false),
+                          child: UText('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(dlg, true),
+                          child: UText('Delete Collection', style: TextStyle(color: AppColors.destructiveText)),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok == true && mounted) {
+                    _store.deleteCollection(_dog, c.id);
+                  }
                 },
               ),
             ]),

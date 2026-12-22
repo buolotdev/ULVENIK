@@ -52,6 +52,7 @@ class HealthTab extends StatelessWidget {
 
   Widget _stat({
     required IconData icon,
+    Widget? iconWidget,
     required String label,
     required String value,
     required String detail,
@@ -65,7 +66,7 @@ class HealthTab extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(children: [
-              Icon(icon, size: 20, color: kHealthGreen),
+              iconWidget ?? Icon(icon, size: 20, color: kHealthGreen),
               const SizedBox(width: 8),
               Expanded(
                 child: UText(label,
@@ -156,6 +157,7 @@ class HealthTab extends StatelessWidget {
                 const SizedBox(width: 10),
                 _stat(
                   icon: Icons.accessibility_new_outlined,
+                  iconWidget: bcsDogIcon(size: 22),
                   label: 'Body Condition',
                   value: bcs.isEmpty ? 'Not recorded' : '${bcs.first.score} / 9',
                   detail: bcs.isEmpty ? 'No entries' : 'Latest recorded score',

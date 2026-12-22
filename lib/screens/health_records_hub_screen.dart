@@ -57,7 +57,9 @@ class HealthRecordsHubScreen extends StatelessWidget {
                       onTap: () => _go(context, c.$3),
                       padding: const EdgeInsets.all(14),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Icon(c.$1, color: kHealthGreen, size: 22),
+                        c.$2 == 'Body Condition'
+                            ? bcsDogIcon(size: 24)
+                            : Icon(c.$1, color: kHealthGreen, size: 22),
                         const Spacer(),
                         UText(c.$2,
                             maxLines: 2,
