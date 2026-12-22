@@ -15,6 +15,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import '../l10n/app_strings.dart';
+import 'health_log_screen.dart' show allHealthConfigs;
 import 'training_screen.dart';
 
 enum _CalendarViewTab { month, week, day, year, agenda }
@@ -287,36 +288,66 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       }
 
       for (final r in HealthStore.instance.reminders(dog.name)) {
-        final id = 'rem:${dog.name}:${r.id}';
-        if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
-        items.add(
-          _CalendarEventItem(
-            id: id,
-            date: DateTime(r.due.year, r.due.month, r.due.day),
-            title: r.title,
-            dogName: dog.name,
-            timeOrDue: r.hasTime ? _hhmm(r.due) : 'Reminder',
-            detailOrLocation: r.type.label,
-            category: _EventCategory.health,
-            isPlannedBadge: !r.completed,
-            isCompleted: r.completed,
-          ),
-        );
+        final occurrences = <DateTime>[DateTime(r.due.year, r.due.month, r.due.day)];
+        if (!r.completed && r.repeat != 'None') {
+          var next = occurrences.first;
+          for (var step = 0; step < 30; step++) {
+            next = switch (r.repeat) {
+              'Daily' => next.add(const Duration(days: 1)),
+              'Weekly' => next.add(const Duration(days: 7)),
+              'Monthly' => DateTime(next.year, next.month + 1, next.day),
+              _ => next,
+            };
+            if (next == occurrences.last) break;
+            occurrences.add(next);
+          }
+        }
+        for (var idx = 0; idx < occurrences.length; idx++) {
+          final occ = occurrences[idx];
+          final id = idx == 0 ? 'rem:${dog.name}:${r.id}' : 'rem:${dog.name}:${r.id}:$idx';
+          if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+          items.add(
+            _CalendarEventItem(
+              id: id,
+              date: occ,
+              title: r.title,
+              dogName: dog.name,
+              timeOrDue: r.hasTime ? _hhmm(r.due) : 'Reminder',
+              detailOrLocation: r.type.label,
+              category: _EventCategory.health,
+              isPlannedBadge: !r.completed,
+              isCompleted: r.completed,
+            ),
+          );
+        }
       }
 
       for (final log in HealthStore.instance.allLogs(dog.name)) {
         final id = 'hlog:${log.id}';
         if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
-        final done = _completedOverrides[id] ?? true;
+        final cfg = allHealthConfigs.where((c) => c.area == log.area).firstOrNull;
+        final logDateOnly = DateTime(log.date.year, log.date.month, log.date.day);
+        final todayOnly = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+        final hasReminder = (log.fields['_reminderId'] ?? '').isNotEmpty;
+        final isFutureVet = log.area == 'vet' && logDateOnly.isAfter(todayOnly) && log.fields['Status'] != 'Completed';
+        if (isFutureVet && hasReminder) continue;
+
+        final explicitTime = log.fields['Appointment Time'] ?? log.fields['Mating Time'] ?? '';
+        final hasExplicitTime = explicitTime.contains(':') || log.date.hour != 0 || log.date.minute != 0;
+        final timeLabel = explicitTime.contains(':')
+            ? explicitTime
+            : (hasExplicitTime ? _hhmm(log.date) : (isFutureVet ? 'Planned' : 'Logged'));
+        final done = _completedOverrides[id] ?? !isFutureVet;
         items.add(
           _CalendarEventItem(
             id: id,
-            date: DateTime(log.date.year, log.date.month, log.date.day),
-            title: log.title,
+            date: logDateOnly,
+            title: log.title.isNotEmpty ? log.title : (cfg?.noun ?? 'Health Record'),
             dogName: dog.name,
-            timeOrDue: _hhmm(log.date),
-            detailOrLocation: log.area,
+            timeOrDue: timeLabel,
+            detailOrLocation: cfg?.tabTitle ?? log.area,
             category: _EventCategory.health,
+            isPlannedBadge: !done,
             isCompleted: done,
           ),
         );

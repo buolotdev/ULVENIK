@@ -98,6 +98,7 @@ class HealthTab extends StatelessWidget {
       builder: (context, _) {
         final weights = store.weights(dogName);
         final bcs = store.bcs(dogName);
+        final overdue = store.overdue(dogName);
         final upcoming = store.upcoming(dogName);
         final shown = upcoming.take(3).toList();
         final count = store.recordCount(dogName);
@@ -192,6 +193,39 @@ class HealthTab extends StatelessWidget {
                 ),
               ]),
             ),
+            if (overdue.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              SectionLabel(
+                'Overdue Health',
+                trailing: TextButton(
+                  onPressed: () => _go(context, HealthRemindersListScreen(dogName: dogName)),
+                  child: UText('View All',
+                      style: TextStyle(color: AppColors.destructiveText, fontSize: 13, fontWeight: FontWeight.w600)),
+                ),
+              ),
+              for (final r in overdue.take(3))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: HealthCard(
+                    onTap: () => openReminder(context, dogName, r),
+                    child: Row(children: [
+                      reminderIcon(r, size: 22),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          UText(r.title,
+                              style: TextStyle(
+                                  color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 2),
+                          UText('Overdue · ${r.type.label} · ${reminderWhen(r)}',
+                              style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+                        ]),
+                      ),
+                      UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
+                    ]),
+                  ),
+                ),
+            ],
             const SizedBox(height: 24),
             SectionLabel(
               'Upcoming Health',

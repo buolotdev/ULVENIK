@@ -360,6 +360,25 @@ class HealthStore extends ChangeNotifier {
   void deleteLog(String dog, String id) {
     final existing = _logs[dog]?.where((e) => e.id == id).firstOrNull;
     _logs[dog]?.removeWhere((e) => e.id == id);
+    for (final other in _logs[dog] ?? const <HealthLog>[]) {
+      final removeKeys = <String>[];
+      for (final entry in other.fields.entries) {
+        if (entry.key.startsWith('_')) continue;
+        if (entry.value == id) {
+          removeKeys.add(entry.key);
+        } else if (entry.value.contains('|')) {
+          final kept = entry.value.split('|').where((v) => v.isNotEmpty && v != id).toList();
+          if (kept.isEmpty) {
+            removeKeys.add(entry.key);
+          } else if (kept.length != entry.value.split('|').length) {
+            other.fields[entry.key] = kept.join('|');
+          }
+        }
+      }
+      for (final k in removeKeys) {
+        other.fields.remove(k);
+      }
+    }
     notifyListeners();
     if (existing != null && isValidUuid(id)) {
       SyncEngine.instance.enqueueMutation(

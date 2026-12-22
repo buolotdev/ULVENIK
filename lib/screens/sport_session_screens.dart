@@ -320,7 +320,7 @@ class _SportRecordSessionScreenState extends State<SportRecordSessionScreen> {
   }
 
   Future<void> _pickTime() async {
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_at));
+    final t = await pickTime24(context, TimeOfDay.fromDateTime(_at));
     if (t != null) setState(() => _at = DateTime(_at.year, _at.month, _at.day, t.hour, t.minute));
   }
 

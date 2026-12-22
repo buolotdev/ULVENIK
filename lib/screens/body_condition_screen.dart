@@ -76,37 +76,63 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
             controller: sc,
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
             children: [
-              UText('Body Condition Score guide',
-                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
-              UText('A score of 4–5 out of 9 is generally considered ideal. Your own assessment is what gets recorded.',
-                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
-              const SizedBox(height: 16),
-              for (final e in _bcsGuide.entries)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: (e.key == 4 || e.key == 5)
-                            ? AppColors.primaryForestGreen
-                            : AppColors.backgroundObsidian,
-                        border: Border.all(color: AppColors.cardBorder),
-                      ),
-                      child: UText('${e.key}',
-                          style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w700)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: UText(e.value,
-                          style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, height: 1.4)),
-                    ),
-                  ]),
+              Row(children: [
+                bcsDogIcon(size: 28),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: UText('Body Condition Score Guide',
+                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
                 ),
+                IconButton(
+                  tooltip: AppStrings.tr('Close'),
+                  onPressed: () => Navigator.pop(ctx),
+                  icon: Icon(Icons.close, color: AppColors.secondaryTextStoneGrey),
+                ),
+              ]),
+              const SizedBox(height: 6),
+              UText(
+                  'WSAVA 9-point educational guide: 1–3 Under Ideal · 4–5 Ideal · 6–9 Over Ideal. Not a clinical diagnosis.',
+                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
+              const SizedBox(height: 14),
+              for (final group in [
+                ('Under Ideal (1–3)', [1, 2, 3]),
+                ('Ideal (4–5)', [4, 5]),
+                ('Over Ideal (6–9)', [6, 7, 8, 9]),
+              ]) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 8),
+                  child: UText(group.$1,
+                      style: TextStyle(
+                          color: group.$1.startsWith('Ideal') ? kHealthGreen : AppColors.secondarySage,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700)),
+                ),
+                for (final k in group.$2)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: (k == 4 || k == 5)
+                              ? AppColors.primaryForestGreen
+                              : AppColors.backgroundObsidian,
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: UText('$k',
+                            style: TextStyle(color: AppColors.primaryTextOffWhite, fontWeight: FontWeight.w700)),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: UText(_bcsGuide[k] ?? '',
+                            style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5, height: 1.4)),
+                      ),
+                    ]),
+                  ),
+              ],
             ],
           ),
         ),
@@ -259,33 +285,39 @@ class _BcsFormState extends State<_BcsForm> {
   Widget build(BuildContext context) {
     return HealthScaffold(
       title: widget.entry == null ? 'Add Body Condition Record' : 'Edit Body Condition Record',
-      bottom: PrimaryButton(label: 'Save', icon: UlvenikIcons.save, onPressed: _save),
+      bottom: PrimaryButton(label: 'Save Body Condition Record', icon: UlvenikIcons.save, onPressed: _save),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         children: [
           const FieldLabel('Score', required: true),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (var i = 1; i <= 9; i++)
-              GestureDetector(
-                onTap: () => setState(() {
-                  _score = i;
-                  _error = null;
-                }),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _score == i ? AppColors.primaryForestGreen : AppColors.cardsCarbon,
-                    border: Border.all(color: AppColors.cardBorder),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 2.1,
+            children: [
+              for (var i = 1; i <= 9; i++)
+                GestureDetector(
+                  onTap: () => setState(() {
+                    _score = i;
+                    _error = null;
+                  }),
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: _score == i ? AppColors.primaryForestGreen : AppColors.cardsCarbon,
+                      border: Border.all(color: _score == i ? AppColors.primaryForestGreen : AppColors.cardBorder),
+                    ),
+                    child: UText('$i / 9',
+                        style: TextStyle(
+                            color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
-                  child: UText('$i',
-                      style: TextStyle(
-                          color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
-              ),
-          ]),
+            ],
+          ),
           const SizedBox(height: 10),
           UText(
             _score == null ? 'Tap a number. 4–5 out of 9 is generally considered ideal.' : _bcsGuide[_score!]!,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/health_store.dart';
 import '../theme/app_colors.dart';
+import '../widgets/action_menu.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -239,14 +240,17 @@ class _HealthReminderFormState extends State<HealthReminderForm> {
           InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: () async {
-              final t = await showTimePicker(context: context, initialTime: _time ?? TimeOfDay.now());
+              final t = await pickTime24(context, _time ?? TimeOfDay.now());
               if (t != null) setState(() => _time = t);
             },
             child: InputDecorator(
               decoration: healthDecoration('Select time'),
               child: Row(children: [
                 Expanded(
-                  child: UText(_time == null ? 'Select time' : _time!.format(context),
+                  child: UText(
+                      _time == null
+                          ? 'Select time'
+                          : '${_time!.hour.toString().padLeft(2, '0')}:${_time!.minute.toString().padLeft(2, '0')}',
                       style: TextStyle(
                           color: _time == null ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
                           fontSize: 14.5)),

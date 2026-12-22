@@ -86,6 +86,18 @@ class ActivityLineChart extends StatelessWidget {
     final every = labels.length <= 12 ? 1 : (labels.length / 7).ceil();
     final sel = selected != null && selected! < values.length ? selected : null;
 
+    final barData = LineChartBarData(
+      spots: [for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i].toDouble())],
+      isCurved: false,
+      color: AppColors.primaryForestGreen,
+      barWidth: 2.5,
+      dotData: FlDotData(
+        checkToShowDot: (spot, _) => values.length <= 14 || spot.y > 0 || spot.x.toInt() == sel,
+        getDotPainter: (spot, _, _, _) => ChartKit.dot(selected: spot.x.toInt() == sel),
+      ),
+      belowBarData: ChartKit.areaFill,
+    );
+
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SizedBox(
         height: 180,
@@ -96,6 +108,9 @@ class ActivityLineChart extends StatelessWidget {
           maxX: (labels.length - 1).clamp(1, 9999) + 0.45,
           minY: 0,
           maxY: top.toDouble(),
+          showingTooltipIndicators: sel != null
+              ? [ShowingTooltipIndicators([LineBarSpot(barData, 0, barData.spots[sel])])]
+              : const [],
           gridData: FlGridData(
             drawVerticalLine: false,
             horizontalInterval: step.toDouble(),
@@ -135,9 +150,14 @@ class ActivityLineChart extends StatelessWidget {
             ),
           ),
           lineTouchData: LineTouchData(
+            handleBuiltInTouches: false,
             touchCallback: (event, resp) {
               final spots = resp?.lineBarSpots;
-              if (event is FlTapUpEvent && spots != null && spots.isNotEmpty) onSelect(spots.first.spotIndex);
+              if ((event is FlTapUpEvent || event is FlPanUpdateEvent) &&
+                  spots != null &&
+                  spots.isNotEmpty) {
+                onSelect(spots.first.spotIndex);
+              }
             },
             touchTooltipData: LineTouchTooltipData(
               fitInsideHorizontally: true,
@@ -152,19 +172,7 @@ class ActivityLineChart extends StatelessWidget {
               ],
             ),
           ),
-          lineBarsData: [
-            LineChartBarData(
-              spots: [for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i].toDouble())],
-              isCurved: false,
-              color: AppColors.primaryForestGreen,
-              barWidth: 2.5,
-              dotData: FlDotData(
-                checkToShowDot: (spot, _) => values.length <= 14 || spot.y > 0 || spot.x.toInt() == sel,
-                getDotPainter: (spot, _, _, _) => ChartKit.dot(selected: spot.x.toInt() == sel),
-              ),
-              belowBarData: ChartKit.areaFill,
-            ),
-          ],
+          lineBarsData: [barData],
         )),
       ),
       const SizedBox(height: 10),

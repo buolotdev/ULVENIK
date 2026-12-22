@@ -541,6 +541,12 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
       'Favourites' => 'No Favourites Yet',
       _ => 'No Media Yet',
     };
+    final message = switch (tab) {
+      'Photos' => 'Add your first photo to start building your dog’s photo library.',
+      'Videos' => 'Add your first video to start building your dog’s video library.',
+      'Documents' => 'Add your first document or PDF to keep vet reports and certificates here.',
+      _ => 'Add your first photo, video or document to start building your dog’s media library.',
+    };
     if (tab == 'Favourites') {
       return const EmptyState(
         icon: Icons.favorite_border,
@@ -549,9 +555,9 @@ class _DogMediaLibraryState extends State<DogMediaLibrary> {
       );
     }
     return EmptyState(
-      icon: Icons.photo_library_outlined,
+      icon: tab == 'Documents' ? Icons.description_outlined : Icons.photo_library_outlined,
       title: heading,
-      message: 'Add your first photo, video or document to start building your dog’s media library.',
+      message: message,
       actionLabel: 'Add Media',
       onAction: _add,
     );
@@ -827,19 +833,22 @@ class MediaStorageScreen extends StatelessWidget {
         final items = store.items(dogName);
         int sum(MediaType t) => items.where((i) => i.type == t).fold(0, (a, i) => a + i.size);
         int count(MediaType t) => items.where((i) => i.type == t).length;
-        Widget row(String label, MediaType t) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: HealthCard(
-                child: Row(children: [
-                  Expanded(
-                    child: UText(label,
-                        style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                  ),
-                  UText('${count(t)} · ${_size(sum(t))}',
-                      style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
-                ]),
-              ),
-            );
+        Widget row(String label, String singular, String plural, MediaType t) {
+          final c = count(t);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: HealthCard(
+              child: Row(children: [
+                Expanded(
+                  child: UText(label,
+                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                ),
+                UText('$c ${c == 1 ? singular : plural} · ${_size(sum(t))}',
+                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+              ]),
+            ),
+          );
+        }
         return HealthScaffold(
           title: 'Media Storage',
           body: ListView(
@@ -855,9 +864,9 @@ class MediaStorageScreen extends StatelessWidget {
                 ]),
               ),
               const SizedBox(height: 14),
-              row('Photos', MediaType.photo),
-              row('Videos', MediaType.video),
-              row('Documents', MediaType.document),
+              row('Photos', 'photo', 'photos', MediaType.photo),
+              row('Videos', 'video', 'videos', MediaType.video),
+              row('Documents', 'document', 'documents', MediaType.document),
               const SizedBox(height: 6),
               UText('Storage plans and limits will appear here once they are confirmed.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),

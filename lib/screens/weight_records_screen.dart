@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/health_store.dart';
 import '../theme/app_colors.dart';
+import '../widgets/action_menu.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_chart.dart';
 import '../widgets/health_ui.dart';
@@ -165,7 +166,7 @@ class _WeightFormState extends State<_WeightForm> {
   }
 
   Future<void> _pickTime() async {
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+    final t = await pickTime24(context, TimeOfDay.now());
     if (t != null) setState(() => _time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
   }
 

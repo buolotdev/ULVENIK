@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/health_store.dart';
 import '../data/media_store.dart';
 import '../theme/app_colors.dart';
+import '../widgets/action_menu.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -9,7 +10,7 @@ import 'media_links.dart';
 import 'media_viewer_screen.dart';
 import '../l10n/app_strings.dart';
 
-enum LogFieldType { text, multiline, date, time, choice, number, files, link }
+enum LogFieldType { text, multiline, date, time, choice, multiChoice, number, files, link }
 
 class LogField {
   final String label;
@@ -97,7 +98,7 @@ final parasiteConfig = LogConfig(
     LogSection('Treatment History', (l) => true),
   ],
   fields: const [
-    LogField('Treatment Type', type: LogFieldType.choice, options: ['Flea', 'Tick', 'Worming', 'Other']),
+    LogField('Treatment Type', type: LogFieldType.multiChoice, options: ['Flea', 'Tick', 'Worming', 'Other']),
     LogField('Product / Brand'),
     LogField('Next Due Date', type: LogFieldType.date),
     LogField('Dosage / Amount'),
@@ -323,7 +324,7 @@ final documentConfig = LogConfig(
   sections: [LogSection('Documents', (l) => true)],
   fields: const [
     LogField('File', type: LogFieldType.files, required: true),
-    LogField('Linked Health Records', hint: 'e.g. Vet visit on 3 Jun, Vaccination record'),
+    LogField('Linked Health Records', type: LogFieldType.link, linkArea: '*'),
   ],
 );
 
@@ -475,7 +476,7 @@ final otherConfig = LogConfig(
   fields: const [
     LogField('Description', type: LogFieldType.multiline),
     LogField('Photos, Videos and Documents', type: LogFieldType.files),
-    LogField('Linked Health Record', hint: 'e.g. Vet visit on 3 Jun'),
+    LogField('Linked Health Record', type: LogFieldType.link, linkArea: '*'),
   ],
 );
 
@@ -658,7 +659,110 @@ class _LogDetailState extends State<_LogDetail> {
       ..add('${DateTime.now().toIso8601String().substring(0, 16)}|$status');
     l.fields['_doses'] = entries.join(';');
     _store.saveLog(widget.dogName, l);
+
+    final rid = l.fields['_reminderId'] ?? '';
+    if (rid.isNotEmpty) {
+      final rem = _store.reminders(widget.dogName).where((r) => r.id == rid).firstOrNull;
+      if (rem != null && !rem.completed) {
+        if (rem.repeat == 'None') {
+          rem.completed = true;
+        } else {
+          rem.due = switch (rem.repeat) {
+            'Daily' => rem.due.add(const Duration(days: 1)),
+            'Weekly' => rem.due.add(const Duration(days: 7)),
+            'Monthly' => DateTime(rem.due.year, rem.due.month + 1, rem.due.day, rem.due.hour, rem.due.minute),
+            _ => rem.due.add(const Duration(days: 1)),
+          };
+        }
+        _store.saveReminder(widget.dogName, rem);
+      }
+    }
     AppSnackbar.show(context, message: 'Dose marked as $status', type: SnackbarType.success);
+  }
+
+  Future<void> _editDose(HealthLog l, int reversedIdx) async {
+    final rawList = (l.fields['_doses'] ?? '').split(';').where((e) => e.isNotEmpty).toList();
+    final actualIdx = rawList.length - 1 - reversedIdx;
+    if (actualIdx < 0 || actualIdx >= rawList.length) return;
+    final parts = rawList[actualIdx].split('|');
+    var dt = DateTime.tryParse(parts.first) ?? DateTime.now();
+    var status = parts.length > 1 ? parts.last : 'Given';
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dlg) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
+          backgroundColor: AppColors.cardsCarbon,
+          title: UText('Edit Dose Entry', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ChoiceRow(
+                options: const ['Given', 'Skipped'],
+                value: status,
+                onChanged: (v) => setDlg(() => status = v),
+              ),
+              const SizedBox(height: 12),
+              DateField(
+                value: dt,
+                onChanged: (d) => setDlg(() => dt = DateTime(d.year, d.month, d.day, dt.hour, dt.minute)),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () async {
+                  final t = await pickTime24(ctx, TimeOfDay.fromDateTime(dt));
+                  if (t != null) {
+                    setDlg(() => dt = DateTime(dt.year, dt.month, dt.day, t.hour, t.minute));
+                  }
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryTextOffWhite,
+                  side: BorderSide(color: AppColors.cardBorder),
+                ),
+                child: UText('Time: ${fmtTime(dt)}'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dlg, false),
+              child: UText('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dlg, true),
+              child: UText('Save', style: TextStyle(color: AppColors.primaryForestGreen)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved == true && mounted) {
+      rawList[actualIdx] = '${dt.toIso8601String().substring(0, 16)}|$status';
+      l.fields['_doses'] = rawList.join(';');
+      _store.saveLog(widget.dogName, l);
+      setState(() {});
+    }
+  }
+
+  Future<void> _deleteDose(HealthLog l, int reversedIdx) async {
+    final ok = await confirmDelete(
+      context,
+      title: 'Delete dose entry?',
+      message: 'This dose entry will be removed from medication history.',
+    );
+    if (!ok || !mounted) return;
+    final rawList = (l.fields['_doses'] ?? '').split(';').where((e) => e.isNotEmpty).toList();
+    final actualIdx = rawList.length - 1 - reversedIdx;
+    if (actualIdx < 0 || actualIdx >= rawList.length) return;
+    rawList.removeAt(actualIdx);
+    if (rawList.isEmpty) {
+      l.fields.remove('_doses');
+    } else {
+      l.fields['_doses'] = rawList.join(';');
+    }
+    _store.saveLog(widget.dogName, l);
+    setState(() {});
   }
 
   @override
@@ -733,6 +837,35 @@ class _LogDetailState extends State<_LogDetail> {
                         ),
                       ]),
                     )
+                  else if (f.type == LogFieldType.link)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        UText(f.label, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                        const SizedBox(height: 6),
+                        Builder(builder: (_) {
+                          final raw = l.fields[f.label]!;
+                          final target = HealthStore.instance.allLogs(widget.dogName).where((x) => x.id == raw || x.title == raw).firstOrNull;
+                          if (target == null) {
+                            return UText(raw, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5));
+                          }
+                          final tCfg = allHealthConfigs.where((c) => c.area == target.area).firstOrNull;
+                          final tLabel = target.title.isNotEmpty ? target.title : '${tCfg?.noun ?? target.area} · ${fmtDate(target.date)}';
+                          return ActionChip(
+                            avatar: Icon(tCfg?.icon ?? Icons.link, size: 15, color: AppColors.accentMint),
+                            label: UText(tLabel, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                            backgroundColor: AppColors.surfaceElevated,
+                            side: BorderSide(color: AppColors.cardBorder),
+                            onPressed: tCfg == null
+                                ? null
+                                : () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => healthLogDetails(widget.dogName, tCfg, target.id)),
+                                    ),
+                          );
+                        }),
+                      ]),
+                    )
                   else
                     row(
                       f.label,
@@ -744,48 +877,119 @@ class _LogDetailState extends State<_LogDetail> {
               if (l.notes.isNotEmpty) row('Notes', l.notes),
             ]),
           ),
+          Builder(builder: (_) {
+            final reverse = <HealthLog>[
+              for (final other in HealthStore.instance.allLogs(widget.dogName))
+                if (other.id != l.id &&
+                    (other.fields.values.any((v) => v == l.id) ||
+                        (cfg.area == 'spayneuter' &&
+                            (other.area == 'heat' ||
+                                other.area == 'mating' ||
+                                other.area == 'pregnancy' ||
+                                other.area == 'whelping' ||
+                                other.area == 'male') &&
+                            !other.date.isAfter(l.date))))
+                  other,
+            ];
+            if (reverse.isEmpty) return const SizedBox.shrink();
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SizedBox(height: 18),
+              SectionLabel(cfg.area == 'spayneuter' ? 'Prior Breeding History' : 'Linked Records'),
+              HealthCard(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    for (final r in reverse)
+                      Builder(builder: (_) {
+                        final rCfg = allHealthConfigs.where((c) => c.area == r.area).firstOrNull;
+                        final rLabel = r.title.isNotEmpty ? r.title : '${rCfg?.noun ?? r.area} · ${fmtDate(r.date)}';
+                        return ActionChip(
+                          avatar: Icon(rCfg?.icon ?? Icons.link, size: 15, color: AppColors.accentMint),
+                          label: UText(rLabel, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                          backgroundColor: AppColors.surfaceElevated,
+                          side: BorderSide(color: AppColors.cardBorder),
+                          onPressed: rCfg == null
+                              ? null
+                              : () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => healthLogDetails(widget.dogName, rCfg, r.id)),
+                                  ),
+                        );
+                      }),
+                  ],
+                ),
+              ),
+            ]);
+          }),
+          if (cfg.area == 'vet' && l.fields['Status'] != 'Completed') ...[
+            const SizedBox(height: 18),
+            PrimaryButton(
+              label: 'Mark Completed',
+              onPressed: () {
+                l.fields['Status'] = 'Completed';
+                final rid = l.fields.remove('_reminderId');
+                if (rid != null && rid.isNotEmpty) {
+                  _store.deleteReminder(widget.dogName, rid);
+                }
+                _store.saveLog(widget.dogName, l);
+                AppSnackbar.show(context, message: 'Vet visit marked completed', type: SnackbarType.success);
+                setState(() {});
+              },
+            ),
+          ],
           if (cfg.doses) ...[
             const SizedBox(height: 18),
             const SectionLabel('Doses'),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => _dose(l, 'Given'),
-                  style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primaryTextOffWhite,
-                      side: BorderSide(color: AppColors.cardBorder),
-                      minimumSize: const Size(0, 46)),
-                  child: const UText('Given'),
+            if (l.fields['Status'] != 'Completed')
+              Row(children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _dose(l, 'Given'),
+                    style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primaryTextOffWhite,
+                        side: BorderSide(color: AppColors.cardBorder),
+                        minimumSize: const Size(0, 46)),
+                    child: const UText('Given'),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => _dose(l, 'Skipped'),
-                  style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primaryTextOffWhite,
-                      side: BorderSide(color: AppColors.cardBorder),
-                      minimumSize: const Size(0, 46)),
-                  child: const UText('Skipped'),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _dose(l, 'Skipped'),
+                    style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primaryTextOffWhite,
+                        side: BorderSide(color: AppColors.cardBorder),
+                        minimumSize: const Size(0, 46)),
+                    child: const UText('Skipped'),
+                  ),
                 ),
-              ),
-            ]),
+              ]),
             const SizedBox(height: 12),
-            for (final d in doses)
+            for (var i = 0; i < doses.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: HealthCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   child: Row(children: [
                     Expanded(
                       child: UText(
-                        '${fmtDate(DateTime.parse(d.split('|').first))} · ${fmtTime(DateTime.parse(d.split('|').first))}',
+                        '${fmtDate(DateTime.parse(doses[i].split('|').first))} · ${fmtTime(DateTime.parse(doses[i].split('|').first))}',
                         style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13),
                       ),
                     ),
-                    UText(d.split('|').last,
+                    UText(doses[i].split('|').last,
                         style: TextStyle(
                             color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w600)),
+                    PopupMenuButton<String>(
+                      color: AppColors.cardsCarbon,
+                      icon: UlvenikIcon(UlvenikIcons.overflowMenu, color: AppColors.secondaryTextStoneGrey, size: 18),
+                      onSelected: (v) => v == 'edit' ? _editDose(l, i) : _deleteDose(l, i),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 'edit', child: UText('Edit', style: TextStyle(color: AppColors.primaryTextOffWhite))),
+                        PopupMenuItem(value: 'delete', child: UText('Delete', style: TextStyle(color: AppColors.destructiveText))),
+                      ],
+                    ),
                   ]),
                 ),
               ),
@@ -885,6 +1089,25 @@ class _LogFormState extends State<_LogForm> {
       if (!_text.containsKey(f.label)) f.label: widget.entry?.fields[f.label] ?? '',
   };
   late bool _remind = (widget.entry?.fields['_reminderId'] ?? '').isNotEmpty;
+  DateTime? _remDate;
+  TimeOfDay? _remTime;
+  String _remRepeat = 'None';
+
+  @override
+  void initState() {
+    super.initState();
+    final rid = widget.entry?.fields['_reminderId'] ?? '';
+    if (rid.isNotEmpty) {
+      final existing = HealthStore.instance.reminders(widget.dogName).where((r) => r.id == rid).firstOrNull;
+      if (existing != null) {
+        _remDate = DateTime(existing.due.year, existing.due.month, existing.due.day);
+        if (existing.hasTime) {
+          _remTime = TimeOfDay(hour: existing.due.hour, minute: existing.due.minute);
+        }
+        _remRepeat = existing.repeat;
+      }
+    }
+  }
   final Map<String, MediaFile> _pickedFiles = {};
   String? _nameError;
   final Set<String> _errors = {};
@@ -973,8 +1196,8 @@ class _LogFormState extends State<_LogForm> {
     final title = cfg.nameLabel != null ? _name.text.trim() : '';
 
     // Optional reminder created from the record — no retyping.
-    DateTime? due;
-    if (cfg.reminderFrom != null) {
+    DateTime? due = _remDate;
+    if (due == null && cfg.reminderFrom != null) {
       if (cfg.reminderFrom!.isEmpty) {
         due = _date;
         final t = fields[cfg.fields.firstWhere((f) => f.type == LogFieldType.time, orElse: () => const LogField('')).label];
@@ -985,6 +1208,9 @@ class _LogFormState extends State<_LogForm> {
       } else {
         due = _parse(fields[cfg.reminderFrom]);
       }
+    }
+    if (due != null && _remTime != null) {
+      due = DateTime(due.year, due.month, due.day, _remTime!.hour, _remTime!.minute);
     }
     var reminderId = widget.entry?.fields['_reminderId'] ?? '';
     final status = fields['Status'] ?? '';
@@ -1000,8 +1226,9 @@ class _LogFormState extends State<_LogForm> {
           id: reminderId,
           title: title.isNotEmpty ? title : cfg.noun,
           due: due,
-          hasTime: due.hour != 0 || due.minute != 0,
+          hasTime: _remTime != null || due.hour != 0 || due.minute != 0,
           type: cfg.reminderType,
+          repeat: _remRepeat,
           linkedRecord: title.isNotEmpty ? title : cfg.tabTitle,
         ),
       );
@@ -1062,7 +1289,7 @@ class _LogFormState extends State<_LogForm> {
         return InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: () async {
-            final t = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+            final t = await pickTime24(context, TimeOfDay.now());
             if (t != null) {
               setState(() {
                 _other[f.label] = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -1094,19 +1321,96 @@ class _LogFormState extends State<_LogForm> {
               child: UText(err, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
         ]);
+      case LogFieldType.multiChoice:
+        final selected = _other[f.label]!
+            .split(', ')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        final customOther = selected.where((s) => !f.options.contains(s) || s == 'Other').toList();
+        final hasOther = selected.any((s) => s == 'Other' || s.startsWith('Other: '));
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final opt in f.options)
+                FilterChip(
+                  label: UText(opt, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5)),
+                  selected: opt == 'Other' ? hasOther : selected.contains(opt),
+                  selectedColor: AppColors.primaryForestGreen.withValues(alpha: 0.25),
+                  backgroundColor: AppColors.cardsCarbon,
+                  side: BorderSide(
+                    color: (opt == 'Other' ? hasOther : selected.contains(opt))
+                        ? AppColors.primaryForestGreen
+                        : AppColors.cardBorder,
+                  ),
+                  onSelected: (on) {
+                    setState(() {
+                      if (opt == 'Other') {
+                        selected.removeWhere((s) => s == 'Other' || s.startsWith('Other: '));
+                        if (on) selected.add('Other');
+                      } else {
+                        if (on) {
+                          if (!selected.contains(opt)) selected.add(opt);
+                        } else {
+                          selected.remove(opt);
+                        }
+                      }
+                      _other[f.label] = selected.join(', ');
+                      _errors.remove(f.label);
+                    });
+                  },
+                ),
+            ],
+          ),
+          if (hasOther) ...[
+            const SizedBox(height: 8),
+            TextFormField(
+              initialValue: customOther
+                  .where((s) => s.startsWith('Other: '))
+                  .map((s) => s.substring(7))
+                  .firstOrNull ??
+                  '',
+              style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+              decoration: healthDecoration('Specify other treatment type'),
+              onChanged: (txt) {
+                final clean = txt.trim();
+                selected.removeWhere((s) => s == 'Other' || s.startsWith('Other: '));
+                selected.add(clean.isEmpty ? 'Other' : 'Other: $clean');
+                _other[f.label] = selected.join(', ');
+              },
+            ),
+          ],
+        ]);
       case LogFieldType.link:
-        final options = [
-          for (final l in HealthStore.instance.logs(widget.dogName, f.linkArea!))
-            l.title.isNotEmpty ? l.title : fmtDate(l.date),
-        ];
-        return options.isEmpty
-            ? UText('Nothing to link yet.',
-                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13))
-            : ChoiceRow(
-                options: options,
-                value: _other[f.label]!.isEmpty ? null : _other[f.label],
-                onChanged: (v) => setState(() => _other[f.label] = _other[f.label] == v ? '' : v),
-              );
+        final candidates = f.linkArea == '*'
+            ? HealthStore.instance.allLogs(widget.dogName).where((l) => l.id != widget.entry?.id).toList()
+            : HealthStore.instance.logs(widget.dogName, f.linkArea!);
+        if (candidates.isEmpty) {
+          return UText('Nothing to link yet.',
+              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13));
+        }
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final c in candidates)
+              Builder(builder: (_) {
+                final cCfg = allHealthConfigs.where((x) => x.area == c.area).firstOrNull;
+                final label = c.title.isNotEmpty ? c.title : '${cCfg?.noun ?? c.area} · ${fmtDate(c.date)}';
+                final isSelected = _other[f.label] == c.id || _other[f.label] == label;
+                return FilterChip(
+                  label: UText(label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                  selected: isSelected,
+                  selectedColor: AppColors.primaryForestGreen.withValues(alpha: 0.25),
+                  backgroundColor: AppColors.cardsCarbon,
+                  side: BorderSide(color: isSelected ? AppColors.primaryForestGreen : AppColors.cardBorder),
+                  onSelected: (on) => setState(() => _other[f.label] = on ? c.id : ''),
+                );
+              }),
+          ],
+        );
       case LogFieldType.files:
         final names = _other[f.label]!.split('|').where((e) => e.isNotEmpty).toList();
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1187,8 +1491,54 @@ class _LogFormState extends State<_LogForm> {
               subtitle: UText('Creates a Health Reminder linked to this record.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
               value: _remind,
-              onChanged: (v) => setState(() => _remind = v),
+              onChanged: (v) => setState(() {
+                _remind = v;
+                if (v && _remDate == null) {
+                  _remDate = (cfg.reminderFrom != null && cfg.reminderFrom!.isNotEmpty)
+                      ? (_parse(_other[cfg.reminderFrom]) ?? _date)
+                      : _date;
+                }
+              }),
             ),
+            if (_remind) ...[
+              const FieldLabel('Reminder Date'),
+              DateField(value: _remDate ?? _date, onChanged: (d) => setState(() => _remDate = d)),
+              const FieldLabel('Reminder Time'),
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () async {
+                  final t = await pickTime24(context, _remTime ?? TimeOfDay.now());
+                  if (t != null) setState(() => _remTime = t);
+                },
+                child: InputDecorator(
+                  decoration: healthDecoration('Optional time'),
+                  child: Row(children: [
+                    Expanded(
+                      child: UText(
+                        _remTime == null
+                            ? 'Optional time'
+                            : '${_remTime!.hour.toString().padLeft(2, '0')}:${_remTime!.minute.toString().padLeft(2, '0')}',
+                        style: TextStyle(
+                          color: _remTime == null ? AppColors.secondaryTextStoneGrey : AppColors.primaryTextOffWhite,
+                          fontSize: 14.5,
+                        ),
+                      ),
+                    ),
+                    if (_remTime != null)
+                      GestureDetector(
+                        onTap: () => setState(() => _remTime = null),
+                        child: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
+                      ),
+                  ]),
+                ),
+              ),
+              const FieldLabel('Repeat'),
+              ChoiceRow(
+                options: const ['None', 'Daily', 'Weekly', 'Monthly'],
+                value: _remRepeat,
+                onChanged: (v) => setState(() => _remRepeat = v),
+              ),
+            ],
           ],
           const FieldLabel('Notes'),
           TextField(

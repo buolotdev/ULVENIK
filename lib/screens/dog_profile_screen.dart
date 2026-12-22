@@ -1,3 +1,4 @@
+import '../widgets/action_menu.dart';
 import '../widgets/record_session_route.dart';
 import '../services/plan.dart';
 import 'package:flutter/material.dart';
@@ -1148,7 +1149,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
       lastDate: DateTime(now.year + 5),
     );
     if (d == null || !mounted) return;
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(u.when));
+    final t = await pickTime24(context, TimeOfDay.fromDateTime(u.when));
     if (t == null || !mounted) return;
     setState(() => u.when = DateTime(d.year, d.month, d.day, t.hour, t.minute));
     AppSnackbar.show(context, message: 'Rescheduled to ${_date(u.when)}, ${_hm(t)}', type: SnackbarType.success);
@@ -1600,7 +1601,7 @@ class _HealthFocusLogSheetState extends State<_HealthFocusLogSheet> {
               InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () async {
-                  final t = await showTimePicker(context: context, initialTime: _time);
+                  final t = await pickTime24(context, _time);
                   if (t != null && mounted) setState(() => _time = t);
                 },
                 child: Container(

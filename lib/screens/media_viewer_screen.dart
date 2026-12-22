@@ -132,6 +132,13 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               },
             ),
             ListTile(
+              title: UText('Share', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _share();
+              },
+            ),
+            ListTile(
               leading: Icon(Icons.delete_outline, color: AppColors.destructiveText),
               title: UText('Delete Media', style: TextStyle(color: AppColors.destructiveText)),
               onTap: () async {

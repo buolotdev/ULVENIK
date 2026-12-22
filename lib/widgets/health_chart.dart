@@ -33,7 +33,7 @@ List<TrendPoint> filterTrend(List<TrendPoint> pts, String filter) {
 
 /// Line chart over dated points. Tap a point to see its exact value and date.
 /// With [compact] it is a small non-interactive preview.
-class TrendChart extends StatelessWidget {
+class TrendChart extends StatefulWidget {
   final List<TrendPoint> points;
   final bool compact;
   final double? minY;
@@ -58,9 +58,22 @@ class TrendChart extends StatelessWidget {
   });
 
   @override
+  State<TrendChart> createState() => _TrendChartState();
+}
+
+class _TrendChartState extends State<TrendChart> {
+  int? _selectedIndex;
+
+  @override
   Widget build(BuildContext context) {
-    final pts = [...points]..sort((a, b) => a.date.compareTo(b.date));
+    final pts = [...widget.points]..sort((a, b) => a.date.compareTo(b.date));
     if (pts.isEmpty) return const SizedBox.shrink();
+    final compact = widget.compact;
+    final evenSpacing = widget.evenSpacing;
+    final minY = widget.minY;
+    final maxY = widget.maxY;
+    final wholeNumbers = widget.wholeNumbers;
+    final format = widget.format;
     final t0 = pts.first.date.millisecondsSinceEpoch.toDouble();
     final t1 = pts.last.date.millisecondsSinceEpoch.toDouble();
     final span = (t1 - t0) <= 0 ? 1.0 : (t1 - t0);
@@ -162,14 +175,24 @@ class TrendChart extends StatelessWidget {
         ),
         lineTouchData: LineTouchData(
           enabled: !compact,
-          touchCallback: onPointTap == null
-              ? null
-              : (event, response) {
-                  final spots = response?.lineBarSpots;
-                  if (event is FlTapUpEvent && spots != null && spots.isNotEmpty) {
-                    onPointTap!(spots.first.spotIndex);
-                  }
-                },
+          handleBuiltInTouches: false,
+          touchCallback: (event, response) {
+            final spots = response?.lineBarSpots;
+            if (event is FlTapUpEvent) {
+              if (spots != null && spots.isNotEmpty) {
+                final idx = spots.first.spotIndex;
+                setState(() => _selectedIndex = idx);
+                widget.onPointTap?.call(idx);
+              } else if (_selectedIndex != null) {
+                setState(() => _selectedIndex = null);
+              }
+            } else if (event is FlPanUpdateEvent && spots != null && spots.isNotEmpty) {
+              final idx = spots.first.spotIndex;
+              if (_selectedIndex != idx) {
+                setState(() => _selectedIndex = idx);
+              }
+            }
+          },
           touchTooltipData: LineTouchTooltipData(
             fitInsideHorizontally: true,
             fitInsideVertically: true,
@@ -184,6 +207,29 @@ class TrendChart extends StatelessWidget {
             ],
           ),
         ),
+        showingTooltipIndicators: !compact &&
+                _selectedIndex != null &&
+                _selectedIndex! < spots.length
+            ? [
+                ShowingTooltipIndicators([
+                  LineBarSpot(
+                    LineChartBarData(
+                      spots: spots,
+                      isCurved: !compact && pts.length > 2,
+                      color: AppColors.primaryForestGreen,
+                      barWidth: compact ? 2 : 2.5,
+                      dotData: FlDotData(
+                        show: !compact || pts.length == 1,
+                        getDotPainter: (a, b, c, d) => ChartKit.dot(),
+                      ),
+                      belowBarData: ChartKit.areaFill,
+                    ),
+                    0,
+                    spots[_selectedIndex!],
+                  ),
+                ])
+              ]
+            : const [],
         lineBarsData: [
           LineChartBarData(
             spots: spots,
