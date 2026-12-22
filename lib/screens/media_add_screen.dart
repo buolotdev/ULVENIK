@@ -125,7 +125,7 @@ class _MediaAddScreenState extends State<MediaAddScreen> {
               padding: const EdgeInsets.only(top: 6),
               child: UText(_error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
             ),
-          if (_files.length == 1) ...[
+          if (_files.length <= 1) ...[
             const FieldLabel('Title'),
             TextField(
               controller: _title,

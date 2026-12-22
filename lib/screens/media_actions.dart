@@ -148,11 +148,14 @@ Future<void> downloadItems(BuildContext context, List<MediaItem> items) async {
 /// Delete confirmation; warns when files are attached to records.
 Future<bool> confirmDeleteMedia(BuildContext context, List<MediaItem> items) {
   final linked = items.where((i) => i.links.isNotEmpty).length;
+  final inCol = items.where((i) => i.collectionIds.isNotEmpty).length;
   final one = items.length == 1;
-  final msg = linked > 0
+  final msg = (linked > 0 || inCol > 0)
       ? (one
-          ? 'This file is attached to ${items.first.links.length == 1 ? 'a record' : '${items.first.links.length} records'}. Deleting it removes it from those records too. This can’t be undone.'
-          : '$linked of the ${items.length} selected files are attached to records. Deleting them removes them from those records too. This can’t be undone.')
-      : (one ? 'This file will be permanently deleted.' : '${items.length} files will be permanently deleted.');
+          ? 'Deleting this file removes it permanently from your Media Library, all collections, and any linked records (without deleting the records themselves). This can’t be undone.'
+          : 'Deleting ${items.length} files removes them permanently from your Media Library, all collections, and any linked records (without deleting the records themselves). This can’t be undone.')
+      : (one
+          ? 'This file will be permanently deleted from your Media Library and any collections.'
+          : '${items.length} files will be permanently deleted from your Media Library and any collections.');
   return confirmDelete(context, title: one ? 'Delete media?' : 'Delete ${items.length} files?', message: msg);
 }
