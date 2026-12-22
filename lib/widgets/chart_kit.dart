@@ -151,6 +151,7 @@ class ActivityLineChart extends StatelessWidget {
           ),
           lineTouchData: LineTouchData(
             handleBuiltInTouches: false,
+            touchSpotThreshold: 28,
             touchCallback: (event, resp) {
               final spots = resp?.lineBarSpots;
               if ((event is FlTapUpEvent || event is FlPanUpdateEvent) &&

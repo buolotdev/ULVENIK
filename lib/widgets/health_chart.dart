@@ -107,6 +107,18 @@ class _TrendChartState extends State<TrendChart> {
       return shared ? '${fmtShort(d)}\n${fmtTime(d)}' : fmtShort(d);
     }
 
+    final barData = LineChartBarData(
+      spots: spots,
+      isCurved: !compact && pts.length > 2,
+      color: AppColors.primaryForestGreen,
+      barWidth: compact ? 2 : 2.5,
+      dotData: FlDotData(
+        show: !compact || pts.length == 1,
+        getDotPainter: (a, b, c, d) => ChartKit.dot(),
+      ),
+      belowBarData: ChartKit.areaFill,
+    );
+
     return LineChart(
       LineChartData(
         minX: 0,
@@ -176,6 +188,7 @@ class _TrendChartState extends State<TrendChart> {
         lineTouchData: LineTouchData(
           enabled: !compact,
           handleBuiltInTouches: false,
+          touchSpotThreshold: 28,
           touchCallback: (event, response) {
             final spots = response?.lineBarSpots;
             if (event is FlTapUpEvent) {
@@ -213,36 +226,14 @@ class _TrendChartState extends State<TrendChart> {
             ? [
                 ShowingTooltipIndicators([
                   LineBarSpot(
-                    LineChartBarData(
-                      spots: spots,
-                      isCurved: !compact && pts.length > 2,
-                      color: AppColors.primaryForestGreen,
-                      barWidth: compact ? 2 : 2.5,
-                      dotData: FlDotData(
-                        show: !compact || pts.length == 1,
-                        getDotPainter: (a, b, c, d) => ChartKit.dot(),
-                      ),
-                      belowBarData: ChartKit.areaFill,
-                    ),
+                    barData,
                     0,
                     spots[_selectedIndex!],
                   ),
                 ])
               ]
             : const [],
-        lineBarsData: [
-          LineChartBarData(
-            spots: spots,
-            isCurved: !compact && pts.length > 2,
-            color: AppColors.primaryForestGreen,
-            barWidth: compact ? 2 : 2.5,
-            dotData: FlDotData(
-              show: !compact || pts.length == 1,
-              getDotPainter: (a, b, c, d) => ChartKit.dot(),
-            ),
-            belowBarData: ChartKit.areaFill,
-          ),
-        ],
+        lineBarsData: [barData],
       ),
     );
   }
