@@ -279,15 +279,15 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
                   ),
                 ]),
               )
-            else if (grouped)
+            else if (grouped) ...[
               for (final g in _groups)
                 if (list.any((d) => d.group == g)) ...[
                   SectionLabel(g),
                   for (final d in list.where((d) => d.group == g)) row(d),
-                  if (g == 'My Collections' && !list.any((d) => d.group == g)) const SizedBox.shrink(),
-                ]
-            else
+                ],
+            ] else ...[
               for (final d in list) row(d),
+            ],
             if (grouped && !defs.any((d) => d.group == 'My Collections') && _type == 'All Collections' && q.isEmpty)
               Padding(
                 padding: EdgeInsets.only(top: 6),
@@ -397,6 +397,7 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
   String _type = 'All Record Types';
   bool _media = false;
   String? _nameError;
+  late String _dog = widget.dog;
   String? _minError;
 
   @override
@@ -420,7 +421,7 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
   Widget build(BuildContext context) {
     final st = TimelineStore.instance;
     final d = _draft();
-    final count = st.events(dog: dogScope(widget.dog)).where((e) => st.matches(d, e)).length;
+    final count = st.events(dog: dogScope(_dog)).where((e) => st.matches(d, e)).length;
     return HealthScaffold(
       title: 'Create Collection',
       bottom: Row(children: [
@@ -469,7 +470,16 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
           UText('Save filters to group matching Timeline records automatically.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
           const FieldLabel('Dog'),
-          HealthCard(child: UText(widget.dog == kAllDogs ? 'All Dogs' : widget.dog, style: TextStyle(color: AppColors.primaryTextOffWhite))),
+          HealthCard(
+            onTap: () async {
+              final picked = await showDogSheet(context, _dog);
+              if (picked != null) setState(() => _dog = picked);
+            },
+            child: Row(children: [
+              Expanded(child: UText(_dog == kAllDogs ? 'All Dogs' : _dog, style: TextStyle(color: AppColors.primaryTextOffWhite))),
+              Icon(Icons.keyboard_arrow_down, color: AppColors.secondaryTextStoneGrey),
+            ]),
+          ),
           const FieldLabel('Collection name', required: true),
           TextField(
             controller: _name,
