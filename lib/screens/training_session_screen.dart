@@ -11,6 +11,7 @@ import '../services/weather.dart';
 import '../data/app_settings.dart';
 import '../data/media_store.dart';
 import '../data/sample_data.dart';
+import '../widgets/action_menu.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/session_items_picker.dart';
 import '../theme/app_colors.dart';
@@ -448,15 +449,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   }
 
   Future<void> _pickTime({required bool isStart}) async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime: isStart ? _start : (_finish ?? _start),
-      builder: (c, child) => MediaQuery(
-        data: MediaQuery.of(c)
-            .copyWith(alwaysUse24HourFormat: AppSettings.instance.clock24),
-        child: Theme(data: _pickerTheme, child: child!),
-      ),
-    );
+    final t = await pickTime24(context, isStart ? _start : (_finish ?? _start));
     if (t == null) return;
     setState(() {
       if (isStart) {

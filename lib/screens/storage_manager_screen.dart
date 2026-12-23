@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/media_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -46,74 +47,57 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
   String? _highlightedCategory; // photos, videos, documents, cache, offline
   bool _optimiseDeviceStorage = false;
   int _selectedQualityIndex = 1; // 1 = High Quality (default in Figma)
-  String _lastSyncText = '2 minutes ago';
+  String _lastSyncText = 'Just now';
 
-  // Live storage figures in MB (matching Figma initial values!)
-  double _photosMb = 1228.8; // 1.2 GB (1200 MB display)
-  int _photosCount = 847;
+  // Live storage figures in MB computed from MediaStore
+  double _photosMb = 0.0;
+  int _photosCount = 0;
 
-  double _videosMb = 890.0; // 890 MB
-  int _videosCount = 63;
+  double _videosMb = 0.0;
+  int _videosCount = 0;
 
-  double _documentsMb = 48.0; // 48 MB
-  int _documentsCount = 124;
+  double _documentsMb = 0.0;
+  int _documentsCount = 0;
 
-  double _offlineMb = 340.0; // 340 MB
-  int _offlineCount = 312;
+  double _offlineMb = 0.0;
+  int _offlineCount = 0;
 
-  // Cache sub-buckets = 64 + 48 + 16 = 128 MB matching Figma!
-  double _imageCacheMb = 64.0;
-  double _videoCacheMb = 48.0;
-  double _docCacheMb = 16.0;
+  double _imageCacheMb = 0.0;
+  double _videoCacheMb = 0.0;
+  double _docCacheMb = 0.0;
+  double _initialTotalMb = 0.0;
 
-  late final List<CleanupMediaCandidate> _cleanupItems = [
-    const CleanupMediaCandidate(
-      id: 'cl_1',
-      title: 'Koda_Full_Field_Track_4K.mp4',
-      subtitle: 'Koda · 18 May 2026 · Backed up to Cloud',
-      categoryKey: 'videos',
-      sizeMb: 184.0,
-    ),
-    const CleanupMediaCandidate(
-      id: 'cl_2',
-      title: 'Freja_Agility_Seminar_Raw.mp4',
-      subtitle: 'Freja · 2 May 2026 · Backed up to Cloud',
-      categoryKey: 'videos',
-      sizeMb: 142.0,
-    ),
-    const CleanupMediaCandidate(
-      id: 'cl_3',
-      title: 'Burst_Sequence_Recall_38x.zip',
-      subtitle: 'Kodi · 29 May 2026 · 38 RAW Burst Photos',
-      categoryKey: 'photos',
-      sizeMb: 156.0,
-    ),
-    const CleanupMediaCandidate(
-      id: 'cl_4',
-      title: 'Fjord_Ridge_HighRes_Set',
-      subtitle: 'Bjørn · 11 Jun 2026 · 24 Photos',
-      categoryKey: 'photos',
-      sizeMb: 94.0,
-    ),
-    const CleanupMediaCandidate(
-      id: 'cl_5',
-      title: 'DICOM_Radiograph_Export.pdf',
-      subtitle: 'Bjørn · 14 Jun 2026 · High-DPI Radiology',
-      categoryKey: 'documents',
-      sizeMb: 14.0,
-    ),
-    const CleanupMediaCandidate(
-      id: 'cl_6',
-      title: '2025_Winter_Season_Offline_Pack',
-      subtitle: 'Archived Training Logs · 96 Offline Records',
-      categoryKey: 'offline',
-      sizeMb: 110.0,
-    ),
-  ];
+  late List<CleanupMediaCandidate> _cleanupItems;
 
   @override
   void initState() {
     super.initState();
+    final items = MediaStore.instance.allItems();
+    final photos = items.where((i) => i.type == MediaType.photo).toList();
+    final videos = items.where((i) => i.type == MediaType.video).toList();
+    final docs = items.where((i) => i.type == MediaType.document).toList();
+    _photosCount = photos.length;
+    _photosMb = photos.fold<int>(0, (s, i) => s + i.size) / (1024 * 1024);
+    _videosCount = videos.length;
+    _videosMb = videos.fold<int>(0, (s, i) => s + i.size) / (1024 * 1024);
+    _documentsCount = docs.length;
+    _documentsMb = docs.fold<int>(0, (s, i) => s + i.size) / (1024 * 1024);
+    _initialTotalMb =
+        _photosMb + _videosMb + _documentsMb + _offlineMb + _totalCacheMb;
+    _cleanupItems = [
+      for (final m in items)
+        CleanupMediaCandidate(
+          id: m.id,
+          title: m.displayTitle,
+          subtitle: m.type.name,
+          categoryKey: switch (m.type) {
+            MediaType.photo => 'photos',
+            MediaType.video => 'videos',
+            MediaType.document => 'documents',
+          },
+          sizeMb: m.size / (1024 * 1024),
+        ),
+    ];
     _barAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 850),
@@ -134,7 +118,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen>
   double get _totalCacheMb => _imageCacheMb + _videoCacheMb + _docCacheMb;
 
   double get _freedFromInitialMb {
-    final initialSum = 1228.8 + 890.0 + 48.0 + 340.0 + 128.0;
+    final initialSum = _initialTotalMb;
     final currentSum =
         _photosMb + _videosMb + _documentsMb + _offlineMb + _totalCacheMb;
     final optimiseBonus = _optimiseDeviceStorage ? 320.0 : 0.0;

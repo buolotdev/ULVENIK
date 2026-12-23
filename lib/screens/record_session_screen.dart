@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import 'activity_library_screen.dart';
 import '../widgets/session_rating.dart';
 import '../widgets/session_items_picker.dart';
+import '../widgets/action_menu.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import 'session_details_screen.dart';
@@ -231,32 +232,14 @@ class _RecordSessionScreenState extends State<RecordSessionScreen> {
   }
 
   Future<void> _pickStartTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _startTime,
-      builder: (context, child) {
-        return Theme(
-          data: _pickerTheme,
-          child: child!,
-        );
-      },
-    );
+    final picked = await pickTime24(context, _startTime);
     if (picked != null) {
       setState(() => _startTime = picked);
     }
   }
 
   Future<void> _pickEndTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _endTime,
-      builder: (context, child) {
-        return Theme(
-          data: _pickerTheme,
-          child: child!,
-        );
-      },
-    );
+    final picked = await pickTime24(context, _endTime);
     if (picked != null) {
       setState(() => _endTime = picked);
     }

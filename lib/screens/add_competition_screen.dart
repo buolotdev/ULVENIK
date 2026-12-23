@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/weather.dart';
 import '../data/app_settings.dart';
+import '../widgets/action_menu.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -250,24 +251,7 @@ class _AddCompetitionScreenState extends State<AddCompetitionScreen> {
     final initial = isStart
         ? (_startTime ?? const TimeOfDay(hour: 8, minute: 30))
         : (_endTime ?? const TimeOfDay(hour: 15, minute: 30));
-    final chosen = await showTimePicker(
-      context: context,
-      initialTime: initial,
-      builder: (context, child) {
-        final base = AppSettings.instance.isDark ? ThemeData.dark() : ThemeData.light();
-        return Theme(
-          data: base.copyWith(
-            colorScheme: base.colorScheme.copyWith(
-              primary: _forest,
-              onPrimary: AppColors.onForestGreen,
-              surface: _card,
-              onSurface: _offWhite,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
+    final chosen = await pickTime24(context, initial);
     if (chosen != null) {
       setState(() {
         if (isStart) {

@@ -2,10 +2,10 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../data/app_settings.dart';
 import '../data/media_store.dart';
 import '../data/sc_store.dart';
 import '../theme/app_colors.dart';
+import '../widgets/action_menu.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/media_thumb.dart';
@@ -263,15 +263,7 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
   }
 
   Future<void> _pickTime() async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_at),
-      // Follows the app's clock setting (24-hour unless changed), not the device.
-      builder: (c, child) => MediaQuery(
-        data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: AppSettings.instance.clock24),
-        child: child!,
-      ),
-    );
+    final t = await pickTime24(context, TimeOfDay.fromDateTime(_at));
     if (t != null) setState(() => _at = DateTime(_at.year, _at.month, _at.day, t.hour, t.minute));
   }
 

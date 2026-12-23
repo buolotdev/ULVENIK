@@ -243,6 +243,7 @@ class MediaStore extends ChangeNotifier {
   String newId() => newSyncUuid();
 
   List<MediaItem> items(String dog) => List.of(_items[dog] ?? const []);
+  List<MediaItem> allItems() => [for (final l in _items.values) ...l];
 
   /// Size of everything added to the Media Library, e.g. "12.4 MB".
   String get usedLabel {
