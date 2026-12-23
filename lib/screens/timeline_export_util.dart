@@ -54,25 +54,34 @@ Uint8List eventsCsv(List<TimelineEvent> events) {
   return Uint8List.fromList(utf8.encode(b.toString()));
 }
 
+String _pdfSafe(String s) => s
+    .replaceAll('–', '-')
+    .replaceAll('—', '-')
+    .replaceAll('·', '|')
+    .replaceAll('’', "'")
+    .replaceAll('‘', "'")
+    .replaceAll('“', '"')
+    .replaceAll('”', '"');
+
 Future<Uint8List> eventsPdf(String heading, String scope, List<TimelineEvent> events) async {
   final doc = pw.Document();
   doc.addPage(pw.MultiPage(
     build: (ctx) => [
-      pw.Text(heading, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+      pw.Text(_pdfSafe(heading), style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 4),
-      pw.Text(scope, style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700)),
+      pw.Text(_pdfSafe(scope), style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700)),
       pw.SizedBox(height: 14),
       for (final e in events)
         pw.Container(
           margin: const pw.EdgeInsets.only(bottom: 10),
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text(e.title, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
-            pw.Text('${e.typeLabel} · ${e.dog} · ${fmtDate(e.at)}${e.hasTime ? ' · ${fmtTime(e.at)}' : ''}',
+            pw.Text(_pdfSafe(e.title), style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+            pw.Text(_pdfSafe('${e.typeLabel} · ${e.dog} · ${fmtDate(e.at)}${e.hasTime ? ' · ${fmtTime(e.at)}' : ''}'),
                 style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
-            if (e.detail.isNotEmpty) pw.Text(e.detail, style: const pw.TextStyle(fontSize: 10)),
-            if (e.notes.isNotEmpty) pw.Text(e.notes, style: const pw.TextStyle(fontSize: 10)),
+            if (e.detail.isNotEmpty) pw.Text(_pdfSafe(e.detail), style: const pw.TextStyle(fontSize: 10)),
+            if (e.notes.isNotEmpty) pw.Text(_pdfSafe(e.notes), style: const pw.TextStyle(fontSize: 10)),
             if (attachmentNames(e).isNotEmpty)
-              pw.Text('Attachments: ${attachmentNames(e).join(', ')}', style: const pw.TextStyle(fontSize: 9)),
+              pw.Text(_pdfSafe('Attachments: ${attachmentNames(e).join(', ')}'), style: const pw.TextStyle(fontSize: 9)),
           ]),
         ),
     ],
@@ -85,11 +94,14 @@ Future<Uint8List> tablePdf(String heading, List<String> subtitleLines, List<List
   final doc = pw.Document();
   doc.addPage(pw.MultiPage(
     build: (ctx) => [
-      pw.Text(heading, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+      pw.Text(_pdfSafe(heading), style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 4),
-      for (final l in subtitleLines) pw.Text(l, style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700)),
+      for (final l in subtitleLines) pw.Text(_pdfSafe(l), style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700)),
       pw.SizedBox(height: 14),
-      pw.TableHelper.fromTextArray(data: rows, cellStyle: const pw.TextStyle(fontSize: 10)),
+      pw.TableHelper.fromTextArray(
+        data: [for (final r in rows) [for (final c in r) _pdfSafe(c)]],
+        cellStyle: const pw.TextStyle(fontSize: 10),
+      ),
     ],
   ));
   return doc.save();

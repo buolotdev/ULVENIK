@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../data/media_store.dart';
 import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
+import '../widgets/action_menu.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../widgets/record_media.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../l10n/app_strings.dart';
 
@@ -106,7 +108,7 @@ class _MilestoneFormScreenState extends State<MilestoneFormScreen> {
           InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: () async {
-              final t = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+              final t = await pickTime24(context, TimeOfDay.now());
               if (t != null) setState(() => _time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
             },
             child: InputDecorator(
@@ -222,8 +224,11 @@ class MilestoneDetailsScreen extends StatelessWidget {
               if (m.attachments.isNotEmpty) ...[
                 const SizedBox(height: 18),
                 const SectionLabel('Attachments'),
-                UText(m.attachments.join(', '),
-                    style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+                RecordMedia(
+                  dog: m.dog,
+                  names: m.attachments,
+                  linkKey: 'milestone:${m.id}',
+                ),
               ],
             ],
           ),

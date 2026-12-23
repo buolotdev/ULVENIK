@@ -8,7 +8,10 @@ import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import 'goals_list_screen.dart';
+import 'media_viewer_screen.dart';
 import 'timeline_common.dart';
+import 'weight_records_screen.dart';
 import '../l10n/app_strings.dart';
 
 const kWidgetTypes = <String, String>{
@@ -141,7 +144,13 @@ class HomeWidgetPanel extends StatelessWidget {
       case 'weight':
         for (final d in dogs) {
           final w = HealthStore.instance.weights(d);
-          if (w.isNotEmpty) rows.add(line('${fmtKg(w.first.value)} ${w.first.unit}', '${all ? '$d · ' : ''}${fmtDate(w.first.date)}'));
+          if (w.isNotEmpty) {
+            rows.add(line(
+              '${fmtKg(w.first.value)} ${w.first.unit}',
+              '${all ? '$d · ' : ''}${fmtDate(w.first.date)}',
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => WeightRecordsScreen(dogName: d))),
+            ));
+          }
         }
         if (rows.isEmpty) rows.add(empty('No weights recorded'));
       case 'goals':
@@ -151,28 +160,52 @@ class HomeWidgetPanel extends StatelessWidget {
         for (final it in active.take(cfg.rows)) {
           final g = it.$2;
           final sub = g.isMeasurable ? '${g.current}/${g.targetValue} ${g.targetUnit}' : 'Open-ended';
-          rows.add(line(g.title, '${all ? '${it.$1} · ' : ''}$sub'));
+          rows.add(line(
+            g.title,
+            '${all ? '${it.$1} · ' : ''}$sub',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GoalsListScreen())),
+          ));
         }
         if (rows.isEmpty) rows.add(empty('No active goals'));
       default:
         final type = cfg.type == 'photos' ? MediaType.photo : MediaType.video;
-        final items = <MediaItem>[
-          for (final d in dogs) ...MediaStore.instance.items(d).where((i) => i.type == type),
-        ]..sort((a, b) => b.mediaDate.compareTo(a.mediaDate));
+        final items = <(String, MediaItem)>[
+          for (final d in dogs) for (final i in MediaStore.instance.items(d)) if (i.type == type) (d, i),
+        ]..sort((a, b) => b.$2.mediaDate.compareTo(a.$2.mediaDate));
         final shown = items.take(cfg.rows == 1 ? 3 : (cfg.rows == 3 ? 4 : 8)).toList();
         if (shown.isEmpty) {
           rows.add(empty(cfg.type == 'photos' ? 'No photos yet' : 'No videos yet'));
         } else {
           rows.add(Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final i in shown)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: type == MediaType.photo && i.path != null
-                      ? Image.file(File(i.path!), fit: BoxFit.cover, cacheWidth: 200, errorBuilder: (_, _, _) => ColoredBox(color: AppColors.backgroundObsidian))
-                      : ColoredBox(color: AppColors.surfaceElevated, child: Icon(Icons.play_arrow, color: AppColors.secondaryTextStoneGrey)),
+            for (final pair in shown)
+              GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => MediaViewerScreen(
+                      dogName: pair.$1,
+                      items: [for (final p in shown) p.$2],
+                      initialIndex: shown.indexOf(pair),
+                    ),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: type == MediaType.photo && pair.$2.path != null
+                        ? Image.file(File(pair.$2.path!),
+                            fit: BoxFit.cover,
+                            cacheWidth: 200,
+                            errorBuilder: (_, _, _) => ColoredBox(
+                                color: AppColors.surfaceElevated,
+                                child: Icon(Icons.photo_outlined, color: AppColors.secondaryTextStoneGrey)))
+                        : ColoredBox(
+                            color: AppColors.surfaceElevated,
+                            child: Icon(type == MediaType.photo ? Icons.photo_outlined : Icons.play_arrow,
+                                color: AppColors.secondaryTextStoneGrey)),
+                  ),
                 ),
               ),
           ]));

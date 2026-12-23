@@ -239,7 +239,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 item('Favourites', () => TimelineFavouritesScreen(initialDog: _dog)),
-                item('Timeline Archive', () => TimelineArchiveScreen(initialDog: _dog)),
+                item('Archived Events', () => TimelineArchiveScreen(initialDog: _dog)),
                 item('Memories', () => TimelineMemoriesScreen(initialDog: _dog)),
                 item('Compare', () => TimelineCompareScreen(initialDog: _dog)),
                 item('Activity Map', () => TimelineActivityMapScreen(initialDog: _dog)),
@@ -328,11 +328,30 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   color: AppColors.cardsCarbon,
                   tooltip: context.tr('More'),
                   icon: UlvenikIcon(UlvenikIcons.overflowMenu, size: 20, color: AppColors.secondaryTextStoneGrey),
-                  onSelected: (_) {
-                    _store.archive(e);
-                    AppSnackbar.show(context, message: 'Event archived', type: SnackbarType.success);
+                  onSelected: (v) async {
+                    if (v == 'view') {
+                      openEvent(context, e);
+                    } else if (v == 'fav') {
+                      _store.toggleFavourite(e.id);
+                    } else if (v == 'archive') {
+                      final ok = await confirmDelete(
+                        context,
+                        title: 'Archive event?',
+                        message: 'This moves the event to Archived Events without deleting the original record.',
+                      );
+                      if (!ok || !mounted) return;
+                      _store.archive(e);
+                      if (context.mounted) {
+                        AppSnackbar.show(context, message: 'Event archived', type: SnackbarType.success);
+                      }
+                    }
                   },
                   itemBuilder: (_) => [
+                    PopupMenuItem(value: 'view', child: Text(context.tr('View Details'), style: TextStyle(color: AppColors.primaryTextOffWhite))),
+                    PopupMenuItem(
+                        value: 'fav',
+                        child: Text(context.tr(_store.isFavourite(e.id) ? 'Remove from Favourites' : 'Add to Favourites'),
+                            style: TextStyle(color: AppColors.primaryTextOffWhite))),
                     PopupMenuItem(value: 'archive', child: Text(context.tr('Archive Event'), style: TextStyle(color: AppColors.primaryTextOffWhite))),
                   ],
                 ),

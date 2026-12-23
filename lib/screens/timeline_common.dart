@@ -19,7 +19,16 @@ class TlPeriod {
   static const lifetime = TlPeriod('Lifetime');
 
   DateTime? get start => kind == 'Custom' ? from : periodStart(kind);
-  DateTime? get end => kind == 'Custom' && to != null ? DateTime(to!.year, to!.month, to!.day, 23, 59, 59) : null;
+  DateTime? get end {
+    if (kind == 'Custom' && to != null) {
+      return DateTime(to!.year, to!.month, to!.day, 23, 59, 59);
+    }
+    if (kind != 'Lifetime' && kind != 'Custom') {
+      final n = DateTime.now();
+      return DateTime(n.year, n.month, n.day, 23, 59, 59);
+    }
+    return null;
+  }
 
   bool contains(DateTime d) {
     final s = start;

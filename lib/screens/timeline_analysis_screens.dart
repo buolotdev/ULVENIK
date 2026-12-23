@@ -127,7 +127,9 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final everything = _store.events(dog: dogScope(_dog));
+    final n = DateTime.now();
+    final todayEnd = DateTime(n.year, n.month, n.day, 23, 59, 59);
+    final everything = _store.events(dog: dogScope(_dog)).where((e) => !e.at.isAfter(todayEnd)).toList();
     final ev = everything.where((e) => _period.contains(e.at)).toList();
     final cats = {for (final c in kTimelineCategories) c: ev.where((e) => e.category == c).length};
     final b = _buckets(ev);
@@ -224,12 +226,15 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
                   ),
                 ),
                 barTouchData: BarTouchData(
+                  handleBuiltInTouches: false,
                   touchCallback: (event, resp) {
                     if (event is FlTapUpEvent && resp?.spot != null) {
                       setState(() => _selected = resp!.spot!.touchedBarGroupIndex);
                     }
                   },
                   touchTooltipData: BarTouchTooltipData(
+                    fitInsideHorizontally: true,
+                    fitInsideVertically: true,
                     getTooltipColor: (_) => AppColors.backgroundObsidian,
                     getTooltipItem: (g, gi, r, ri) => BarTooltipItem('${b[gi].$2}\n${b[gi].$3}',
                         TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12, fontWeight: FontWeight.w600)),
@@ -237,13 +242,17 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
                 ),
                 barGroups: [
                   for (var i = 0; i < b.length; i++)
-                    BarChartGroupData(x: i, barRods: [
-                      BarChartRodData(
-                          toY: b[i].$3.toDouble(),
-                          width: b.length > 20 ? 6 : 14,
-                          borderRadius: BorderRadius.circular(3),
-                          color: AppColors.primaryForestGreen),
-                    ]),
+                    BarChartGroupData(
+                      x: i,
+                      showingTooltipIndicators: _selected == i ? const [0] : const [],
+                      barRods: [
+                        BarChartRodData(
+                            toY: b[i].$3.toDouble(),
+                            width: b.length > 20 ? 6 : 14,
+                            borderRadius: BorderRadius.circular(3),
+                            color: AppColors.primaryForestGreen),
+                      ],
+                    ),
                 ],
               )),
             ),
