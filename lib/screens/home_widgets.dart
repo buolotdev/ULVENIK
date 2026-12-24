@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
 import '../data/goals_store.dart';
 import '../data/health_store.dart';
 import '../data/media_store.dart';
 import '../data/persist.dart';
+import '../services/plan.dart';
 import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -17,21 +19,40 @@ import '../l10n/app_strings.dart';
 const kWidgetTypes = <String, String>{
   'recent': 'Recent Records',
   'today': 'Today’s Records',
+  'upcoming': 'Upcoming Events',
   'health': 'Upcoming Health Reminders',
+  'training': 'Training Summary',
   'weight': 'Latest Weight',
+  'bcs': 'Latest BCS',
   'goals': 'Active Goals',
+  'favourites': 'Favourites',
+  'on_this_day': 'On This Day',
   'photos': 'Recent Photos',
   'videos': 'Recent Videos',
+  'sport': 'Sport Summary',
+  'clients': 'Client Overview',
 };
+
+Map<String, String> availableWidgetTypes() => {
+      for (final e in kWidgetTypes.entries)
+        if ((e.key != 'sport' || Plan.sport) && (e.key != 'clients' || Plan.trainer)) e.key: e.value,
+    };
 
 const _widgetBlurb = <String, String>{
   'recent': 'Your newest records',
   'today': 'Records dated today',
+  'upcoming': 'Future scheduled competitions and events',
   'health': 'Next health reminders and appointments',
+  'training': 'Recorded training sessions and duration',
   'weight': 'The most recent saved weight',
+  'bcs': 'Latest Body Condition Score',
   'goals': 'Your dogs\' active goals',
+  'favourites': 'Your starred Timeline records',
+  'on_this_day': 'Anniversaries from earlier years',
   'photos': 'Your latest photos',
   'videos': 'Your latest videos',
+  'sport': 'Recorded sport sessions and competitions',
+  'clients': 'Active client dogs summary',
 };
 
 class HomeWidgetCfg {
@@ -133,6 +154,47 @@ class HomeWidgetPanel extends StatelessWidget {
           rows.add(line(e.title, '${e.typeLabel}${all ? ' · ${e.dog}' : ''}${e.hasTime ? ' · ${fmtTime(e.at)}' : ''}', onTap: () => openEvent(context, e)));
         }
         if (rows.isEmpty) rows.add(empty('No records dated today'));
+      case 'upcoming':
+        final n = DateTime.now();
+        final todayEnd = DateTime(n.year, n.month, n.day, 23, 59, 59);
+        final ev = tl.events(dog: dogScope(cfg.dog)).where((e) => e.at.isAfter(todayEnd)).toList()
+          ..sort((a, b) => a.at.compareTo(b.at));
+        for (final e in ev.take(cfg.rows)) {
+          rows.add(line(e.title, '${e.typeLabel}${all ? ' · ${e.dog}' : ''} · ${fmtDate(e.at)}', onTap: () => openEvent(context, e)));
+        }
+        if (rows.isEmpty) rows.add(empty('No upcoming events'));
+      case 'training':
+        final ev = tl.events(dog: dogScope(cfg.dog)).where((e) => e.category == 'Training').toList();
+        final mins = ev.fold<int>(0, (s, e) => s + (e.minutes ?? 0));
+        rows.add(line('${ev.length} ${ev.length == 1 ? 'session' : 'sessions'}', '$mins min recorded'));
+      case 'bcs':
+        for (final d in dogs) {
+          final b = HealthStore.instance.logs(d, 'bcs');
+          if (b.isNotEmpty) {
+            rows.add(line('${b.first.title} / 9', '${all ? '$d · ' : ''}${fmtDate(b.first.date)}'));
+          }
+        }
+        if (rows.isEmpty) rows.add(empty('No BCS scores recorded'));
+      case 'favourites':
+        final ev = tl.events(dog: dogScope(cfg.dog)).where((e) => tl.isFavourite(e.id)).toList()
+          ..sort((a, b) => b.at.compareTo(a.at));
+        for (final e in ev.take(cfg.rows)) {
+          rows.add(line(e.title, '${e.typeLabel}${all ? ' · ${e.dog}' : ''} · ${fmtDate(e.at)}', onTap: () => openEvent(context, e)));
+        }
+        if (rows.isEmpty) rows.add(empty('No favourites yet'));
+      case 'on_this_day':
+        final n = DateTime.now();
+        final ev = tl.events(dog: dogScope(cfg.dog)).where((e) => e.at.year < n.year && e.at.month == n.month && e.at.day == n.day).toList();
+        for (final e in ev.take(cfg.rows)) {
+          rows.add(line(e.title, '${n.year - e.at.year} years ago · ${fmtDate(e.at)}', onTap: () => openEvent(context, e)));
+        }
+        if (rows.isEmpty) rows.add(empty('No anniversaries today'));
+      case 'sport':
+        final ev = tl.events(dog: dogScope(cfg.dog)).where((e) => e.category == 'Sport').toList();
+        rows.add(line('${ev.length} sport ${ev.length == 1 ? 'record' : 'records'}', all ? 'All Dogs' : cfg.dog));
+      case 'clients':
+        final clients = DogsStore.instance.clientDogs;
+        rows.add(line('${clients.length} client ${clients.length == 1 ? 'dog' : 'dogs'}', 'Active client profiles'));
       case 'health':
         final items = <(String, HealthReminder)>[
           for (final d in dogs) for (final r in HealthStore.instance.upcoming(d)) (d, r),
@@ -273,7 +335,7 @@ class HomeWidgetsScreen extends StatelessWidget {
                   child: UText('No Home Widgets Added. Choose optional widgets to personalise your Home page.',
                       style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4)),
                 ),
-              for (final e in kWidgetTypes.entries)
+              for (final e in availableWidgetTypes().entries)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: HealthCard(

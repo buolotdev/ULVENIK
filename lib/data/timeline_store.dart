@@ -87,11 +87,31 @@ String _two(int n) => n.toString().padLeft(2, '0');
 
 /// A saved Smart Collection definition: a reusable filter over Timeline
 /// records. It never copies or moves originals or files.
+class SavedLocation {
+  final String id;
+  final String dog; // '__all__' or dog name
+  String name;
+  String address;
+  double lat;
+  double lng;
+  SavedLocation({
+    required this.id,
+    this.dog = '__all__',
+    required this.name,
+    this.address = '',
+    required this.lat,
+    required this.lng,
+  });
+}
+
 class SmartCollection {
   final String id;
   String name;
+  String dog; // '__all__' or dog name
   String type; // 'All Record Types' or a Timeline category
   bool mediaOnly;
+  bool favouritesOnly;
+  String keyword;
   int? minMinutes; // Training / S&C only
   bool pinned;
   bool archived;
@@ -99,8 +119,11 @@ class SmartCollection {
   SmartCollection({
     required this.id,
     required this.name,
+    this.dog = '__all__',
     this.type = 'All Record Types',
     this.mediaOnly = false,
+    this.favouritesOnly = false,
+    this.keyword = '',
     this.minMinutes,
     this.pinned = false,
     this.archived = false,
@@ -111,8 +134,11 @@ class SmartCollection {
   String get rule {
     final t = type == 'All Record Types' ? 'All records' : '$type records';
     return [
+      if (dog != '__all__') dog,
       t,
       if (mediaOnly) 'with photos or videos',
+      if (favouritesOnly) 'favourites only',
+      if (keyword.trim().isNotEmpty) 'matching "${keyword.trim()}"',
       if (minMinutes != null) 'lasting at least $minMinutes minutes',
     ].join(', ');
   }
@@ -206,6 +232,32 @@ class TimelineStore extends ChangeNotifier {
     }
   }
 
+  void deleteCollection(String id) {
+    _collections.removeWhere((c) => c.id == id);
+    notifyListeners();
+  }
+
+  // ── Saved Activity Map Locations ────────────────────────────────────────
+  final List<SavedLocation> _locations = [];
+  List<SavedLocation> locations({String? dog}) => _locations
+      .where((l) => dog == null || dog == '__all__' || l.dog == '__all__' || l.dog == dog)
+      .toList();
+
+  void saveLocation(SavedLocation loc) {
+    final idx = _locations.indexWhere((x) => x.id == loc.id);
+    if (idx >= 0) {
+      _locations[idx] = loc;
+    } else {
+      _locations.add(loc);
+    }
+    notifyListeners();
+  }
+
+  void deleteLocation(String id) {
+    _locations.removeWhere((l) => l.id == id);
+    notifyListeners();
+  }
+
   void applyMilestoneDelta(Map<String, dynamic> change) {
     final recordId = change['record_id'] as String?;
     if (recordId == null) return;
@@ -273,7 +325,14 @@ class TimelineStore extends ChangeNotifier {
 
   /// Whether [e] matches a custom collection. Missing duration fails a minimum.
   bool matches(SmartCollection c, TimelineEvent e) {
+    if (c.dog != '__all__' && e.dog != c.dog) return false;
     if (c.type != 'All Record Types' && e.category != c.type) return false;
+    if (c.favouritesOnly && !_favourites.contains(e.id)) return false;
+    if (c.keyword.trim().isNotEmpty) {
+      final q = c.keyword.trim().toLowerCase();
+      final hay = '${e.title} ${e.detail} ${e.notes} ${e.typeLabel}'.toLowerCase();
+      if (!hay.contains(q)) return false;
+    }
     if (c.mediaOnly) {
       final n = e.linkKey.isEmpty
           ? 0
@@ -500,7 +559,26 @@ class TimelineStore extends ChangeNotifier {
   void _save() => Persist.write('store.timeline', {
         'favourites': _favourites.toList(),
         'archived': [for (final a in _archived.values) {'id': a.eventId, 'dog': a.dog, 'category': a.category, 'title': a.title, 'date': a.date.toIso8601String(), 'at': a.archivedAt.toIso8601String()}],
-        'collections': [for (final c in _collections) {'id': c.id, 'name': c.name, 'type': c.type, 'media': c.mediaOnly, 'min': c.minMinutes, 'pinned': c.pinned, 'archived': c.archived, 'recordVersion': c.recordVersion}],
+        'collections': [
+          for (final c in _collections)
+            {
+              'id': c.id,
+              'name': c.name,
+              'dog': c.dog,
+              'type': c.type,
+              'media': c.mediaOnly,
+              'fav': c.favouritesOnly,
+              'kw': c.keyword,
+              'min': c.minMinutes,
+              'pinned': c.pinned,
+              'archived': c.archived,
+              'recordVersion': c.recordVersion
+            }
+        ],
+        'locations': [
+          for (final l in _locations)
+            {'id': l.id, 'dog': l.dog, 'name': l.name, 'address': l.address, 'lat': l.lat, 'lng': l.lng}
+        ],
         'pinnedBuiltIns': _pinnedBuiltIns.toList(),
         'milestones': [for (final m in _milestones) {'id': m.id, 'dog': m.dog, 'title': m.title, 'date': m.date.toIso8601String(), 'time': m.time, 'notes': m.notes, 'attachments': m.attachments, 'recordVersion': m.recordVersion}],
       });
@@ -523,7 +601,32 @@ class TimelineStore extends ChangeNotifier {
         ..clear()
         ..addAll([
           for (final m in (j['collections'] as List? ?? []).cast<Map>())
-            SmartCollection(id: m['id'], name: m['name'], type: m['type'] ?? 'All Record Types', mediaOnly: m['media'] ?? false, minMinutes: m['min'], pinned: m['pinned'] ?? false, archived: m['archived'] ?? false, recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)
+            SmartCollection(
+              id: m['id'],
+              name: m['name'],
+              dog: m['dog'] ?? '__all__',
+              type: m['type'] ?? 'All Record Types',
+              mediaOnly: m['media'] ?? false,
+              favouritesOnly: m['fav'] ?? false,
+              keyword: m['kw'] ?? '',
+              minMinutes: m['min'],
+              pinned: m['pinned'] ?? false,
+              archived: m['archived'] ?? false,
+              recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
+            )
+        ]);
+      _locations
+        ..clear()
+        ..addAll([
+          for (final m in (j['locations'] as List? ?? []).cast<Map>())
+            SavedLocation(
+              id: m['id'],
+              dog: m['dog'] ?? '__all__',
+              name: m['name'] ?? 'Location',
+              address: m['address'] ?? '',
+              lat: (m['lat'] as num).toDouble(),
+              lng: (m['lng'] as num).toDouble(),
+            )
         ]);
       _pinnedBuiltIns
         ..clear()

@@ -63,17 +63,52 @@ String _pdfSafe(String s) => s
     .replaceAll('“', '"')
     .replaceAll('”', '"');
 
+const _pdfForest = PdfColor.fromInt(0xFF2F5D50);
+
+pw.Widget _pdfHeader(String heading, List<String> subtitleLines) => pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Text('ULVENIK', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: _pdfForest, letterSpacing: 2)),
+            pw.Text('Train. Record. Progress.', style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600)),
+          ],
+        ),
+        pw.SizedBox(height: 6),
+        pw.Divider(color: _pdfForest, thickness: 1.2),
+        pw.SizedBox(height: 8),
+        pw.Text(_pdfSafe(heading), style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: _pdfForest)),
+        pw.SizedBox(height: 4),
+        for (final l in subtitleLines)
+          pw.Text(_pdfSafe(l), style: const pw.TextStyle(fontSize: 10.5, color: PdfColors.grey700)),
+        pw.SizedBox(height: 12),
+      ],
+    );
+
+pw.Widget _pdfFooter(pw.Context ctx) => pw.Container(
+      padding: const pw.EdgeInsets.only(top: 6),
+      decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: PdfColors.grey300, width: 0.5))),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text('Generated ${exportStamp()}', style: const pw.TextStyle(fontSize: 8.5, color: PdfColors.grey600)),
+          pw.Text('Page ${ctx.pageNumber} of ${ctx.pagesCount}', style: const pw.TextStyle(fontSize: 8.5, color: PdfColors.grey600)),
+        ],
+      ),
+    );
+
 Future<Uint8List> eventsPdf(String heading, String scope, List<TimelineEvent> events) async {
   final doc = pw.Document();
   doc.addPage(pw.MultiPage(
+    header: (_) => _pdfHeader(heading, [scope]),
+    footer: _pdfFooter,
     build: (ctx) => [
-      pw.Text(_pdfSafe(heading), style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
-      pw.SizedBox(height: 4),
-      pw.Text(_pdfSafe(scope), style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700)),
-      pw.SizedBox(height: 14),
       for (final e in events)
         pw.Container(
           margin: const pw.EdgeInsets.only(bottom: 10),
+          padding: const pw.EdgeInsets.only(bottom: 8),
+          decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey200, width: 0.5))),
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Text(_pdfSafe(e.title), style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
             pw.Text(_pdfSafe('${e.typeLabel} · ${e.dog} · ${fmtDate(e.at)}${e.hasTime ? ' · ${fmtTime(e.at)}' : ''}'),
@@ -89,16 +124,16 @@ Future<Uint8List> eventsPdf(String heading, String scope, List<TimelineEvent> ev
   return doc.save();
 }
 
-/// Simple table PDF (used by Statistics and Compare).
+/// Branded table PDF (used by Statistics and Compare).
 Future<Uint8List> tablePdf(String heading, List<String> subtitleLines, List<List<String>> rows) async {
   final doc = pw.Document();
   doc.addPage(pw.MultiPage(
+    header: (_) => _pdfHeader(heading, subtitleLines),
+    footer: _pdfFooter,
     build: (ctx) => [
-      pw.Text(_pdfSafe(heading), style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
-      pw.SizedBox(height: 4),
-      for (final l in subtitleLines) pw.Text(_pdfSafe(l), style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700)),
-      pw.SizedBox(height: 14),
       pw.TableHelper.fromTextArray(
+        headerStyle: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+        headerDecoration: const pw.BoxDecoration(color: _pdfForest),
         data: [for (final r in rows) [for (final c in r) _pdfSafe(c)]],
         cellStyle: const pw.TextStyle(fontSize: 10),
       ),

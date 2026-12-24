@@ -1,4 +1,6 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import '../data/media_store.dart';
 import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
@@ -153,6 +155,10 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
         if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
         return a.name.toLowerCase().compareTo(b.name.toLowerCase());
       });
+    } else if (_sort == 'A–Z') {
+      list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    } else if (_sort == 'Z–A') {
+      list.sort((a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
     }
     final noHistory = _store.events(dog: dogScope(_dog)).isEmpty && _store.collections().isEmpty;
 
@@ -231,7 +237,7 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
             Row(children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => _pick('Sort Collections', const ['Grouped', 'Most Events', 'Pinned First'], _sort, (v) => _sort = v),
+                  onPressed: () => _pick('Sort Collections', const ['Grouped', 'Most Events', 'Pinned First', 'A–Z', 'Z–A'], _sort, (v) => _sort = v),
                   style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primaryTextOffWhite,
                       side: BorderSide(color: AppColors.cardBorder),
@@ -342,7 +348,35 @@ class SmartCollectionDetailScreen extends StatelessWidget {
                         }
                       },
                     ),
-                    if (d.custom != null)
+                    if (d.custom != null) ...[
+                      ListTile(
+                        title: UText('Edit Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => CreateCollectionScreen(dog: d.custom!.dog, existing: d.custom)),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        title: UText('Duplicate Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          final src = d.custom!;
+                          st.saveCollection(SmartCollection(
+                            id: st.newId(),
+                            name: '${src.name} (Copy)',
+                            dog: src.dog,
+                            type: src.type,
+                            mediaOnly: src.mediaOnly,
+                            favouritesOnly: src.favouritesOnly,
+                            keyword: src.keyword,
+                            minMinutes: src.minMinutes,
+                          ));
+                          AppSnackbar.show(context, message: 'Collection duplicated', type: SnackbarType.success);
+                        },
+                      ),
                       ListTile(
                         title: UText('Archive Collection', style: TextStyle(color: AppColors.primaryTextOffWhite)),
                         onTap: () {
@@ -354,6 +388,7 @@ class SmartCollectionDetailScreen extends StatelessWidget {
                           Navigator.pop(context);
                         },
                       ),
+                    ],
                   ]),
                 ),
               ),
@@ -385,35 +420,42 @@ class SmartCollectionDetailScreen extends StatelessWidget {
 
 class CreateCollectionScreen extends StatefulWidget {
   final String dog;
-  const CreateCollectionScreen({super.key, required this.dog});
+  final SmartCollection? existing;
+  const CreateCollectionScreen({super.key, required this.dog, this.existing});
 
   @override
   State<CreateCollectionScreen> createState() => _CreateCollectionScreenState();
 }
 
 class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
-  final _name = TextEditingController();
-  final _min = TextEditingController();
-  String _type = 'All Record Types';
-  bool _media = false;
+  late final _name = TextEditingController(text: widget.existing?.name ?? '');
+  late final _min = TextEditingController(text: widget.existing?.minMinutes?.toString() ?? '');
+  late final _keyword = TextEditingController(text: widget.existing?.keyword ?? '');
+  late String _type = widget.existing?.type ?? 'All Record Types';
+  late bool _media = widget.existing?.mediaOnly ?? false;
+  late bool _favOnly = widget.existing?.favouritesOnly ?? false;
   String? _nameError;
-  late String _dog = widget.dog;
+  late String _dog = widget.existing?.dog ?? widget.dog;
   String? _minError;
 
   @override
   void dispose() {
     _name.dispose();
     _min.dispose();
+    _keyword.dispose();
     super.dispose();
   }
 
   bool get _durationOk => _type == 'Training' || _type == 'S&C';
 
   SmartCollection _draft() => SmartCollection(
-        id: 'draft',
+        id: widget.existing?.id ?? 'draft',
         name: _name.text.trim(),
+        dog: _dog,
         type: _type,
         mediaOnly: _media,
+        favouritesOnly: _favOnly,
+        keyword: _keyword.text.trim(),
         minMinutes: _durationOk ? int.tryParse(_min.text.trim()) : null,
       );
 
@@ -423,7 +465,7 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
     final d = _draft();
     final count = st.events(dog: dogScope(_dog)).where((e) => st.matches(d, e)).length;
     return HealthScaffold(
-      title: 'Create Collection',
+      title: widget.existing == null ? 'Create Collection' : 'Edit Collection',
       bottom: Row(children: [
         Expanded(
           child: OutlinedButton(
@@ -439,7 +481,7 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: PrimaryButton(
-            label: 'Create Collection',
+            label: widget.existing == null ? 'Create Collection' : 'Save Changes',
             onPressed: () {
               final mins = _min.text.trim();
               setState(() {
@@ -450,14 +492,23 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
               });
               if (_nameError != null || _minError != null) return;
               final c = SmartCollection(
-                id: st.newId(),
+                id: widget.existing?.id ?? st.newId(),
                 name: _name.text.trim(),
+                dog: _dog,
                 type: _type,
                 mediaOnly: _media,
+                favouritesOnly: _favOnly,
+                keyword: _keyword.text.trim(),
                 minMinutes: _durationOk ? int.tryParse(mins) : null,
+                pinned: widget.existing?.pinned ?? false,
+                archived: widget.existing?.archived ?? false,
               );
               st.saveCollection(c);
-              AppSnackbar.show(context, message: 'Collection created', type: SnackbarType.success);
+              AppSnackbar.show(
+                context,
+                message: widget.existing == null ? 'Collection created' : 'Collection updated',
+                type: SnackbarType.success,
+              );
               Navigator.pop(context);
             },
           ),
@@ -505,6 +556,22 @@ class _CreateCollectionScreenState extends State<CreateCollectionScreen> {
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
             value: _media,
             onChanged: (v) => setState(() => _media = v),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            activeThumbColor: AppColors.primaryForestGreen,
+            title: UText('Favourites only', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            subtitle: UText('Only include starred Timeline records.',
+                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+            value: _favOnly,
+            onChanged: (v) => setState(() => _favOnly = v),
+          ),
+          const FieldLabel('Keyword (optional)'),
+          TextField(
+            controller: _keyword,
+            onChanged: (_) => setState(() {}),
+            style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+            decoration: healthDecoration('Filter by title or notes'),
           ),
           if (_durationOk) ...[
             const FieldLabel('Minimum session duration'),
@@ -576,8 +643,21 @@ class ArchivedCollectionsScreen extends StatelessWidget {
                                 c.archived = false; // restored unpinned, same definition
                                 st.saveCollection(c);
                               },
-                              child: UText('Restore Collection',
+                              child: UText('Restore',
                                   style: TextStyle(color: AppColors.primaryForestGreen, fontWeight: FontWeight.w600, fontSize: 13)),
+                            ),
+                            IconButton(
+                              tooltip: AppStrings.tr('Delete Collection'),
+                              icon: Icon(Icons.delete_outline, color: AppColors.destructiveText, size: 20),
+                              onPressed: () async {
+                                final ok = await confirmDelete(
+                                  context,
+                                  title: 'Delete collection?',
+                                  message: 'This permanently deletes the saved filter. Your Timeline records remain untouched.',
+                                );
+                                if (!ok) return;
+                                st.deleteCollection(c.id);
+                              },
                             ),
                           ]),
                         ),
@@ -590,30 +670,279 @@ class ArchivedCollectionsScreen extends StatelessWidget {
   }
 }
 
-/// Activity Map: only events with a saved map location can appear. Records in
-/// this build don't store coordinates yet, so the truthful state is empty.
-class TimelineActivityMapScreen extends StatelessWidget {
+/// Activity Map: shows user-saved locations with real GPS or entered
+/// coordinates (no preloaded/fictitious locations).
+class TimelineActivityMapScreen extends StatefulWidget {
   final String initialDog;
   const TimelineActivityMapScreen({super.key, this.initialDog = kAllDogs});
 
   @override
-  Widget build(BuildContext context) {
-    return HealthScaffold(
-      title: 'Activity Map',
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        children: [
-          TimelineDogHeader(dog: initialDog, onSwitch: () {}),
-          EmptyState(
-            icon: Icons.map_outlined,
-            title: 'No Recorded Locations',
-            message:
-                'Events with a saved map location will appear here. Add a location when recording or editing an event to build your dog’s activity map.',
-            actionLabel: 'Go to Timeline',
-            onAction: () => Navigator.pop(context),
+  State<TimelineActivityMapScreen> createState() => _TimelineActivityMapScreenState();
+}
+
+class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen> {
+  final _store = TimelineStore.instance;
+  late String _dog = widget.initialDog;
+  String? _selectedId;
+
+  Future<void> _addOrEditLocation([SavedLocation? existing]) async {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final addrCtrl = TextEditingController(text: existing?.address ?? '');
+    final latCtrl = TextEditingController(text: existing?.lat.toStringAsFixed(5) ?? '');
+    final lngCtrl = TextEditingController(text: existing?.lng.toStringAsFixed(5) ?? '');
+    String? error;
+    bool locating = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.viewInsetsOf(ctx).bottom + 16),
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                UText(existing == null ? 'Add Location' : 'Edit Location',
+                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+                const FieldLabel('Location Name', required: true),
+                TextField(
+                  controller: nameCtrl,
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+                  decoration: healthDecoration('Enter location name'),
+                ),
+                const FieldLabel('Address / Postcode (optional)'),
+                TextField(
+                  controller: addrCtrl,
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
+                  decoration: healthDecoration('Enter address or postcode'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: locating
+                      ? null
+                      : () async {
+                          setSheet(() {
+                            locating = true;
+                            error = null;
+                          });
+                          try {
+                            var perm = await Geolocator.checkPermission();
+                            if (perm == LocationPermission.denied) {
+                              perm = await Geolocator.requestPermission();
+                            }
+                            if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+                              setSheet(() => error = 'Location permission denied. Enter coordinates manually.');
+                            } else {
+                              final pos = await Geolocator.getCurrentPosition();
+                              latCtrl.text = pos.latitude.toStringAsFixed(5);
+                              lngCtrl.text = pos.longitude.toStringAsFixed(5);
+                            }
+                          } catch (_) {
+                            setSheet(() => error = 'Could not read GPS location. Enter coordinates manually.');
+                          } finally {
+                            setSheet(() => locating = false);
+                          }
+                        },
+                  icon: Icon(Icons.my_location, size: 18, color: AppColors.primaryForestGreen),
+                  label: UText(locating ? 'Locating...' : 'Use Current GPS Location',
+                      style: TextStyle(color: AppColors.primaryForestGreen)),
+                  style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: AppColors.primaryForestGreen), minimumSize: const Size(double.infinity, 44)),
+                ),
+                Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const FieldLabel('Latitude', required: true),
+                      TextField(
+                        controller: latCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                        style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
+                        decoration: healthDecoration('51.5074'),
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const FieldLabel('Longitude', required: true),
+                      TextField(
+                        controller: lngCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                        style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14),
+                        decoration: healthDecoration('-0.1278'),
+                      ),
+                    ]),
+                  ),
+                ]),
+                if (error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: UText(error!, style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5)),
+                  ),
+                const SizedBox(height: 16),
+                PrimaryButton(
+                  label: existing == null ? 'Save Location' : 'Save Changes',
+                  onPressed: () {
+                    final n = nameCtrl.text.trim();
+                    final lat = double.tryParse(latCtrl.text.trim());
+                    final lng = double.tryParse(lngCtrl.text.trim());
+                    if (n.isEmpty || lat == null || lng == null || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                      setSheet(() => error = 'Enter a name and valid latitude/longitude.');
+                      return;
+                    }
+                    _store.saveLocation(SavedLocation(
+                      id: existing?.id ?? _store.newId(),
+                      dog: existing?.dog ?? _dog,
+                      name: n,
+                      address: addrCtrl.text.trim(),
+                      lat: lat,
+                      lng: lng,
+                    ));
+                    Navigator.pop(ctx);
+                  },
+                ),
+              ]),
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _store,
+      builder: (context, _) {
+        final locs = _store.locations(dog: _dog);
+        return HealthScaffold(
+          title: 'Activity Map',
+          actions: [
+            IconButton(
+              tooltip: AppStrings.tr('Add Location'),
+              icon: UlvenikIcon(UlvenikIcons.add, color: AppColors.primaryTextOffWhite),
+              onPressed: () => _addOrEditLocation(),
+            ),
+          ],
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: [
+              TimelineDogHeader(
+                dog: _dog,
+                onSwitch: () async {
+                  final d = await showDogSheet(context, _dog);
+                  if (d != null) setState(() => _dog = d);
+                },
+              ),
+              const SizedBox(height: 12),
+              if (locs.isEmpty)
+                EmptyState(
+                  icon: Icons.map_outlined,
+                  title: 'No Recorded Locations',
+                  message: 'Add a custom location with GPS or coordinates to pin your dog’s training spots.',
+                  actionLabel: 'Add Location',
+                  onAction: () => _addOrEditLocation(),
+                )
+              else ...[
+                Container(
+                  height: 190,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardsCarbon,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: LayoutBuilder(builder: (context, box) {
+                      final lats = locs.map((l) => l.lat);
+                      final lngs = locs.map((l) => l.lng);
+                      final minLat = lats.reduce(math.min);
+                      final maxLat = lats.reduce(math.max);
+                      final minLng = lngs.reduce(math.min);
+                      final maxLng = lngs.reduce(math.max);
+                      final dLat = math.max(maxLat - minLat, 0.01);
+                      final dLng = math.max(maxLng - minLng, 0.01);
+                      return Stack(children: [
+                        CustomPaint(size: Size(box.maxWidth, box.maxHeight), painter: _MapGridPainter()),
+                        for (final loc in locs)
+                          Positioned(
+                            left: 24 + ((loc.lng - minLng) / dLng) * (box.maxWidth - 64),
+                            top: 20 + (1 - (loc.lat - minLat) / dLat) * (box.maxHeight - 56),
+                            child: GestureDetector(
+                              onTap: () => setState(() => _selectedId = loc.id),
+                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(
+                                  Icons.location_on,
+                                  size: _selectedId == loc.id ? 32 : 26,
+                                  color: _selectedId == loc.id ? AppColors.accentMint : AppColors.primaryForestGreen,
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.backgroundObsidian.withValues(alpha: 0.85),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: UText(loc.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 10.5)),
+                                ),
+                              ]),
+                            ),
+                          ),
+                      ]);
+                    }),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const SectionLabel('Saved Locations'),
+                for (final loc in locs)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: HealthCard(
+                      onTap: () => _addOrEditLocation(loc),
+                      child: Row(children: [
+                        Icon(Icons.location_on_outlined, color: AppColors.primaryForestGreen, size: 22),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            UText(loc.name, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                            if (loc.address.isNotEmpty)
+                              UText(loc.address, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                            UText('${loc.lat.toStringAsFixed(4)}, ${loc.lng.toStringAsFixed(4)}',
+                                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12)),
+                          ]),
+                        ),
+                        IconButton(
+                          tooltip: AppStrings.tr('Delete'),
+                          icon: Icon(Icons.delete_outline, color: AppColors.destructiveText, size: 20),
+                          onPressed: () => _store.deleteLocation(loc.id),
+                        ),
+                      ]),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _MapGridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = AppColors.cardBorder.withValues(alpha: 0.45)
+      ..strokeWidth = 1;
+    for (var x = 0.0; x < size.width; x += 32) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
+    }
+    for (var y = 0.0; y < size.height; y += 32) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
