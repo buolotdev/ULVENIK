@@ -195,7 +195,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
     AppSnackbar.show(
       context,
       title: 'Up to Date',
-      message: 'Ulvenik 1.2.0 (Build 1204) is the latest release.',
+      message: 'Ulvenik 1.0.0 is the latest release.',
       type: SnackbarType.info,
     );
   }
@@ -670,42 +670,44 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                 ),
               ),
             ],
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                UText(
-                  'PREVIOUS RELEASES',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: AppColors.secondaryTextStoneGrey,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                if (isFiltering)
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _searchController.clear();
-                        _searchQuery = '';
-                        _selectedCategoryFilter = 'All';
-                      });
-                    },
-                    child: UText(
-                      'Reset filter',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: _mint,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+            if (visiblePrevious.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  UText(
+                    'PREVIOUS RELEASES',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      color: AppColors.secondaryTextStoneGrey,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.8,
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: 10),
+                  if (isFiltering)
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _searchController.clear();
+                          _searchQuery = '';
+                          _selectedCategoryFilter = 'All';
+                        });
+                      },
+                      child: UText(
+                        'Reset filter',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          color: _mint,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+            ],
             if (visiblePrevious.isEmpty && !showLatest)
               Container(
                 width: double.infinity,
@@ -1145,7 +1147,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                 ),
                 const SizedBox(width: 12),
                 UText(
-                  '1.2.0',
+                  '1.0.0',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: AppColors.secondaryTextStoneGrey,
@@ -1173,7 +1175,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                 ),
                 const SizedBox(width: 12),
                 UText(
-                  '1.2.0',
+                  '1.0.0',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: AppColors.secondaryTextStoneGrey,
