@@ -115,16 +115,19 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
       builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: Color(0xFF2F5D50),
-              onPrimary: Colors.white,
-              surface: AppColors.cardsCarbon,
-              onSurface: AppColors.primaryTextOffWhite,
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              colorScheme: ColorScheme.dark(
+                primary: Color(0xFF2F5D50),
+                onPrimary: Colors.white,
+                surface: AppColors.cardsCarbon,
+                onSurface: AppColors.primaryTextOffWhite,
+              ),
             ),
+            child: child!,
           ),
-          child: child!,
         );
       },
     );
@@ -144,16 +147,19 @@ class _AddHealthRecordScreenState extends State<AddHealthRecordScreen> {
       context: context,
       initialTime: _selectedTime,
       builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: Color(0xFF2F5D50),
-              onPrimary: Colors.white,
-              surface: AppColors.cardsCarbon,
-              onSurface: AppColors.primaryTextOffWhite,
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              colorScheme: ColorScheme.dark(
+                primary: Color(0xFF2F5D50),
+                onPrimary: Colors.white,
+                surface: AppColors.cardsCarbon,
+                onSurface: AppColors.primaryTextOffWhite,
+              ),
             ),
+            child: child!,
           ),
-          child: child!,
         );
       },
     );

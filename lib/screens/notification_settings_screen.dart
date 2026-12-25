@@ -193,16 +193,19 @@ class _NotificationSettingsScreenState
       initialTime: isStart ? _quietStart : _quietEnd,
       builder: (ctx, child) {
         final base = AppSettings.instance.isDark ? ThemeData.dark() : ThemeData.light();
-        return Theme(
-          data: base.copyWith(
-            colorScheme: base.colorScheme.copyWith(
-              primary: _forest,
-              onPrimary: AppColors.onForestGreen,
-              surface: _carbon,
-              onSurface: _offWhite,
+        return MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: AppSettings.instance.clock24),
+          child: Theme(
+            data: base.copyWith(
+              colorScheme: base.colorScheme.copyWith(
+                primary: _forest,
+                onPrimary: AppColors.onForestGreen,
+                surface: _carbon,
+                onSurface: _offWhite,
+              ),
             ),
+            child: child!,
           ),
-          child: child!,
         );
       },
     );

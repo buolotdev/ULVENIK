@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../widgets/time_picker_helper.dart';
 
 import '../l10n/app_strings.dart';
 enum MedicationStatus { active, paused, completed, expired }
@@ -1365,8 +1366,8 @@ class _MedicationManagerScreenState extends State<MedicationManagerScreen> {
                         icon: const UlvenikIcon(UlvenikIcons.trainingTime, size: 16),
                         label: UText(selectedTime.format(context)),
                         onPressed: () async {
-                          final picked = await showTimePicker(
-                            context: context,
+                          final picked = await pickTime24(
+                            context,
                             initialTime: selectedTime,
                           );
                           if (picked != null) {

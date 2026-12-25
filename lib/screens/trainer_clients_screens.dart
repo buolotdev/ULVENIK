@@ -944,6 +944,26 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
     }
   }
 
+  Future<void> _edit(TrainerNote existing) async {
+    final text = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.cardsCarbon,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => _AddTrainerNoteSheet(initialText: existing.text),
+    );
+    if (!mounted || text == null) return;
+    final ok = await _store.updateNote(TrainerNote(
+      id: existing.id,
+      clientId: existing.clientId,
+      text: text,
+      at: existing.at,
+    ));
+    if (!ok && mounted) {
+      AppSnackbar.show(context, message: 'Your note couldn’t be updated. Please try again.', type: SnackbarType.error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -966,10 +986,26 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
               : ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        children: [
+                          Icon(Icons.lock_outline_rounded, size: 15, color: AppColors.secondaryTextStoneGrey),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: UText(
+                              'Private – Only Visible to You',
+                              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     for (final n in notes)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: HealthCard(
+                          onTap: () => _edit(n),
                           padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
                           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Expanded(
@@ -1000,14 +1036,15 @@ class _ClientNotesScreenState extends State<ClientNotesScreen> {
 }
 
 class _AddTrainerNoteSheet extends StatefulWidget {
-  const _AddTrainerNoteSheet();
+  final String? initialText;
+  const _AddTrainerNoteSheet({this.initialText});
 
   @override
   State<_AddTrainerNoteSheet> createState() => _AddTrainerNoteSheetState();
 }
 
 class _AddTrainerNoteSheetState extends State<_AddTrainerNoteSheet> {
-  final TextEditingController _ctrl = TextEditingController();
+  late final TextEditingController _ctrl = TextEditingController(text: widget.initialText ?? '');
   String? _error;
 
   @override
@@ -1018,13 +1055,14 @@ class _AddTrainerNoteSheetState extends State<_AddTrainerNoteSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isEdit = widget.initialText != null;
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          UText('Add Note',
+          UText(isEdit ? 'Edit Note' : 'Add Note',
               style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           UText('Private: only you can see this.',

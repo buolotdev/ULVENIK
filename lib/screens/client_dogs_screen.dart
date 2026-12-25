@@ -91,6 +91,8 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                 style: TextStyle(color: _textPrimary, fontSize: 13.5),
                 decoration: InputDecoration(
                   labelText: AppStrings.tr('Dog Name'),
+                  hintText: AppStrings.tr("Enter dog's name"),
+                  hintStyle: TextStyle(color: _textSecondary, fontSize: 13),
                   labelStyle: TextStyle(color: _textSecondary, fontSize: 12),
                   filled: true,
                   fillColor: AppColors.surfaceElevated,
@@ -141,12 +143,8 @@ class _ClientDogsScreenState extends State<ClientDogsScreen> {
                       final newDog = TrainerClientDog(
                         id: 'd_${DateTime.now().millisecondsSinceEpoch}',
                         name: name,
-                        breed: breedCtrl.text.trim().isEmpty
-                            ? 'Crossbreed'
-                            : breedCtrl.text.trim(),
-                        ageLabel: ageCtrl.text.trim().isEmpty
-                            ? 'Adult'
-                            : ageCtrl.text.trim(),
+                        breed: breedCtrl.text.trim(),
+                        ageLabel: ageCtrl.text.trim(),
                         status: 'Active',
                       );
                       final updatedList = List<TrainerClientDog>.from(client.dogs)..add(newDog);

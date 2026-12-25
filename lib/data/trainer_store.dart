@@ -448,6 +448,30 @@ class TrainerStore extends ChangeNotifier {
     return _persist();
   }
 
+  Future<bool> updateNote(TrainerNote n) {
+    final idx = _notes.indexWhere((e) => e.id == n.id);
+    if (idx != -1) {
+      _notes[idx] = n;
+    } else {
+      _notes.add(n);
+    }
+    notifyListeners();
+    if (isValidUuid(n.id) && isValidUuid(n.clientId)) {
+      SyncEngine.instance.enqueueMutation(
+        entityType: 'trainer_note',
+        recordId: n.id,
+        actionType: 'UPDATE',
+        baseVersion: 0,
+        payload: {
+          'trainerClientId': n.clientId,
+          'body': n.text,
+          'recordedAt': n.at.toUtc().toIso8601String(),
+        },
+      );
+    }
+    return _persist();
+  }
+
   Future<bool> deleteNote(String id) {
     final existing = _notes.where((n) => n.id == id).firstOrNull;
     _notes.removeWhere((n) => n.id == id);

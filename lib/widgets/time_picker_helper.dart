@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 
-/// Opens a Material time picker forced to 24-hour format regardless of device locale.
+/// Opens a Material time picker following the app's 24-hour preference (default true).
 Future<TimeOfDay?> pickTime24(
   BuildContext context, {
   required TimeOfDay initialTime,
@@ -11,7 +12,9 @@ Future<TimeOfDay?> pickTime24(
     initialTime: initialTime,
     helpText: helpText,
     builder: (ctx, child) => MediaQuery(
-      data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
+      data: MediaQuery.of(ctx).copyWith(
+        alwaysUse24HourFormat: AppSettings.instance.clock24,
+      ),
       child: child!,
     ),
   );

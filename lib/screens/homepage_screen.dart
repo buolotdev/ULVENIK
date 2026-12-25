@@ -15,6 +15,7 @@ import '../services/auth_session_store.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import '../widgets/time_picker_helper.dart';
 import 'dog_profile_screen.dart';
 import 'health_reminders_list_screen.dart';
 import 'sc_session_details_screen.dart';
@@ -1301,7 +1302,7 @@ class _ScheduleEntrySheetState extends State<_ScheduleEntrySheet> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () async {
-                          final t = await showTimePicker(context: context, initialTime: _pickedTime);
+                          final t = await pickTime24(context, initialTime: _pickedTime);
                           if (t != null && mounted) setState(() => _pickedTime = t);
                         },
                         icon: const Icon(Icons.access_time, size: 16),

@@ -3,6 +3,7 @@ import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
+import '../widgets/time_picker_helper.dart';
 
 
 import '../l10n/app_strings.dart';
@@ -144,8 +145,8 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen>
   }
 
   Future<void> _selectDefaultReminderTime() async {
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await pickTime24(
+      context,
       initialTime: _defaultReminderTime,
     );
     if (picked != null) {

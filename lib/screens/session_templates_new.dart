@@ -446,10 +446,32 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Column(children: [
                       UText('No Matching Templates', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 16, fontWeight: FontWeight.w600)),
-                      UText('Try another search term or clear your search.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
+                      UText('Try changing your filters or search term.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5)),
                       TextButton(
-                        onPressed: _search.clear,
-                        child: UText('Clear Search', style: TextStyle(color: AppColors.primaryForestGreen)),
+                        onPressed: () {
+                          final hasQuery = _search.text.trim().isNotEmpty;
+                          final hasFilter = _activity != null || _favOnly;
+                          if (hasQuery && hasFilter) {
+                            _search.clear();
+                            setState(() {
+                              _activity = null;
+                              _favOnly = false;
+                            });
+                          } else if (hasQuery) {
+                            _search.clear();
+                          } else {
+                            setState(() {
+                              _activity = null;
+                              _favOnly = false;
+                            });
+                          }
+                        },
+                        child: UText(
+                          (_search.text.trim().isNotEmpty && (_activity != null || _favOnly))
+                              ? 'Clear All'
+                              : (_search.text.trim().isNotEmpty ? 'Clear Search' : 'Clear Filters'),
+                          style: TextStyle(color: AppColors.primaryForestGreen),
+                        ),
                       ),
                     ]),
                   ),
