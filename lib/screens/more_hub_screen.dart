@@ -9,7 +9,6 @@ import '../widgets/health_ui.dart';
 import 'about_ulvenik_screen.dart';
 import 'app_lock.dart';
 import 'backup_sync_screen.dart';
-import 'delete_account_screen.dart';
 import 'dog_profile_screen.dart';
 import 'export_my_data_screen.dart';
 import 'global_calendar_screen.dart';
@@ -59,7 +58,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
   static const _allTitles = [
     'Notifications Inbox', 'Search All Records', 'Calendar', 'Session Templates', 'Media Library', 'Rewards', 'Equipment', 'Clients',
     'Trainer Profile', 'Trainer Workspace', 'Account Settings', 'Appearance', 'Notification Settings',
-    'Privacy & Security', 'App Lock', 'Subscription', 'Storage & Sync', 'Export My Data', 'Delete Account', 'Regional Preferences', 'Help & Support',
+    'Privacy & Security', 'App Lock', 'Subscription', 'Storage & Sync', 'Export My Data', 'Regional Preferences', 'Help & Support',
     'Feature Requests', 'About Ulvenik', 'What’s New', 'Privacy Policy', 'Terms & Conditions', 'Open Source Licences',
   ];
 
@@ -217,8 +216,8 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                 ?_row(icon: Icons.copy_all_outlined, title: 'Session Templates', onTap: () => _templates(context)),
                 ?_row(icon: Icons.card_giftcard, title: 'Rewards', onTap: () => _go(context, const ItemLibraryScreen(kind: LibraryKind.rewards))),
                 ?_row(icon: Icons.construction, title: 'Equipment', onTap: () => _go(context, const ItemLibraryScreen(kind: LibraryKind.equipment))),
-                if (Plan.trainer) ?_row(icon: Icons.person_outline, title: 'Clients', onTap: () => _go(context, const ClientsPageScreen())),
-                if (Plan.trainer) ?_row(icon: Icons.badge_outlined, title: 'Trainer Profile', onTap: () => _go(context, const TrainerProfileScreen())),
+                if (Plan.trainer) ?_row(icon: Icons.groups_outlined, title: 'Clients', onTap: () => _go(context, const ClientsPageScreen())),
+                if (Plan.trainer) ?_row(icon: Icons.how_to_reg_outlined, title: 'Trainer Profile', onTap: () => _go(context, const TrainerProfileScreen())),
                 if (Plan.trainer) ?_row(icon: Icons.groups_outlined, title: 'Trainer Workspace', onTap: () => _go(context, const TrainerWorkspaceSettingsScreen())),
               ]),
               _group('Settings', [
@@ -230,7 +229,6 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                 ?_row(icon: Icons.workspace_premium_outlined, title: 'Subscription', onTap: () => _go(context, const SubscriptionDetailsScreen())),
                 ?_row(icon: Icons.cloud_outlined, title: 'Storage & Sync', onTap: () => _go(context, const BackupSyncScreen())),
                 ?_row(icon: Icons.download_outlined, title: 'Export My Data', onTap: () => _go(context, const ExportMyDataScreen())),
-                ?_row(icon: Icons.delete_forever_outlined, title: 'Delete Account', onTap: () => _go(context, const DeleteAccountScreen())),
                 ?_row(icon: Icons.language, title: 'Regional Preferences', onTap: () => _go(context, const RegionalPreferencesScreen())),
               ]),
               _group('Support', [

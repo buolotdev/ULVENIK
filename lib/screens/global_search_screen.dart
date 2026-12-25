@@ -23,6 +23,7 @@ enum _SearchScope {
   all,
   dogs,
   training,
+  sport,
   goals,
   health,
   timeline,
@@ -93,6 +94,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
   List<_GlobalSearchItem> get _allItems {
     final out = <_GlobalSearchItem>[];
+    final seenTimelineKeys = <String>{};
+    String dedupKey(String dog, String title, DateTime dt) =>
+        '${dog.toLowerCase()}|${title.trim().toLowerCase()}|${_fmtDate(dt)}';
     final dogs = DogsStore.instance.all;
 
     // 1. Dogs
@@ -114,10 +118,11 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       );
     }
 
-    // 2. Training sessions (General + S&C + Sport)
+    // 2. Training sessions (General + S&C)
     for (final s in TrainingSessionStore.sessionsNotifier.value) {
       if (s.status == SessionStatus.draft) continue;
       final durText = s.duration ?? 'Logged';
+      seenTimelineKeys.add(dedupKey(s.dogName, s.title, s.date));
       out.add(
         _GlobalSearchItem(
           id: 'tr:${s.id}',
@@ -140,10 +145,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         final dur = sc.durationSeconds != null
             ? scDurationSeconds(sc.durationSeconds!)
             : '${sc.entries.length} ${(sc.entries.length) == 1 ? 'exercise' : 'exercises'}';
+        final scTitle = sc.name.isEmpty ? 'S&C Session' : sc.name;
+        seenTimelineKeys.add(dedupKey(d.name, scTitle, sc.at));
         out.add(
           _GlobalSearchItem(
             id: 'sc:${sc.id}',
-            title: sc.name.isEmpty ? 'S&C Session' : sc.name,
+            title: scTitle,
             subtitle: '${d.name} · ${_fmtDate(sc.at)} · $dur',
             badge: 'S&C',
             scope: _SearchScope.training,
@@ -160,13 +167,15 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         final dur = sp.durationMinutes != null && sp.durationMinutes! > 0
             ? '${sp.durationMinutes} min'
             : '${sp.entries.length} entries';
+        final spTitle = sp.name.isEmpty ? 'Sport Session' : sp.name;
+        seenTimelineKeys.add(dedupKey(d.name, spTitle, sp.at));
         out.add(
           _GlobalSearchItem(
             id: 'sp:${sp.id}',
-            title: sp.name.isEmpty ? 'Sport Session' : sp.name,
+            title: spTitle,
             subtitle: '${d.name} · ${_fmtDate(sp.at)} · $dur',
             badge: 'SPORT',
-            scope: _SearchScope.training,
+            scope: _SearchScope.sport,
             dogName: d.name,
             summary: sp.notes.trim().isNotEmpty
                 ? sp.notes.trim()
@@ -243,6 +252,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         );
       }
       for (final log in HealthStore.instance.allLogs(d.name)) {
+        seenTimelineKeys.add(dedupKey(d.name, log.title, log.date));
         out.add(
           _GlobalSearchItem(
             id: 'hl:${log.id}',
@@ -272,10 +282,27 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           ),
         );
       }
+      for (final b in HealthStore.instance.bcs(d.name)) {
+        out.add(
+          _GlobalSearchItem(
+            id: 'hb:${b.id}',
+            title: 'Body Condition Score · ${b.score}/9',
+            subtitle: '${d.name} · ${_fmtDate(b.date)} · BCS',
+            badge: 'HEALTH',
+            scope: _SearchScope.health,
+            dogName: d.name,
+            summary: b.notes.trim().isNotEmpty
+                ? b.notes.trim()
+                : 'Body condition score logged for ${d.name}.',
+            metricLine: 'Score: ${b.score}/9',
+          ),
+        );
+      }
 
       // 6. Competitions
       for (final c in SportStore.instance.competitions(d.name)) {
         if (c.archived) continue;
+        seenTimelineKeys.add(dedupKey(d.name, c.name, c.date));
         out.add(
           _GlobalSearchItem(
             id: 'cp:${c.id}',
@@ -294,8 +321,11 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       }
     }
 
-    // 7. Timeline events (milestones + aggregated timeline records)
+    // 7. Timeline events (milestones + non-duplicate timeline records)
     for (final ev in TimelineStore.instance.events()) {
+      if (seenTimelineKeys.contains(dedupKey(ev.dog, ev.title, ev.at))) {
+        continue;
+      }
       out.add(
         _GlobalSearchItem(
           id: 'tl:${ev.id}',
@@ -399,6 +429,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   static const Set<String> _scopeNames = {
     'Dogs',
     'Training',
+    'Sport',
     'Goals',
     'Health',
     'Timeline',
@@ -415,6 +446,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         return 'Dogs';
       case _SearchScope.training:
         return 'Training';
+      case _SearchScope.sport:
+        return 'Sport';
       case _SearchScope.goals:
         return 'Goals';
       case _SearchScope.health:
@@ -434,6 +467,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     switch (scope) {
       case _SearchScope.training:
         return 'TRAINING SESSIONS';
+      case _SearchScope.sport:
+        return 'SPORT SESSIONS';
       case _SearchScope.goals:
         return 'GOALS';
       case _SearchScope.media:
@@ -484,7 +519,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           item.subtitle.toLowerCase().contains(q) ||
           item.dogName.toLowerCase().contains(q) ||
           item.badge.toLowerCase().contains(q) ||
-          item.summary.toLowerCase().contains(q);
+          item.summary.toLowerCase().contains(q) ||
+          item.metricLine.toLowerCase().contains(q);
     }).toList();
   }
 
@@ -691,6 +727,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     switch (scope) {
       case _SearchScope.training:
         return 'Open Session Details';
+      case _SearchScope.sport:
+        return 'Open Sport Session';
       case _SearchScope.goals:
         return 'Open Goal Details';
       case _SearchScope.dogs:
@@ -717,6 +755,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         screen = DogProfileScreen(
           dogName: item.dogName,
           initialTab: 'Training',
+        );
+        break;
+      case _SearchScope.sport:
+        screen = DogProfileScreen(
+          dogName: item.dogName,
+          initialTab: 'Sport',
         );
         break;
       case _SearchScope.goals:
@@ -1240,6 +1284,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               scope: _SearchScope.training,
             ),
             _buildDiscoveryCard(
+              icon: Icons.sports_outlined,
+              label: 'Sport',
+              count: '${_countForScope(_SearchScope.sport)} ${(_countForScope(_SearchScope.sport)) == 1 ? 'session' : 'sessions'}',
+              scope: _SearchScope.sport,
+            ),
+            _buildDiscoveryCard(
               icon: Icons.adjust_rounded,
               label: 'Goals',
               count: '${_countForScope(_SearchScope.goals)} ${(_countForScope(_SearchScope.goals)) == 1 ? 'goal' : 'goals'}',
@@ -1393,14 +1443,30 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               TextButton(
                 onPressed: () {
                   setState(() {
-                    _query = '';
-                    _searchController.clear();
-                    _activeFilterChips = [];
-                    _selectedScope = _SearchScope.all;
+                    if (_query.trim().isNotEmpty &&
+                        (_activeFilterChips.isNotEmpty ||
+                            _selectedScope != _SearchScope.all)) {
+                      _query = '';
+                      _searchController.clear();
+                      _activeFilterChips = [];
+                      _selectedScope = _SearchScope.all;
+                    } else if (_query.trim().isNotEmpty) {
+                      _query = '';
+                      _searchController.clear();
+                    } else {
+                      _activeFilterChips = [];
+                      _selectedScope = _SearchScope.all;
+                    }
                   });
                 },
                 child: UText(
-                  'Clear Filters',
+                  (_query.trim().isNotEmpty &&
+                          (_activeFilterChips.isNotEmpty ||
+                              _selectedScope != _SearchScope.all))
+                      ? 'Clear All'
+                      : (_query.trim().isNotEmpty
+                          ? 'Clear Search'
+                          : 'Clear Filters'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: AppColors.primaryForestGreen,
@@ -1414,9 +1480,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       );
     }
 
-    // Group in canonical Figma order: Training Sessions -> Goals -> Media -> Dogs -> Health -> Timeline -> Competitions -> Clients
+    // Group in canonical order: Training Sessions -> Sport -> Goals -> Media -> Dogs -> Health -> Timeline -> Competitions -> Clients
     const groupOrder = <_SearchScope>[
       _SearchScope.training,
+      _SearchScope.sport,
       _SearchScope.goals,
       _SearchScope.media,
       _SearchScope.dogs,
@@ -1569,6 +1636,11 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           width: 22,
           height: 22,
           child: CustomPaint(painter: _BarbellGlyphPainter()),
+        );
+      case _SearchScope.sport:
+        return Icon(Icons.sports_outlined,
+          size: 20,
+          color: AppColors.secondaryTextStoneGrey,
         );
       case _SearchScope.goals:
         return const SizedBox(

@@ -117,7 +117,14 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
                         IconButton(
                           tooltip: AppStrings.tr('Remove'),
                           icon: Icon(Icons.close, size: 18, color: AppColors.secondaryTextStoneGrey),
-                          onPressed: () => _store.removeType(k, t),
+                          onPressed: () async {
+                            final ok = await confirmDelete(
+                              ctx,
+                              title: 'Remove Type?',
+                              message: 'Remove "$t" from your ${_noun(k)} types? Existing items keep their tag.',
+                            );
+                            if (ok) _store.removeType(k, t);
+                          },
                         ),
                       ]),
                     ),

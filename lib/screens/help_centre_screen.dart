@@ -1693,6 +1693,65 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
             ),
           ],
 
+          // SAVED ARTICLES (shown when user has bookmarked any article)
+          if (_bookmarkedArticleIds.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            _buildSectionHeader('SAVED ARTICLES'),
+            const SizedBox(height: 10),
+            Builder(
+              builder: (context) {
+                final allKnown = <_HelpArticle>[
+                  ..._popularArticles,
+                  ..._allSectionArticles,
+                ];
+                final seen = <String>{};
+                final saved = <_HelpArticle>[];
+                for (final a in allKnown) {
+                  if (_bookmarkedArticleIds.contains(a.id) && seen.add(a.id)) {
+                    saved.add(a);
+                  }
+                }
+                return Container(
+                  decoration: BoxDecoration(
+                    color: _carbon,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _cardBorder),
+                  ),
+                  child: Column(
+                    children: [
+                      for (int i = 0; i < saved.length; i++) ...[
+                        ListTile(
+                          onTap: () => _openArticleReader(saved[i]),
+                          leading: Icon(Icons.bookmark_rounded, color: _mint, size: 18),
+                          title: UText(
+                            saved[i].title,
+                            style: TextStyle(
+                              color: _offWhite,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              fontFamily: 'Inter',
+                            ),
+                          ),
+                          subtitle: UText(
+                            saved[i].section,
+                            style: TextStyle(
+                              color: _stoneGrey,
+                              fontSize: 12,
+                              fontFamily: 'Inter',
+                            ),
+                          ),
+                          trailing: UlvenikIcon(UlvenikIcons.details, color: _stoneGrey, size: 16),
+                        ),
+                        if (i < saved.length - 1)
+                          Divider(height: 1, thickness: 1, color: _cardBorder),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+
           // QUICK ACTIONS (shown in default state)
           if (_searchQuery.trim().isEmpty) ...[
             const SizedBox(height: 22),

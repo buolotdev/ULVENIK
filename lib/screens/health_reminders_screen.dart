@@ -3,6 +3,7 @@ import '../widgets/app_image.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
+import '../widgets/time_picker_helper.dart';
 import 'medication_manager_screen.dart';
 import 'vaccination_manager_screen.dart';
 import 'vet_visits_screen.dart';
@@ -503,8 +504,8 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
               }),
               _buildSnoozeOption('Custom Date & Time', 'Pick exact time', () async {
                 Navigator.pop(ctx);
-                final picked = await showTimePicker(
-                  context: context,
+                final picked = await pickTime24(
+                  context,
                   initialTime: TimeOfDay.now(),
                 );
                 if (picked != null) {
@@ -726,8 +727,8 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
                         Expanded(
                           child: InkWell(
                             onTap: () async {
-                              final t = await showTimePicker(
-                                context: modalCtx,
+                              final t = await pickTime24(
+                                modalCtx,
                                 initialTime: pickedTime,
                               );
                               if (t != null) setModalState(() => pickedTime = t);

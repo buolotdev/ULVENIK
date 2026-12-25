@@ -1,4 +1,5 @@
 import '../data/app_settings.dart';
+import '../data/persist.dart';
 import '../data/media_store.dart';
 import '../widgets/health_ui.dart';
 import 'sport_competition_screens.dart';
@@ -182,9 +183,60 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
     final now = DateTime.now();
     _displayedMonth = DateTime(now.year, now.month, 1);
     _selectedDate = DateTime(now.year, now.month, now.day);
+    _loadCustomEvents();
     _searchController.addListener(() {
       if (mounted) setState(() {});
     });
+  }
+
+  Future<void> _loadCustomEvents() async {
+    final raw = await Persist.read('calendar_custom_events');
+    if (raw is List) {
+      for (final item in raw) {
+        if (item is Map) {
+          final id = item['id']?.toString() ?? '';
+          final dateStr = item['date']?.toString() ?? '';
+          final date = DateTime.tryParse(dateStr);
+          if (id.isEmpty || date == null) continue;
+          final catIdx = item['category'] is int ? item['category'] as int : 0;
+          final cat = _EventCategory.values[catIdx.clamp(0, _EventCategory.values.length - 1)];
+          _customEvents.add(_CalendarEventItem(
+            id: id,
+            date: date,
+            title: item['title']?.toString() ?? 'Event',
+            dogName: item['dogName']?.toString() ?? '',
+            timeOrDue: item['timeOrDue']?.toString() ?? '',
+            detailOrLocation: item['detailOrLocation']?.toString() ?? '',
+            category: cat,
+            isPlannedBadge: item['isPlannedBadge'] == true,
+            isCompleted: item['isCompleted'] == true,
+          ));
+          final n = int.tryParse(id.replaceFirst('ev_', ''));
+          if (n != null && n >= _nextEventId) _nextEventId = n + 1;
+        }
+      }
+      if (mounted) setState(() {});
+    }
+  }
+
+  void _saveCustomEvents() {
+    Persist.write(
+      'calendar_custom_events',
+      [
+        for (final e in _customEvents)
+          {
+            'id': e.id,
+            'date': e.date.toIso8601String(),
+            'title': e.title,
+            'dogName': e.dogName,
+            'timeOrDue': e.timeOrDue,
+            'detailOrLocation': e.detailOrLocation,
+            'category': e.category.index,
+            'isPlannedBadge': e.isPlannedBadge,
+            'isCompleted': e.isCompleted,
+          },
+      ],
+    );
   }
 
   @override
@@ -498,6 +550,46 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
     return list.take(6).toList();
   }
 
+  void _navigatePeriod(int delta) {
+    if (_activeTab == _CalendarViewTab.week) {
+      setState(() {
+        _selectedDate = _selectedDate.add(Duration(days: 7 * delta));
+        _displayedMonth = DateTime(_selectedDate.year, _selectedDate.month, 1);
+      });
+      return;
+    }
+    if (_activeTab == _CalendarViewTab.day) {
+      setState(() {
+        _selectedDate = _selectedDate.add(Duration(days: delta));
+        _displayedMonth = DateTime(_selectedDate.year, _selectedDate.month, 1);
+      });
+      return;
+    }
+    if (_activeTab == _CalendarViewTab.year) {
+      _changeMonth(delta * 12);
+      return;
+    }
+    _changeMonth(delta);
+  }
+
+  String _periodHeaderTitle() {
+    if (_activeTab == _CalendarViewTab.day) {
+      return _formatSelectedDayHeading(_selectedDate);
+    }
+    if (_activeTab == _CalendarViewTab.week) {
+      final start = _selectedDate.subtract(Duration(days: _selectedDate.weekday - 1));
+      final end = start.add(const Duration(days: 6));
+      if (start.month == end.month) {
+        return '${start.day}–${end.day} ${_shortMonths[start.month - 1]} ${start.year}';
+      }
+      return '${start.day} ${_shortMonths[start.month - 1]} – ${end.day} ${_shortMonths[end.month - 1]}';
+    }
+    if (_activeTab == _CalendarViewTab.year) {
+      return '${_displayedMonth.year}';
+    }
+    return _formatMonthYear(_displayedMonth);
+  }
+
   void _changeMonth(int delta) {
     setState(() {
       final nextMonth = DateTime(
@@ -534,127 +626,6 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
   String _formatUpcomingDate(DateTime d) {
     final wd = _shortWeekdays[d.weekday - 1];
     return '$wd ${d.day} ${_shortMonths[d.month - 1]}';
-  }
-
-  void _openAddDogWorkspaceModal() {
-    final ctrl = TextEditingController();
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: _carbon,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (sheetCtx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 14,
-            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildSheetHandle(),
-              const SizedBox(height: 16),
-              UText(
-                'Add Dog to Calendar Filter',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: _offWhite,
-                ),
-              ),
-              const SizedBox(height: 6),
-              UText(
-                'Add another dog workspace pill to filter schedules quickly.',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 12.5,
-                  color: _stoneGrey,
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: ctrl,
-                autofocus: true,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 15,
-                  color: _offWhite,
-                ),
-                decoration: InputDecoration(
-                  hintText: AppStrings.tr('Dog name (e.g. Freya)'),
-                  hintStyle: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 14,
-                    color: _stoneGrey.withValues(alpha: 0.6),
-                  ),
-                  filled: true,
-                  fillColor: _obsidian,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _cardBorder),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _cardBorder),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: _forest, width: 1.5),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _forest,
-                    foregroundColor: _offWhite,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    final name = ctrl.text.trim();
-                    if (name.isEmpty) return;
-                    setState(() {
-                      if (!_dogs.any((n) => n.toLowerCase() == name.toLowerCase())) {
-                        _extraDogs.add(name);
-                      }
-                      _selectedDogFilter = name;
-                    });
-                    Navigator.of(sheetCtx).pop();
-                    AppSnackbar.show(
-                      context,
-                      title: 'Calendar Filter Added',
-                      message: 'Now viewing schedule for $name.',
-                      type: SnackbarType.success,
-                    );
-                  },
-                  child: const UText(
-                    'Add Dog Filter',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   void _openFilterSheet() {
@@ -914,126 +885,149 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _destructive,
-                          side: BorderSide(
-                            color: _destructive.withValues(alpha: 0.45),
+                    if (item.id.startsWith('rem:') || item.id.startsWith('ev_')) ...[
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _destructive,
+                            side: BorderSide(
+                              color: _destructive.withValues(alpha: 0.45),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            if (item.id.startsWith('rem:')) {
-                              final rest = item.id.substring(4);
-                              final idx = rest.lastIndexOf(':');
-                              if (idx > 0) {
-                                final dName = rest.substring(0, idx);
-                                final rId = rest.substring(idx + 1);
-                                HealthStore.instance.deleteReminder(dName, rId);
+                          onPressed: () {
+                            setState(() {
+                              if (item.id.startsWith('rem:')) {
+                                final rest = item.id.substring(4);
+                                final idx = rest.lastIndexOf(':');
+                                if (idx > 0) {
+                                  final dName = rest.substring(0, idx);
+                                  final rId = rest.substring(idx + 1);
+                                  HealthStore.instance.deleteReminder(dName, rId);
+                                }
+                              } else if (item.id.startsWith('ev_')) {
+                                _customEvents.removeWhere((e) => e.id == item.id);
+                                _saveCustomEvents();
                               }
-                            } else if (item.id.startsWith('ev_')) {
-                              _customEvents.removeWhere((e) => e.id == item.id);
-                            } else {
-                              _hiddenLiveIds.add(item.id);
-                            }
-                          });
-                          Navigator.of(sheetCtx).pop();
-                          AppSnackbar.show(
-                            context,
-                            title: 'Event Removed',
-                            message: 'Removed "${item.title}" from calendar.',
-                            type: SnackbarType.info,
-                          );
-                        },
-                        icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                        label: const UText(
-                          'Delete',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
+                            });
+                            Navigator.of(sheetCtx).pop();
+                            AppSnackbar.show(
+                              context,
+                              title: 'Event Removed',
+                              message: 'Removed "${item.title}" from calendar.',
+                              type: SnackbarType.info,
+                            );
+                          },
+                          icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                          label: const UText(
+                            'Delete',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _forest,
-                          foregroundColor: _offWhite,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _forest,
+                            foregroundColor: _offWhite,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
-                        ),
-                        onPressed: () {
-                          final nextCompleted = !item.isCompleted;
-                          setState(() {
-                            if (item.id.startsWith('rem:')) {
-                              final rest = item.id.substring(4);
-                              final idx = rest.lastIndexOf(':');
-                              if (idx > 0) {
-                                final dName = rest.substring(0, idx);
-                                final rId = rest.substring(idx + 1);
-                                final existing = HealthStore.instance
-                                    .reminders(dName)
-                                    .where((r) => r.id == rId)
-                                    .firstOrNull;
-                                if (existing != null) {
-                                  existing.completed = nextCompleted;
-                                  existing.recordVersion += 1;
-                                  HealthStore.instance
-                                      .saveReminder(dName, existing);
+                          onPressed: () {
+                            final nextCompleted = !item.isCompleted;
+                            setState(() {
+                              if (item.id.startsWith('rem:')) {
+                                final rest = item.id.substring(4);
+                                final idx = rest.lastIndexOf(':');
+                                if (idx > 0) {
+                                  final dName = rest.substring(0, idx);
+                                  final rId = rest.substring(idx + 1);
+                                  final existing = HealthStore.instance
+                                      .reminders(dName)
+                                      .where((r) => r.id == rId)
+                                      .firstOrNull;
+                                  if (existing != null) {
+                                    existing.completed = nextCompleted;
+                                    existing.recordVersion += 1;
+                                    HealthStore.instance
+                                        .saveReminder(dName, existing);
+                                  }
+                                }
+                              } else if (item.id.startsWith('ev_')) {
+                                final idx = _customEvents
+                                    .indexWhere((e) => e.id == item.id);
+                                if (idx != -1) {
+                                  _customEvents[idx] = item.copyWith(
+                                    isCompleted: nextCompleted,
+                                    isPlannedBadge: nextCompleted
+                                        ? false
+                                        : item.isPlannedBadge,
+                                  );
+                                  _saveCustomEvents();
                                 }
                               }
-                            } else if (item.id.startsWith('ev_')) {
-                              final idx = _customEvents
-                                  .indexWhere((e) => e.id == item.id);
-                              if (idx != -1) {
-                                _customEvents[idx] = item.copyWith(
-                                  isCompleted: nextCompleted,
-                                  isPlannedBadge: nextCompleted
-                                      ? false
-                                      : item.isPlannedBadge,
-                                );
-                              }
-                            } else {
-                              _completedOverrides[item.id] = nextCompleted;
-                            }
-                          });
-                          Navigator.of(sheetCtx).pop();
-                          AppSnackbar.show(
-                            context,
-                            title: item.isCompleted
-                                ? 'Marked Upcoming'
-                                : 'Marked Completed',
-                            message: 'Updated status for "${item.title}".',
-                            type: SnackbarType.success,
-                          );
-                        },
-                        icon: UlvenikIcon.fromMaterial(
-                          item.isCompleted
-                              ? Icons.replay_rounded
-                              : Icons.check_circle_outline_rounded,
-                          size: 18,
-                        ),
-                        label: UText(
-                          item.isCompleted ? 'Mark Upcoming' : 'Complete',
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
+                            });
+                            Navigator.of(sheetCtx).pop();
+                            AppSnackbar.show(
+                              context,
+                              title: item.isCompleted
+                                  ? 'Marked Upcoming'
+                                  : 'Marked Completed',
+                              message: 'Updated status for "${item.title}".',
+                              type: SnackbarType.success,
+                            );
+                          },
+                          icon: UlvenikIcon.fromMaterial(
+                            item.isCompleted
+                                ? Icons.replay_rounded
+                                : Icons.check_circle_outline_rounded,
+                            size: 18,
+                          ),
+                          label: UText(
+                            item.isCompleted ? 'Mark Upcoming' : 'Complete',
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ] else ...[
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _obsidian,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: _cardBorder),
+                          ),
+                          child: UText(
+                            'Logged from ${item.dogName} records (read-only on calendar).',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 12.5,
+                              color: _stoneGrey,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -1565,6 +1559,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                             );
                             setState(() {
                               _customEvents.add(created);
+                              _saveCustomEvents();
                             });
                           }
 
@@ -1952,24 +1947,6 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
               _buildDogPill(label),
               const SizedBox(width: 8),
             ],
-            GestureDetector(
-              onTap: _openAddDogWorkspaceModal,
-              child: Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: _carbon,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.cardBorder,
-                  ),
-                ),
-                child: UlvenikIcon(UlvenikIcons.add,
-                  size: 18,
-                  color: _stoneGrey,
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -2017,7 +1994,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       child: Row(
         children: [
           GestureDetector(
-            onTap: () => _changeMonth(-1),
+            onTap: () => _navigatePeriod(-1),
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: EdgeInsets.all(6),
@@ -2030,7 +2007,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           Expanded(
             child: Center(
               child: UText(
-                _formatMonthYear(_displayedMonth),
+                _periodHeaderTitle(),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 18.5,
@@ -2059,7 +2036,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
           ),
           const SizedBox(width: 4),
           GestureDetector(
-            onTap: () => _changeMonth(1),
+            onTap: () => _navigatePeriod(1),
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: EdgeInsets.all(6),

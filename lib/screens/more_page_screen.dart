@@ -16,6 +16,7 @@ import 'change_password_screen.dart';
 import 'contact_support_screen.dart';
 import 'country_region_screen.dart';
 import 'date_time_format_screen.dart';
+import 'delete_account_screen.dart';
 import 'edit_profile_screen.dart';
 import 'email_verification_screen.dart';
 import 'feature_requests_screen.dart';
@@ -1196,6 +1197,39 @@ class _MorePageScreenState extends State<MorePageScreen> {
                   },
                   child: const UText(
                     'Save Account Changes',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.destructiveText,
+                    side: BorderSide(
+                      color: AppColors.destructiveText.withValues(alpha: 0.45),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.of(sheetCtx).pop();
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DeleteAccountScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  label: const UText(
+                    'Delete Account',
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 14,

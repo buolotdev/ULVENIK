@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -75,6 +76,23 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
       message: '$value copied to clipboard.',
       type: SnackbarType.success,
     );
+  }
+
+  Future<void> _launchExternalUrl(String label, String url) async {
+    final uri = Uri.parse(url);
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        _copyValue(label, url);
+      }
+    } catch (_) {
+      if (mounted) {
+        _copyValue(label, url);
+      }
+    }
   }
 
   void _openWhatsNew() {
@@ -696,15 +714,17 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                   icon: Icons.language_rounded,
                   label: 'Official Website',
                   trailingValue: 'ulvenik.com',
-                  onTap: () =>
-                      _copyValue('Official Website', 'https://ulvenik.com'),
+                  onTap: () => _launchExternalUrl(
+                    'Official Website',
+                    'https://ulvenik.com',
+                  ),
                 ),
                 Divider(height: 1, thickness: 1, color: _cardBorder),
                 _buildLinkRow(
                   icon: Icons.camera_alt_outlined,
                   label: 'Instagram',
                   trailingValue: '@ulvenik',
-                  onTap: () => _copyValue(
+                  onTap: () => _launchExternalUrl(
                     'Instagram Handle',
                     'https://instagram.com/ulvenik',
                   ),

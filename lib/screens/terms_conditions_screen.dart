@@ -436,12 +436,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
       '2. Use of the Platform',
       '3. User Accounts',
       '4. Subscription & Billing',
-      '5. Acceptable Use',
-      '6. Intellectual Property',
-      '7. Limitation of Liability',
-      '8. Termination',
-      '9. Changes to Terms',
-      '10. Contact Us',
+      '5. Termination',
     ];
 
     final show1 = _matchesSearch([

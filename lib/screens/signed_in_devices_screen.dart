@@ -112,6 +112,31 @@ class _SignedInDevicesScreenState extends State<SignedInDevicesScreen> {
       );
       return;
     }
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.cardsCarbon,
+        title: UText(
+          'Sign Out Device?',
+          style: TextStyle(color: AppColors.primaryTextOffWhite),
+        ),
+        content: UText(
+          'Sign out $label and revoke its active session?',
+          style: TextStyle(color: AppColors.secondaryTextStoneGrey),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: UText('Cancel', style: TextStyle(color: AppColors.secondaryTextStoneGrey)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: UText('Sign Out', style: TextStyle(color: AppColors.destructiveText)),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
     setState(() => _revoking.add(deviceId));
     try {
       await UlvenikApiClient.instance.delete('/auth/devices/$deviceId');

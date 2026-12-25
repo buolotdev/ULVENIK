@@ -7,8 +7,8 @@ import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
-import 'billing_history_screen.dart';
 import 'restore_purchases_screen.dart';
+import 'contact_support_screen.dart';
 import '../l10n/app_strings.dart';
 
 class _AddonPackState {
@@ -118,20 +118,11 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
         _packs.any((p) => p.id == 'trainer' && p.isActive);
     final hasSport =
         _packs.any((p) => p.id == 'sport' && p.isActive);
-    if (hasTrainer && hasSport) return 'Complete';
+    if (hasTrainer && hasSport) return 'Core + Sport + Trainer';
     if (hasTrainer) return 'Core + Trainer';
     if (hasSport) return 'Core + Sport';
-    return 'Core';
+    return 'Core Membership';
   }
-
-  static const List<(String, String)> _coreFeaturePairs = [
-    ('Unlimited Dogs', 'Strength & Conditioning'),
-    ('Unlimited Skills', 'Calendar'),
-    ('Unlimited Sessions', 'Statistics'),
-    ('Health Records', 'Media & Documents'),
-    ('Goals', 'Offline Access'),
-    ('Timeline', 'Cloud Sync'),
-  ];
 
   List<_AddonPackState> get _activePacks =>
       _packs.where((p) => p.isActive).toList();
@@ -170,10 +161,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                       const SizedBox(height: 12),
                       _buildPromoBanner(_redeemedPromoBanner!),
                     ],
-                    const SizedBox(height: 26),
-                    _buildSectionHeader('INCLUDED WITH CORE'),
-                    const SizedBox(height: 10),
-                    _buildIncludedWithCoreCard(),
                     if (activePacks.isNotEmpty) ...[
                       const SizedBox(height: 26),
                       _buildSectionHeader('YOUR PACKS'),
@@ -294,32 +281,40 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(
-                width: 34,
-                height: 22,
-                child: CustomPaint(painter: _MountainCrestPainter()),
+              Expanded(
+                child: UText(
+                  _currentMembershipTitle,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: _offWhite,
+                    letterSpacing: -0.4,
+                  ),
+                ),
               ),
+              const SizedBox(width: 12),
               _buildStatusPill(label: statusLabel, color: statusColor),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 6),
           UText(
-            _currentMembershipTitle,
+            '£7.99 / month',
             style: TextStyle(
               fontFamily: 'Inter',
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
               color: _offWhite,
-              letterSpacing: -0.4,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           UText(
-            'Membership',
+            'Monthly subscription',
             style: TextStyle(
               fontFamily: 'Inter',
-              fontSize: 14,
+              fontSize: 13.5,
               fontWeight: FontWeight.w400,
               color: _stoneGrey,
             ),
@@ -405,10 +400,10 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
 
   /// UK prices: (plan, per month, per year).
   static const _prices = [
-    ('Core', '£7.99', '£79.99'),
+    ('Core Membership', '£7.99', '£79.99'),
     ('Core + Sport', '£12.98', '£129.98'),
     ('Core + Trainer', '£20.98', '£209.98'),
-    ('Complete', '£25.97', '£259.97'),
+    ('Core + Sport + Trainer', '£25.97', '£259.97'),
   ];
 
   Widget _buildPriceList() {
@@ -469,41 +464,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIncludedWithCoreCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: _carbon,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _cardBorder, width: 1),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      child: Column(
-        children: [
-          for (int i = 0; i < _coreFeaturePairs.length; i++) ...[
-            if (i > 0) const SizedBox(height: 13),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildFeatureCheckItem(
-                    _coreFeaturePairs[i].$1,
-                    checkColor: _forest,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildFeatureCheckItem(
-                    _coreFeaturePairs[i].$2,
-                    checkColor: _forest,
-                  ),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );
@@ -835,19 +795,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
       child: Column(
         children: [
           _buildManageRow(
-            icon: Icons.receipt_long_outlined,
-            title: 'Billing History',
-            subtitle: 'View past payments and receipts',
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const BillingHistoryScreen(),
-                ),
-              );
-            },
-          ),
-          Container(height: 1, color: _cardBorder),
-          _buildManageRow(
             icon: Icons.sync_rounded,
             title: 'Restore Purchases',
             subtitle: 'Recover a missing subscription',
@@ -855,6 +802,19 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => const RestorePurchasesScreen(),
+                ),
+              );
+            },
+          ),
+          Container(height: 1, color: _cardBorder),
+          _buildManageRow(
+            icon: Icons.support_agent_rounded,
+            title: 'Subscription Support',
+            subtitle: 'Get help with billing or packs',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ContactSupportScreen(),
                 ),
               );
             },
@@ -1424,38 +1384,6 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
       ),
     );
   }
-}
-
-class _MountainCrestPainter extends CustomPainter {
-  const _MountainCrestPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..color = const Color(0xFF7A8F7A)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path()
-      ..moveTo(2, size.height - 3)
-      ..lineTo(size.width * 0.44, 4)
-      ..lineTo(size.width * 0.62, size.height * 0.56)
-      ..lineTo(size.width * 0.74, size.height * 0.36)
-      ..lineTo(size.width - 2, size.height - 3);
-
-    final ridge = Path()
-      ..moveTo(size.width * 0.44, 4)
-      ..lineTo(size.width * 0.37, size.height * 0.45)
-      ..lineTo(size.width * 0.48, size.height * 0.62);
-
-    canvas.drawPath(path, stroke);
-    canvas.drawPath(ridge, stroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _EntitlementQuotaHelpSheet extends StatefulWidget {

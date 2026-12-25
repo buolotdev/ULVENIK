@@ -6,6 +6,7 @@ import '../l10n/app_strings.dart';
 import '../services/api_client.dart';
 import '../services/auth_session_store.dart';
 import '../theme/app_colors.dart';
+import '../widgets/time_picker_helper.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
@@ -616,8 +617,8 @@ class NotificationPrefsScreen extends StatelessWidget {
 
   Future<void> _pickTime(BuildContext context, String current, Future<bool> Function(String) save) async {
     final p = current.split(':');
-    final t = await showTimePicker(
-        context: context, initialTime: TimeOfDay(hour: int.tryParse(p.first) ?? 22, minute: int.tryParse(p.last) ?? 0));
+    final t = await pickTime24(
+        context, initialTime: TimeOfDay(hour: int.tryParse(p.first) ?? 22, minute: int.tryParse(p.last) ?? 0));
     if (t == null || !context.mounted) return;
     final v = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
     await _apply(context, save(v));

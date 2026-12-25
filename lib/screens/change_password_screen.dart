@@ -42,7 +42,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       TextEditingController();
 
   bool _obscureCurrent = true;
-  bool _obscureNew = false; // Matches Figma initial preview of VardøNord2024!
+  bool _obscureNew = true;
   bool _obscureConfirm = true;
   bool _signOutOtherDevices = false;
   bool _isUpdating = false;
@@ -52,7 +52,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   void initState() {
     super.initState();
-    _newPasswordController = TextEditingController(text: 'VardøNord2024!');
+    _newPasswordController = TextEditingController();
     _currentPasswordController.addListener(_onChanged);
     _newPasswordController.addListener(_onChanged);
     _confirmPasswordController.addListener(_onChanged);

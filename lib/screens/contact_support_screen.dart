@@ -1,6 +1,9 @@
+import 'dart:io';
+import '../services/auth_session_store.dart';
 import '../services/plan.dart';
 import 'dart:math' as math;
 import '../theme/app_colors.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
@@ -90,7 +93,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
   final TextEditingController _subjectController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _emailController = TextEditingController(
-    text: 'user@example.com',
+    text: AuthSessionStore.instance.user?['email']?.toString() ?? '',
   );
 
   final FocusNode _subjectFocus = FocusNode();
@@ -103,14 +106,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
   bool _isSubmitted = false;
   String _submittedTicketId = '#ULV-48219';
 
-  final List<_SupportAttachment> _attachments = [
-    const _SupportAttachment(
-      id: 'att_initial_1',
-      name: 'screenshot_01.png',
-      sizeLabel: '1.2 MB',
-      icon: Icons.description_outlined,
-    ),
-  ];
+  final List<_SupportAttachment> _attachments = [];
 
   @override
   void initState() {
@@ -1009,7 +1005,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                             ),
                             _buildDiagnosticRow(
                               'App Version',
-                              '2.4.1',
+                              '1.0.0',
                               monospace: true,
                             ),
                             Divider(
@@ -1017,7 +1013,16 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                               thickness: 1,
                               color: _cardBorder,
                             ),
-                            _buildDiagnosticRow('Device', 'iPhone 15 Pro'),
+                            _buildDiagnosticRow(
+                              'Device',
+                              kIsWeb
+                                  ? 'Web Browser'
+                                  : (Platform.isAndroid
+                                      ? 'Android Device'
+                                      : (Platform.isIOS
+                                          ? 'iPhone / iPad'
+                                          : Platform.operatingSystem)),
+                            ),
                             Divider(
                               height: 1,
                               thickness: 1,
@@ -1025,7 +1030,9 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                             ),
                             _buildDiagnosticRow(
                               'OS Version',
-                              'iOS 17.4',
+                              kIsWeb
+                                  ? 'Web'
+                                  : Platform.operatingSystemVersion.split('\n').first,
                               monospace: true,
                             ),
                             Divider(

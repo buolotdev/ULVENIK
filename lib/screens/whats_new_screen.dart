@@ -55,9 +55,9 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
   String _lastCheckedLabel = "You're using the latest version of Ulvenik.";
 
   // Version 1.0.1 is expanded by default per Figma design.
-  final Set<String> _expandedVersions = {'1.0.1'};
+  final Set<String> _expandedVersions = {'1.0.0'};
   final Map<String, String> _reactionsByVersion = {};
-  final Set<String> _acknowledgedVersions = {'1.2.0'};
+  final Set<String> _acknowledgedVersions = {'1.0.0'};
 
   static const List<String> _categoryFilters = [
     'All',
@@ -68,19 +68,19 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
   ];
 
   static const _ReleaseEntry _latestRelease = _ReleaseEntry(
-    version: '1.2.0',
-    date: '15 Sep 2026',
+    version: '1.0.0',
+    date: '2026',
     isLatest: true,
     summary:
-        'This update introduces Training Templates, faster media loading, improved offline syncing and several performance improvements across the app.',
+        'Our first official release brings together dog training, strength and conditioning, health records, goals, statistics and lifetime progress tracking, with additional features available through the Sport Pack and Trainer Pack.',
     sections: [
       _ReleaseCategoryBlock(
         title: 'NEW FEATURES',
         icon: Icons.auto_awesome_outlined,
         items: [
-          'Reusable Training Templates for structured weekly sessions',
-          'Quick-apply warmup and cooldown blocks across multiple dogs',
-          'Smart offline queue indicator for rural field training',
+          'Dog profiles, Training Logs, Skills & Exercises, and Strength & Conditioning',
+          'Health Records, Reminders, Timeline, Media Library, and Statistics',
+          'Optional Sport Pack and Trainer Pack workflows',
         ],
       ),
       _ReleaseCategoryBlock(
