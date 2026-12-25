@@ -51,6 +51,11 @@ class AppSettings extends ChangeNotifier {
   String get lastName => _s('profile.last', '');
   String get displayNameRaw => _s('profile.display', '');
   String get photoPath => _s('profile.photo', '');
+  String get townCounty => _s('profile.townCounty', '');
+  String get aboutMe => _s('profile.aboutMe', '');
+  String get trainingInterests => _s('profile.trainingInterests', '');
+  String get experienceLevel => _s('profile.experienceLevel', '');
+  String get kennelAffiliation => _s('profile.kennelAffiliation', '');
 
   /// Display name, falling back to the saved personal name.
   String get displayName {
@@ -58,13 +63,38 @@ class AppSettings extends ChangeNotifier {
     return [firstName, lastName].where((e) => e.trim().isNotEmpty).join(' ');
   }
 
-  Future<bool> saveProfile(
-      {required String first, required String last, required String display, required String photo}) async {
+  Future<bool> saveProfile({
+    required String first,
+    required String last,
+    required String display,
+    required String photo,
+    String? townCounty,
+    String? aboutMe,
+    String? trainingInterests,
+    String? experienceLevel,
+    String? kennelAffiliation,
+  }) async {
     final a = await _set('profile.first', first);
     final b = await _set('profile.last', last);
     final c = await _set('profile.display', display);
     final d = await _set('profile.photo', photo);
-    return a && b && c && d;
+    var extraOk = true;
+    if (townCounty != null) {
+      extraOk = await _set('profile.townCounty', townCounty) && extraOk;
+    }
+    if (aboutMe != null) {
+      extraOk = await _set('profile.aboutMe', aboutMe) && extraOk;
+    }
+    if (trainingInterests != null) {
+      extraOk = await _set('profile.trainingInterests', trainingInterests) && extraOk;
+    }
+    if (experienceLevel != null) {
+      extraOk = await _set('profile.experienceLevel', experienceLevel) && extraOk;
+    }
+    if (kennelAffiliation != null) {
+      extraOk = await _set('profile.kennelAffiliation', kennelAffiliation) && extraOk;
+    }
+    return a && b && c && d && extraOk;
   }
 
   // ── Appearance ──────────────────────────────────────────────────────────

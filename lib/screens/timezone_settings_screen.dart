@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -260,6 +261,22 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
   @override
   void initState() {
     super.initState();
+    final s = AppSettings.instance;
+    _savedUseDeviceTimeZone = s.autoTimeZone;
+    _useDeviceTimeZone = s.autoTimeZone;
+    final savedTz = s.timeZone.trim();
+    if (savedTz.isNotEmpty) {
+      final match = _worldTimeZones.where(
+        (z) =>
+            z.id == savedTz ||
+            z.ianaName.toLowerCase() == savedTz.toLowerCase() ||
+            z.city.toLowerCase() == savedTz.toLowerCase(),
+      );
+      if (match.isNotEmpty) {
+        _savedZoneId = match.first.id;
+        _selectedZoneId = match.first.id;
+      }
+    }
     _searchFocusNode.addListener(() {
       if (!mounted) return;
       if (_searchFocusNode.hasFocus && _useDeviceTimeZone) {
@@ -337,7 +354,7 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
     });
   }
 
-  void _saveTimeZone() {
+  Future<void> _saveTimeZone() async {
     if (!_hasPendingChanges) {
       AppSnackbar.show(
         context,
@@ -345,6 +362,22 @@ class _TimezoneSettingsScreenState extends State<TimezoneSettingsScreen> {
         message:
             '${_selectedZone.ianaName} (${_selectedZone.utcOffsetLabel}) is already active.',
         type: SnackbarType.info,
+      );
+      return;
+    }
+
+    final s = AppSettings.instance;
+    final ok = await Future.wait([
+      s.setAutoTimeZone(_useDeviceTimeZone),
+      s.setTimeZone(_selectedZone.ianaName),
+    ]);
+    if (!mounted) return;
+    if (!ok.every((e) => e)) {
+      AppSnackbar.show(
+        context,
+        title: 'Save Failed',
+        message: 'That change couldn’t be saved. Please try again.',
+        type: SnackbarType.error,
       );
       return;
     }

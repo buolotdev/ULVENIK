@@ -136,8 +136,8 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
       readTime: '3 min read',
       steps: [
         'Open the Training tab from the bottom navigation bar and tap Record Session.',
-        'Choose your active dog profile, select an activity type (e.g., Scent Work, Obedience, Agility), and optionally pick a saved template.',
-        'Log duration, environment conditions, linked skills, and session notes while training or afterward.',
+        'Choose your active dog profile, select an activity type (e.g., Scent Work, Obedience, Agility), or pick a saved template.',
+        'Log duration, location, weather, linked skills, and session notes while training or afterward.',
         'Tap Save Session to publish the entry directly to your dog\'s Training log and Timeline.',
       ],
       proTip:
@@ -286,9 +286,9 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
       subtitle: 'Log your first session step by step',
       readTime: '3 min read',
       steps: [
-        'Go to Training and tap Record Session.',
-        'Pick an activity, log duration, environment, and skill ratings, then tap Save.',
-        'Review your session breakdown anytime in Session Details or Timeline.',
+        'Open the Training tab from the bottom navigation bar and tap Record Session.',
+        'Choose your active dog profile, select an activity type or saved template, and log duration, location, weather, linked skills, and session notes.',
+        'Tap Save Session to view your session breakdown anytime in Session Details or Timeline.',
       ],
       proTip: 'Attach short video clips to compare body mechanics and criteria progress over months.',
       relatedFaqs: [],
@@ -1693,12 +1693,48 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
             ),
           ],
 
-          // SAVED ARTICLES (shown when user has bookmarked any article)
-          if (_bookmarkedArticleIds.isNotEmpty) ...[
+          // SAVED ARTICLES (always shown in default state)
+          if (_searchQuery.trim().isEmpty) ...[
             const SizedBox(height: 22),
             _buildSectionHeader('SAVED ARTICLES'),
             const SizedBox(height: 10),
-            Builder(
+            if (_bookmarkedArticleIds.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+                decoration: BoxDecoration(
+                  color: _carbon,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _cardBorder),
+                ),
+                child: Column(
+                  children: [
+                    Icon(Icons.bookmark_border_rounded, color: _stoneGrey, size: 24),
+                    const SizedBox(height: 8),
+                    UText(
+                      'No Saved Articles Yet',
+                      style: TextStyle(
+                        color: _offWhite,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Inter',
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    UText(
+                      'Bookmark helpful guides and FAQs to find them quickly here.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: _stoneGrey,
+                        fontSize: 12.5,
+                        fontFamily: 'Inter',
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Builder(
               builder: (context) {
                 final allKnown = <_HelpArticle>[
                   ..._popularArticles,
@@ -1948,27 +1984,6 @@ class _HelpCentreScreenState extends State<HelpCentreScreen> {
                                     color: _offWhite,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
-                                    fontFamily: 'Inter',
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _forest,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: UText(
-                                  'POPULAR',
-                                  style: TextStyle(
-                                    color: _offWhite,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.5,
                                     fontFamily: 'Inter',
                                   ),
                                 ),

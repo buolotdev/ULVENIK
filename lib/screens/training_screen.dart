@@ -194,6 +194,8 @@ class TrainingSession {
   final TimeOfDay startTime;
   final TimeOfDay? finishTime;
   final int? recordedDurationMinutes;
+  final int? targetDurationMinutes;
+  final String plan;
   final SessionStatus status;
   final List<RecordedSkillEntry> recordedSkills;
   final String location;
@@ -215,6 +217,10 @@ class TrainingSession {
   final Color dogColor;
   final int recordVersion;
 
+  bool get isSportSession =>
+      purpose.trim().toLowerCase() == 'sport' ||
+      sessionTags.any((t) => t.trim().toLowerCase() == 'sport');
+
   const TrainingSession({
     required this.id,
     required this.dogName,
@@ -226,6 +232,8 @@ class TrainingSession {
     this.startTime = const TimeOfDay(hour: 9, minute: 0),
     this.finishTime,
     this.recordedDurationMinutes,
+    this.targetDurationMinutes,
+    this.plan = '',
     required this.status,
     this.recordedSkills = const [],
     this.location = '',
@@ -260,6 +268,8 @@ class TrainingSession {
         'startTime': _tod(startTime),
         'finishTime': _tod(finishTime),
         'recordedDurationMinutes': recordedDurationMinutes,
+        'targetDurationMinutes': targetDurationMinutes,
+        'plan': plan,
         'status': status.name,
         'recordedSkills': [for (final s in recordedSkills) s.toJson()],
         'location': location,
@@ -291,6 +301,8 @@ class TrainingSession {
         startTime: _todFrom(m['startTime'] as Map?) ?? const TimeOfDay(hour: 9, minute: 0),
         finishTime: _todFrom(m['finishTime'] as Map?),
         recordedDurationMinutes: m['recordedDurationMinutes'],
+        targetDurationMinutes: m['targetDurationMinutes'],
+        plan: m['plan'] ?? '',
         status: SessionStatus.values.firstWhere((s) => s.name == m['status'], orElse: () => SessionStatus.draft),
         recordedSkills: [for (final s in (m['recordedSkills'] as List? ?? [])) RecordedSkillEntry.fromJson(s as Map)],
         location: m['location'] ?? '',
@@ -413,6 +425,8 @@ class TrainingSession {
     bool clearFinishTime = false,
     int? recordedDurationMinutes,
     bool clearRecordedDuration = false,
+    int? targetDurationMinutes,
+    String? plan,
     SessionStatus? status,
     List<RecordedSkillEntry>? recordedSkills,
     String? location,
@@ -445,6 +459,8 @@ class TrainingSession {
       recordedDurationMinutes: clearRecordedDuration
           ? null
           : (recordedDurationMinutes ?? this.recordedDurationMinutes),
+      targetDurationMinutes: targetDurationMinutes ?? this.targetDurationMinutes,
+      plan: plan ?? this.plan,
       status: status ?? this.status,
       recordedSkills: recordedSkills ?? this.recordedSkills,
       location: location ?? this.location,
@@ -1587,7 +1603,13 @@ class TrainingSessionStore {
 class TrainingScreen extends StatefulWidget {
   final String? initialDogName;
   final String initialQuery;
-  const TrainingScreen({super.key, this.initialDogName, this.initialQuery = ''});
+  final bool excludeSport;
+  const TrainingScreen({
+    super.key,
+    this.initialDogName,
+    this.initialQuery = '',
+    this.excludeSport = false,
+  });
 
   @override
   State<TrainingScreen> createState() => _TrainingScreenState();
@@ -1688,6 +1710,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   List<TrainingSession> _filteredSessionsFrom(List<TrainingSession> all) {
     final list = all.where((s) {
       if (s.status == SessionStatus.draft) return false; // drafts live under Continue Draft
+      if (widget.excludeSport && s.isSportSession) return false;
       if (_dogFilterName != null && s.dogName != _dogFilterName) return false;
       if (_selectedFilter != 'All Dogs' && s.dogCategory != _selectedFilter) return false;
       if (!_inPeriod(_recordedAt(s))) return false;
@@ -1918,7 +1941,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           IconButton(
             tooltip: context.tr('Back'),
             icon: Icon(Icons.arrow_back, color: AppColors.primaryTextOffWhite),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: 4),
         ],

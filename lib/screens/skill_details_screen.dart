@@ -30,6 +30,14 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
   String get _dog => widget.dogName;
   String get _key => SkillLibrary.skillKey(_name, _dog);
 
+  @override
+  void didUpdateWidget(covariant SkillDetailsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.skillName != widget.skillName) {
+      _name = widget.skillName;
+    }
+  }
+
   late final Listenable _data = Listenable.merge([
     TrainingSessionStore.skillCatalogNotifier,
     TrainingSessionStore.sessionsNotifier,
@@ -417,7 +425,7 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
           ].join(', '),
         ),
       for (final g in GoalsStore.instance.goalsFor(_dog))
-        if (g.completedAt != null && g.linkedRecords.contains(_name))
+        if (g.completedAt != null && SkillLibrary.goalMatchesSkill(g, _dog, _name))
           (at: g.completedAt!, title: 'Goal completed', detail: g.title),
       if (info.createdAt != null) (at: info.createdAt!, title: 'Skill added', detail: ''),
     ]..sort((a, b) => b.at.compareTo(a.at));

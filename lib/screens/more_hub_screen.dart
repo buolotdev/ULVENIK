@@ -3,9 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../data/app_settings.dart';
+import '../data/dogs_store.dart';
+import '../data/goals_store.dart';
+import '../data/health_store.dart';
 import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
 import '../widgets/health_ui.dart';
+import '../widgets/ulvenik_icon.dart';
 import 'about_ulvenik_screen.dart';
 import 'app_lock.dart';
 import 'backup_sync_screen.dart';
@@ -63,7 +67,13 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
   ];
 
   /// A row that only appears when it matches the search text.
-  Widget? _row({required IconData icon, required String title, String? subtitle, required VoidCallback onTap}) {
+  Widget? _row({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    int? badgeCount,
+    required VoidCallback onTap,
+  }) {
     final q = _q.text.trim().toLowerCase();
     final localizedTitle = context.tr(title);
     if (q.isNotEmpty &&
@@ -71,7 +81,48 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
         !localizedTitle.toLowerCase().contains(q)) {
       return null;
     }
-    return moreRow(icon: icon, title: title, subtitle: subtitle, onTap: onTap);
+    if (badgeCount == null || badgeCount <= 0) {
+      return moreRow(icon: icon, title: title, subtitle: subtitle, onTap: onTap);
+    }
+    return Builder(
+      builder: (context) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(children: [
+              Icon(icon, size: 22, color: AppColors.secondarySage),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(context.tr(title), style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
+                  if (subtitle != null)
+                    Text(context.tr(subtitle), style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                ]),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryForestGreen,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: UText(
+                  '$badgeCount',
+                  style: TextStyle(
+                    color: AppColors.onForestGreen,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              UlvenikIcon(UlvenikIcons.details, color: AppColors.secondaryTextStoneGrey),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 
   void _go(BuildContext c, Widget w) => Navigator.push(c, MaterialPageRoute(builder: (_) => w));
@@ -126,9 +177,16 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
   Widget build(BuildContext context) {
     final s = AppSettings.instance;
     return ListenableBuilder(
-      listenable: s,
+      listenable: Listenable.merge([
+        s,
+        InboxState.instance,
+        HealthStore.instance,
+        DogsStore.instance,
+        GoalsStore.instance,
+      ]),
       builder: (context, _) {
         final name = s.displayName;
+        final unreadInboxCount = InboxState.instance.unreadCount();
         return Scaffold(
           backgroundColor: AppColors.backgroundObsidian,
           appBar: AppBar(
@@ -209,7 +267,12 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
               ),
               const SizedBox(height: 16),
               _group('Your Tools', [
-                ?_row(icon: Icons.notifications_none, title: 'Notifications Inbox', onTap: () => _go(context, const NotificationsInboxScreen())),
+                ?_row(
+                  icon: Icons.notifications_none,
+                  title: 'Notifications Inbox',
+                  badgeCount: unreadInboxCount,
+                  onTap: () => _go(context, const NotificationsInboxScreen()),
+                ),
                 ?_row(icon: Icons.search, title: 'Search All Records', onTap: () => _go(context, const GlobalSearchScreen())),
                 ?_row(icon: Icons.calendar_month_outlined, title: 'Calendar', onTap: () => _go(context, const GlobalCalendarScreen())),
                 ?_row(icon: Icons.photo_library_outlined, title: 'Media Library', onTap: () => _mediaLibrary(context)),

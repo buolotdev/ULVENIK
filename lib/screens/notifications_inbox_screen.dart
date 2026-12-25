@@ -162,6 +162,83 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
     if (mounted) setState(() {});
   }
 
+  Widget _buildItemCard(BuildContext context, InboxItem i) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: HealthCard(
+        onTap: () {
+          _inbox.change(() => _inbox.read.add(i.id));
+          Navigator.push(context, MaterialPageRoute(builder: i.open));
+        },
+        padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+        child: Row(children: [
+          if (!_inbox.read.contains(i.id))
+            Container(
+              width: 8,
+              height: 8,
+              margin: const EdgeInsets.only(right: 10),
+              decoration: BoxDecoration(color: AppColors.primaryForestGreen, shape: BoxShape.circle),
+            ),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              UText(i.title,
+                  style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+              UText(i.subtitle,
+                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+              UText(i.whenLabel,
+                  style: TextStyle(
+                    color: i.isOverdue ? AppColors.destructiveText : AppColors.secondaryTextStoneGrey,
+                    fontSize: 12.5,
+                  )),
+            ]),
+          ),
+          PopupMenuButton<String>(
+            color: AppColors.cardsCarbon,
+            tooltip: AppStrings.tr('More'),
+            onSelected: (v) {
+              if (v == 'read') {
+                _inbox.change(() {
+                  _inbox.read.contains(i.id) ? _inbox.read.remove(i.id) : _inbox.read.add(i.id);
+                });
+              } else if (_inbox.archived.contains(i.id)) {
+                _inbox.change(() => _inbox.archived.remove(i.id));
+              } else {
+                _inbox.change(() => _inbox.archived.add(i.id));
+                ScaffoldMessenger.of(context)
+                  ..clearSnackBars()
+                  ..showSnackBar(
+                    SnackBar(
+                      backgroundColor: AppColors.cardsCarbon,
+                      behavior: SnackBarBehavior.floating,
+                      content: UText(
+                        'Notification archived',
+                        style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13),
+                      ),
+                      action: SnackBarAction(
+                        label: 'Undo',
+                        textColor: AppColors.primaryForestGreen,
+                        onPressed: () => _inbox.change(() => _inbox.archived.remove(i.id)),
+                      ),
+                    ),
+                  );
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                  value: 'read',
+                  child: UText(_inbox.read.contains(i.id) ? 'Mark as unread' : 'Mark as read',
+                      style: TextStyle(color: AppColors.primaryTextOffWhite))),
+              PopupMenuItem(
+                  value: 'archive',
+                  child: UText(_inbox.archived.contains(i.id) ? 'Restore notification' : 'Archive notification',
+                      style: TextStyle(color: AppColors.primaryTextOffWhite))),
+            ],
+          ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final all = InboxState.buildInboxItems();
@@ -170,6 +247,25 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
     final unread = active.where((i) => !_inbox.read.contains(i.id)).length;
     var list = _showArchived ? archived : active;
     if (_unreadOnly && !_showArchived) list = list.where((i) => !_inbox.read.contains(i.id)).toList();
+
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final yesterdayStart = todayStart.subtract(const Duration(days: 1));
+    final grouped = <String, List<InboxItem>>{
+      'Today': [],
+      'Yesterday': [],
+      'Earlier': [],
+    };
+    for (final item in list) {
+      final day = DateTime(item.at.year, item.at.month, item.at.day);
+      if (!day.isBefore(todayStart)) {
+        grouped['Today']!.add(item);
+      } else if (day.isAtSameMomentAs(yesterdayStart)) {
+        grouped['Yesterday']!.add(item);
+      } else {
+        grouped['Earlier']!.add(item);
+      }
+    }
 
     return HealthScaffold(
       title: 'Notifications Inbox',
@@ -202,62 +298,21 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
                   ? 'Notifications you archive will appear here.'
                   : (_unreadOnly ? 'You’re all caught up.' : 'Reminders will appear here once they come due.'),
             ),
-          for (final i in list)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: HealthCard(
-                onTap: () {
-                  _inbox.change(() => _inbox.read.add(i.id));
-                  Navigator.push(context, MaterialPageRoute(builder: i.open));
-                },
-                padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
-                child: Row(children: [
-                  if (!_inbox.read.contains(i.id))
-                    Container(
-                      width: 8,
-                      height: 8,
-                      margin: const EdgeInsets.only(right: 10),
-                      decoration: BoxDecoration(color: AppColors.primaryForestGreen, shape: BoxShape.circle),
-                    ),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      UText(i.title,
-                          style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                      UText(i.subtitle,
-                          style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                      UText(i.whenLabel,
-                          style: TextStyle(
-                            color: i.isOverdue ? AppColors.destructiveText : AppColors.secondaryTextStoneGrey,
-                            fontSize: 12.5,
-                          )),
-                    ]),
+          for (final label in const ['Today', 'Yesterday', 'Earlier'])
+            if (grouped[label]!.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 8),
+                child: UText(
+                  label,
+                  style: TextStyle(
+                    color: AppColors.secondaryTextStoneGrey,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
                   ),
-                  PopupMenuButton<String>(
-                    color: AppColors.cardsCarbon,
-                    tooltip: AppStrings.tr('More'),
-                    onSelected: (v) => _inbox.change(() {
-                      if (v == 'read') {
-                        _inbox.read.contains(i.id) ? _inbox.read.remove(i.id) : _inbox.read.add(i.id);
-                      } else if (_inbox.archived.contains(i.id)) {
-                        _inbox.archived.remove(i.id);
-                      } else {
-                        _inbox.archived.add(i.id);
-                      }
-                    }),
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                          value: 'read',
-                          child: UText(_inbox.read.contains(i.id) ? 'Mark as unread' : 'Mark as read',
-                              style: TextStyle(color: AppColors.primaryTextOffWhite))),
-                      PopupMenuItem(
-                          value: 'archive',
-                          child: UText(_inbox.archived.contains(i.id) ? 'Restore notification' : 'Archive notification',
-                              style: TextStyle(color: AppColors.primaryTextOffWhite))),
-                    ],
-                  ),
-                ]),
+                ),
               ),
-            ),
+              for (final i in grouped[label]!) _buildItemCard(context, i),
+            ],
         ],
       ),
     );

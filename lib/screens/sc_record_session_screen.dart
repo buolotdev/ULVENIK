@@ -29,6 +29,8 @@ class SCRecordSessionScreen extends StatefulWidget {
   final List<String>? presetActivityIds; // from a template
   final List<String>? presetRewards;
   final List<String>? presetEquipment;
+  final String? presetTitle;
+  final int? presetTargetMinutes;
   final String? templateId;
   final String? planNote; // template plan, shown apart from Notes
   final SCSession? session; // when editing
@@ -40,6 +42,8 @@ class SCRecordSessionScreen extends StatefulWidget {
     this.presetActivityIds,
     this.presetRewards,
     this.presetEquipment,
+    this.presetTitle,
+    this.presetTargetMinutes,
     this.templateId,
     this.planNote,
   });
@@ -58,7 +62,7 @@ class _EntryDraft {
 
 class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
   final _store = SCStore.instance;
-  late final _name = TextEditingController(text: widget.session?.name ?? '');
+  late final _name = TextEditingController(text: widget.session?.name ?? widget.presetTitle ?? '');
   late final _notes = TextEditingController(text: widget.session?.notes ?? '');
   final _hours = TextEditingController();
   final _minutes = TextEditingController();
@@ -456,12 +460,19 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          if ((widget.planNote ?? '').trim().isNotEmpty) ...[
+          if ((widget.planNote ?? '').trim().isNotEmpty || widget.presetTargetMinutes != null) ...[
             HealthCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                UText('Session plan', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
-                const SizedBox(height: 4),
-                UText(widget.planNote!, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, height: 1.4)),
+                if (widget.presetTargetMinutes != null) ...[
+                  UText('Target duration: ${widget.presetTargetMinutes} min',
+                      style: TextStyle(color: AppColors.secondarySage, fontSize: 13, fontWeight: FontWeight.w600)),
+                  if ((widget.planNote ?? '').trim().isNotEmpty) const SizedBox(height: 6),
+                ],
+                if ((widget.planNote ?? '').trim().isNotEmpty) ...[
+                  UText('Session plan', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
+                  const SizedBox(height: 4),
+                  UText(widget.planNote!, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, height: 1.4)),
+                ],
               ]),
             ),
             const SizedBox(height: 6),

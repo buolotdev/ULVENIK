@@ -18,6 +18,7 @@ import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import 'media_links.dart';
 import 'media_viewer_screen.dart';
+import 'session_templates_new.dart';
 import 'training_screen.dart';
 import '../l10n/app_strings.dart';
 
@@ -163,6 +164,8 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   late TimeOfDay _start;
   TimeOfDay? _finish;
   int? _recordedDurationMinutes;
+  int? _targetDurationMinutes;
+  String _plan = '';
   late String _location;
   String _weather = '';
   String _weatherProblem = '';
@@ -323,6 +326,8 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     _start = s.startTime;
     _finish = s.finishTime;
     _recordedDurationMinutes = s.recordedDurationMinutes;
+    _targetDurationMinutes = s.targetDurationMinutes;
+    _plan = s.plan;
     _location = s.location;
     _weather = s.weather;
     _purpose = s.purpose;
@@ -370,6 +375,8 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       clearFinishTime: _finish == null,
       recordedDurationMinutes: _recordedDurationMinutes,
       clearRecordedDuration: _recordedDurationMinutes == null,
+      targetDurationMinutes: _targetDurationMinutes,
+      plan: _plan,
       status: targetStatus,
       recordedSkills: _skills.map((s) => s.toEntry()).toList(),
       location: _location,
@@ -1207,6 +1214,11 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       _isEditing = false;
     });
     _persistToStore(overrideStatus: SessionStatus.completed);
+    for (final tag in _sessionTags) {
+      if (tag.startsWith('tpl:')) {
+        TemplateStore.instance.markTrainingUsed(tag.substring(4));
+      }
+    }
     _toast('Session completed', SnackbarType.success);
   }
 
@@ -1662,6 +1674,8 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   onTap: () => _pickTime(isStart: false)),
               _detailRow(Icons.timer_outlined, 'Duration', _durationDisplay,
                   chevron: true, onTap: _editDurationMinutes),
+              if (_targetDurationMinutes != null)
+                _detailRow(Icons.timelapse_outlined, 'Target Duration', '$_targetDurationMinutes min'),
               _detailRow(Icons.place_outlined, 'Location', _location.isEmpty ? 'Not set' : _location,
                   chevron: true, onTap: () async {
                 final v = await _pickOption(
@@ -1694,6 +1708,17 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           ),
         ),
         const SizedBox(height: 24),
+        if (_plan.trim().isNotEmpty) ...[
+          _label('SESSION PLAN'),
+          const SizedBox(height: 8),
+          _card(
+            child: UText(
+              _plan,
+              style: _ts(14, AppColors.primaryTextOffWhite, FontWeight.w400, 1.45),
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
         SizedBox(
           width: double.infinity,
           child: Wrap(
@@ -2053,6 +2078,8 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
               _metaRow('Location', _location.isEmpty ? 'Not set' : _location),
               _metaRow('Weather', _weather.isEmpty ? 'Not recorded' : _weather),
               _metaRow('Purpose', _purpose.isEmpty ? 'Not set' : _purpose),
+              if (_targetDurationMinutes != null)
+                _metaRow('Target Duration', '$_targetDurationMinutes min'),
               _metaRow(
                 'Recorded Duration',
                 preview.duration ?? 'Not recorded',
@@ -2062,7 +2089,29 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
             ],
           ),
         ),
+        if (_plan.trim().isNotEmpty) ...[
+          const SizedBox(height: 24),
+          _label('SESSION PLAN'),
+          const SizedBox(height: 8),
+          _card(
+            child: UText(
+              _plan,
+              style: _ts(14, AppColors.primaryTextOffWhite, FontWeight.w400, 1.45),
+            ),
+          ),
+        ],
         const SizedBox(height: 24),
+        if (_plan.trim().isNotEmpty) ...[
+          _label('SESSION PLAN'),
+          const SizedBox(height: 8),
+          _card(
+            child: UText(
+              _plan,
+              style: _ts(14, AppColors.primaryTextOffWhite, FontWeight.w400, 1.45),
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
         SizedBox(
           width: double.infinity,
           child: Wrap(

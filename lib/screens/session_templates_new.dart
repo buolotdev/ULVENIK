@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import '../data/persist.dart';
 import '../data/sc_store.dart';
+import '../data/sport_store.dart';
+import '../services/plan.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/session_items_picker.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'sc_record_session_screen.dart';
+import 'sport_session_screens.dart';
 import 'timeline_export_util.dart';
 import 'training_screen.dart';
 import 'training_session_screen.dart';
@@ -120,11 +123,23 @@ class TemplateStore extends ChangeNotifier {
     touch();
   }
 
+  /// Updates lastUsed when a Training session started from a template is completed.
+  void markTrainingUsed(String id) {
+    final t = byId(id);
+    if (t == null) return;
+    t.lastUsed = DateTime.now();
+    touch();
+  }
+
   void _persist() => Persist.write('store.templates', [for (final t in _items) t.toJson()]);
 }
 
 String _activityNames(String dog, SessionTemplate t) {
   if (t.type == 'Training') return t.activityIds.isEmpty ? 'No skills' : t.activityIds.join(', ');
+  if (t.type == 'Sport') {
+    final names = [for (final id in t.activityIds) SportStore.instance.sport(dog, id)?.name].whereType<String>();
+    return names.isEmpty ? 'No sports' : names.join(', ');
+  }
   final names = [for (final id in t.activityIds) SCStore.instance.activity(dog, id)?.name].whereType<String>();
   return names.isEmpty ? 'No activities' : names.join(', ');
 }
@@ -294,21 +309,35 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                                 id: 'session_${now.microsecondsSinceEpoch}',
                                 dogName: dog,
                                 dogInitial: dog.isEmpty ? '?' : dog[0].toUpperCase(),
-                                title: defaultTrainingSessionTitle(now),
+                                title: t.name,
                                 dateLabel: 'Today · Draft',
                                 date: now,
                                 startTime: TimeOfDay.now(),
+                                targetDurationMinutes: t.targetMinutes,
+                                plan: t.plan,
                                 status: SessionStatus.draft,
                                 recordedSkills: [
                                   for (var i = 0; i < t.activityIds.length; i++)
                                     RecordedSkillEntry(id: 'tplskill_${now.microsecondsSinceEpoch}_$i', skillName: t.activityIds[i]),
                                 ],
-                                equipment: t.equipment,
-                                rewards: t.rewards,
+                                equipment: List<String>.from(t.equipment),
+                                rewards: List<String>.from(t.rewards),
                                 sessionTags: ['tpl:${t.id}'],
                                 dogColor: AppColors.secondarySage,
                               ),
                               isNewSession: true,
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      if (t.type == 'Sport') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SportRecordSessionScreen(
+                              dogName: dog,
+                              sportId: t.activityIds.isNotEmpty ? t.activityIds.first : null,
                             ),
                           ),
                         );
@@ -320,6 +349,8 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
                         MaterialPageRoute(
                           builder: (_) => SCRecordSessionScreen(
                             dogName: dog,
+                            presetTitle: t.name,
+                            presetTargetMinutes: t.targetMinutes,
                             presetActivityIds: t.activityIds,
                             presetRewards: t.rewards,
                             presetEquipment: t.equipment,
@@ -404,8 +435,8 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
           ? Center(
               child: EmptyState(
                 icon: Icons.copy_all_outlined,
-                title: 'No Templates Yet',
-                message: 'Save a session plan to reuse it for future S&C sessions.',
+                title: 'No Session Templates Yet',
+                message: 'Create reusable templates to save time when recording your training and conditioning sessions.',
                 actionLabel: 'Add Template',
                 onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TemplateFormScreen(dogName: dog))),
               ),
@@ -526,7 +557,9 @@ class _SessionTemplatesScreenState extends State<SessionTemplatesScreen> {
       context,
       fileName: 'Ulvenik_Templates_${exportStamp()}.${pdf ? 'pdf' : 'csv'}',
       pdf: pdf,
-      build: () async => pdf ? await tablePdf('Session Templates', ['${list.length} templates'], rows) : tableCsv(rows),
+      build: () async => pdf
+          ? await tablePdf('Session Templates', ['${list.length} ${list.length == 1 ? 'template' : 'templates'}'], rows)
+          : tableCsv(rows),
     );
   }
 }
@@ -559,7 +592,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
   late final _name = TextEditingController(text: widget.template?.name ?? widget.presetName ?? '');
   late final _target = TextEditingController(text: widget.template?.targetMinutes?.toString() ?? '');
   late final _plan = TextEditingController(text: widget.template?.plan ?? '');
-  late String _type = widget.template?.type ?? 'S&C';
+  late String _type = widget.template?.type ?? (widget.presetActivityIds != null ? 'S&C' : 'Training');
   late Set<String> _acts = {...?widget.template?.activityIds, ...?widget.presetActivityIds};
   late List<String> _equipment = [...?widget.template?.equipment, ...?widget.presetEquipment];
   late List<String> _rewards = [...?widget.template?.rewards, ...?widget.presetRewards];
@@ -605,6 +638,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
   @override
   Widget build(BuildContext context) {
     final acts = SCStore.instance.activities(widget.dogName);
+    final sports = SportStore.instance.sports(widget.dogName);
     final skills = [for (final e in TrainingSessionStore.catalogForDog(widget.dogName)) e.skillName];
     return HealthScaffold(
       title: widget.template == null ? 'Create Template' : 'Edit Template',
@@ -615,8 +649,19 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                 tooltip: AppStrings.tr('Archive Template'),
                 icon: Icon(Icons.inventory_2_outlined, color: AppColors.secondaryTextStoneGrey),
                 onPressed: () {
-                  widget.template!.archived = true;
+                  final tpl = widget.template!;
+                  tpl.archived = true;
                   _store.touch();
+                  AppSnackbar.show(
+                    context,
+                    message: 'Template archived — Undo',
+                    type: SnackbarType.success,
+                    actionLabel: 'Undo',
+                    onAction: () {
+                      tpl.archived = false;
+                      _store.touch();
+                    },
+                  );
                   Navigator.pop(context);
                 },
               ),
@@ -648,11 +693,15 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
             controller: _name,
             onChanged: (_) => setState(() => _nameError = null),
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-            decoration: healthDecoration('e.g. Recall practice', error: _nameError),
+            decoration: healthDecoration('Enter template name', error: _nameError),
           ),
           const FieldLabel('Type', required: true),
           ChoiceRow(
-            options: const ['S&C', 'Training'],
+            options: [
+              'Training',
+              'S&C',
+              if (Plan.sport || _type == 'Sport') 'Sport',
+            ],
             value: _type,
             onChanged: widget.template != null
                 ? (_) {}
@@ -661,7 +710,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                       _type = v;
                     }),
           ),
-          FieldLabel(_type == 'Training' ? 'Skills' : 'Activities'),
+          FieldLabel(_type == 'Training' ? 'Skills' : _type == 'Sport' ? 'Sports' : 'Activities'),
           if (_type == 'Training')
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final n in skills)
@@ -676,6 +725,24 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                   labelStyle: TextStyle(color: _acts.contains(n) ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey, fontSize: 13),
                 ),
             ])
+          else if (_type == 'Sport')
+            if (sports.isEmpty)
+              UText('No Sports Added Yet. Add a sport to your Sport Pack to use it in a template.',
+                  style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4))
+            else
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final sp in sports)
+                  FilterChip(
+                    label: UText(sp.name),
+                    selected: _acts.contains(sp.id),
+                    onSelected: (v) => setState(() => v ? _acts.add(sp.id) : _acts.remove(sp.id)),
+                    showCheckmark: false,
+                    backgroundColor: AppColors.cardsCarbon,
+                    selectedColor: AppColors.primaryForestGreen,
+                    side: BorderSide(color: AppColors.cardBorder),
+                    labelStyle: TextStyle(color: _acts.contains(sp.id) ? AppColors.primaryTextOffWhite : AppColors.secondaryTextStoneGrey, fontSize: 13),
+                  ),
+              ])
           else if (acts.isEmpty)
             UText('No Activities Added Yet. Add an activity to your library to use it in a template.',
                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13.5, height: 1.4))
@@ -711,7 +778,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
             minLines: 3,
             maxLines: 6,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-            decoration: healthDecoration('Add instructions for using this template...'),
+            decoration: healthDecoration('Add session plan'),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

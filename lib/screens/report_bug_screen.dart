@@ -699,7 +699,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           isDense: true,
                           contentPadding: const EdgeInsets.only(bottom: 8),
                           counterText: '',
-                          hintText: AppStrings.tr('Briefly describe the issue'),
+                          hintText: AppStrings.tr('Enter a brief summary of the bug'),
                           hintStyle: TextStyle(
                             color: _stoneGrey.withValues(alpha: 0.55),
                             fontSize: 15,
@@ -780,7 +780,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           contentPadding: const EdgeInsets.only(bottom: 8),
                           counterText: '',
                           hintText:
-                              AppStrings.tr('Tell us exactly what happened. Include what you expected and what actually occurred.'),
+                              AppStrings.tr('Enter what happened and what you expected to happen'),
                           hintStyle: TextStyle(
                             color: _stoneGrey.withValues(alpha: 0.55),
                             fontSize: 15,
@@ -873,7 +873,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                           contentPadding: const EdgeInsets.only(bottom: 8),
                           counterText: '',
                           hintText:
-                              '1. Open Dog Profile\n2. Tap Training\n3. Add Session\n4. App closes',
+                              AppStrings.tr('Enter the steps to reproduce the issue'),
                           hintStyle: TextStyle(
                             color: _stoneGrey.withValues(alpha: 0.5),
                             fontSize: 14,

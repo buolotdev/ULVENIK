@@ -76,7 +76,12 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   // Live synchronized profile fields (updated via EditProfileScreen or Change Photo)
   String _firstName = '';
   String _lastName = '';
+  String _rawDisplayName = '';
   String _fullName = '';
+  String _townCounty = '';
+  String _trainingInterests = '';
+  String _experienceLevel = '';
+  String _kennelAffiliation = '';
   DateTime? _createdAt;
   String get _memberSince {
     final d = _createdAt;
@@ -188,20 +193,44 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
     final last = (u['last_name'] ?? u['lastName'] ?? '').toString().trim();
     final display = (u['display_name'] ?? u['displayName'] ?? '').toString().trim();
     if (email != null && email.isNotEmpty) _email = email;
-    if (first.isNotEmpty) _firstName = first;
-    if (last.isNotEmpty) _lastName = last;
-    final combined = '$first $last'.trim();
-    if (display.isNotEmpty) {
-      _fullName = display;
+    if (u.containsKey('first_name') || u.containsKey('firstName')) {
+      _firstName = first;
+    }
+    if (u.containsKey('last_name') || u.containsKey('lastName')) {
+      _lastName = last;
+    }
+    if (u.containsKey('display_name') || u.containsKey('displayName')) {
+      _rawDisplayName = display;
+    }
+    final combined = '$_firstName $_lastName'.trim();
+    if (_rawDisplayName.isNotEmpty) {
+      _fullName = _rawDisplayName;
     } else if (combined.isNotEmpty) {
       _fullName = combined;
-    } else if (email != null && email.isNotEmpty) {
-      _fullName = email.split('@').first;
+    } else if (_email.isNotEmpty) {
+      _fullName = _email.split('@').first;
+    } else {
+      _fullName = '';
     }
     final prefs = u['preferences'];
     if (prefs is Map) {
-      if (prefs['country'] is String && (prefs['country'] as String).trim().isNotEmpty) {
+      if (prefs['country'] is String) {
         _location = (prefs['country'] as String).trim();
+      }
+      if (prefs['townCounty'] is String) {
+        _townCounty = (prefs['townCounty'] as String).trim();
+      }
+      if (prefs['aboutMe'] is String) {
+        _bio = (prefs['aboutMe'] as String).trim();
+      }
+      if (prefs['trainingInterests'] is String) {
+        _trainingInterests = (prefs['trainingInterests'] as String).trim();
+      }
+      if (prefs['experienceLevel'] is String) {
+        _experienceLevel = (prefs['experienceLevel'] as String).trim();
+      }
+      if (prefs['kennelAffiliation'] is String) {
+        _kennelAffiliation = (prefs['kennelAffiliation'] as String).trim();
       }
       if (prefs['language'] is String && (prefs['language'] as String).trim().isNotEmpty) {
         _language = (prefs['language'] as String).trim();
@@ -220,9 +249,16 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
 
   void _syncUserFromSession() {
     final s = AppSettings.instance;
-    if (s.firstName.trim().isNotEmpty) _firstName = s.firstName.trim();
-    if (s.lastName.trim().isNotEmpty) _lastName = s.lastName.trim();
-    if (s.displayName.trim().isNotEmpty) _fullName = s.displayName.trim();
+    _firstName = s.firstName.trim();
+    _lastName = s.lastName.trim();
+    _rawDisplayName = s.displayNameRaw.trim();
+    _fullName = s.displayName.trim();
+    if (s.country.trim().isNotEmpty) _location = s.country.trim();
+    _townCounty = s.townCounty.trim();
+    _bio = s.aboutMe.trim();
+    _trainingInterests = s.trainingInterests.trim();
+    _experienceLevel = s.experienceLevel.trim();
+    _kennelAffiliation = s.kennelAffiliation.trim();
     final u = AuthSessionStore.instance.user;
     if (u != null) {
       _applyUserMap(u);
@@ -242,18 +278,17 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   }
 
   String get _initials {
-    final cleanDisplay = _fullName.trim();
-    if (cleanDisplay.isNotEmpty && cleanDisplay.length <= 2) {
-      return cleanDisplay.toUpperCase();
-    }
     if (_firstName.trim().isNotEmpty && _lastName.trim().isNotEmpty) {
       return '${_firstName.trim()[0]}${_lastName.trim()[0]}'.toUpperCase();
     }
-    final parts = cleanDisplay
+    final source = _rawDisplayName.trim().isNotEmpty
+        ? _rawDisplayName.trim()
+        : (_firstName.trim().isNotEmpty ? _firstName.trim() : _fullName.trim());
+    final parts = source
         .split(RegExp(r'\s+'))
         .where((p) => p.isNotEmpty)
         .toList();
-    if (parts.isEmpty) return 'JH';
+    if (parts.isEmpty) return 'U';
     if (parts.length == 1) {
       return parts.first.length >= 2
           ? parts.first.substring(0, 2).toUpperCase()
@@ -278,17 +313,23 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
   void _applyProfileUpdates(Map<String, dynamic>? result) {
     if (result == null) return;
     setState(() {
-      if (result['firstName'] is String &&
-          (result['firstName'] as String).trim().isNotEmpty) {
+      if (result['firstName'] is String) {
         _firstName = (result['firstName'] as String).trim();
       }
-      if (result['lastName'] is String &&
-          (result['lastName'] as String).trim().isNotEmpty) {
+      if (result['lastName'] is String) {
         _lastName = (result['lastName'] as String).trim();
+      }
+      if (result['displayName'] is String) {
+        _rawDisplayName = (result['displayName'] as String).trim();
       }
       if (result['fullName'] is String &&
           (result['fullName'] as String).trim().isNotEmpty) {
         _fullName = (result['fullName'] as String).trim();
+      } else {
+        final combined = '$_firstName $_lastName'.trim();
+        _fullName = _rawDisplayName.isNotEmpty
+            ? _rawDisplayName
+            : (combined.isNotEmpty ? combined : _fullName);
       }
       if (result['email'] is String &&
           (result['email'] as String).trim().isNotEmpty) {
@@ -297,9 +338,20 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
       if (result['phone'] is String) {
         _phone = (result['phone'] as String).trim();
       }
-      if (result['location'] is String &&
-          (result['location'] as String).trim().isNotEmpty) {
+      if (result['location'] is String) {
         _location = (result['location'] as String).trim();
+      }
+      if (result['townCounty'] is String) {
+        _townCounty = (result['townCounty'] as String).trim();
+      }
+      if (result['trainingInterests'] is String) {
+        _trainingInterests = (result['trainingInterests'] as String).trim();
+      }
+      if (result['experienceLevel'] is String) {
+        _experienceLevel = (result['experienceLevel'] as String).trim();
+      }
+      if (result['kennelAffiliation'] is String) {
+        _kennelAffiliation = (result['kennelAffiliation'] as String).trim();
       }
       if (result['language'] is String) {
         _language = result['language'] as String;
@@ -336,9 +388,14 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
         builder: (_) => EditProfileScreen(
           initialFirstName: _firstName,
           initialLastName: _lastName,
-          initialDisplayName: _fullName,
+          initialDisplayName: _rawDisplayName,
           initialEmail: _email,
           initialCountry: _location,
+          initialTownCounty: _townCounty,
+          initialAboutMe: _bio,
+          initialTrainingInterests: _trainingInterests,
+          initialExperienceLevel: _experienceLevel,
+          initialKennelAffiliation: _kennelAffiliation,
           initialLanguage: _language,
           initialTimeZone: _timeZone,
           initialWeightUnit: _weightUnitLabel,
@@ -1058,7 +1115,7 @@ class _ProfilePageScreenState extends State<ProfilePageScreen> {
                     const SizedBox(height: 8),
                     _buildGroupCard([
                       _buildRow(
-                        icon: Icons.work_outline_rounded,
+                        icon: Icons.how_to_reg_outlined,
                         title: 'Trainer Profile',
                         subtitle: 'Business name, clients, verification',
                         onTap: () => _openTrainerPackSheet(showClients: false),

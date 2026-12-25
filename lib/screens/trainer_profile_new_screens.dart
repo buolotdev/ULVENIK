@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../data/app_settings.dart';
 import '../data/trainer_store.dart';
 import '../theme/app_colors.dart';
@@ -193,9 +194,44 @@ class TrainerProfileScreen extends StatelessWidget {
               section('Contact', 'Edit Contact', () => _go(context, const EditContactScreen()), [
                 for (final r in [('Email', p.email), ('Instagram', p.instagram), ('Website', p.website)])
                   if (r.$2.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: UText('${r.$1}: ${r.$2}', style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5)),
+                    InkWell(
+                      onTap: () async {
+                        final val = r.$2.trim();
+                        final uri = switch (r.$1) {
+                          'Email' => Uri(scheme: 'mailto', path: val),
+                          'Instagram' => Uri.parse(
+                              val.startsWith('http')
+                                  ? val
+                                  : 'https://instagram.com/${val.replaceFirst('@', '')}',
+                            ),
+                          _ => Uri.parse(
+                              val.startsWith('http://') || val.startsWith('https://')
+                                  ? val
+                                  : 'https://$val',
+                            ),
+                        };
+                        try {
+                          await launchUrl(uri, mode: LaunchMode.externalApplication);
+                        } catch (_) {}
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: UText(
+                                '${r.$1}: ${r.$2}',
+                                style: TextStyle(
+                                  color: AppColors.accentMint,
+                                  fontSize: 14.5,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: AppColors.accentMint,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
               ], empty: 'No contact details yet.'),
               section('Qualifications', 'Add Qualification', () => _go(context, const QualificationFormScreen()), [
@@ -211,9 +247,12 @@ class TrainerProfileScreen extends StatelessWidget {
                           UText(p.qualifications[i]['org']!, style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                         UText(
                           [
-                            if ((p.qualifications[i]['awarded'] ?? '').isNotEmpty) 'Awarded ${p.qualifications[i]['awarded']}',
-                            if (p.qualifications[i]['expires'] == 'none') 'Does not expire'
-                            else if ((p.qualifications[i]['expires'] ?? '').isNotEmpty) 'Expires ${p.qualifications[i]['expires']}',
+                            if ((p.qualifications[i]['awarded'] ?? '').isNotEmpty)
+                              'Awarded ${DateTime.tryParse(p.qualifications[i]['awarded']!) != null ? fmtDate(DateTime.parse(p.qualifications[i]['awarded']!)) : p.qualifications[i]['awarded']}',
+                            if (p.qualifications[i]['expires'] == 'none')
+                              'Does Not Expire'
+                            else if ((p.qualifications[i]['expires'] ?? '').isNotEmpty)
+                              'Expires ${DateTime.tryParse(p.qualifications[i]['expires']!) != null ? fmtDate(DateTime.parse(p.qualifications[i]['expires']!)) : p.qualifications[i]['expires']}',
                           ].join(' · '),
                           style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
                         ),
@@ -235,7 +274,7 @@ class TrainerProfileScreen extends StatelessWidget {
                         UText(
                           [
                             if ((p.services[i]['duration'] ?? '').isNotEmpty) '${p.services[i]['duration']} min',
-                            if (p.services[i]['enquiry'] == 'yes') 'Price on enquiry'
+                            if (p.services[i]['enquiry'] == 'yes') 'Price on Enquiry'
                             else if ((p.services[i]['amount'] ?? '').isNotEmpty)
                               '${p.services[i]['currency'] ?? ''} ${p.services[i]['amount']}${(p.services[i]['basis'] ?? '').isEmpty ? '' : ' per ${p.services[i]['basis']}'}',
                           ].join(' · '),
@@ -360,7 +399,7 @@ class _EditBioScreenState extends State<EditBioScreen> {
         },
         body: (_) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const FieldLabel('Bio'),
-          _tf(_bio, 'Tell clients about you and how you train', lines: 6),
+          _tf(_bio, 'Enter your trainer bio', lines: 6),
         ]),
       );
 }
@@ -399,7 +438,7 @@ class _EditExpertiseScreenState extends State<EditExpertiseScreen> {
         body: (refresh) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const FieldLabel('Expertise'),
           Row(children: [
-            Expanded(child: _tf(_input, 'Add an area of expertise')),
+            Expanded(child: _tf(_input, 'Enter an area of expertise')),
             TextButton(
               onPressed: () {
                 final t = _input.text.trim();
@@ -541,7 +580,7 @@ class _EditTrainerProfileScreenState extends State<EditTrainerProfileScreen> {
             child: UText('Leave blank to use the name from My Profile.', style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
           ),
           const FieldLabel('Bio'),
-          _tf(_bio, 'Tell clients about you and how you train', lines: 4),
+          _tf(_bio, 'Enter your trainer bio', lines: 4),
           const FieldLabel('Contact email'),
           _tf(_email, 'Enter a contact email', error: _eErr, type: TextInputType.emailAddress),
           const FieldLabel('Instagram'),
@@ -612,7 +651,7 @@ class _QualificationFormScreenState extends State<QualificationFormScreen> {
             refresh();
           }, allowFuture: false),
           const FieldLabel('Expiry date'),
-          DateField(value: _noExpiry ? null : _expires, hint: _noExpiry ? 'Does not expire' : 'Select date', onChanged: (d) {
+          DateField(value: _noExpiry ? null : _expires, hint: _noExpiry ? 'Does Not Expire' : 'Select date', onChanged: (d) {
             _expires = d;
             _noExpiry = false;
             refresh();
@@ -620,7 +659,7 @@ class _QualificationFormScreenState extends State<QualificationFormScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: AppColors.primaryForestGreen,
-            title: UText('Does not expire', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            title: UText('Does Not Expire', style: TextStyle(color: AppColors.primaryTextOffWhite)),
             value: _noExpiry,
             onChanged: (v) {
               _noExpiry = v;
@@ -706,14 +745,14 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           const FieldLabel('Service name', required: true),
           _tf(_name, 'Enter the service name', error: _nErr),
           const FieldLabel('Description'),
-          _tf(_desc, 'Describe the service', lines: 3),
+          _tf(_desc, 'Enter a description', lines: 3),
           const FieldLabel('Duration (minutes)'),
           _tf(_dur, 'Enter the duration', error: _dErr, type: TextInputType.number),
           const SizedBox(height: 12),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: AppColors.primaryForestGreen,
-            title: UText('Price on enquiry', style: TextStyle(color: AppColors.primaryTextOffWhite)),
+            title: UText('Price on Enquiry', style: TextStyle(color: AppColors.primaryTextOffWhite)),
             value: _enquiry,
             onChanged: (v) {
               _enquiry = v;
@@ -723,9 +762,9 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           if (!_enquiry) ...[
             const FieldLabel('Price'),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(flex: 2, child: _tf(_amount, 'Amount', error: _aErr, type: const TextInputType.numberWithOptions(decimal: true))),
+              Expanded(flex: 2, child: _tf(_amount, 'Enter amount', error: _aErr, type: const TextInputType.numberWithOptions(decimal: true))),
               const SizedBox(width: 8),
-              Expanded(child: _tf(_currency, 'Currency')),
+              Expanded(child: _tf(_currency, 'Enter currency')),
             ]),
             const SizedBox(height: 10),
             ChoiceRow(

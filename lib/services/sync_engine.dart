@@ -37,6 +37,7 @@ class SyncEngine extends ChangeNotifier {
   static const _kCurrentCursorSchema = '3';
   static const _kLastSyncedKey = 'sync.last_synced_at.v1';
   static const _kMobileDataKey = 'sync.allow_mobile_data.v1';
+  static const _kAutoSyncKey = 'sync.auto_sync.v1';
 
   final UlvenikApiClient _api;
   final AuthSessionStore _session;
@@ -48,6 +49,7 @@ class SyncEngine extends ChangeNotifier {
   String? _cursor;
   DateTime? _lastSyncedAt;
   bool _allowMobileData = true;
+  bool _autoSyncEnabled = true;
   int _openConflictsCount = 0;
   String? _lastError;
   bool _isRunning = false;
@@ -70,6 +72,7 @@ class SyncEngine extends ChangeNotifier {
   String? get cursor => _cursor;
   DateTime? get lastSyncedAt => _lastSyncedAt;
   bool get allowMobileData => _allowMobileData;
+  bool get autoSyncEnabled => _autoSyncEnabled;
   int get openConflictsCount => _openConflictsCount;
   int get pendingCount => outbox.pendingCount;
   String? get lastError => _lastError;
@@ -97,12 +100,27 @@ class SyncEngine extends ChangeNotifier {
     if (savedMobile is bool) {
       _allowMobileData = savedMobile;
     }
+    final savedAutoSync = await Persist.read(_kAutoSyncKey);
+    if (savedAutoSync is bool) {
+      _autoSyncEnabled = savedAutoSync;
+    }
     notifyListeners();
   }
 
   Future<void> setAllowMobileData(bool value) async {
     _allowMobileData = value;
     await Persist.write(_kMobileDataKey, value);
+    notifyListeners();
+  }
+
+  Future<void> setAutoSyncEnabled(bool value) async {
+    _autoSyncEnabled = value;
+    await Persist.write(_kAutoSyncKey, value);
+    if (value) {
+      startAutoSync();
+    } else {
+      stopAutoSync();
+    }
     notifyListeners();
   }
 

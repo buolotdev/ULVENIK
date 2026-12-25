@@ -10,27 +10,37 @@ import '../widgets/ulvenik_bottom_nav.dart';
 import '../l10n/app_strings.dart';
 
 class EditProfileScreen extends StatefulWidget {
-  final String initialFirstName;
-  final String initialLastName;
-  final String initialDisplayName;
-  final String initialEmail;
-  final String initialCountry;
-  final String initialLanguage;
-  final String initialTimeZone;
-  final String initialWeightUnit;
-  final String initialDistanceUnit;
+  final String? initialFirstName;
+  final String? initialLastName;
+  final String? initialDisplayName;
+  final String? initialEmail;
+  final String? initialCountry;
+  final String? initialTownCounty;
+  final String? initialAboutMe;
+  final String? initialTrainingInterests;
+  final String? initialExperienceLevel;
+  final String? initialKennelAffiliation;
+  final String? initialLanguage;
+  final String? initialTimeZone;
+  final String? initialWeightUnit;
+  final String? initialDistanceUnit;
 
   const EditProfileScreen({
     super.key,
-    this.initialFirstName = 'James',
-    this.initialLastName = 'Harlow',
-    this.initialDisplayName = 'James Harlow',
-    this.initialEmail = 'james@example.com',
-    this.initialCountry = 'Pakistan',
-    this.initialLanguage = 'English',
-    this.initialTimeZone = 'Asia/Karachi (PKT, UTC+5)',
-    this.initialWeightUnit = 'Kilograms (kg)',
-    this.initialDistanceUnit = 'Kilometres',
+    this.initialFirstName,
+    this.initialLastName,
+    this.initialDisplayName,
+    this.initialEmail,
+    this.initialCountry,
+    this.initialTownCounty,
+    this.initialAboutMe,
+    this.initialTrainingInterests,
+    this.initialExperienceLevel,
+    this.initialKennelAffiliation,
+    this.initialLanguage,
+    this.initialTimeZone,
+    this.initialWeightUnit,
+    this.initialDistanceUnit,
   });
 
   @override
@@ -45,12 +55,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _firstNameController;
   late final TextEditingController _lastNameController;
   late final TextEditingController _displayNameController;
+  late final TextEditingController _townCountyController;
+  late final TextEditingController _aboutMeController;
+  late final TextEditingController _trainingInterestsController;
+  late final TextEditingController _kennelAffiliationController;
 
   late String _savedFirstName;
   late String _savedLastName;
   late String _savedDisplayName;
   late String _savedEmail;
   late String _savedCountry;
+  late String _savedTownCounty;
+  late String _savedAboutMe;
+  late String _savedTrainingInterests;
+  late String _savedExperienceLevel;
+  late String _savedKennelAffiliation;
   late String _savedLanguage;
   late String _savedTimeZone;
   late String _savedWeight;
@@ -58,6 +77,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   late String _email;
   late String _country;
+  late String _experienceLevel;
   late String _language;
   late String _timeZone;
   late String _weightUnit;
@@ -65,24 +85,47 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String _passwordSubtitle = 'Last changed 3 months ago';
 
   String? _firstNameError;
-  String? _lastNameError;
-  String? _displayNameError;
 
   @override
   void initState() {
     super.initState();
-    _savedFirstName = widget.initialFirstName;
-    _savedLastName = widget.initialLastName;
-    _savedDisplayName = widget.initialDisplayName;
-    _savedEmail = widget.initialEmail;
-    _savedCountry = widget.initialCountry;
-    _savedLanguage = widget.initialLanguage;
-    _savedTimeZone = widget.initialTimeZone;
-    _savedWeight = widget.initialWeightUnit;
-    _savedDistance = widget.initialDistanceUnit;
+    final s = AppSettings.instance;
+    final u = AuthSessionStore.instance.user;
+    _savedFirstName = widget.initialFirstName ??
+        (s.firstName.isNotEmpty
+            ? s.firstName
+            : (u?['first_name'] ?? u?['firstName'] ?? '').toString().trim());
+    _savedLastName = widget.initialLastName ??
+        (s.lastName.isNotEmpty
+            ? s.lastName
+            : (u?['last_name'] ?? u?['lastName'] ?? '').toString().trim());
+    _savedDisplayName = widget.initialDisplayName ?? s.displayNameRaw;
+    _savedEmail = widget.initialEmail ??
+        (u?['email']?.toString().trim().isNotEmpty == true
+            ? u!['email'].toString().trim()
+            : 'james@example.com');
+    _savedCountry = (widget.initialCountry?.isNotEmpty == true
+            ? widget.initialCountry!
+            : (s.country.isNotEmpty ? s.country : 'United Kingdom'));
+    _savedTownCounty = widget.initialTownCounty ?? s.townCounty;
+    _savedAboutMe = widget.initialAboutMe ?? s.aboutMe;
+    _savedTrainingInterests =
+        widget.initialTrainingInterests ?? s.trainingInterests;
+    _savedExperienceLevel = widget.initialExperienceLevel ?? s.experienceLevel;
+    _savedKennelAffiliation =
+        widget.initialKennelAffiliation ?? s.kennelAffiliation;
+    _savedLanguage = widget.initialLanguage ?? s.language;
+    _savedTimeZone = (widget.initialTimeZone?.isNotEmpty == true
+            ? widget.initialTimeZone!
+            : (s.timeZone.isNotEmpty ? s.timeZone : 'Europe/London (GMT, UTC+0)'));
+    _savedWeight = widget.initialWeightUnit ??
+        (s.weightUnit == 'lb' ? 'Pounds (lb)' : 'Kilograms (kg)');
+    _savedDistance = widget.initialDistanceUnit ??
+        (s.distanceUnit == 'mi' ? 'Miles' : 'Kilometres');
 
     _email = _savedEmail;
     _country = _savedCountry;
+    _experienceLevel = _savedExperienceLevel;
     _language = _savedLanguage;
     _timeZone = _savedTimeZone;
     _weightUnit = _savedWeight;
@@ -94,18 +137,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ..addListener(_onTextEdited);
     _displayNameController = TextEditingController(text: _savedDisplayName)
       ..addListener(_onTextEdited);
+    _townCountyController = TextEditingController(text: _savedTownCounty)
+      ..addListener(_onTextEdited);
+    _aboutMeController = TextEditingController(text: _savedAboutMe)
+      ..addListener(_onTextEdited);
+    _trainingInterestsController =
+        TextEditingController(text: _savedTrainingInterests)
+          ..addListener(_onTextEdited);
+    _kennelAffiliationController =
+        TextEditingController(text: _savedKennelAffiliation)
+          ..addListener(_onTextEdited);
   }
 
   void _onTextEdited() {
     setState(() {
       if (_firstNameController.text.trim().isNotEmpty) {
         _firstNameError = null;
-      }
-      if (_lastNameController.text.trim().isNotEmpty) {
-        _lastNameError = null;
-      }
-      if (_displayNameController.text.trim().isNotEmpty) {
-        _displayNameError = null;
       }
     });
   }
@@ -115,6 +162,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _firstNameController.dispose();
     _lastNameController.dispose();
     _displayNameController.dispose();
+    _townCountyController.dispose();
+    _aboutMeController.dispose();
+    _trainingInterestsController.dispose();
+    _kennelAffiliationController.dispose();
     super.dispose();
   }
 
@@ -122,6 +173,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return _firstNameController.text.trim() != _savedFirstName ||
         _lastNameController.text.trim() != _savedLastName ||
         _displayNameController.text.trim() != _savedDisplayName ||
+        _townCountyController.text.trim() != _savedTownCounty ||
+        _aboutMeController.text.trim() != _savedAboutMe ||
+        _trainingInterestsController.text.trim() != _savedTrainingInterests ||
+        _kennelAffiliationController.text.trim() != _savedKennelAffiliation ||
+        _experienceLevel != _savedExperienceLevel ||
         _email != _savedEmail ||
         _country != _savedCountry ||
         _language != _savedLanguage ||
@@ -262,20 +318,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final first = _firstNameController.text.trim();
     final last = _lastNameController.text.trim();
     final display = _displayNameController.text.trim();
+    final townCounty = _townCountyController.text.trim();
+    final aboutMe = _aboutMeController.text.trim();
+    final trainingInterests = _trainingInterestsController.text.trim();
+    final kennelAffiliation = _kennelAffiliationController.text.trim();
 
     setState(() {
       _firstNameError = first.isEmpty ? 'First name is required' : null;
-      _lastNameError = last.isEmpty ? 'Last name is required' : null;
-      _displayNameError = display.isEmpty ? 'Display name is required' : null;
     });
 
-    if (_firstNameError != null ||
-        _lastNameError != null ||
-        _displayNameError != null) {
+    if (_firstNameError != null) {
       AppSnackbar.show(
         context,
         title: 'Check Required Fields',
-        message: 'First name, last name, and display name cannot be empty.',
+        message: 'First name cannot be empty.',
         type: SnackbarType.error,
       );
       return;
@@ -285,6 +341,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     final shortWeight = _weightUnit.contains('lb') ? 'lb' : 'kg';
     final shortDist = _distanceUnit == 'Miles' ? 'mi' : 'km';
+    final derivedDisplay = display.isNotEmpty
+        ? display
+        : [first, last].where((e) => e.isNotEmpty).join(' ');
 
     final s = AppSettings.instance;
     await s.saveProfile(
@@ -292,7 +351,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       last: last,
       display: display,
       photo: s.photoPath,
+      townCounty: townCounty,
+      aboutMe: aboutMe,
+      trainingInterests: trainingInterests,
+      experienceLevel: _experienceLevel,
+      kennelAffiliation: kennelAffiliation,
     );
+    if (_country.isNotEmpty) {
+      await s.setCountry(_country);
+    }
 
     var syncedToCloud = false;
     String? syncError;
@@ -306,6 +373,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             'displayName': display,
             'preferences': {
               'country': _country,
+              'townCounty': townCounty,
+              'aboutMe': aboutMe,
+              'trainingInterests': trainingInterests,
+              'experienceLevel': _experienceLevel,
+              'kennelAffiliation': kennelAffiliation,
               'language': _language,
               'timeZone': _timeZone,
               'weightUnit': _weightUnit,
@@ -328,6 +400,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           'preferences': {
             if (current['preferences'] is Map) ...(current['preferences'] as Map),
             'country': _country,
+            'townCounty': townCounty,
+            'aboutMe': aboutMe,
+            'trainingInterests': trainingInterests,
+            'experienceLevel': _experienceLevel,
+            'kennelAffiliation': kennelAffiliation,
             'language': _language,
             'timeZone': _timeZone,
             'weightUnit': _weightUnit,
@@ -343,10 +420,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       'firstName': first,
       'lastName': last,
       'displayName': display,
-      'fullName': display,
+      'fullName': derivedDisplay,
       'email': _email,
       'country': _country,
       'location': _country,
+      'townCounty': townCounty,
+      'aboutMe': aboutMe,
+      'bio': aboutMe,
+      'trainingInterests': trainingInterests,
+      'experienceLevel': _experienceLevel,
+      'kennelAffiliation': kennelAffiliation,
       'language': _language,
       'timeZone': _timeZone,
       'weightUnit': _weightUnit,
@@ -361,6 +444,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _savedFirstName = first;
       _savedLastName = last;
       _savedDisplayName = display;
+      _savedTownCounty = townCounty;
+      _savedAboutMe = aboutMe;
+      _savedTrainingInterests = trainingInterests;
+      _savedExperienceLevel = _experienceLevel;
+      _savedKennelAffiliation = kennelAffiliation;
       _savedEmail = _email;
       _savedCountry = _country;
       _savedLanguage = _language;
@@ -376,7 +464,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         context,
         title: syncedToCloud ? 'Profile Saved' : 'Saved Locally (Offline)',
         message: syncedToCloud
-            ? 'Updated profile preferences for $display.'
+            ? 'Updated profile preferences for $derivedDisplay.'
             : 'Saved on device, server unreachable.',
         type: syncedToCloud ? SnackbarType.success : SnackbarType.warning,
       );
@@ -893,15 +981,103 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           _buildEditableFieldBlock(
                             label: 'LAST NAME',
                             controller: _lastNameController,
-                            errorText: _lastNameError,
+                            hintText: 'Optional',
                           ),
                           Divider(height: 1, color: AppColors.cardBorder),
                           _buildEditableFieldBlock(
                             label: 'DISPLAY NAME',
                             controller: _displayNameController,
-                            errorText: _displayNameError,
-                            helperText:
-                                AppStrings.tr('Shown in Trainer Pack, shared reports and future public profiles.'),
+                            hintText: [
+                              _firstNameController.text.trim(),
+                              _lastNameController.text.trim(),
+                            ].where((e) => e.isNotEmpty).join(' '),
+                            helperText: AppStrings.tr(
+                                'Optional. Shown in Trainer Pack, shared reports and future public profiles. Leave blank to use your full name.'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    _buildSectionTitle('PROFILE DETAILS'),
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: AppColors.cardsCarbon,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildDropdownBlock(
+                            label: 'COUNTRY / REGION',
+                            value: _country.isEmpty ? 'Not specified' : _country,
+                            onTap: () => _openSelectorSheet(
+                              title: 'Country / Region',
+                              options: const [
+                                'United Kingdom',
+                                'Pakistan',
+                                'Norway',
+                                'Denmark',
+                                'Sweden',
+                                'Germany',
+                                'United States',
+                                'Canada',
+                                'Australia',
+                              ],
+                              current: _country,
+                              onSelected: (v) => setState(() => _country = v),
+                            ),
+                          ),
+                          Divider(height: 1, color: AppColors.cardBorder),
+                          _buildEditableFieldBlock(
+                            label: 'TOWN / COUNTY',
+                            controller: _townCountyController,
+                            hintText: 'Optional (e.g. Yorkshire, Oslo)',
+                          ),
+                          Divider(height: 1, color: AppColors.cardBorder),
+                          _buildEditableFieldBlock(
+                            label: 'ABOUT ME',
+                            controller: _aboutMeController,
+                            hintText: 'Optional short bio about you and your dogs',
+                            maxLines: 3,
+                          ),
+                          Divider(height: 1, color: AppColors.cardBorder),
+                          _buildEditableFieldBlock(
+                            label: 'TRAINING INTERESTS',
+                            controller: _trainingInterestsController,
+                            hintText: 'Optional (e.g. IGP, Gundog, Scentwork, Agility)',
+                          ),
+                          Divider(height: 1, color: AppColors.cardBorder),
+                          _buildDropdownBlock(
+                            label: 'EXPERIENCE LEVEL',
+                            value: _experienceLevel.isEmpty
+                                ? 'Not specified'
+                                : _experienceLevel,
+                            onTap: () => _openSelectorSheet(
+                              title: 'Experience Level',
+                              options: const [
+                                'Not specified',
+                                'Beginner',
+                                'Intermediate',
+                                'Advanced',
+                                'Professional / Instructor',
+                              ],
+                              current: _experienceLevel.isEmpty
+                                  ? 'Not specified'
+                                  : _experienceLevel,
+                              onSelected: (v) => setState(() =>
+                                  _experienceLevel =
+                                      v == 'Not specified' ? '' : v),
+                            ),
+                          ),
+                          Divider(height: 1, color: AppColors.cardBorder),
+                          _buildEditableFieldBlock(
+                            label: 'KENNEL / CLUB AFFILIATION',
+                            controller: _kennelAffiliationController,
+                            hintText: 'Optional kennel or training club',
                           ),
                         ],
                       ),
@@ -1271,6 +1447,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     required TextEditingController controller,
     String? errorText,
     String? helperText,
+    String? hintText,
+    int maxLines = 1,
     bool defaultGreenUnderline = false,
   }) {
     return Padding(
@@ -1291,6 +1469,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           const SizedBox(height: 6),
           TextField(
             controller: controller,
+            maxLines: maxLines,
             style: TextStyle(
               fontFamily: 'Inter',
               color: AppColors.primaryTextOffWhite,
@@ -1300,6 +1479,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             cursorColor: _mint,
             decoration: InputDecoration(
               isDense: true,
+              hintText: hintText,
+              hintStyle: TextStyle(
+                fontFamily: 'Inter',
+                color: AppColors.secondaryTextStoneGrey.withValues(alpha: 0.65),
+                fontSize: 15,
+              ),
               contentPadding: const EdgeInsets.only(bottom: 8, top: 2),
               enabledBorder: UnderlineInputBorder(
                 borderSide: BorderSide(

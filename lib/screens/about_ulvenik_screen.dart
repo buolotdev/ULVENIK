@@ -299,10 +299,20 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
                 ),
                 const SizedBox(height: 10),
                 UText(
-                  'The Journey Builds the Wolf.',
+                  'Train. Record. Progress.',
+                  style: TextStyle(
+                    color: _offWhite,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+                const SizedBox(height: 4),
+                UText(
+                  'Where Drive Meets Control.',
                   style: TextStyle(
                     color: _stoneGrey,
-                    fontSize: 14,
+                    fontSize: 13.5,
                     fontStyle: FontStyle.italic,
                     fontFamily: 'Inter',
                   ),
@@ -745,11 +755,6 @@ class _AboutUlvenikScreenState extends State<AboutUlvenikScreen> {
             ),
             child: Column(
               children: [
-                Icon(Icons.favorite_border_rounded,
-                  color: _stoneGrey,
-                  size: 22,
-                ),
-                const SizedBox(height: 14),
                 UText(
                   'DESIGNED & DEVELOPED',
                   style: TextStyle(

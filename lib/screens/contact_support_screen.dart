@@ -54,13 +54,18 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
   static const Color _errorRed = Color(0xFF8B3A3A);
 
   static const List<String> _categories = [
-    'General Question',
-    'Account & Login',
-    'Subscription & Billing',
-    'Sync & Offline Mode',
-    'Training & S&C Logs',
+    'General Enquiry',
+    'Account & Sign-In',
+    'Membership & Billing',
+    'Backup, Sync & Offline Access',
+    'Training & Strength and Conditioning',
     'Health Records & Reminders',
-    'Privacy & Data Export',
+    'Calendar & Notifications',
+    'Media & Documents',
+    'Sport Pack',
+    'Trainer Pack',
+    'Privacy, Security & Data Export',
+    'Other',
   ];
 
   static const List<_SupportAttachment> _sampleAttachmentPool = [
@@ -100,7 +105,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
   final FocusNode _descriptionFocus = FocusNode();
   final FocusNode _emailFocus = FocusNode();
 
-  String _selectedCategory = 'General Question';
+  String _selectedCategory = 'General Enquiry';
   bool _includeDiagnostics = true;
   bool _showValidationErrors = false;
   bool _isSubmitted = false;
@@ -463,7 +468,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
     setState(() {
       _subjectController.clear();
       _descriptionController.clear();
-      _selectedCategory = 'General Question';
+      _selectedCategory = 'General Enquiry';
       _includeDiagnostics = true;
       _showValidationErrors = false;
       _isSubmitted = false;
@@ -674,7 +679,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                           isDense: true,
                           contentPadding: const EdgeInsets.only(bottom: 8),
                           counterText: '',
-                          hintText: AppStrings.tr('Briefly describe your issue'),
+                          hintText: AppStrings.tr('Enter a subject for your enquiry'),
                           hintStyle: TextStyle(
                             color: _stoneGrey.withValues(alpha: 0.55),
                             fontSize: 15,
@@ -754,7 +759,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                           contentPadding: const EdgeInsets.only(bottom: 8),
                           counterText: '',
                           hintText:
-                              AppStrings.tr('Please describe your issue in as much detail as possible...'),
+                              AppStrings.tr('Enter details of your enquiry...'),
                           hintStyle: TextStyle(
                             color: _stoneGrey.withValues(alpha: 0.55),
                             fontSize: 15,
@@ -1104,7 +1109,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                                 contentPadding: const EdgeInsets.only(
                                   bottom: 4,
                                 ),
-                                hintText: AppStrings.tr('user@example.com'),
+                                hintText: AppStrings.tr('Enter your email address'),
                                 hintStyle: TextStyle(
                                   color: _stoneGrey.withValues(alpha: 0.55),
                                   fontSize: 15,

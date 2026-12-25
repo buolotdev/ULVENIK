@@ -78,6 +78,8 @@ class _MorePageScreenState extends State<MorePageScreen> {
   static const Color _destructive = Color(0xFF8B3A3A);
   static const Color _destructiveText = Color(0xFFB55454);
 
+  String _firstName = '';
+  String _lastName = '';
   String _userName = 'Ruby Old';
   String _userEmail = 'ruby@email.com';
   String _subscriptionPlan = Plan.label;
@@ -119,13 +121,23 @@ class _MorePageScreenState extends State<MorePageScreen> {
   }
 
   void _syncUserFromSession() {
+    final s = AppSettings.instance;
+    if (s.firstName.trim().isNotEmpty) _firstName = s.firstName.trim();
+    _lastName = s.lastName.trim();
+    if (s.displayName.trim().isNotEmpty) _userName = s.displayName.trim();
     final u = AuthSessionStore.instance.user;
     if (u == null) return;
     final email = (u['email'] as String?)?.trim();
     final display = (u['display_name'] as String?)?.trim();
-    final first = (u['first_name'] as String?)?.trim() ?? '';
-    final last = (u['last_name'] as String?)?.trim() ?? '';
-    final full = '$first $last'.trim();
+    final first = (u['first_name'] ?? u['firstName'] ?? '').toString().trim();
+    final last = (u['last_name'] ?? u['lastName'] ?? '').toString().trim();
+    if (u.containsKey('first_name') || u.containsKey('firstName')) {
+      _firstName = first;
+    }
+    if (u.containsKey('last_name') || u.containsKey('lastName')) {
+      _lastName = last;
+    }
+    final full = '$_firstName $_lastName'.trim();
     if (email != null && email.isNotEmpty) _userEmail = email;
     if (display != null && display.isNotEmpty) {
       _userName = display;
@@ -147,9 +159,15 @@ class _MorePageScreenState extends State<MorePageScreen> {
       setState(() {
         final email = (me['email'] as String?)?.trim();
         final display = (me['display_name'] as String?)?.trim();
-        final first = (me['first_name'] as String?)?.trim() ?? '';
-        final last = (me['last_name'] as String?)?.trim() ?? '';
-        final full = '$first $last'.trim();
+        final first = (me['first_name'] ?? me['firstName'] ?? '').toString().trim();
+        final last = (me['last_name'] ?? me['lastName'] ?? '').toString().trim();
+        if (me.containsKey('first_name') || me.containsKey('firstName')) {
+          _firstName = first;
+        }
+        if (me.containsKey('last_name') || me.containsKey('lastName')) {
+          _lastName = last;
+        }
+        final full = '$_firstName $_lastName'.trim();
         if (email != null && email.isNotEmpty) _userEmail = email;
         if (display != null && display.isNotEmpty) {
           _userName = display;
@@ -1113,8 +1131,22 @@ class _MorePageScreenState extends State<MorePageScreen> {
   // ── Interactive Bottom Sheets for Account, Community & Support ──
 
   Future<void> _showAccountSettingsSheet() async {
-    final nameController = TextEditingController(text: _userName);
+    final s = AppSettings.instance;
+    final initialFirst = _firstName.isNotEmpty
+        ? _firstName
+        : (s.firstName.isNotEmpty
+            ? s.firstName
+            : _userName.split(RegExp(r'\s+')).first);
+    final initialLast = _lastName.isNotEmpty || s.firstName.isNotEmpty
+        ? (_lastName.isNotEmpty ? _lastName : s.lastName)
+        : (_userName.split(RegExp(r'\s+')).length > 1
+            ? _userName.split(RegExp(r'\s+')).sublist(1).join(' ')
+            : '');
+    final firstNameController = TextEditingController(text: initialFirst);
+    final lastNameController = TextEditingController(text: initialLast);
     final emailController = TextEditingController(text: _userEmail);
+    String? firstError;
+    String? emailError;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -1125,121 +1157,178 @@ class _MorePageScreenState extends State<MorePageScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetCtx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 14,
-            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildSheetHandle(),
-              const SizedBox(height: 16),
-              UText(
-                'Account Settings',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: _offWhite,
-                ),
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 14,
+                bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
               ),
-              const SizedBox(height: 4),
-              UText(
-                'Update your handler profile and primary login details.',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 13,
-                  color: _stoneGrey,
-                ),
-              ),
-              const SizedBox(height: 18),
-              _buildTextField(
-                label: 'FULL NAME',
-                controller: nameController,
-              ),
-              const SizedBox(height: 14),
-              _buildTextField(
-                label: 'EMAIL ADDRESS',
-                controller: emailController,
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _forest,
-                    foregroundColor: _offWhite,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    final nextName = nameController.text.trim();
-                    final nextEmail = emailController.text.trim();
-                    if (nextName.isNotEmpty && nextEmail.isNotEmpty) {
-                      setState(() {
-                        _userName = nextName;
-                        _userEmail = nextEmail;
-                      });
-                    }
-                    Navigator.of(sheetCtx).pop();
-                    AppSnackbar.show(
-                      context,
-                      title: 'Account Updated',
-                      message: 'Saved profile details for $_userName.',
-                      type: SnackbarType.success,
-                    );
-                  },
-                  child: const UText(
-                    'Save Account Changes',
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildSheetHandle(),
+                  const SizedBox(height: 16),
+                  UText(
+                    'Account Settings',
                     style: TextStyle(
                       fontFamily: 'Inter',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: _offWhite,
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.destructiveText,
-                    side: BorderSide(
-                      color: AppColors.destructiveText.withValues(alpha: 0.45),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 4),
+                  UText(
+                    'Update your handler profile and primary login details.',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 13,
+                      color: _stoneGrey,
                     ),
                   ),
-                  onPressed: () {
-                    Navigator.of(sheetCtx).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const DeleteAccountScreen(),
+                  const SizedBox(height: 18),
+                  _buildTextField(
+                    label: 'FIRST NAME',
+                    controller: firstNameController,
+                    hintText: 'Enter your first name',
+                    errorText: firstError,
+                  ),
+                  const SizedBox(height: 14),
+                  _buildTextField(
+                    label: 'LAST NAME',
+                    controller: lastNameController,
+                    hintText: 'Enter your last name',
+                  ),
+                  const SizedBox(height: 14),
+                  _buildTextField(
+                    label: 'EMAIL ADDRESS',
+                    controller: emailController,
+                    hintText: 'Enter your email address',
+                    keyboardType: TextInputType.emailAddress,
+                    errorText: emailError,
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _forest,
+                        foregroundColor: _offWhite,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: const UText(
-                    'Delete Account',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      onPressed: () async {
+                        final nextFirst = firstNameController.text.trim();
+                        final nextLast = lastNameController.text.trim();
+                        final nextEmail = emailController.text.trim();
+                        setSheetState(() {
+                          firstError = nextFirst.isEmpty
+                              ? 'Enter your first name'
+                              : null;
+                          emailError = nextEmail.isEmpty
+                              ? 'Enter your email address'
+                              : null;
+                        });
+                        if (firstError != null || emailError != null) return;
+
+                        await s.saveProfile(
+                          first: nextFirst,
+                          last: nextLast,
+                          display: s.displayNameRaw,
+                          photo: s.photoPath,
+                        );
+                        final derivedName = s.displayName.isNotEmpty
+                            ? s.displayName
+                            : '$nextFirst $nextLast'.trim();
+                        if (AuthSessionStore.instance.isAuthenticated) {
+                          try {
+                            final updated = await UlvenikApiClient.instance.patch(
+                              '/users/me',
+                              body: {
+                                'firstName': nextFirst,
+                                'lastName': nextLast,
+                              },
+                            ) as Map<String, dynamic>;
+                            await AuthSessionStore.instance.updateUser(updated);
+                          } catch (_) {
+                            final current = AuthSessionStore.instance.user ??
+                                <String, dynamic>{};
+                            await AuthSessionStore.instance.updateUser({
+                              ...current,
+                              'first_name': nextFirst,
+                              'last_name': nextLast,
+                              'email': nextEmail,
+                            });
+                          }
+                        }
+                        if (!mounted) return;
+                        setState(() {
+                          _firstName = nextFirst;
+                          _lastName = nextLast;
+                          _userName = derivedName;
+                          _userEmail = nextEmail;
+                        });
+                        if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                        AppSnackbar.show(
+                          context,
+                          title: 'Account Updated',
+                          message: 'Saved profile details for $_userName.',
+                          type: SnackbarType.success,
+                        );
+                      },
+                      child: const UText(
+                        'Save Account Changes',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.destructiveText,
+                        side: BorderSide(
+                          color: AppColors.destructiveText.withValues(alpha: 0.45),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.of(sheetCtx).pop();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const DeleteAccountScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      label: const UText(
+                        'Delete Account',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -1886,6 +1975,9 @@ class _MorePageScreenState extends State<MorePageScreen> {
     required String label,
     required TextEditingController controller,
     int maxLines = 1,
+    String? hintText,
+    String? errorText,
+    TextInputType? keyboardType,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1904,6 +1996,7 @@ class _MorePageScreenState extends State<MorePageScreen> {
         TextField(
           controller: controller,
           maxLines: maxLines,
+          keyboardType: keyboardType,
           style: TextStyle(
             fontFamily: 'Inter',
             fontSize: 14,
@@ -1912,6 +2005,13 @@ class _MorePageScreenState extends State<MorePageScreen> {
           decoration: InputDecoration(
             filled: true,
             fillColor: _obsidian,
+            hintText: hintText == null ? null : AppStrings.tr(hintText),
+            hintStyle: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13.5,
+              color: _stoneGrey.withValues(alpha: 0.65),
+            ),
+            errorText: errorText == null ? null : AppStrings.tr(errorText),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,

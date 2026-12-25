@@ -386,6 +386,8 @@ void main() {
       250,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text('Sync Problems').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sync Problems').first);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.close_rounded), findsOneWidget);

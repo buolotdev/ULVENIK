@@ -135,15 +135,18 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
   int get _liveTrainingSessionsCount {
     if (!_hasData) return 0;
     return TrainingSessionStore.sessionsNotifier.value
-        .where((s) => s.dogName == _dog.name && s.status != SessionStatus.draft)
+        .where((s) => s.dogName == _dog.name && s.status != SessionStatus.draft && !s.isSportSession)
         .length;
   }
 
   int get _liveSessionsCount {
     if (!_hasData) return 0;
     final scCount = SCStore.instance.sessions(_dog.name).length;
+    final sportInTrainingCount = TrainingSessionStore.sessionsNotifier.value
+        .where((s) => s.dogName == _dog.name && s.status != SessionStatus.draft && s.isSportSession)
+        .length;
     final sportCount = SportStore.instance.sessions(_dog.name).length;
-    return _liveTrainingSessionsCount + scCount + sportCount;
+    return _liveTrainingSessionsCount + scCount + sportInTrainingCount + sportCount;
   }
 
   int get _liveTotalMinutes {
@@ -756,6 +759,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
       for (final s in sessions) {
         if (s.dogName == _dog.name &&
             s.status != SessionStatus.draft &&
+            !s.isSportSession &&
             DateUtils.isSameDay(s.date, today)) {
           focus.add(_FocusItem(
             _FocusKind.training,
@@ -1282,7 +1286,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
               subtitle: '$trCount ${trCount == 1 ? 'session' : 'sessions'} recorded',
               icon: UlvenikIcons.training,
               trailing: TextButton(
-                onPressed: () => _push(TrainingScreen(initialDogName: _dog.name)),
+                onPressed: () => _push(TrainingScreen(initialDogName: _dog.name, excludeSport: true)),
                 child: const UText('View Sessions'),
               ),
               actions: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -52,6 +53,32 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
   String _volumeId = 'ml';
 
   bool _showTrailElevationPreview = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final s = AppSettings.instance;
+    final w = s.weightUnit;
+    final d = s.distanceUnit == 'ml' ? 'mi' : s.distanceUnit;
+    if (w == 'kg' || w == 'lb' || w == 'st_lb') {
+      _savedWeightId = w;
+      _weightId = w;
+    }
+    if (d == 'km' || d == 'mi') {
+      _savedDistanceId = d;
+      _distanceId = d;
+    }
+    if (_matchesMetric) {
+      _savedPreset = _UnitSystemPreset.metric;
+      _selectedPreset = _UnitSystemPreset.metric;
+    } else if (_matchesImperial) {
+      _savedPreset = _UnitSystemPreset.imperial;
+      _selectedPreset = _UnitSystemPreset.imperial;
+    } else {
+      _savedPreset = _UnitSystemPreset.custom;
+      _selectedPreset = _UnitSystemPreset.custom;
+    }
+  }
 
   static const List<_UnitChoice> _weightChoices = [
     _UnitChoice(
@@ -452,13 +479,29 @@ class _MeasurementUnitsScreenState extends State<MeasurementUnitsScreen> {
     );
   }
 
-  void _savePreferences() {
+  Future<void> _savePreferences() async {
     if (!_hasPendingChanges) {
       AppSnackbar.show(
         context,
         title: 'Units Up to Date',
         message: '$_systemTitle ($_systemSummaryLine) is already saved.',
         type: SnackbarType.info,
+      );
+      return;
+    }
+
+    final s = AppSettings.instance;
+    final ok = await Future.wait([
+      s.setWeightUnit(_weightId),
+      s.setDistanceUnit(_distanceId == 'ml' ? 'mi' : _distanceId),
+    ]);
+    if (!mounted) return;
+    if (!ok.every((e) => e)) {
+      AppSnackbar.show(
+        context,
+        title: 'Save Failed',
+        message: 'That change couldn’t be saved. Please try again.',
+        type: SnackbarType.error,
       );
       return;
     }

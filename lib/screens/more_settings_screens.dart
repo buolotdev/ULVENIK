@@ -412,7 +412,7 @@ class RegionalPreferencesScreen extends StatefulWidget {
 class _RegionalPreferencesScreenState extends State<RegionalPreferencesScreen> {
   final _s = AppSettings.instance;
   late String _weight = _s.weightUnit;
-  late String _distance = _s.distanceUnit;
+  late String _distance = _s.distanceUnit == 'ml' ? 'mi' : _s.distanceUnit;
   late String _date = _s.dateFormat;
   late bool _h24 = _s.clock24;
   late String _week = _s.weekStart;
@@ -426,7 +426,7 @@ class _RegionalPreferencesScreenState extends State<RegionalPreferencesScreen> {
       _autoTz != _s.autoTimeZone ||
       _tz != _s.timeZone ||
       _weight != _s.weightUnit ||
-      _distance != _s.distanceUnit ||
+      _distance != (_s.distanceUnit == 'ml' ? 'mi' : _s.distanceUnit) ||
       _date != _s.dateFormat ||
       _h24 != _s.clock24 ||
       _week != _s.weekStart;
@@ -436,7 +436,7 @@ class _RegionalPreferencesScreenState extends State<RegionalPreferencesScreen> {
     setState(() => _saving = true);
     final r = await Future.wait([
       _s.setWeightUnit(_weight),
-      _s.setDistanceUnit(_distance),
+      _s.setDistanceUnit(_distance == 'ml' ? 'mi' : _distance),
       _s.setDateFormat(_date),
       _s.setClock24(_h24),
       _s.setWeekStart(_week),

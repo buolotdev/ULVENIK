@@ -149,6 +149,7 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
 
     return HealthScaffold(
       title: _archived ? 'Archived ${_title(k).toLowerCase()}' : _title(k),
+      titleIcon: _icon(k),
       actions: [
         if (!_archived)
           IconButton(
@@ -221,9 +222,21 @@ class _ItemLibraryScreenState extends State<ItemLibraryScreen> {
                         ),
                         TextButton(
                           onPressed: () {
-                            _store.setArchived(k, i, !_archived);
-                            AppSnackbar.show(context,
-                                message: _archived ? 'Item restored' : 'Item archived', type: SnackbarType.success);
+                            final wasArchived = _archived;
+                            _store.setArchived(k, i, !wasArchived);
+                            if (wasArchived) {
+                              AppSnackbar.show(context, message: 'Item restored', type: SnackbarType.success);
+                            } else {
+                              AppSnackbar.show(
+                                context,
+                                message: k == LibraryKind.rewards
+                                    ? 'Reward archived — Undo'
+                                    : 'Equipment archived — Undo',
+                                type: SnackbarType.success,
+                                actionLabel: 'Undo',
+                                onAction: () => _store.setArchived(k, i, false),
+                              );
+                            }
                           },
                           child: UText(_archived ? 'Restore' : 'Archive',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)),
@@ -308,6 +321,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final types = _store.types(k);
     return HealthScaffold(
       title: widget.item == null ? 'Add $noun' : 'Edit $noun',
+      titleIcon: _icon(k),
       bottom: Column(mainAxisSize: MainAxisSize.min, children: [
         PrimaryButton(label: 'Save $noun', icon: UlvenikIcons.save, onPressed: _save),
         TextButton(onPressed: () => Navigator.pop(context), child: const UText('Cancel')),
@@ -323,10 +337,12 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             controller: _name,
             onChanged: (_) => _nameError == null ? null : setState(() => _nameError = null),
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-            decoration: healthDecoration('Enter a $noun name', error: _nameError),
+            decoration: healthDecoration(
+                k == LibraryKind.rewards ? 'Enter reward name' : 'Enter equipment name',
+                error: _nameError),
           ),
           const FieldLabel('Type'),
-          UText('Choose a type or add your own.',
+          UText('Select or add a type',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -380,7 +396,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             minLines: 3,
             maxLines: 5,
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-            decoration: healthDecoration('Add notes about this $noun'),
+            decoration: healthDecoration('Add notes'),
           ),
         ],
       ),

@@ -41,13 +41,20 @@ Color get kHealthGreen => AppColors.secondarySage;
 /// Standard Health screen scaffold: back arrow, centred title, optional ⋮ menu.
 class HealthScaffold extends StatelessWidget {
   final String title;
+  final String? titleIcon;
   final Widget body;
   final List<Widget>? actions;
   final Widget? bottom;
   /// Browsing and detail screens keep the app's bottom navigation; forms do not.
   final bool nav;
   const HealthScaffold(
-      {super.key, required this.title, required this.body, this.actions, this.bottom, this.nav = false});
+      {super.key,
+      required this.title,
+      this.titleIcon,
+      required this.body,
+      this.actions,
+      this.bottom,
+      this.nav = false});
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +65,22 @@ class HealthScaffold extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: Text(context.tr(title),
-            style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+        title: titleIcon == null
+            ? Text(context.tr(title),
+                style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600))
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  UlvenikIcon(titleIcon!, size: 20, color: AppColors.primaryTextOffWhite),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(context.tr(title),
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ),
         leading: IconButton(
           tooltip: context.tr('Back'),
           icon: UlvenikIcon(UlvenikIcons.back, color: AppColors.secondaryTextStoneGrey),

@@ -105,10 +105,16 @@ class SkillLibrary {
   // ── Lookup ──────────────────────────────────────────────────────────────
   static SkillCatalogEntry? entry(String skill, String? dog) {
     final key = normalizeTrainingKey(skill);
+    final dogId = (dog == null || dog.trim().isEmpty)
+        ? null
+        : DogsStore.instance.dogIdForName(dog);
+    SkillCatalogEntry? fallback;
     for (final e in TrainingSessionStore.catalogForDog(dog, includeArchived: true)) {
-      if (normalizeTrainingKey(e.skillName) == key) return e;
+      if (normalizeTrainingKey(e.skillName) != key) continue;
+      if (dogId != null && e.dogId == dogId) return e;
+      fallback ??= e;
     }
-    return null;
+    return fallback;
   }
 
   static String skillKey(String skill, String? dog) =>
@@ -281,10 +287,18 @@ class SkillLibrary {
     ];
   }
 
+  static bool goalMatchesSkill(GoalInfo g, String dog, String skillName) {
+    final skillId = entry(skillName, dog)?.id;
+    final normName = normalizeTrainingKey(skillName);
+    return g.linkedRecords.any((r) =>
+        (skillId != null && r == skillId) ||
+        normalizeTrainingKey(r) == normName);
+  }
+
   /// Goals of [dog] linked to a skill or exercise name.
   static List<GoalInfo> goals(String dog, String name) => [
         for (final g in GoalsStore.instance.goalsFor(dog))
-          if (g.status != GoalStatus.completed && g.linkedRecords.contains(name)) g,
+          if (g.status != GoalStatus.completed && goalMatchesSkill(g, dog, name)) g,
       ];
 
   /// Keeps goal links pointing at a renamed skill or exercise.

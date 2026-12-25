@@ -367,7 +367,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                             decoration: InputDecoration(
                               isDense: true,
                               counterText: '',
-                              hintText: AppStrings.tr('e.g. Custom Split Lap Timer'),
+                              hintText: AppStrings.tr('Enter a short title for your request'),
                               hintStyle: TextStyle(
                                 color: _stoneGrey.withValues(alpha: 0.55),
                                 fontSize: 14.5,
@@ -427,7 +427,7 @@ class _FeatureRequestsScreenState extends State<FeatureRequestsScreen> {
                               isDense: true,
                               counterText: '',
                               hintText:
-                                  AppStrings.tr('Explain what problem this solves during training or care...'),
+                                  AppStrings.tr('Enter details of your request and how it helps'),
                               hintStyle: TextStyle(
                                 color: _stoneGrey.withValues(alpha: 0.55),
                                 fontSize: 14,

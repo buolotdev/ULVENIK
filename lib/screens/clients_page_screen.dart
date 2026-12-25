@@ -54,6 +54,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
   ];
 
   final Set<String> _selectedChips = {'ACTIVE CLIENTS'};
+  final Set<String> _pinnedClientIds = {};
   final Set<String> _favouriteClientIds = {};
   final Set<String> _homeworkDueClientIds = {};
   final Set<String> _sessionTodayClientIds = {};
@@ -263,8 +264,15 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
         break;
       case 'Recently Active':
       default:
-        // Keep curated order placing Emma, James, Sarah Mitchell/Bella up top
         break;
+    }
+
+    if (_pinnedClientIds.isNotEmpty) {
+      list.sort((a, b) {
+        final ap = _pinnedClientIds.contains(a.id) ? 0 : 1;
+        final bp = _pinnedClientIds.contains(b.id) ? 0 : 1;
+        return ap.compareTo(bp);
+      });
     }
 
     return list;
@@ -486,6 +494,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
 
   void _showClientMoreMenu(TrainerClient client) {
     final isFav = _favouriteClientIds.contains(client.id);
+    final isPinned = _pinnedClientIds.contains(client.id);
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: _cardBg,
@@ -523,12 +532,32 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                 ListTile(
                   leading: UlvenikIcon(UlvenikIcons.edit, color: _mint),
                   title: UText(
-                    'Edit Client Details',
+                    'Edit Client',
                     style: TextStyle(color: _textPrimary),
                   ),
                   onTap: () {
                     Navigator.pop(ctx);
                     _openEditClient(client);
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                    color: _mint,
+                  ),
+                  title: UText(
+                    isPinned ? 'Unpin Client' : 'Pin Client',
+                    style: TextStyle(color: _textPrimary),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    setState(() {
+                      if (isPinned) {
+                        _pinnedClientIds.remove(client.id);
+                      } else {
+                        _pinnedClientIds.add(client.id);
+                      }
+                    });
                   },
                 ),
                 ListTile(
@@ -618,6 +647,16 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        UText(
+                          'Manage your clients, their dogs and individual training journeys.',
+                          style: TextStyle(
+                            color: _textSecondary,
+                            fontSize: 13.5,
+                            height: 1.4,
+                            fontFamily: 'Inter',
+                          ),
+                        ),
+                        const SizedBox(height: 14),
                         _buildSearchBox(),
                         const SizedBox(height: 14),
                         _buildFilterChipsRow(),
@@ -635,10 +674,6 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                               child: _buildSwipeableClientCard(client),
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          _buildSpecEmptyReferenceHeader(),
-                          const SizedBox(height: 8),
-                          _buildEmptyStateCard(isSpecReference: true),
                         ],
                       ],
                     ),
@@ -1383,39 +1418,6 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
     );
   }
 
-  Widget _buildSpecEmptyReferenceHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: UText(
-            'DIRECTORY REFERENCE (EMPTY STATE)',
-            style: TextStyle(
-              color: _textSecondary,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.85,
-              fontFamily: 'Inter',
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        const SizedBox(width: 8),
-        UText(
-          'SPEC PREVIEW',
-          style: TextStyle(
-            color: _sageIcon,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
-            fontFamily: 'Inter',
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildEmptyStateCard({required bool isSpecReference}) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -1446,7 +1448,7 @@ class _ClientsPageScreenState extends State<ClientsPageScreen> {
                     shape: BoxShape.circle,
                     border: Border.all(color: _border),
                   ),
-                  child: const Icon(Icons.group_add_outlined,
+                  child: const Icon(Icons.groups_outlined,
                     color: _sage,
                     size: 24,
                   ),

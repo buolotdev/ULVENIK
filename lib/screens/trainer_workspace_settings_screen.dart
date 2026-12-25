@@ -7,9 +7,13 @@ import '../data/goals_store.dart';
 import '../data/health_store.dart';
 import '../data/sc_store.dart';
 import '../data/sport_store.dart';
+import '../data/trainer_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import '../l10n/app_strings.dart';
+import 'clients_page_screen.dart';
+import 'trainer_analytics_screen.dart';
+import 'trainer_dashboard_screen.dart';
 import 'training_screen.dart';
 
 class _AnalyticsDataset {
@@ -120,6 +124,7 @@ class _TrainerWorkspaceSettingsScreenState
   late final Animation<double> _curvedAnim;
 
   String _selectedPeriod = 'This Month';
+  bool _showClientAnalytics = true;
   int _selectedTabIndex = 0;
   int? _selectedTrendPoint;
   int? _selectedBreakdownIndex;
@@ -613,6 +618,7 @@ class _TrainerWorkspaceSettingsScreenState
             SportStore.instance,
             HealthStore.instance,
             GoalsStore.instance,
+            TrainerPackStore.clientsNotifier,
           ]),
           builder: (context, _) {
             final data = _activeData;
@@ -625,18 +631,24 @@ class _TrainerWorkspaceSettingsScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildHeader(canPop),
+                      const SizedBox(height: 16),
+                      _buildAnalyticsScopeToggle(),
                       const SizedBox(height: 20),
-                      _buildTabs(),
-                      const SizedBox(height: 20),
-                      _buildKpiGrid(data),
-                      const SizedBox(height: 16),
-                      _buildTrainingTimeCard(data),
-                      const SizedBox(height: 16),
-                      _buildSessionBreakdownCard(data),
-                      const SizedBox(height: 16),
-                      _buildHeatmapCard(data),
-                      const SizedBox(height: 16),
-                      _buildBestStreakCard(data),
+                      if (_showClientAnalytics)
+                        _buildClientAnalyticsSection()
+                      else ...[
+                        _buildTabs(),
+                        const SizedBox(height: 20),
+                        _buildKpiGrid(data),
+                        const SizedBox(height: 16),
+                        _buildTrainingTimeCard(data),
+                        const SizedBox(height: 16),
+                        _buildSessionBreakdownCard(data),
+                        const SizedBox(height: 16),
+                        _buildHeatmapCard(data),
+                        const SizedBox(height: 16),
+                        _buildBestStreakCard(data),
+                      ],
                     ],
                   ),
                 );
@@ -677,10 +689,10 @@ class _TrainerWorkspaceSettingsScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               UText(
-                'Analytics',
+                _showClientAnalytics ? 'Client Analytics' : 'Personal Dog Analytics',
                 style: TextStyle(
                   color: _textLight,
-                  fontSize: 24,
+                  fontSize: 22,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
                   fontFamily: 'Inter',
@@ -688,7 +700,9 @@ class _TrainerWorkspaceSettingsScreenState
               ),
               SizedBox(height: 3),
               UText(
-                _trackingSubtitle(),
+                _showClientAnalytics
+                    ? _clientTrackingSubtitle()
+                    : _trackingSubtitle(),
                 style: TextStyle(
                   color: _textSecondary,
                   fontSize: 12,
@@ -729,6 +743,235 @@ class _TrainerWorkspaceSettingsScreenState
               ],
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  String _clientTrackingSubtitle() {
+    final active = TrainerPackStore.clientsNotifier.value
+        .where((c) => c.status == 'Active')
+        .toList();
+    if (active.isEmpty) return 'No active clients yet';
+    final dogs = active.fold<int>(0, (s, c) => s + c.dogs.length);
+    return '${active.length} active ${active.length == 1 ? 'client' : 'clients'} · $dogs client ${dogs == 1 ? 'dog' : 'dogs'}';
+  }
+
+  Widget _buildAnalyticsScopeToggle() {
+    Widget pill(String label, bool selected, VoidCallback onTap) {
+      return Expanded(
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: selected ? _emerald.withValues(alpha: 0.16) : _cardBg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected ? _emeraldBorder : _cardBorder,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: UText(
+              label,
+              style: TextStyle(
+                color: selected ? _mintBright : _textSecondary,
+                fontSize: 13,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                fontFamily: 'Inter',
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        pill('Client Analytics', _showClientAnalytics, () {
+          if (!_showClientAnalytics) {
+            setState(() => _showClientAnalytics = true);
+          }
+        }),
+        const SizedBox(width: 10),
+        pill('Personal Dogs', !_showClientAnalytics, () {
+          if (_showClientAnalytics) {
+            setState(() => _showClientAnalytics = false);
+          }
+        }),
+      ],
+    );
+  }
+
+  Widget _buildClientAnalyticsSection() {
+    final clients = TrainerPackStore.clientsNotifier.value;
+    final activeClients = clients.where((c) => c.status == 'Active').toList();
+    final clientDogs = activeClients.fold<int>(0, (s, c) => s + c.dogs.length);
+    final clientSessions = clients.fold<int>(0, (s, c) => s + c.lessonsCompleted);
+    final storeClients = TrainerStore.instance.clients();
+    var hwTotal = 0;
+    var hwDone = 0;
+    for (final c in storeClients) {
+      final hw = TrainerStore.instance.homework(c.id).where((h) => h.assigned);
+      hwTotal += hw.length;
+      hwDone += hw.where((h) => h.progress == 'Completed').length;
+    }
+    final hwRate = hwTotal == 0 ? '0%' : '${((hwDone / hwTotal) * 100).round()}%';
+
+    Widget statCard(String label, String value, String sub) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: _cardBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _cardBorder),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            UText(
+              label,
+              style: TextStyle(
+                color: _textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'Inter',
+              ),
+            ),
+            const SizedBox(height: 8),
+            UText(
+              value,
+              style: TextStyle(
+                color: _textLight,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'Inter',
+              ),
+            ),
+            const SizedBox(height: 4),
+            UText(
+              sub,
+              style: TextStyle(
+                color: _mintBright,
+                fontSize: 11.5,
+                fontFamily: 'Inter',
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: _cardBg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: _cardBorder),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.groups_outlined, color: _mintBright, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: UText(
+                  'Client analytics are separated from your personal dogs. Switch to Personal Dogs above to view your own dogs.',
+                  style: TextStyle(
+                    color: _textSecondary,
+                    fontSize: 12.5,
+                    height: 1.4,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: statCard(
+                'Active Clients',
+                '${activeClients.length}',
+                'Client workspace',
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: statCard(
+                'Client Dogs',
+                '$clientDogs',
+                'Linked to clients',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: statCard(
+                'Client Sessions',
+                '$clientSessions',
+                _selectedPeriod,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: statCard(
+                'Homework Done',
+                hwRate,
+                '$hwDone of $hwTotal tasks',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const ClientsPageScreen()),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _textLight,
+                  side: BorderSide(color: _cardBorder),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.groups_outlined, size: 18),
+                label: const UText('Manage Clients'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const TrainerAnalyticsScreen()),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _emeraldDark,
+                  foregroundColor: _textLight,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.analytics_outlined, size: 18),
+                label: const UText('Full Analytics'),
+              ),
+            ),
+          ],
         ),
       ],
     );

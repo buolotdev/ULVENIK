@@ -21,7 +21,7 @@ import 'training_screen.dart';
 
 enum _CalendarViewTab { month, week, day, year, agenda }
 
-enum _EventCategory { training, health, goal, physio, competition }
+enum _EventCategory { training, health, goal, physio, competition, reminder, sport }
 
 class _CalendarEventItem {
   final String id;
@@ -312,7 +312,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
             detailOrLocation: sp.durationMinutes != null && sp.durationMinutes! > 0
                 ? 'Sport · ${sp.durationMinutes} min'
                 : 'Sport Training',
-            category: _EventCategory.training,
+            category: _EventCategory.sport,
             isCompleted: done,
           ),
         );
@@ -366,7 +366,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
               dogName: dog.name,
               timeOrDue: r.hasTime ? _hhmm(r.due) : 'Reminder',
               detailOrLocation: r.type.label,
-              category: _EventCategory.health,
+              category: _EventCategory.reminder,
               isPlannedBadge: !r.completed,
               isCompleted: r.completed,
             ),
@@ -422,6 +422,23 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         );
       }
 
+      for (final b in HealthStore.instance.bcs(dog.name)) {
+        final id = 'bcs:${b.id}';
+        if (_hiddenLiveIds.contains(id) || !seenIds.add(id)) continue;
+        items.add(
+          _CalendarEventItem(
+            id: id,
+            date: DateTime(b.date.year, b.date.month, b.date.day),
+            title: 'Body Condition Score · ${b.score}/9',
+            dogName: dog.name,
+            timeOrDue: 'Logged',
+            detailOrLocation: b.notes.isNotEmpty ? b.notes : 'BCS Check',
+            category: _EventCategory.health,
+            isCompleted: true,
+          ),
+        );
+      }
+
       for (final g in GoalsStore.instance.goalsFor(dog.name)) {
         if (g.archived || g.dueDate == null) continue;
         final id = 'goal:${g.id}';
@@ -456,9 +473,10 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
   List<_EventCategory> get _availableCategories => _EventCategory.values
       .where(
         (cat) =>
-            widget.hasSportPack ||
-            _hasAnyCompetition ||
-            cat != _EventCategory.competition,
+            (cat != _EventCategory.sport || widget.hasSportPack) &&
+            (cat != _EventCategory.competition ||
+                widget.hasSportPack ||
+                _hasAnyCompetition),
       )
       .toList();
 
@@ -477,6 +495,10 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         return _alpineBlue;
       case _EventCategory.competition:
         return _bronze;
+      case _EventCategory.reminder:
+        return _mint;
+      case _EventCategory.sport:
+        return _bronze;
     }
   }
 
@@ -492,6 +514,10 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         return Icons.waves_rounded;
       case _EventCategory.competition:
         return Icons.military_tech_outlined;
+      case _EventCategory.reminder:
+        return Icons.notifications_none_rounded;
+      case _EventCategory.sport:
+        return Icons.sports_outlined;
     }
   }
 
@@ -504,13 +530,20 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       case _EventCategory.goal:
         return 'Goals';
       case _EventCategory.physio:
-        return 'Physio';
+        return 'Strength & Conditioning (S&C)';
       case _EventCategory.competition:
         return 'Competitions';
+      case _EventCategory.reminder:
+        return 'Reminders';
+      case _EventCategory.sport:
+        return 'Sport';
     }
   }
 
   bool _matchesActiveFilters(_CalendarEventItem item) {
+    if (!widget.hasSportPack && item.category == _EventCategory.sport) {
+      return false;
+    }
     if (!widget.hasSportPack &&
         !_hasAnyCompetition &&
         item.category == _EventCategory.competition) {
@@ -539,12 +572,17 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
   }
 
   List<_CalendarEventItem> get _upcomingEvents {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selectedDay = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final cutoff = selectedDay.isAfter(today) ? selectedDay : today;
     final list = _events.where((e) {
-      final isAfterSelected = e.date.isAfter(
-        DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day),
-      );
-      final dropped = e.status == 'Cancelled' || e.status == 'Withdrawn';
-      return isAfterSelected && !dropped && _matchesActiveFilters(e);
+      final isFuture = e.date.isAfter(cutoff);
+      final dropped = e.isCompleted ||
+          e.status == 'Cancelled' ||
+          e.status == 'Withdrawn' ||
+          e.status == 'Completed';
+      return isFuture && !dropped && _matchesActiveFilters(e);
     }).toList();
     list.sort((a, b) => a.date.compareTo(b.date));
     return list.take(6).toList();
@@ -1140,33 +1178,8 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         : availableDogs.first;
     String chosenTime = '09:00';
     final titleCtrl = TextEditingController();
-    final detailCtrl = TextEditingController();
-
-    const Map<_EventCategory, List<String>> presets = {
-      _EventCategory.training: [
-        'Heelwork & Focus Session',
-        'Scent Discrimination Drill',
-        'Agility Sequence Run',
-      ],
-      _EventCategory.health: [
-        'Annual Vet Wellness Check',
-        'Parasite Preventative Dose',
-        'Dental & Coat Check',
-      ],
-      _EventCategory.goal: [
-        '30m Recall Proofing Goal',
-        'Weekly Weight Log Reminder',
-        'Submit Trial Entry Form',
-      ],
-      _EventCategory.physio: [
-        'Hydrotherapy Treadmill',
-        'Core Balance & Cavaletti',
-      ],
-      _EventCategory.competition: [
-        'Regional IGP Club Trial',
-        'Working Gundog Assessment',
-      ],
-    };
+    final durationCtrl = TextEditingController();
+    final locationCtrl = TextEditingController();
 
     showModalBottomSheet<void>(
       context: context,
@@ -1179,7 +1192,6 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            final currentPresets = presets[chosenCat] ?? const [];
             return Padding(
               padding: EdgeInsets.only(
                 left: 20,
@@ -1336,7 +1348,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                         color: _offWhite,
                       ),
                       decoration: InputDecoration(
-                        hintText: AppStrings.tr('Enter session, check-up, or reminder title'),
+                        hintText: AppStrings.tr('Enter event title'),
                         hintStyle: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 13.5,
@@ -1361,40 +1373,6 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                         ),
                       ),
                     ),
-                    if (currentPresets.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: currentPresets.map((preset) {
-                          return GestureDetector(
-                            onTap: () {
-                              titleCtrl.text = preset;
-                              setModalState(() {});
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _obsidian,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: _cardBorder),
-                              ),
-                              child: UText(
-                                preset,
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 11,
-                                  color: _stoneGrey,
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
                     const SizedBox(height: 14),
                     Row(
                       children: [
@@ -1458,15 +1436,49 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                     ),
                     const SizedBox(height: 14),
                     TextField(
-                      controller: detailCtrl,
+                      controller: durationCtrl,
+                      keyboardType: TextInputType.number,
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 14,
                         color: _offWhite,
                       ),
                       decoration: InputDecoration(
-                        hintText:
-                            AppStrings.tr('Duration or location (optional, e.g. 45 min)'),
+                        hintText: AppStrings.tr('Enter duration in minutes'),
+                        hintStyle: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13,
+                          color: _stoneGrey.withValues(alpha: 0.6),
+                        ),
+                        filled: true,
+                        fillColor: _obsidian,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: _cardBorder),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(
+                            color: _forest,
+                            width: 1.4,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: locationCtrl,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 14,
+                        color: _offWhite,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: AppStrings.tr('Enter location'),
                         hintStyle: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 13,
@@ -1506,15 +1518,16 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                         ),
                         onPressed: () {
                           final finalTitle = titleCtrl.text.trim().isEmpty
-                              ? (currentPresets.isNotEmpty
-                                  ? currentPresets.first
-                                  : 'Scheduled ${_categoryLabel(chosenCat)}')
+                              ? _categoryLabel(chosenCat)
                               : titleCtrl.text.trim();
-                          final finalDetail = detailCtrl.text.trim().isEmpty
-                              ? (chosenCat == _EventCategory.training
-                                  ? '45 min'
-                                  : '')
-                              : detailCtrl.text.trim();
+                          final durText = durationCtrl.text.trim();
+                          final locText = locationCtrl.text.trim();
+                          final detailParts = <String>[
+                            if (durText.isNotEmpty)
+                              (int.tryParse(durText) != null ? '$durText min' : durText),
+                            if (locText.isNotEmpty) locText,
+                          ];
+                          final finalDetail = detailParts.join(' · ');
 
                           _nextEventId++;
                           final parts = chosenTime.split(':');
@@ -1525,7 +1538,9 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                                   d.name.toLowerCase() == chosenDog.toLowerCase())
                               .firstOrNull;
 
-                          if (chosenCat == _EventCategory.health && matchedDog != null) {
+                          if ((chosenCat == _EventCategory.health ||
+                                  chosenCat == _EventCategory.reminder) &&
+                              matchedDog != null) {
                             HealthStore.instance.saveReminder(
                               matchedDog.name,
                               HealthReminder(
@@ -1651,30 +1666,32 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
                         const SizedBox(height: 10),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildActiveCalendarView(),
-                              const SizedBox(height: 20),
-                              _buildSelectedDayAgendaCard(dayEvents),
-                              const SizedBox(height: 24),
-                              Padding(
-                                padding: EdgeInsets.only(left: 2),
-                                child: UText(
-                                  'UPCOMING',
-                                  style: TextStyle(
-                                    fontFamily: 'Inter',
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1.2,
-                                    color: _stoneGrey,
-                                  ),
+                          child: _searchVisible && _searchController.text.trim().isNotEmpty
+                              ? _buildSearchResultsGrouped()
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildActiveCalendarView(),
+                                    const SizedBox(height: 20),
+                                    _buildSelectedDayAgendaCard(dayEvents),
+                                    const SizedBox(height: 24),
+                                    Padding(
+                                      padding: EdgeInsets.only(left: 2),
+                                      child: UText(
+                                        'UPCOMING',
+                                        style: TextStyle(
+                                          fontFamily: 'Inter',
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 1.2,
+                                          color: _stoneGrey,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    _buildUpcomingListCard(upcoming),
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(height: 10),
-                              _buildUpcomingListCard(upcoming),
-                            ],
-                          ),
                         ),
                       ],
                     ),
@@ -1784,7 +1801,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         ),
         decoration: InputDecoration(
           isDense: true,
-          hintText: AppStrings.tr('Search sessions, vet visits, trials or dogs...'),
+          hintText: AppStrings.tr('Search calendar events...'),
           hintStyle: TextStyle(
             fontFamily: 'Inter',
             fontSize: 13.5,
@@ -1825,6 +1842,135 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
     );
   }
 
+  Widget _buildSearchResultsGrouped() {
+    final matches = _events.where(_matchesActiveFilters).toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
+    if (matches.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: _carbon,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _cardBorder),
+        ),
+        child: UText(
+          'No calendar events match your search.',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 13.5,
+            color: _stoneGrey,
+          ),
+        ),
+      );
+    }
+
+    final grouped = <DateTime, List<_CalendarEventItem>>{};
+    for (final item in matches) {
+      final key = DateTime(item.date.year, item.date.month, item.date.day);
+      grouped.putIfAbsent(key, () => []).add(item);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final entry in grouped.entries) ...[
+          Padding(
+            padding: const EdgeInsets.only(left: 2, top: 8, bottom: 8),
+            child: UText(
+              _formatUpcomingDate(entry.key).toUpperCase(),
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.1,
+                color: _stoneGrey,
+              ),
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: _carbon,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: _cardBorder),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (int i = 0; i < entry.value.length; i++) ...[
+                  if (i > 0) Container(height: 1, color: _cardBorder),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        final item = entry.value[i];
+                        setState(() {
+                          _selectedDate = item.date;
+                          _displayedMonth = DateTime(item.date.year, item.date.month, 1);
+                          _searchVisible = false;
+                          _searchController.clear();
+                        });
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 5,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: _categoryColor(entry.value[i].category),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  UText(
+                                    entry.value[i].title,
+                                    style: TextStyle(
+                                      fontFamily: 'Inter',
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: _offWhite,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  UText(
+                                    [
+                                      entry.value[i].dogName,
+                                      _categoryLabel(entry.value[i].category),
+                                      entry.value[i].timeOrDue,
+                                      if (entry.value[i].detailOrLocation.isNotEmpty)
+                                        entry.value[i].detailOrLocation,
+                                    ].join(' · '),
+                                    style: TextStyle(
+                                      fontFamily: 'Inter',
+                                      fontSize: 12.5,
+                                      color: _stoneGrey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.chevron_right_rounded, color: _stoneGrey, size: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildForestHeroBanner() {
     final selectedDog = _selectedDogFilter == 'All Dogs'
         ? null
@@ -1834,91 +1980,69 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         : _selectedDogFilter;
     final dogPhoto = selectedDog?.photoProvider;
 
-    return SizedBox(
-      height: 118,
+    return Container(
       width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: BoxDecoration(
+        color: _carbon,
+        border: Border(bottom: BorderSide(color: _cardBorder)),
+      ),
+      child: Row(
         children: [
-          Image.asset(
-            'assets/images/calendar_hero_banner.jpg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Container(color: _carbon),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  _obsidian.withValues(alpha: 0.72),
-                  _obsidian.withValues(alpha: 0.38),
-                  _obsidian.withValues(alpha: 0.65),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            child: Row(
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      UText(
-                        heroTitle,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 21,
-                          fontWeight: FontWeight.w700,
-                          color: _offWhite,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      UText(
-                        _formatMonthYear(_displayedMonth),
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w400,
-                          color: _stoneGrey,
-                        ),
-                      ),
-                    ],
+                UText(
+                  heroTitle,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700,
+                    color: _offWhite,
+                    letterSpacing: -0.3,
                   ),
                 ),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    width: 44,
-                    height: 44,
-                    child: dogPhoto != null
-                        ? Image(
-                            image: dogPhoto,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Container(
-                              color: _carbon,
-                              child: UlvenikIcon(
-                                UlvenikIcons.dogs,
-                                color: _mint,
-                                size: 20,
-                              ),
-                            ),
-                          )
-                        : Container(
-                            color: _carbon,
-                            child: UlvenikIcon(
-                              UlvenikIcons.dogs,
-                              color: _mint,
-                              size: 20,
-                            ),
-                          ),
+                const SizedBox(height: 4),
+                UText(
+                  _formatMonthYear(_displayedMonth),
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w400,
+                    color: _stoneGrey,
                   ),
                 ),
               ],
+            ),
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: dogPhoto != null
+                  ? Image(
+                      image: dogPhoto,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        color: _obsidian,
+                        child: UlvenikIcon(
+                          UlvenikIcons.dogs,
+                          color: _mint,
+                          size: 20,
+                        ),
+                      ),
+                    )
+                  : Container(
+                      color: _obsidian,
+                      child: UlvenikIcon(
+                        UlvenikIcons.dogs,
+                        color: _mint,
+                        size: 20,
+                      ),
+                    ),
             ),
           ),
         ],

@@ -561,7 +561,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                       ),
                       cursorColor: _mint,
                       decoration: InputDecoration(
-                        hintText: AppStrings.tr('Search Libraries'),
+                        hintText: AppStrings.tr('Search libraries...'),
                         hintStyle: TextStyle(
                           fontFamily: 'Inter',
                           color: AppColors.secondaryTextStoneGrey,
@@ -736,38 +736,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
               ),
             const SizedBox(height: 28),
             Center(
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      UlvenikIcon(UlvenikIcons.completed,
-                        color: AppColors.secondaryTextStoneGrey,
-                        size: 15,
-                      ),
-                      SizedBox(width: 6),
-                      UText(
-                        'ULVENIK CORE ENGINE',
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          color: AppColors.secondaryTextStoneGrey,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  UText(
-                    'Version 2.4.1 (Build 4092)',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      color: AppColors.secondaryTextStoneGrey,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
+              child: UText(
+                'Version 2.4.1 (Build 4092)',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  color: AppColors.secondaryTextStoneGrey,
+                  fontSize: 12,
+                ),
               ),
             ),
           ],

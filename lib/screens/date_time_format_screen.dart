@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -86,6 +87,24 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    final s = AppSettings.instance;
+    _savedIs24Hour = s.clock24;
+    _is24Hour = s.clock24;
+    _savedStartsMonday = s.weekStart != 'Sunday';
+    _startsMonday = _savedStartsMonday;
+    _savedDateFormatId = switch (s.dateFormat) {
+      'DD/MM/YYYY' => 'dd_mm_yyyy',
+      'MM/DD/YYYY' => 'mm_dd_yyyy',
+      'YYYY-MM-DD' => 'yyyy_mm_dd',
+      '14 Mar 2026' || '29 Jul 2026' => 'short_dmy',
+      _ => 'long_dmy',
+    };
+    _dateFormatId = _savedDateFormatId;
+  }
+
   _DateFormatChoice get _selectedDate => _dateFormats.firstWhere(
         (d) => d.id == _dateFormatId,
         orElse: () => _dateFormats.first,
@@ -153,7 +172,7 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
     });
   }
 
-  void _saveFormat() {
+  Future<void> _saveFormat() async {
     if (!_hasPendingChanges) {
       AppSnackbar.show(
         context,
@@ -161,6 +180,30 @@ class _DateTimeFormatScreenState extends State<DateTimeFormatScreen> {
         message:
             '${_selectedDate.currentCardDate} · ${_is24Hour ? '24-Hour' : '12-Hour'} is already active.',
         type: SnackbarType.info,
+      );
+      return;
+    }
+
+    final s = AppSettings.instance;
+    final storedDateFormat = switch (_dateFormatId) {
+      'dd_mm_yyyy' => 'DD/MM/YYYY',
+      'mm_dd_yyyy' => 'MM/DD/YYYY',
+      'yyyy_mm_dd' => 'YYYY-MM-DD',
+      'short_dmy' => '14 Mar 2026',
+      _ => _selectedDate.label,
+    };
+    final ok = await Future.wait([
+      s.setDateFormat(storedDateFormat),
+      s.setClock24(_is24Hour),
+      s.setWeekStart(_startsMonday ? 'Monday' : 'Sunday'),
+    ]);
+    if (!mounted) return;
+    if (!ok.every((e) => e)) {
+      AppSnackbar.show(
+        context,
+        title: 'Save Failed',
+        message: 'That change couldn’t be saved. Please try again.',
+        type: SnackbarType.error,
       );
       return;
     }

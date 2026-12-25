@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
@@ -266,10 +267,12 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
     String label,
     TextEditingController controller, {
     int maxLines = 1,
+    TextInputType? keyboardType,
   }) {
     return TextField(
       controller: controller,
       maxLines: maxLines,
+      keyboardType: keyboardType,
       style: TextStyle(
         color: _textPrimary,
         fontSize: 13.5,
@@ -442,11 +445,19 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
               Row(
                 children: [
                   Expanded(
-                    child: _buildSheetField('Duration (e.g. 60 min)', durationCtrl),
+                    child: _buildSheetField(
+                      'Enter duration (minutes)',
+                      durationCtrl,
+                      keyboardType: TextInputType.number,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _buildSheetField('Rate (e.g. £65 / session)', rateCtrl),
+                    child: _buildSheetField(
+                      'Enter price',
+                      rateCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    ),
                   ),
                 ],
               ),
@@ -465,7 +476,7 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                             title: t,
                             subtitle: subCtrl.text.trim(),
                             durationLabel: durationCtrl.text.trim().isEmpty ? '60 min' : durationCtrl.text.trim(),
-                            rateLabel: rateCtrl.text.trim().isEmpty ? 'Inquire' : rateCtrl.text.trim(),
+                            rateLabel: rateCtrl.text.trim().isEmpty ? 'Price on Enquiry' : rateCtrl.text.trim(),
                           ),
                         );
                       });
@@ -741,6 +752,19 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
         );
       },
     );
+  }
+
+  Future<void> _launchContactLink(String label, Uri uri, String fallbackValue) async {
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && mounted) {
+        _copyContactValue(label, fallbackValue);
+      }
+    } catch (_) {
+      if (mounted) {
+        _copyContactValue(label, fallbackValue);
+      }
+    }
   }
 
   void _copyContactValue(String label, String value) {
@@ -1774,7 +1798,11 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                     icon: Icons.mail_outline_rounded,
                     text: _contactEmail,
                     textColor: _textPrimary,
-                    onTap: () => _copyContactValue('Email', _contactEmail),
+                    onTap: () => _launchContactLink(
+                      'Email',
+                      Uri(scheme: 'mailto', path: _contactEmail.trim()),
+                      _contactEmail,
+                    ),
                   ),
                   if (_contactWebsite.trim().isNotEmpty || _contactInstagram.trim().isNotEmpty)
                     Divider(color: _border, height: 1),
@@ -1784,7 +1812,13 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                     icon: Icons.language_rounded,
                     text: _contactWebsite,
                     textColor: const Color(0xFF428E70),
-                    onTap: () => _copyContactValue('Website', _contactWebsite),
+                    onTap: () {
+                      final raw = _contactWebsite.trim();
+                      final url = raw.startsWith('http://') || raw.startsWith('https://')
+                          ? raw
+                          : 'https://$raw';
+                      _launchContactLink('Website', Uri.parse(url), _contactWebsite);
+                    },
                   ),
                   if (_contactInstagram.trim().isNotEmpty)
                     Divider(color: _border, height: 1),
@@ -1794,7 +1828,13 @@ class _TrainerProfileScreenState extends State<TrainerProfileScreen>
                     icon: Icons.camera_alt_outlined,
                     text: _contactInstagram,
                     textColor: _textSecondary,
-                    onTap: () => _copyContactValue('Instagram', _contactInstagram),
+                    onTap: () {
+                      final handle = _contactInstagram.trim().replaceFirst('@', '');
+                      final url = handle.startsWith('http')
+                          ? handle
+                          : 'https://instagram.com/$handle';
+                      _launchContactLink('Instagram', Uri.parse(url), _contactInstagram);
+                    },
                   ),
               ],
             ),

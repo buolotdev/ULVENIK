@@ -22,10 +22,12 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
   late Set<String> _saved = {..._store.access(widget.clientId).grants};
   late Set<String> _draft = {..._saved};
   bool _saving = false;
+  bool _forceCustom = false;
 
   bool get _dirty => !(_draft.length == _saved.length && _draft.containsAll(_saved));
 
   String get _preset {
+    if (_forceCustom) return 'Custom';
     for (final e in kPresetGrants.entries) {
       if (e.value.length == _draft.length && e.value.containsAll(_draft)) return e.key;
     }
@@ -157,16 +159,22 @@ class _TrainerAccessScreenState extends State<TrainerAccessScreen> {
               options: const ['Read Only', 'Training & Homework', 'Custom'],
               value: _preset,
               onChanged: (v) {
-                if (v == 'Custom') return; // edit individual switches to reach Custom
-                setState(() => _draft = {...kPresetGrants[v]!});
+                if (v == 'Custom') {
+                  setState(() => _forceCustom = true);
+                  return;
+                }
+                setState(() {
+                  _forceCustom = false;
+                  _draft = {...kPresetGrants[v]!};
+                });
               },
             ),
             const SizedBox(height: 6),
             UText(
               switch (_preset) {
-                'Read Only' => 'You can view records but not add or change them.',
-                'Training & Homework' => 'You can view records, add and edit sessions and assign homework.',
-                _ => 'Custom: your own mix of the options below.',
+                'Read Only' => 'Read Only: you can view records but not add or change them.',
+                'Training & Homework' => 'Training & Homework: you can view records, add and edit sessions and assign homework.',
+                _ => 'Custom: choose exactly which records you can view, add or edit below.',
               },
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5),
             ),

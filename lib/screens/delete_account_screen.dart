@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
@@ -233,7 +234,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       AppSnackbar.show(
         context,
         title: 'Biometric Verification Cleared',
-        message: 'Re-authenticate with Face ID / Touch ID or enter password.',
+        message: defaultTargetPlatform == TargetPlatform.iOS
+            ? 'Re-authenticate with Face ID / Touch ID or enter password.'
+            : 'Re-authenticate with device screen lock or biometrics, or enter password.',
         type: SnackbarType.info,
       );
       return;
@@ -708,7 +711,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         context,
         title: 'Identity Verification Required',
         message:
-            'Confirm with Face ID / Touch ID or enter your current password (6+ characters).',
+            defaultTargetPlatform == TargetPlatform.iOS
+                ? 'Confirm with Face ID / Touch ID or enter your current password (6+ characters).'
+                : 'Confirm with device screen lock or biometrics, or enter your current password (6+ characters).',
         type: SnackbarType.warning,
       );
       return;
@@ -1565,9 +1570,13 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         UText(
-                          _biometricVerified
-                              ? 'Confirmed with Face ID / Touch ID'
-                              : 'Confirm with Face ID / Touch ID',
+                          defaultTargetPlatform == TargetPlatform.iOS
+                              ? (_biometricVerified
+                                  ? 'Confirmed with Face ID / Touch ID'
+                                  : 'Confirm with Face ID / Touch ID')
+                              : (_biometricVerified
+                                  ? 'Verified with device screen lock or biometrics'
+                                  : 'Verify Your Identity'),
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 14.5,

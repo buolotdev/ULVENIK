@@ -274,15 +274,26 @@ class _ManageRewardTypesScreenState extends State<ManageRewardTypesScreen> {
                 ),
               ),
             ),
-            UText(
-              'Reward Types',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primaryTextOffWhite,
-                letterSpacing: -0.2,
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                UlvenikIcon(
+                  UlvenikIcons.rewards,
+                  size: 20,
+                  color: AppColors.primaryTextOffWhite,
+                ),
+                const SizedBox(width: 8),
+                UText(
+                  'Reward Types',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryTextOffWhite,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+              ],
             ),
             Align(
               alignment: Alignment.centerRight,
@@ -681,7 +692,7 @@ class _RewardTypeEditorSheetState extends State<_RewardTypeEditorSheet> {
                   ),
                   cursorColor: AppColors.primaryForestGreen,
                   decoration: InputDecoration(
-                    hintText: AppStrings.tr('e.g. Jackpot, Scent Pad, Social'),
+                    hintText: AppStrings.tr('Enter type name'),
                     hintStyle: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 15,

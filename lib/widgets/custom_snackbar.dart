@@ -13,6 +13,8 @@ class AppSnackbar {
     required SnackbarType type,
     String? title,
     Duration duration = const Duration(seconds: 3),
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
@@ -21,6 +23,8 @@ class AppSnackbar {
       title: title,
       type: type,
       duration: duration,
+      actionLabel: actionLabel,
+      onAction: onAction,
     );
     overlay.insert(entry.overlayEntry);
   }
@@ -31,6 +35,8 @@ class _SnackbarOverlayEntry {
   final String? title;
   final SnackbarType type;
   final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   late final OverlayEntry overlayEntry;
 
   _SnackbarOverlayEntry({
@@ -38,6 +44,8 @@ class _SnackbarOverlayEntry {
     required this.title,
     required this.type,
     required this.duration,
+    this.actionLabel,
+    this.onAction,
   }) {
     overlayEntry = OverlayEntry(
       builder: (context) => _SnackbarWidget(
@@ -45,6 +53,8 @@ class _SnackbarOverlayEntry {
         title: title,
         type: type,
         duration: duration,
+        actionLabel: actionLabel,
+        onAction: onAction,
         onDismiss: () {
           if (overlayEntry.mounted) {
             overlayEntry.remove();
@@ -61,6 +71,8 @@ class _SnackbarWidget extends StatefulWidget {
   final String? title;
   final SnackbarType type;
   final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final VoidCallback onDismiss;
 
   const _SnackbarWidget({
@@ -68,6 +80,8 @@ class _SnackbarWidget extends StatefulWidget {
     required this.title,
     required this.type,
     required this.duration,
+    this.actionLabel,
+    this.onAction,
     required this.onDismiss,
   });
 
@@ -249,14 +263,42 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
                                   ),
                                   const SizedBox(height: 6),
                                 ],
-                                Text(
-                                  context.tr(widget.message),
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.4,
-                                  ),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        context.tr(widget.message),
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.9),
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ),
+                                    if (widget.actionLabel != null && widget.onAction != null) ...[
+                                      const SizedBox(width: 8),
+                                      TextButton(
+                                        onPressed: () {
+                                          widget.onAction!();
+                                          _dismiss();
+                                        },
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                          minimumSize: Size.zero,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          context.tr(widget.actionLabel!),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 13.5,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ],
                             ),

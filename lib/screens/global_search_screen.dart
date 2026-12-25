@@ -17,6 +17,7 @@ import 'goal_details_screen.dart';
 import 'timeline_screen.dart';
 import 'clients_page_screen.dart';
 import 'training_screen.dart';
+import 'training_session_screen.dart';
 import '../l10n/app_strings.dart';
 
 enum _SearchScope {
@@ -46,6 +47,7 @@ class _GlobalSearchItem {
   final bool isActiveBadge;
   final GoalInfo? goalRef;
   final TimelineEvent? timelineRef;
+  final TrainingSession? trainingRef;
 
   const _GlobalSearchItem({
     required this.id,
@@ -61,6 +63,7 @@ class _GlobalSearchItem {
     this.isActiveBadge = false,
     this.goalRef,
     this.timelineRef,
+    this.trainingRef,
   });
 }
 
@@ -136,6 +139,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               : '${s.purpose} session at ${s.location}.',
           metricLine:
               'Skills: ${s.skillCount} · Location: ${s.location}',
+          trainingRef: s,
         ),
       );
     }
@@ -314,8 +318,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             summary: c.notes.trim().isNotEmpty
                 ? c.notes.trim()
                 : '${c.sportName} (${c.level.isNotEmpty ? c.level : c.status}) at ${c.location.isNotEmpty ? c.location : 'Venue TBD'}.',
-            metricLine: 'Status: ${c.status}${c.placement.isNotEmpty ? ' · Placement: ${c.placement}' : ''}',
-            isActiveBadge: c.status == 'Upcoming',
+            metricLine: 'Status: ${c.status == 'Upcoming' && !c.isUpcoming ? 'Past' : c.status}${c.placement.isNotEmpty ? ' · Placement: ${c.placement}' : ''}',
+            isActiveBadge: c.isUpcoming,
           ),
         );
       }
@@ -500,7 +504,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final activeScopes =
         _activeFilterChips.where((c) => _scopeNames.contains(c)).toSet();
 
-    return _allItems.where((item) {
+    final filtered = _allItems.where((item) {
       if (_selectedScope != _SearchScope.all && item.scope != _selectedScope) {
         return false;
       }
@@ -522,6 +526,19 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           item.summary.toLowerCase().contains(q) ||
           item.metricLine.toLowerCase().contains(q);
     }).toList();
+
+    if (q.isNotEmpty) {
+      int matchRank(_GlobalSearchItem item) {
+        final title = item.title.toLowerCase();
+        final dog = item.dogName.toLowerCase();
+        if (dog == q || title == q) return 0;
+        if (dog.startsWith(q) || title.startsWith(q)) return 1;
+        return 2;
+      }
+
+      filtered.sort((a, b) => matchRank(a).compareTo(matchRank(b)));
+    }
+    return filtered;
   }
 
   void _applyRecentSearch(String term) {
@@ -752,10 +769,19 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     Widget? screen;
     switch (item.scope) {
       case _SearchScope.training:
-        screen = DogProfileScreen(
-          dogName: item.dogName,
-          initialTab: 'Training',
-        );
+        if (item.trainingRef != null) {
+          screen = TrainingSessionScreen(session: item.trainingRef!);
+        } else if (item.badge == 'S&C') {
+          screen = DogProfileScreen(
+            dogName: item.dogName,
+            initialTab: 'S&C',
+          );
+        } else {
+          screen = DogProfileScreen(
+            dogName: item.dogName,
+            initialTab: 'Training',
+          );
+        }
         break;
       case _SearchScope.sport:
         screen = DogProfileScreen(
@@ -864,97 +890,113 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final bool hasText = _query.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Container(
-              height: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: AppColors.cardsCarbon,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: _searchFocusNode.hasFocus
-                      ? AppColors.primaryForestGreen.withValues(alpha: 0.55)
-                      : AppColors.cardBorder,
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                children: [
-                  UlvenikIcon(UlvenikIcons.search,
-                    color: AppColors.secondaryTextStoneGrey,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: _searchController,
-                      focusNode: _searchFocusNode,
-                      onChanged: _onQueryChanged,
-                      onSubmitted: _recordSearchTerm,
-                      cursorColor: AppColors.primaryForestGreen,
-                      cursorWidth: 1.8,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: AppColors.primaryTextOffWhite,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: InputBorder.none,
-                        hintText: AppStrings.tr('Search dogs, training, health, media...'),
-                        hintStyle: TextStyle(
-                          fontFamily: 'Inter',
-                          color: AppColors.secondaryTextStoneGrey,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                        ),
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ),
-                  if (hasText)
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _searchController.clear();
-                          _query = '';
-                          _activeFilterChips = [];
-                          _selectedScope = _SearchScope.all;
-                        });
-                        _searchFocusNode.requestFocus();
-                      },
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(Icons.close_rounded,
-                          color: AppColors.secondaryTextStoneGrey,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+          UText(
+            'Search All Records',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              color: AppColors.primaryTextOffWhite,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
             ),
           ),
-          const SizedBox(width: 14),
-          GestureDetector(
-            onTap: () => Navigator.of(context).maybePop(),
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-              child: UText(
-                'Cancel',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  color: AppColors.secondaryTextStoneGrey,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w400,
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardsCarbon,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _searchFocusNode.hasFocus
+                          ? AppColors.primaryForestGreen.withValues(alpha: 0.55)
+                          : AppColors.cardBorder,
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      UlvenikIcon(UlvenikIcons.search,
+                        color: AppColors.secondaryTextStoneGrey,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          focusNode: _searchFocusNode,
+                          onChanged: _onQueryChanged,
+                          onSubmitted: _recordSearchTerm,
+                          cursorColor: AppColors.primaryForestGreen,
+                          cursorWidth: 1.8,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            color: AppColors.primaryTextOffWhite,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                          ),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            border: InputBorder.none,
+                            hintText: AppStrings.tr('Search all records...'),
+                            hintStyle: TextStyle(
+                              fontFamily: 'Inter',
+                              color: AppColors.secondaryTextStoneGrey,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ),
+                      if (hasText)
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _searchController.clear();
+                              _query = '';
+                              _activeFilterChips = [];
+                              _selectedScope = _SearchScope.all;
+                            });
+                            _searchFocusNode.requestFocus();
+                          },
+                          behavior: HitTestBehavior.opaque,
+                          child: Padding(
+                            padding: EdgeInsets.all(4),
+                            child: Icon(Icons.close_rounded,
+                              color: AppColors.secondaryTextStoneGrey,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(width: 14),
+              GestureDetector(
+                onTap: () => Navigator.of(context).maybePop(),
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                  child: UText(
+                    'Cancel',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      color: AppColors.secondaryTextStoneGrey,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -1274,7 +1316,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             _buildDiscoveryCard(
               icon: Icons.pets_outlined,
               label: 'Dogs',
-              count: '${_countForScope(_SearchScope.dogs)} profiles',
+              count: '${_countForScope(_SearchScope.dogs)} ${(_countForScope(_SearchScope.dogs)) == 1 ? 'profile' : 'profiles'}',
               scope: _SearchScope.dogs,
             ),
             _buildDiscoveryCard(
@@ -1298,7 +1340,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             _buildDiscoveryCard(
               icon: Icons.favorite_border_rounded,
               label: 'Health',
-              count: '${_countForScope(_SearchScope.health)} records',
+              count: '${_countForScope(_SearchScope.health)} ${(_countForScope(_SearchScope.health)) == 1 ? 'record' : 'records'}',
               scope: _SearchScope.health,
             ),
             _buildDiscoveryCard(
@@ -1316,13 +1358,13 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             _buildDiscoveryCard(
               icon: Icons.emoji_events_outlined,
               label: 'Competitions',
-              count: '${_countForScope(_SearchScope.competitions)} entries',
+              count: '${_countForScope(_SearchScope.competitions)} ${(_countForScope(_SearchScope.competitions)) == 1 ? 'entry' : 'entries'}',
               scope: _SearchScope.competitions,
             ),
             _buildDiscoveryCard(
               icon: Icons.people_outline_rounded,
               label: 'Clients',
-              count: '${_countForScope(_SearchScope.clients)} clients',
+              count: '${_countForScope(_SearchScope.clients)} ${(_countForScope(_SearchScope.clients)) == 1 ? 'client' : 'clients'}',
               scope: _SearchScope.clients,
             ),
           ],
@@ -1480,13 +1522,21 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       );
     }
 
-    // Group in canonical order: Training Sessions -> Sport -> Goals -> Media -> Dogs -> Health -> Timeline -> Competitions -> Clients
-    const groupOrder = <_SearchScope>[
+    // Group in canonical order, ranking Dogs first when there is a direct dog profile match
+    final q = _query.trim().toLowerCase();
+    final hasExactDogMatch = q.isNotEmpty &&
+        results.any(
+          (r) =>
+              r.scope == _SearchScope.dogs &&
+              (r.dogName.toLowerCase() == q || r.title.toLowerCase().startsWith(q)),
+        );
+    final groupOrder = <_SearchScope>[
+      if (hasExactDogMatch) _SearchScope.dogs,
       _SearchScope.training,
       _SearchScope.sport,
       _SearchScope.goals,
       _SearchScope.media,
-      _SearchScope.dogs,
+      if (!hasExactDogMatch) _SearchScope.dogs,
       _SearchScope.health,
       _SearchScope.timeline,
       _SearchScope.competitions,

@@ -37,8 +37,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
       AppSettings.instance.setThemeMode(v == 'System' ? 'Device' : v);
   String _selectedTextSize = 'Default'; // 'Small', 'Default', 'Large', 'Extra Large'
   String _selectedDensity = 'Comfortable'; // 'Comfortable', 'Compact', 'Spacious'
-  bool _reduceMotion = false;
-  bool _hapticFeedback = true;
+  bool get _reduceMotion => AppSettings.instance.reduceAnimations;
+  bool get _hapticFeedback => AppSettings.instance.touchFeedback;
   bool _justSaved = false;
   int _previewActiveDot = 4;
   bool _previewActionToggled = true;
@@ -108,12 +108,11 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
   }
 
   void _resetDefaults() {
+    AppSettings.instance.setThemeMode('Dark');
+    AppSettings.instance.resetAppearance();
     setState(() {
-      _selectedTheme = 'Dark';
       _selectedTextSize = 'Default';
       _selectedDensity = 'Comfortable';
-      _reduceMotion = false;
-      _hapticFeedback = true;
       _previewActiveDot = 4;
       _previewActionToggled = true;
     });
@@ -155,11 +154,11 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                     const SizedBox(height: 10),
                     _buildDisplayDensityCard(),
                     const SizedBox(height: 24),
-                    _buildSectionHeader('REDUCE MOTION'),
+                    _buildSectionHeader('REDUCE ANIMATIONS'),
                     const SizedBox(height: 10),
                     _buildReduceMotionCard(),
                     const SizedBox(height: 24),
-                    _buildSectionHeader('HAPTIC FEEDBACK'),
+                    _buildSectionHeader('TOUCH FEEDBACK'),
                     const SizedBox(height: 10),
                     _buildHapticCard(),
                     const SizedBox(height: 24),
@@ -499,8 +498,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
           Expanded(
             child: _buildThemeOption(
               id: 'System',
-              label: 'System',
-              subLabel: 'Default',
+              label: 'System Default',
               thumbnail: ClipRRect(
                 borderRadius: BorderRadius.circular(9),
                 child: CustomPaint(
@@ -864,7 +862,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 UText(
-                  'Reduce Motion',
+                  'Reduce Animations',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 15,
@@ -889,7 +887,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             value: _reduceMotion,
             duration: _animDuration,
             onChanged: (v) {
-              setState(() => _reduceMotion = v);
+              AppSettings.instance.setReduceAnimations(v);
+              setState(() {});
               _triggerFeedbackAndSave();
             },
           ),
@@ -915,7 +914,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 UText(
-                  'Haptic Feedback',
+                  'Touch Feedback',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 15,
@@ -940,7 +939,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             value: _hapticFeedback,
             duration: _animDuration,
             onChanged: (v) {
-              setState(() => _hapticFeedback = v);
+              AppSettings.instance.setTouchFeedback(v);
+              setState(() {});
               _triggerFeedbackAndSave();
             },
           ),
@@ -1022,7 +1022,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                 ),
                 const SizedBox(height: 8),
                 UText(
-                  'Restores Dark theme, Default text size, Comfortable density, standard animations, and Haptic Feedback.',
+                  'Restores Dark theme, Default text size, Comfortable density, standard animations, and Touch Feedback.',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 13,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/app_settings.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
@@ -190,6 +191,18 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
   @override
   void initState() {
     super.initState();
+    final saved = AppSettings.instance.country.trim();
+    if (saved.isNotEmpty) {
+      final match = _countries.where(
+        (c) =>
+            c.name.toLowerCase() == saved.toLowerCase() ||
+            c.code.toLowerCase() == saved.toLowerCase(),
+      );
+      if (match.isNotEmpty) {
+        _currentCountryCode = match.first.code;
+        _selectedCountryCode = match.first.code;
+      }
+    }
     _searchFocusNode.addListener(() {
       if (mounted) setState(() {});
     });
@@ -246,13 +259,25 @@ class _CountryRegionScreenState extends State<CountryRegionScreen> {
     }
   }
 
-  void _applySelectedCountry() {
+  Future<void> _applySelectedCountry() async {
     if (!_hasPendingChange) {
       AppSnackbar.show(
         context,
         title: 'Country Unchanged',
         message: '${_currentCountry.name} is already set as your region.',
         type: SnackbarType.info,
+      );
+      return;
+    }
+
+    final ok = await AppSettings.instance.setCountry(_selectedCountry.name);
+    if (!mounted) return;
+    if (!ok) {
+      AppSnackbar.show(
+        context,
+        title: 'Save Failed',
+        message: 'That change couldn’t be saved. Please try again.',
+        type: SnackbarType.error,
       );
       return;
     }

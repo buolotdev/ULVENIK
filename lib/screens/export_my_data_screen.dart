@@ -12,7 +12,15 @@ enum _ExportFormat { zip, pdf, csv, json }
 
 enum _MediaQuality { original, optimised, exclude }
 
-enum _DateRangeMode { allData, customRange }
+enum _DateRangeMode {
+  allTime,
+  thisYear,
+  last12Months,
+  last6Months,
+  last3Months,
+  thisMonth,
+  customRange,
+}
 
 enum _ExportStage { idle, preparing, ready }
 
@@ -266,8 +274,8 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
 
   _ExportFormat _exportFormat = _ExportFormat.zip;
   _MediaQuality _mediaQuality = _MediaQuality.original;
-  _DateRangeMode _dateRangeMode = _DateRangeMode.allData;
-  int _customRangeMonths = 12;
+  _DateRangeMode _dateRangeMode = _DateRangeMode.allTime;
+  DateTimeRange? _customDateRange;
 
   bool _protectWithPassword = false;
   bool _obscureArchivePassword = true;
@@ -348,9 +356,30 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
       mb *= 0.85;
     }
 
-    if (_dateRangeMode == _DateRangeMode.customRange) {
-      final rangeScale = (_customRangeMonths / 24.0).clamp(0.15, 1.0);
-      mb *= rangeScale;
+    switch (_dateRangeMode) {
+      case _DateRangeMode.allTime:
+        break;
+      case _DateRangeMode.thisYear:
+        mb *= 0.65;
+        break;
+      case _DateRangeMode.last12Months:
+        mb *= 0.5;
+        break;
+      case _DateRangeMode.last6Months:
+        mb *= 0.3;
+        break;
+      case _DateRangeMode.last3Months:
+        mb *= 0.2;
+        break;
+      case _DateRangeMode.thisMonth:
+        mb *= 0.12;
+        break;
+      case _DateRangeMode.customRange:
+        final days = _customDateRange == null
+            ? 180
+            : _customDateRange!.duration.inDays.clamp(1, 730);
+        mb *= (days / 730.0).clamp(0.12, 1.0);
+        break;
     }
 
     return mb;
@@ -521,15 +550,35 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
 
     try {
       final now = DateTime.now().toUtc();
+      final (DateTime? dateFrom, DateTime? dateTo) = switch (_dateRangeMode) {
+        _DateRangeMode.allTime => (null, null),
+        _DateRangeMode.thisYear => (DateTime.utc(now.year, 1, 1), now),
+        _DateRangeMode.last12Months => (
+            DateTime.utc(now.year - 1, now.month, now.day),
+            now,
+          ),
+        _DateRangeMode.last6Months => (
+            now.subtract(const Duration(days: 180)),
+            now,
+          ),
+        _DateRangeMode.last3Months => (
+            now.subtract(const Duration(days: 90)),
+            now,
+          ),
+        _DateRangeMode.thisMonth => (DateTime.utc(now.year, now.month, 1), now),
+        _DateRangeMode.customRange => (
+            (_customDateRange?.start ?? now.subtract(const Duration(days: 30)))
+                .toUtc(),
+            (_customDateRange?.end ?? now).toUtc(),
+          ),
+      };
       final body = <String, dynamic>{
         'format': _exportFormat.name.toUpperCase(),
         'categories': _selectedApiCategories(),
         'mediaQuality': _apiMediaQuality,
-        if (_dateRangeMode == _DateRangeMode.customRange) ...{
-          'dateFrom': now
-              .subtract(Duration(days: _customRangeMonths * 30))
-              .toIso8601String(),
-          'dateTo': now.toIso8601String(),
+        if (dateFrom != null && dateTo != null) ...{
+          'dateFrom': dateFrom.toIso8601String(),
+          'dateTo': dateTo.toIso8601String(),
         },
         if (_protectWithPassword)
           'exportPassword': _archivePasswordController.text.trim(),
@@ -1250,7 +1299,7 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
               ),
               const SizedBox(width: 8),
               UText(
-                '${_selectedOptionIds.length} of $_totalOptionCount scopes',
+                '${_selectedOptionIds.length} of $_totalOptionCount data categories selected',
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 11.5,
@@ -1323,7 +1372,55 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
     );
   }
 
+  String _dateRangeLabel(_DateRangeMode mode) {
+    switch (mode) {
+      case _DateRangeMode.allTime:
+        return 'All Time';
+      case _DateRangeMode.thisYear:
+        return 'This Year';
+      case _DateRangeMode.last12Months:
+        return 'Last 12 Months';
+      case _DateRangeMode.last6Months:
+        return 'Last 6 Months';
+      case _DateRangeMode.last3Months:
+        return 'Last 3 Months';
+      case _DateRangeMode.thisMonth:
+        return 'This Month';
+      case _DateRangeMode.customRange:
+        return 'Custom Date Range';
+    }
+  }
+
+  String _formatShortDate(DateTime dt) {
+    final dd = dt.day.toString().padLeft(2, '0');
+    final mm = dt.month.toString().padLeft(2, '0');
+    return '$dd/$mm/${dt.year}';
+  }
+
+  Future<void> _pickCustomDateRange() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2015),
+      lastDate: now,
+      initialDateRange: _customDateRange ??
+          DateTimeRange(
+            start: now.subtract(const Duration(days: 30)),
+            end: now,
+          ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _dateRangeMode = _DateRangeMode.customRange;
+      _customDateRange = picked;
+      if (_exportStage == _ExportStage.ready) {
+        _exportStage = _ExportStage.idle;
+      }
+    });
+  }
+
   Widget _buildDateRangeCard() {
+    final modes = _DateRangeMode.values;
     return Container(
       decoration: BoxDecoration(
         color: _carbon,
@@ -1333,144 +1430,68 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          InkWell(
-            onTap: () {
-              setState(() {
-                _dateRangeMode = _DateRangeMode.allData;
-                if (_exportStage == _ExportStage.ready) {
-                  _exportStage = _ExportStage.idle;
+          for (int i = 0; i < modes.length; i++) ...[
+            if (i > 0) _buildCardDivider(),
+            InkWell(
+              onTap: () {
+                if (modes[i] == _DateRangeMode.customRange) {
+                  _pickCustomDateRange();
+                } else {
+                  setState(() {
+                    _dateRangeMode = modes[i];
+                    if (_exportStage == _ExportStage.ready) {
+                      _exportStage = _ExportStage.idle;
+                    }
+                  });
                 }
-              });
-            },
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UText(
-                          'All Data',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
-                            color: _offWhite,
-                          ),
-                        ),
-                        SizedBox(height: 3),
-                        UText(
-                          'Export everything in your account',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 12.5,
-                            color: _stoneGrey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  _buildRadioIndicator(_dateRangeMode == _DateRangeMode.allData),
-                ],
-              ),
-            ),
-          ),
-          _buildCardDivider(),
-          InkWell(
-            onTap: () {
-              setState(() {
-                _dateRangeMode = _DateRangeMode.customRange;
-                if (_exportStage == _ExportStage.ready) {
-                  _exportStage = _ExportStage.idle;
-                }
-              });
-            },
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: UText(
-                      'Custom Date Range',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 14.5,
-                        fontWeight: _dateRangeMode == _DateRangeMode.customRange
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: _offWhite,
-                      ),
-                    ),
-                  ),
-                  _buildRadioIndicator(
-                    _dateRangeMode == _DateRangeMode.customRange,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (_dateRangeMode == _DateRangeMode.customRange) ...[
-            _buildCardDivider(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UText(
-                    'SELECT EXPORT WINDOW',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.9,
-                      color: _stoneGrey,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [3, 6, 12, 18].map((months) {
-                      final active = _customRangeMonths == months;
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _customRangeMonths = months;
-                            if (_exportStage == _ExportStage.ready) {
-                              _exportStage = _ExportStage.idle;
-                            }
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: active
-                                ? _forest.withValues(alpha: 0.24)
-                                : _obsidian,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: active ? _forest : _cardBorder,
-                            ),
-                          ),
-                          child: UText(
-                            'Last $months months',
+              },
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          UText(
+                            _dateRangeLabel(modes[i]),
                             style: TextStyle(
                               fontFamily: 'Inter',
-                              fontSize: 12,
-                              fontWeight:
-                                  active ? FontWeight.w600 : FontWeight.w400,
-                              color: active ? _offWhite : _stoneGrey,
+                              fontSize: 14.5,
+                              fontWeight: _dateRangeMode == modes[i]
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: _offWhite,
                             ),
                           ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ],
+                          if (modes[i] == _DateRangeMode.allTime) ...[
+                            const SizedBox(height: 3),
+                            UText(
+                              'Export everything in your account',
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 12.5,
+                                color: _stoneGrey,
+                              ),
+                            ),
+                          ] else if (modes[i] == _DateRangeMode.customRange &&
+                              _customDateRange != null) ...[
+                            const SizedBox(height: 3),
+                            UText(
+                              '${_formatShortDate(_customDateRange!.start)} – ${_formatShortDate(_customDateRange!.end)}',
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 12.5,
+                                color: _sageMint,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    _buildRadioIndicator(_dateRangeMode == modes[i]),
+                  ],
+                ),
               ),
             ),
           ],
@@ -1689,7 +1710,11 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
     }
 
     if (_exportStage == _ExportStage.ready) {
-      final fileName = 'ulvenik-export-2026-10-30.$_archiveFileExtension';
+      final now = DateTime.now();
+      final yyyy = now.year.toString().padLeft(4, '0');
+      final mm = now.month.toString().padLeft(2, '0');
+      final dd = now.day.toString().padLeft(2, '0');
+      final fileName = 'ulvenik-export-$yyyy-$mm-$dd.$_archiveFileExtension';
       return Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
@@ -1869,28 +1894,49 @@ class _ExportMyDataScreenState extends State<ExportMyDataScreen> {
       );
     }
 
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: _forest,
-          foregroundColor: _offWhite,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+    final noneSelected = _selectedOptionIds.isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (noneSelected)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: UText(
+              'Select at least one data category to generate your export.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 13,
+                color: _stoneGrey,
+              ),
+            ),
+          ),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _forest,
+              foregroundColor: _offWhite,
+              disabledBackgroundColor: _carbon,
+              disabledForegroundColor: _stoneGrey,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            onPressed: noneSelected ? null : _startExportGeneration,
+            child: const UText(
+              'Generate Export',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
-        onPressed: _startExportGeneration,
-        child: const UText(
-          'Generate Export',
-          style: TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
+      ],
     );
   }
 

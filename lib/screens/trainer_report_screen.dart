@@ -101,10 +101,16 @@ class _TrainerClientReportScreenState extends State<TrainerClientReportScreen> {
           ),
           const SizedBox(height: 14),
           if (hw.isEmpty)
-            const EmptyState(
+            EmptyState(
               icon: Icons.summarize_outlined,
               title: 'No Homework in This Period',
-              message: 'Assign homework to this client to see a report here.',
+              message:
+                  'No homework was assigned during the selected dates. Choose a different date range to view existing homework.',
+              actionLabel: 'Change Date Range',
+              onAction: () async {
+                final p = await showTlPeriodSheet(context, _period);
+                if (p != null) setState(() => _period = p);
+              },
             )
           else ...[
             Row(children: [stat('Assigned', '${hw.length}'), const SizedBox(width: 10), stat('Completed', '$done')]),
