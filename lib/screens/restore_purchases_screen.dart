@@ -1,5 +1,8 @@
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../services/api_client.dart';
+import '../services/auth_session_store.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
@@ -44,25 +47,13 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
   _RestorePhase _phase = _RestorePhase.idle;
   int _verifiedCount = 0;
   double _scanProgress = 0.0;
-  String _platform = 'Apple App Store';
+  String _platform =
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+              defaultTargetPlatform == TargetPlatform.macOS)
+          ? 'Apple App Store'
+          : 'Google Play';
 
-  static const List<_EntitlementItem> _entitlements = [
-    _EntitlementItem(
-      title: 'Core',
-      detailAfterRestore: 'Annual · Renews 18 Sep 2027',
-      receiptToken: 'APPL-CORE-9824-ULV',
-    ),
-    _EntitlementItem(
-      title: 'Sport Pack',
-      detailAfterRestore: 'Annual · Renews 18 Sep 2027',
-      receiptToken: 'APPL-SPRT-7731-ULV',
-    ),
-    _EntitlementItem(
-      title: 'Trainer Pack',
-      detailAfterRestore: 'Monthly · Renews 28 Jul 2025',
-      receiptToken: 'APPL-TRNR-4410-ULV',
-    ),
-  ];
+  List<_EntitlementItem> _entitlements = const [];
 
   @override
   void initState() {
@@ -85,36 +76,104 @@ class _RestorePurchasesScreenState extends State<RestorePurchasesScreen>
     setState(() {
       _phase = _RestorePhase.scanning;
       _verifiedCount = 0;
-      _scanProgress = 0.12;
+      _scanProgress = 0.25;
+      _entitlements = const [];
     });
     _spinController.repeat();
 
-    for (int step = 1; step <= _entitlements.length; step++) {
-      await Future<void>.delayed(const Duration(milliseconds: 420));
+    try {
+      final restoreRes = await UlvenikApiClient.instance.post(
+        '/subscriptions/restore',
+        body: {'platform': _platform},
+      ) as Map<String, dynamic>;
       if (!mounted) return;
+      final statusRes =
+          await UlvenikApiClient.instance.get('/subscriptions/status')
+              as Map<String, dynamic>;
+      if (!mounted) return;
+
+      final rawEnts = (statusRes['entitlements'] as List?) ??
+          (restoreRes['entitlements'] as List?) ??
+          const ['CORE'];
+      await AuthSessionStore.instance.updateEntitlements(rawEnts);
+
+      final entSet = {for (final e in rawEnts) '$e'.toUpperCase()};
+      final sub = statusRes['subscription'] as Map?;
+      final periodEnd = sub?['current_period_end']?.toString();
+      final endLabel = (periodEnd != null && periodEnd.length >= 10)
+          ? ' · Renews ${periodEnd.substring(0, 10)}'
+          : '';
+      final subStatus = '${sub?['status'] ?? 'CORE_FREE'}';
+
+      final verified = <_EntitlementItem>[
+        _EntitlementItem(
+          title: 'Core',
+          detailAfterRestore:
+              subStatus == 'CORE_FREE' ? 'Free Core tier' : 'Active$endLabel',
+          receiptToken: 'SERVER-VERIFIED-CORE',
+        ),
+        if (entSet.contains('SPORT_PACK'))
+          _EntitlementItem(
+            title: 'Sport Pack',
+            detailAfterRestore: 'Active$endLabel',
+            receiptToken: 'SERVER-VERIFIED-SPORT',
+          ),
+        if (entSet.contains('TRAINER_PACK'))
+          _EntitlementItem(
+            title: 'Trainer Pack',
+            detailAfterRestore: 'Active$endLabel',
+            receiptToken: 'SERVER-VERIFIED-TRAINER',
+          ),
+      ];
+
+      _spinController.stop();
+      _spinController.reset();
+
       setState(() {
-        _verifiedCount = step;
-        _scanProgress = step / _entitlements.length;
+        _entitlements = verified;
+        _verifiedCount = verified.length;
+        _phase = _RestorePhase.completed;
+        _scanProgress = 1.0;
       });
+
+      final paidCount = verified.length - 1;
+      AppSnackbar.show(
+        context,
+        title: paidCount > 0 ? 'Purchases Restored' : 'No Paid Add-Ons Found',
+        message: paidCount > 0
+            ? '$paidCount active add-on pack(s) verified from ULVENIK server ($subStatus).'
+            : 'Verified Core account with no active paid pack purchases on $_platform.',
+        type: paidCount > 0 ? SnackbarType.success : SnackbarType.info,
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      _spinController.stop();
+      _spinController.reset();
+      setState(() {
+        _phase = _RestorePhase.idle;
+        _scanProgress = 0.0;
+      });
+      AppSnackbar.show(
+        context,
+        title: 'Restore Failed',
+        message: e.message,
+        type: SnackbarType.error,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      _spinController.stop();
+      _spinController.reset();
+      setState(() {
+        _phase = _RestorePhase.idle;
+        _scanProgress = 0.0;
+      });
+      AppSnackbar.show(
+        context,
+        title: 'Restore Failed',
+        message: 'Could not verify purchases with the ULVENIK server.',
+        type: SnackbarType.error,
+      );
     }
-
-    await Future<void>.delayed(const Duration(milliseconds: 260));
-    if (!mounted) return;
-    _spinController.stop();
-    _spinController.reset();
-
-    setState(() {
-      _phase = _RestorePhase.completed;
-      _scanProgress = 1.0;
-    });
-
-    AppSnackbar.show(
-      context,
-      title: 'Purchases Restored',
-      message:
-          '3 active entitlements verified from $_platform with zero charges.',
-      type: SnackbarType.success,
-    );
   }
 
   @override

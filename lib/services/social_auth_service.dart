@@ -153,7 +153,61 @@ class SocialAuthService {
         (defaultTargetPlatform == TargetPlatform.iOS ||
             defaultTargetPlatform == TargetPlatform.macOS ||
             defaultTargetPlatform == TargetPlatform.android);
-    if (!isSupportedPlatform || !await SignInWithApple.isAvailable()) {
+    if (!isSupportedPlatform) {
+      throw const ApiException(
+        statusCode: 0,
+        errorCode: 'APPLE_SIGN_IN_UNAVAILABLE',
+        message: 'Sign in with Apple is not available on this device.',
+      );
+    }
+
+    // On Android, use Firebase Auth's configured Apple OAuth provider directly
+    // instead of hardcoded Services IDs that fail with invalid_client when unconfigured.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final provider = OAuthProvider('apple.com')
+          ..addScope('email')
+          ..addScope('name');
+        final userCredential =
+            await FirebaseAuth.instance.signInWithProvider(provider);
+        final firebaseIdToken = await userCredential.user?.getIdToken();
+        if (firebaseIdToken == null || firebaseIdToken.isEmpty) {
+          throw const ApiException(
+            statusCode: 401,
+            errorCode: 'FIREBASE_TOKEN_MISSING',
+            message: 'Unable to retrieve Firebase session token.',
+          );
+        }
+        final (firstName, lastName) =
+            _splitName(userCredential.user?.displayName);
+        await _exchangeFirebaseToken(
+          firebaseIdToken: firebaseIdToken,
+          firstName: firstName,
+          lastName: lastName,
+        );
+        return true;
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'canceled' || e.code == 'web-context-canceled') {
+          return false;
+        }
+        final msg = (e.message ?? '').toLowerCase();
+        if (e.code == 'operation-not-allowed' || msg.contains('invalid_client')) {
+          throw const ApiException(
+            statusCode: 400,
+            errorCode: 'APPLE_SIGN_IN_UNAVAILABLE',
+            message:
+                'Sign in with Apple on Android is not configured in Apple Developer / Firebase yet. Please use Google Sign-In or Email.',
+          );
+        }
+        throw ApiException(
+          statusCode: 400,
+          errorCode: 'APPLE_SIGN_IN_FAILED',
+          message: e.message ?? 'Sign in with Apple failed. Please try again.',
+        );
+      }
+    }
+
+    if (!await SignInWithApple.isAvailable()) {
       throw const ApiException(
         statusCode: 0,
         errorCode: 'APPLE_SIGN_IN_UNAVAILABLE',

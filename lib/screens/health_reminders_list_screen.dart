@@ -60,6 +60,7 @@ class HealthRemindersListScreen extends StatelessWidget {
 
         return HealthScaffold(
           title: 'Health Reminders',
+          nav: true,
           bottom: empty
               ? null
               : PrimaryButton(

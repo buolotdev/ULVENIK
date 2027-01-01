@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/app_image.dart';
+import '../widgets/ulvenik_bottom_nav.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
@@ -1012,6 +1013,7 @@ class _HealthRemindersScreenState extends State<HealthRemindersScreen>
       body: SafeArea(
         child: _isEmpty ? _buildEmptyState() : _buildPopulatedState(),
       ),
+      bottomNavigationBar: const UlvenikBottomNav(activeTab: UlvenikNavTab.dogs),
     );
   }
 

@@ -4,10 +4,12 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import '../data/sample_data.dart';
+import '../services/plan.dart';
 import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../widgets/ulvenik_bottom_nav.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'health_records_hub_screen.dart';
 import 'sc_record_session_screen.dart';
@@ -269,6 +271,8 @@ class _TimelineStatisticsScreenState extends State<TimelineStatisticsScreen> {
 
     return HealthScaffold(
       title: 'Statistics',
+      nav: true,
+      navTab: UlvenikNavTab.timeline,
       bottom: ev.isEmpty
           ? UText(everything.isEmpty ? '' : 'No records to export.',
               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5))
@@ -564,6 +568,8 @@ class _TimelineCompareScreenState extends State<TimelineCompareScreen> {
 
     return HealthScaffold(
       title: 'Compare',
+      nav: true,
+      navTab: UlvenikNavTab.timeline,
       bottom: (ea.isEmpty && eb.isEmpty)
           ? null
           : PrimaryButton(
@@ -767,6 +773,8 @@ class _TimelineMemoriesScreenState extends State<TimelineMemoriesScreen> {
 
     return HealthScaffold(
       title: 'Memories',
+      nav: true,
+      navTab: UlvenikNavTab.timeline,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
@@ -840,7 +848,7 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             UText('Add Record',
                 style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 18, fontWeight: FontWeight.w600)),
-            for (final t in ['Training Session', 'S&C Session', 'Health Record', 'Milestone', 'Competition'])
+            for (final t in ['Training Session', 'S&C Session', 'Health Record', 'Milestone', if (Plan.sport) 'Competition'])
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: UText(t, style: TextStyle(color: AppColors.primaryTextOffWhite)),
@@ -907,6 +915,8 @@ class _TimelineCalendarScreenState extends State<TimelineCalendarScreen> {
 
     return HealthScaffold(
       title: 'Calendar',
+      nav: true,
+      navTab: UlvenikNavTab.timeline,
       actions: [
         IconButton(
           tooltip: AppStrings.tr('Search'),

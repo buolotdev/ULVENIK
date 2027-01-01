@@ -89,8 +89,10 @@ class _TrendChartState extends State<TrendChart> {
         ),
     ];
     final vals = pts.map((p) => p.value);
-    var lo = minY ?? (vals.reduce((a, b) => a < b ? a : b) - 1);
-    var hi = maxY ?? (vals.reduce((a, b) => a > b ? a : b) + 1);
+    final minVal = vals.reduce((a, b) => a < b ? a : b);
+    final maxVal = vals.reduce((a, b) => a > b ? a : b);
+    var lo = minY ?? (minVal >= 0 ? (minVal - 1).clamp(0.0, double.infinity) : minVal - 1);
+    var hi = maxY ?? (maxVal + (maxVal <= 2 && maxVal > 0 ? 0.5 : 1));
     double? step;
     if (wholeNumbers) {
       lo = lo < 0 ? 0 : lo.floorToDouble();

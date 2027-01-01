@@ -32,6 +32,7 @@ class ReproductiveHealthScreen extends StatelessWidget {
 
     return HealthScaffold(
       title: 'Reproductive Health',
+      nav: true,
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) => ListView(

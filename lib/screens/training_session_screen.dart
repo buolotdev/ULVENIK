@@ -164,6 +164,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   late TimeOfDay _start;
   TimeOfDay? _finish;
   int? _recordedDurationMinutes;
+  int? _recordedDurationSeconds;
   int? _targetDurationMinutes;
   String _plan = '';
   late String _location;
@@ -251,6 +252,11 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     setState(() {
       if (_pausedAt == null) {
         _pausedAt = DateTime.now();
+        final activeSec = _elapsed.inSeconds;
+        if (activeSec > 0) {
+          _recordedDurationSeconds = activeSec;
+          _recordedDurationMinutes = (activeSec / 60).round().clamp(1, 100000);
+        }
       } else {
         _pausedSeconds += DateTime.now().difference(_pausedAt!).inSeconds;
         _pausedAt = null;
@@ -326,6 +332,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     _start = s.startTime;
     _finish = s.finishTime;
     _recordedDurationMinutes = s.recordedDurationMinutes;
+    _recordedDurationSeconds = s.recordedDurationSeconds;
     _targetDurationMinutes = s.targetDurationMinutes;
     _plan = s.plan;
     _location = s.location;
@@ -374,7 +381,13 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       finishTime: _finish,
       clearFinishTime: _finish == null,
       recordedDurationMinutes: _recordedDurationMinutes,
-      clearRecordedDuration: _recordedDurationMinutes == null,
+      recordedDurationSeconds: _recordedDurationSeconds ??
+          ((_isDraft && _startedAt != null && _elapsed.inSeconds > 0)
+              ? _elapsed.inSeconds
+              : null),
+      clearRecordedDuration: _recordedDurationMinutes == null &&
+          _recordedDurationSeconds == null &&
+          (!_isDraft || _startedAt == null || _elapsed.inSeconds <= 0),
       targetDurationMinutes: _targetDurationMinutes,
       plan: _plan,
       status: targetStatus,
@@ -461,6 +474,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     setState(() {
       if (isStart) {
         _start = t;
+        _started = true;
       } else {
         _finish = t;
       }
@@ -470,6 +484,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
         if (diff < 0) diff += 24 * 60;
         if (diff > 0) {
           _recordedDurationMinutes = diff;
+          _recordedDurationSeconds = diff * 60;
         }
       }
     });
@@ -478,92 +493,130 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   }
 
   Future<void> _editDurationMinutes() async {
-    final currentMins = _buildUpdatedSession().durationMinutes;
-    final ctrl = TextEditingController(
-      text: currentMins != null ? '$currentMins' : '',
-    );
-    final result = await showDialog<int>(
+    final currentSecs = _buildUpdatedSession().durationSecondsTotal ?? 0;
+    final hCtrl = TextEditingController(
+        text: currentSecs >= 3600 ? '${currentSecs ~/ 3600}' : '');
+    final mCtrl = TextEditingController(
+        text: currentSecs > 0 ? '${(currentSecs % 3600) ~/ 60}' : '');
+    final sCtrl = TextEditingController(
+        text: currentSecs > 0 ? '${currentSecs % 60}' : '');
+    String? errorMsg;
+    final resultSecs = await showDialog<int>(
       context: context,
-      builder: (c) => Dialog(
-        backgroundColor: AppColors.cardsCarbon,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: AppColors.cardBorder),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UText('Recorded Duration',
-                  style: _ts(18, AppColors.primaryTextOffWhite, FontWeight.w600)),
-              const SizedBox(height: 6),
-              UText(
-                'Enter the duration recorded for this session in minutes.',
-                style: _ts(13, AppColors.secondaryTextStoneGrey, FontWeight.w400, 1.4),
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: AppColors.backgroundObsidian,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+      builder: (c) => StatefulBuilder(
+        builder: (c, setDlgState) => Dialog(
+          backgroundColor: AppColors.cardsCarbon,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: AppColors.cardBorder),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UText('Recorded Duration',
+                    style: _ts(18, AppColors.primaryTextOffWhite, FontWeight.w600)),
+                const SizedBox(height: 6),
+                UText(
+                  'Enter the exact duration using hours, minutes, and seconds.',
+                  style: _ts(13, AppColors.secondaryTextStoneGrey, FontWeight.w400, 1.4),
                 ),
-                child: TextField(
-                  controller: ctrl,
-                  autofocus: true,
-                  keyboardType: TextInputType.number,
-                  style: _ts(15, AppColors.primaryTextOffWhite),
-                  cursorColor: AppColors.primaryForestGreen,
-                  decoration: InputDecoration(
-                    hintText: AppStrings.tr('e.g. 8'),
-                    suffixText: 'min',
-                    suffixStyle: _ts(14, AppColors.secondaryTextStoneGrey),
-                    hintStyle: _ts(15, AppColors.secondaryTextStoneGrey),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  onSubmitted: (v) {
-                    final parsed = int.tryParse(v.trim());
-                    Navigator.pop(c, parsed);
-                  },
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    for (final entry in [
+                      (hCtrl, 'hr'),
+                      (mCtrl, 'min'),
+                      (sCtrl, 'sec'),
+                    ]) ...[
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: AppColors.backgroundObsidian,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: TextField(
+                            controller: entry.$1,
+                            keyboardType: TextInputType.number,
+                            style: _ts(15, AppColors.primaryTextOffWhite),
+                            cursorColor: AppColors.primaryForestGreen,
+                            decoration: InputDecoration(
+                              hintText: '0',
+                              suffixText: entry.$2,
+                              suffixStyle: _ts(12, AppColors.secondaryTextStoneGrey),
+                              hintStyle: _ts(15, AppColors.secondaryTextStoneGrey),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (entry.$2 != 'sec') const SizedBox(width: 8),
+                    ],
+                  ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(c),
-                    child: UText('Cancel',
-                        style: _ts(14, AppColors.secondaryTextStoneGrey,
-                            FontWeight.w600)),
-                  ),
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: () {
-                      final parsed = int.tryParse(ctrl.text.trim());
-                      Navigator.pop(c, parsed);
-                    },
-                    child: UText('Save',
-                        style: _ts(
-                            14, AppColors.primaryForestGreen, FontWeight.w700)),
-                  ),
+                if (errorMsg != null) ...[
+                  const SizedBox(height: 8),
+                  UText(errorMsg!,
+                      style: _ts(12, const Color(0xFFD08080), FontWeight.w500)),
                 ],
-              ),
-            ],
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(c),
+                      child: UText('Cancel',
+                          style: _ts(14, AppColors.secondaryTextStoneGrey,
+                              FontWeight.w600)),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: () {
+                        final h = hCtrl.text.trim().isEmpty
+                            ? 0
+                            : int.tryParse(hCtrl.text.trim());
+                        final m = mCtrl.text.trim().isEmpty
+                            ? 0
+                            : int.tryParse(mCtrl.text.trim());
+                        final s = sCtrl.text.trim().isEmpty
+                            ? 0
+                            : int.tryParse(sCtrl.text.trim());
+                        if (h == null || m == null || s == null || h < 0 || m < 0 || s < 0 || m >= 60 || s >= 60) {
+                          setDlgState(() => errorMsg = 'Enter whole numbers (0–59 for min/sec).');
+                          return;
+                        }
+                        final total = h * 3600 + m * 60 + s;
+                        if (total <= 0) {
+                          setDlgState(() => errorMsg = 'Duration must be greater than 0 seconds.');
+                          return;
+                        }
+                        Navigator.pop(c, total);
+                      },
+                      child: UText('Save',
+                          style: _ts(
+                              14, AppColors.primaryForestGreen, FontWeight.w700)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
-    if (result != null && result > 0) {
+    if (resultSecs != null && resultSecs > 0) {
+      final mins = (resultSecs / 60).round().clamp(1, 100000);
       setState(() {
-        _recordedDurationMinutes = result;
-        final totalEndMinutes = (_start.hour * 60 + _start.minute + result) % (24 * 60);
+        _recordedDurationSeconds = resultSecs;
+        _recordedDurationMinutes = mins;
+        final totalEndMinutes = (_start.hour * 60 + _start.minute + mins) % (24 * 60);
         _finish = TimeOfDay(
           hour: totalEndMinutes ~/ 60,
           minute: totalEndMinutes % 60,
@@ -608,6 +661,14 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                               : null,
                           onTap: () => Navigator.pop(c, o),
                         )),
+                    if (current.isNotEmpty)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.clear, color: Color(0xFFD08080)),
+                        title: UText('Clear $title',
+                            style: _ts(15, const Color(0xFFD08080), FontWeight.w600)),
+                        onTap: () => Navigator.pop(c, ''),
+                      ),
                     if (allowCustom)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
@@ -976,7 +1037,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                     ),
                     if (suggestions.isNotEmpty) ...[
                       const SizedBox(height: 14),
-                      _label('SUGGESTED EXERCISES'),
+                      _label('YOUR EXERCISES'),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -1197,16 +1258,19 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
 
   void _completeSession() {
     _ticker?.cancel();
-    if (_startedAt != null && _recordedDurationMinutes == null) {
-      final minutes = (_elapsed.inSeconds / 60).round();
+    if (_startedAt != null && _recordedDurationSeconds == null && _recordedDurationMinutes == null) {
+      final secs = _elapsed.inSeconds.clamp(1, 864000);
+      final minutes = (secs / 60).round().clamp(1, 100000);
       _finish ??= TimeOfDay.now();
-      _recordedDurationMinutes = minutes < 1 ? 1 : minutes;
-    } else if (_finish == null && _recordedDurationMinutes == null) {
+      _recordedDurationSeconds = secs;
+      _recordedDurationMinutes = minutes;
+    } else if (_finish == null && _recordedDurationMinutes == null && _recordedDurationSeconds == null) {
       final now = TimeOfDay.now();
       final minutes = (now.hour * 60 + now.minute - _start.hour * 60 - _start.minute) % (24 * 60);
       if (minutes > 0) {
         _finish = now;
         _recordedDurationMinutes = minutes;
+        _recordedDurationSeconds = minutes * 60;
       }
     }
     setState(() {

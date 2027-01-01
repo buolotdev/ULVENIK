@@ -592,6 +592,7 @@ class _HealthLogScreenState extends State<HealthLogScreen> {
 
     return HealthScaffold(
       title: widget.title,
+      nav: true,
       bottom: all.isEmpty ? null : PrimaryButton(label: cfg.addLabel, icon: UlvenikIcons.add, onPressed: _openForm),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -784,6 +785,7 @@ class _LogDetailState extends State<_LogDetail> {
 
     return HealthScaffold(
       title: cfg.noun,
+      nav: true,
       actions: [
         RecordMenu(
           onEdit: () => Navigator.push(

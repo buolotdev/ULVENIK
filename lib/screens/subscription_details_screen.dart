@@ -1,5 +1,10 @@
 import '../services/plan.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../data/dogs_store.dart';
+import '../data/media_store.dart';
+import '../data/trainer_store.dart';
+import '../services/plan.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_client.dart';
 import '../services/auth_session_store.dart';
@@ -183,6 +188,10 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                     _buildSectionHeader('MANAGE'),
                     const SizedBox(height: 10),
                     _buildManageCard(),
+                    const SizedBox(height: 26),
+                    _buildSectionHeader('QA MEMBERSHIP SWITCHER'),
+                    const SizedBox(height: 10),
+                    _buildQaMembershipSwitcher(),
                   ],
                 ),
               ),
@@ -814,7 +823,9 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => const ContactSupportScreen(),
+                  builder: (_) => const ContactSupportScreen(
+                    initialCategory: 'Membership & Billing',
+                  ),
                 ),
               );
             },
@@ -1047,6 +1058,57 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 14),
+                    Builder(
+                      builder: (_) {
+                        final coreMo = 7.99;
+                        final otherMo = _packs
+                            .where((p) => p.id != pack.id && p.isActive)
+                            .fold<double>(
+                              0.0,
+                              (sum, p) => sum + (p.id == 'trainer' ? 12.99 : 4.99),
+                            );
+                        final addMo = pack.id == 'trainer' ? 12.99 : 4.99;
+                        final addYr = pack.id == 'trainer' ? 129.99 : 49.99;
+                        final revisedText = pickAnnual
+                            ? 'Revised total: £${(coreMo + otherMo).toStringAsFixed(2)}/mo + £${addYr.toStringAsFixed(2)}/yr'
+                            : 'Revised total: £${(coreMo + otherMo + addMo).toStringAsFixed(2)}/mo';
+                        return Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.backgroundObsidian,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              UText(
+                                revisedText,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _offWhite,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              UText(
+                                pickAnnual
+                                    ? 'Core (£7.99/mo) + ${pack.title} (£${addYr.toStringAsFixed(2)}/yr). Billed immediately via Stripe.'
+                                    : 'Core (£7.99/mo) + ${pack.title} (£${addMo.toStringAsFixed(2)}/mo). Billed monthly via Stripe.',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 12,
+                                  color: _stoneGrey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                     if (errorText != null) ...[
                       const SizedBox(height: 12),
                       UText(
@@ -1208,7 +1270,10 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
                   ),
                   const SizedBox(height: 4),
                   UText(
-                    'Enter an Apple App Store or Ulvenik partner promo code (e.g. ULVENIK30).',
+                    (defaultTargetPlatform == TargetPlatform.iOS ||
+                            defaultTargetPlatform == TargetPlatform.macOS)
+                        ? 'Enter an Apple App Store or Ulvenik partner promo code (e.g. ULVENIK30).'
+                        : 'Enter a Google Play or Ulvenik partner promo code (e.g. ULVENIK30).',
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 13,
@@ -1372,6 +1437,66 @@ class _SubscriptionDetailsScreenState extends State<SubscriptionDetailsScreen> {
     );
   }
 
+  Widget _buildQaMembershipSwitcher() {
+    final options = <(String, List<String>)>[
+      ('Core', ['CORE']),
+      ('Core + Sport', ['CORE', 'SPORT_PACK']),
+      ('Core + Trainer', ['CORE', 'TRAINER_PACK']),
+      ('All Combined', ['CORE', 'SPORT_PACK', 'TRAINER_PACK']),
+    ];
+    final currentLabel = Plan.label == 'Complete' ? 'All Combined' : Plan.label;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _carbon,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UText(
+            'Switch membership tier to test feature access and gating.',
+            style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: _stoneGrey),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final opt in options)
+                ChoiceChip(
+                  label: UText(opt.$1, style: TextStyle(fontSize: 12.5, color: _offWhite)),
+                  selected: currentLabel == opt.$1,
+                  selectedColor: _forest,
+                  backgroundColor: AppColors.backgroundObsidian,
+                  side: BorderSide(color: currentLabel == opt.$1 ? _forest : _cardBorder),
+                  onSelected: (_) async {
+                    await AuthSessionStore.instance.updateEntitlements(opt.$2);
+                    if (!mounted) return;
+                    setState(() {
+                      for (final p in _packs) {
+                        p.isActive = opt.$2.contains(
+                          p.id == 'trainer' ? 'TRAINER_PACK' : 'SPORT_PACK',
+                        );
+                      }
+                    });
+                    AppSnackbar.show(
+                      context,
+                      title: 'QA Membership Updated',
+                      message: 'Switched test view to ${opt.$1}.',
+                      type: SnackbarType.success,
+                    );
+                  },
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSheetHandle() {
     return Center(
       child: Container(
@@ -1399,11 +1524,42 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
   late final AnimationController _animCtrl;
   int _selectedQuotaIdx = 0;
 
-  static const List<(String, double, String)> _quotas = [
-    ('Cloud Media Vault', 0.0, 'Included with Core'),
-    ('Client Roster Seats', 0.0, 'Trainer Pack'),
-    ('Sport Seasons', 1.0, 'Unlimited trials & titles · Sport Pack'),
-  ];
+  List<(String, double?, String, String, String)> _buildLiveQuotas() {
+    int mediaCount = 0;
+    for (final d in DogsStore.instance.all) {
+      mediaCount += MediaStore.instance.items(d.name).length;
+    }
+    final clientCount = TrainerStore.instance.clients().length;
+    final sportActive = Plan.sport;
+    final trainerActive = Plan.trainer;
+    return [
+      (
+        'Cloud Media Vault',
+        mediaCount == 0 ? 0.0 : (mediaCount / 500).clamp(0.02, 1.0),
+        '$mediaCount item${mediaCount == 1 ? '' : 's'}',
+        'Included with Core · Synced across devices',
+        'Currently storing $mediaCount photo, video, or document item(s) across your dog profiles.',
+      ),
+      (
+        'Client Roster Seats',
+        trainerActive ? (clientCount == 0 ? 0.0 : (clientCount / 100).clamp(0.02, 1.0)) : null,
+        trainerActive ? '$clientCount active' : 'Not included',
+        trainerActive ? 'Unlimited · Trainer Pack active' : 'Not included (requires Trainer Pack)',
+        trainerActive
+            ? 'Trainer Pack is active with $clientCount client profile(s) in your roster.'
+            : 'Enable Trainer Pack (+£12.99/mo) to unlock client rosters, homework, and trainer reports.',
+      ),
+      (
+        'Sport Seasons',
+        sportActive ? null : null,
+        sportActive ? 'Unlimited' : 'Not included',
+        sportActive ? 'Unlimited · Sport Pack active' : 'Not included (requires Sport Pack)',
+        sportActive
+            ? 'Sport Pack is active: unlimited custom sports, sport sessions, and competition tracking.'
+            : 'Enable Sport Pack (+£4.99/mo) to unlock custom sports, sport analytics, and competition results.',
+      ),
+    ];
+  }
 
   @override
   void initState() {
@@ -1463,9 +1619,11 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
               animation: _animCtrl,
               builder: (context, _) {
                 final t = Curves.easeOutCubic.transform(_animCtrl.value);
+                final quotas = _buildLiveQuotas();
+                final selected = quotas[_selectedQuotaIdx.clamp(0, quotas.length - 1)];
                 return Column(
                   children: [
-                    for (int i = 0; i < _quotas.length; i++) ...[
+                    for (int i = 0; i < quotas.length; i++) ...[
                       if (i > 0) const SizedBox(height: 12),
                       GestureDetector(
                         onTap: () => setState(() => _selectedQuotaIdx = i),
@@ -1489,7 +1647,7 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   UText(
-                                    _quotas[i].$1,
+                                    quotas[i].$1,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
                                       fontSize: 13.5,
@@ -1498,31 +1656,35 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
                                     ),
                                   ),
                                   UText(
-                                    '${(_quotas[i].$2 * 100).round()}%',
+                                    quotas[i].$3,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.primaryForestGreen,
+                                      color: quotas[i].$3 == 'Not included'
+                                          ? AppColors.secondaryTextStoneGrey
+                                          : AppColors.primaryForestGreen,
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 8),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(99),
-                                child: LinearProgressIndicator(
-                                  value: _quotas[i].$2 * t,
-                                  minHeight: 6,
-                                  backgroundColor: AppColors.cardBorder,
-                                  valueColor: AlwaysStoppedAnimation(
-                                    AppColors.primaryForestGreen,
+                              if (quotas[i].$2 != null) ...[
+                                const SizedBox(height: 8),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(99),
+                                  child: LinearProgressIndicator(
+                                    value: quotas[i].$2! * t,
+                                    minHeight: 6,
+                                    backgroundColor: AppColors.cardBorder,
+                                    valueColor: AlwaysStoppedAnimation(
+                                      AppColors.primaryForestGreen,
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
                               const SizedBox(height: 6),
                               UText(
-                                _quotas[i].$3,
+                                quotas[i].$4,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 12,
@@ -1534,6 +1696,25 @@ class _EntitlementQuotaHelpSheetState extends State<_EntitlementQuotaHelpSheet>
                         ),
                       ),
                     ],
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.backgroundObsidian,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.primaryForestGreen.withValues(alpha: 0.45)),
+                      ),
+                      child: UText(
+                        '${selected.$1}: ${selected.$5}',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          color: AppColors.primaryTextOffWhite,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
                   ],
                 );
               },

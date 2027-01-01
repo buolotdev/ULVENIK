@@ -1,6 +1,6 @@
 # Automated Full-App Visual & Functional Audit Report
 
-**Generated:** 2026-12-21T23:10:27.584922
+**Generated:** 2027-01-01T23:44:48.741392
 **Audit Scope:** 14 Review Modules | Dark & Light Modes | Visual Blending | Missing Icons | Layout Overflows | Button & Modal Interactions
 
 ## 1. Executive Summary
@@ -8,10 +8,10 @@
 | Metric | Count | Percentage |
 | :--- | :--- | :--- |
 | **Total Screen Test Runs** | 310 | 100% |
-| **Visual Checks Passed** | 310 / 310 | 100.0% |
+| **Visual Checks Passed** | 308 / 310 | 99.4% |
 | **Functional Checks Passed** | 310 / 310 | 100.0% |
-| **Full Pass Rate (Zero Issues)** | 310 / 310 | 100.0% |
-| **Layout Overflows Detected** | 0 | - |
+| **Full Pass Rate (Zero Issues)** | 308 / 310 | 99.4% |
+| **Layout Overflows Detected** | 2 | - |
 | **Text Contrast / Blending Issues** | 0 | - |
 | **Missing SVG Icons / Broken Assets** | 0 | - |
 | **Functional / Click / Modal Crashes** | 0 | - |
@@ -32,12 +32,15 @@
 | **Media & Gallery** | 16 | 16 / 16 | 16 / 16 | ✅ PERFECT |
 | **Trainer & Client Workspace** | 30 | 30 / 30 | 30 / 30 | ✅ PERFECT |
 | **Home & Quick Actions** | 10 | 10 / 10 | 10 / 10 | ✅ PERFECT |
-| **Settings & Preferences** | 44 | 44 / 44 | 44 / 44 | ✅ PERFECT |
+| **Settings & Preferences** | 44 | 42 / 44 | 44 / 44 | ⚠️ ISSUES DETECTED |
 | **Legal & Support** | 22 | 22 / 22 | 22 / 22 | ✅ PERFECT |
 
 ## 3. RenderFlex Layout Overflows
 
-✅ **No RenderFlex layout overflows detected across all tested screens.**
+| Screen | Mode | Overflow Details |
+| :--- | :--- | :--- |
+| `ExportMyDataScreen` | Dark | Overflow by 5.8 px: A RenderFlex overflowed by 5.8 pixels on the right. (file:///C:/Users/Haram/Documents/GitHub/ULVENIK/lib/screens/export_my_data_screen.dart:1284:11) |
+| `ExportMyDataScreen` | Light | Overflow by 5.8 px: A RenderFlex overflowed by 5.8 pixels on the right. (file:///C:/Users/Haram/Documents/GitHub/ULVENIK/lib/screens/export_my_data_screen.dart:1284:11) |
 
 ## 4. Text Contrast & Blending Audit
 
@@ -269,8 +272,8 @@
 | Trainer & Client Workspace | `TrainerAnalyticsScreen` | Light | 3 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Trainer & Client Workspace | `TrainerReportsScreen` | Dark | 2 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Trainer & Client Workspace | `TrainerReportsScreen` | Light | 2 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Trainer & Client Workspace | `TrainerWorkspaceSettingsScreen` | Dark | 0 | None | ✅ PASS | ✅ PASS | Clean |
-| Trainer & Client Workspace | `TrainerWorkspaceSettingsScreen` | Light | 0 | None | ✅ PASS | ✅ PASS | Clean |
+| Trainer & Client Workspace | `TrainerWorkspaceSettingsScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
+| Trainer & Client Workspace | `TrainerWorkspaceSettingsScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Trainer & Client Workspace | `TrainerNotificationsScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Trainer & Client Workspace | `TrainerNotificationsScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Trainer & Client Workspace | `ClientsPageScreen` | Dark | 6 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
@@ -293,8 +296,8 @@
 | Home & Quick Actions | `HomepageScreen` | Light | 2 | BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `StatisticsTab` | Dark | 0 | None | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `StatisticsTab` | Light | 0 | None | ✅ PASS | ✅ PASS | Clean |
-| Home & Quick Actions | `HomeWidgetsScreen` | Dark | 7 | BottomSheet, BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
-| Home & Quick Actions | `HomeWidgetsScreen` | Light | 7 | BottomSheet, BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Home & Quick Actions | `HomeWidgetsScreen` | Dark | 6 | BottomSheet, BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
+| Home & Quick Actions | `HomeWidgetsScreen` | Light | 6 | BottomSheet, BottomSheet, BottomSheet | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `EditHomeLayoutScreen` | Dark | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `EditHomeLayoutScreen` | Light | 3 | None | ✅ PASS | ✅ PASS | Clean |
 | Home & Quick Actions | `WhatsNewScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
@@ -311,8 +314,8 @@
 | Settings & Preferences | `ImportExportScreen` | Light | 7 | BottomSheet, BottomSheet, Dialog | ✅ PASS | ✅ PASS | Clean |
 | Settings & Preferences | `ExportScreen` | Dark | 12 | None | ✅ PASS | ✅ PASS | Clean |
 | Settings & Preferences | `ExportScreen` | Light | 12 | None | ✅ PASS | ✅ PASS | Clean |
-| Settings & Preferences | `ExportMyDataScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
-| Settings & Preferences | `ExportMyDataScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
+| Settings & Preferences | `ExportMyDataScreen` | Dark | 2 | None | ❌ FAIL | ✅ PASS | 1 overflow(s) |
+| Settings & Preferences | `ExportMyDataScreen` | Light | 2 | None | ❌ FAIL | ✅ PASS | 1 overflow(s) |
 | Settings & Preferences | `StorageManagerScreen` | Dark | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Settings & Preferences | `StorageManagerScreen` | Light | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Settings & Preferences | `StorageManagementScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
@@ -341,8 +344,8 @@
 | Settings & Preferences | `OfflineModeScreen` | Light | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Settings & Preferences | `RestorePurchasesScreen` | Dark | 1 | None | ✅ PASS | ✅ PASS | Clean |
 | Settings & Preferences | `RestorePurchasesScreen` | Light | 1 | None | ✅ PASS | ✅ PASS | Clean |
-| Settings & Preferences | `SubscriptionDetailsScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
-| Settings & Preferences | `SubscriptionDetailsScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
+| Settings & Preferences | `SubscriptionDetailsScreen` | Dark | 6 | None | ✅ PASS | ✅ PASS | Clean |
+| Settings & Preferences | `SubscriptionDetailsScreen` | Light | 6 | None | ✅ PASS | ✅ PASS | Clean |
 | Legal & Support | `PrivacyPolicyScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Legal & Support | `PrivacyPolicyScreen` | Light | 2 | None | ✅ PASS | ✅ PASS | Clean |
 | Legal & Support | `TermsConditionsScreen` | Dark | 2 | None | ✅ PASS | ✅ PASS | Clean |

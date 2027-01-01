@@ -12,6 +12,7 @@ import '../services/sync_engine.dart';
 import '../services/sync_helpers.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
+import 'add_dog_screen.dart';
 import 'training_session_screen.dart';
 import 'dog_profile_screen.dart';
 import 'goals_list_screen.dart' show DogPickerSheet;
@@ -194,6 +195,7 @@ class TrainingSession {
   final TimeOfDay startTime;
   final TimeOfDay? finishTime;
   final int? recordedDurationMinutes;
+  final int? recordedDurationSeconds;
   final int? targetDurationMinutes;
   final String plan;
   final SessionStatus status;
@@ -232,6 +234,7 @@ class TrainingSession {
     this.startTime = const TimeOfDay(hour: 9, minute: 0),
     this.finishTime,
     this.recordedDurationMinutes,
+    this.recordedDurationSeconds,
     this.targetDurationMinutes,
     this.plan = '',
     required this.status,
@@ -268,6 +271,7 @@ class TrainingSession {
         'startTime': _tod(startTime),
         'finishTime': _tod(finishTime),
         'recordedDurationMinutes': recordedDurationMinutes,
+        'recordedDurationSeconds': recordedDurationSeconds,
         'targetDurationMinutes': targetDurationMinutes,
         'plan': plan,
         'status': status.name,
@@ -301,6 +305,7 @@ class TrainingSession {
         startTime: _todFrom(m['startTime'] as Map?) ?? const TimeOfDay(hour: 9, minute: 0),
         finishTime: _todFrom(m['finishTime'] as Map?),
         recordedDurationMinutes: m['recordedDurationMinutes'],
+        recordedDurationSeconds: m['recordedDurationSeconds'],
         targetDurationMinutes: m['targetDurationMinutes'],
         plan: m['plan'] ?? '',
         status: SessionStatus.values.firstWhere((s) => s.name == m['status'], orElse: () => SessionStatus.draft),
@@ -323,9 +328,20 @@ class TrainingSession {
         recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
       );
 
+  int? get durationSecondsTotal {
+    if (recordedDurationSeconds != null && recordedDurationSeconds! > 0) {
+      return recordedDurationSeconds;
+    }
+    final mins = durationMinutes;
+    return mins != null ? mins * 60 : null;
+  }
+
   /// Duration in minutes recorded by the user (either entered directly or
   /// derived from start and finish times).
   int? get durationMinutes {
+    if (recordedDurationSeconds != null && recordedDurationSeconds! > 0) {
+      return (recordedDurationSeconds! / 60).round().clamp(1, 100000);
+    }
     if (recordedDurationMinutes != null && recordedDurationMinutes! > 0) {
       return recordedDurationMinutes;
     }
@@ -338,8 +354,21 @@ class TrainingSession {
     return null;
   }
 
-  /// Formatted session duration reflecting what the user recorded.
+  /// Formatted session duration reflecting exact active seconds or minutes.
   String? get duration {
+    final totalSec = recordedDurationSeconds;
+    if (totalSec != null && totalSec > 0) {
+      final h = totalSec ~/ 3600;
+      final m = (totalSec % 3600) ~/ 60;
+      final s = totalSec % 60;
+      if (h > 0) {
+        return s > 0 ? '${h}h ${m}m ${s}s' : (m > 0 ? '${h}h ${m}m' : '${h}h');
+      }
+      if (m > 0) {
+        return s > 0 ? '${m}m ${s}s' : '$m min';
+      }
+      return '${s}s';
+    }
     final mins = durationMinutes;
     if (mins == null) return null;
     if (mins <= 60) return '$mins min';
@@ -424,6 +453,7 @@ class TrainingSession {
     TimeOfDay? finishTime,
     bool clearFinishTime = false,
     int? recordedDurationMinutes,
+    int? recordedDurationSeconds,
     bool clearRecordedDuration = false,
     int? targetDurationMinutes,
     String? plan,
@@ -459,6 +489,9 @@ class TrainingSession {
       recordedDurationMinutes: clearRecordedDuration
           ? null
           : (recordedDurationMinutes ?? this.recordedDurationMinutes),
+      recordedDurationSeconds: clearRecordedDuration
+          ? null
+          : (recordedDurationSeconds ?? this.recordedDurationSeconds),
       targetDurationMinutes: targetDurationMinutes ?? this.targetDurationMinutes,
       plan: plan ?? this.plan,
       status: status ?? this.status,
@@ -2371,6 +2404,63 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                 ),
                 const SizedBox(height: 20),
                 // Dog list
+                if (_dogs.isEmpty) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.backgroundObsidian,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.cardBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        UText(
+                          'No dogs added yet',
+                          style: TextStyle(
+                            color: AppColors.primaryTextOffWhite,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        UText(
+                          'Add a dog profile first so this session can be linked to your dog.',
+                          style: TextStyle(
+                            color: AppColors.secondaryTextStoneGrey,
+                            fontSize: 13,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const AddDogScreen(),
+                                ),
+                              );
+                              if (mounted) setState(() {});
+                            },
+                            icon: const Icon(Icons.add, size: 18),
+                            label: UText('Add Dog'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.accentMint,
+                              side: BorderSide(color: AppColors.accentMint),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else
                 ..._dogs.map((dog) {
                   final isSelected =
                       _selectedDog != null && _selectedDog!['name'] == dog['name'];

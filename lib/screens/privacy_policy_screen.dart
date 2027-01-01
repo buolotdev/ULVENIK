@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:flutter/services.dart';
 import '../widgets/custom_snackbar.dart';
+import '../services/auth_session_store.dart';
 import '../widgets/ulvenik_bottom_nav.dart';
 import 'contact_support_screen.dart';
 import '../l10n/app_strings.dart';
@@ -847,9 +848,11 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const UlvenikBottomNav(
-        activeTab: UlvenikNavTab.more,
-      ),
+      bottomNavigationBar: AuthSessionStore.instance.isAuthenticated
+          ? const UlvenikBottomNav(
+              activeTab: UlvenikNavTab.more,
+            )
+          : null,
     );
   }
 

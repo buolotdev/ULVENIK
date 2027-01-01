@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:ui';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'privacy_policy_screen.dart';
+import 'terms_conditions_screen.dart';
 import '../widgets/ulvenik_logo.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -133,7 +136,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     if (strength == PasswordStrength.weak) {
       AppSnackbar.show(context,
           title: 'Password Too Simple',
-          message: 'Use uppercase letters, numbers, and symbols to make it stronger.',
+          message: 'Use uppercase and lowercase letters, numbers, and symbols to make it stronger.',
           type: SnackbarType.warning);
       return;
     }
@@ -451,63 +454,91 @@ class _RegisterScreenState extends State<RegisterScreen>
                         // ── Terms checkbox ───────────────────────────────
                         _animated(
                           3,
-                          GestureDetector(
-                            onTap: () => setState(() => _termsAccepted = !_termsAccepted),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  width: 20,
-                                  height: 20,
-                                  margin: const EdgeInsets.only(top: 1, right: 12),
-                                  decoration: BoxDecoration(
-                                    color: _termsAccepted
-                                        ? AppColors.primaryForestGreen
-                                        : Colors.transparent,
-                                    border: Border.all(
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              GestureDetector(
+                                onTap: () => setState(() => _termsAccepted = !_termsAccepted),
+                                behavior: HitTestBehavior.opaque,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 1, right: 12, bottom: 4),
+                                  child: Container(
+                                    width: 20,
+                                    height: 20,
+                                    decoration: BoxDecoration(
                                       color: _termsAccepted
                                           ? AppColors.primaryForestGreen
-                                          : AppColors.cardBorder,
-                                      width: 1.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: _termsAccepted
-                                      ? const Icon(Icons.check,
-                                          size: 14, color: Colors.white)
-                                      : null,
-                                ),
-                                Expanded(
-                                  child: RichText(
-                                    text: TextSpan(
-                                      style: TextStyle(
-                                        color: AppColors.secondaryTextStoneGrey,
-                                        fontSize: 13,
-                                        height: 1.5,
+                                          : Colors.transparent,
+                                      border: Border.all(
+                                        color: _termsAccepted
+                                            ? AppColors.primaryForestGreen
+                                            : AppColors.cardBorder,
+                                        width: 1.5,
                                       ),
-                                      children: [
-                                        TextSpan(text: AppStrings.tr('I agree to the ')),
-                                        TextSpan(
-                                          text: AppStrings.tr('Terms & Conditions'),
-                                          style: TextStyle(
-                                            color: AppColors.primaryForestGreen,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        TextSpan(text: AppStrings.tr(' and ')),
-                                        TextSpan(
-                                          text: AppStrings.tr('Privacy Policy'),
-                                          style: TextStyle(
-                                            color: AppColors.primaryForestGreen,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
+                                      borderRadius: BorderRadius.circular(4),
                                     ),
+                                    child: _termsAccepted
+                                        ? const Icon(Icons.check,
+                                            size: 14, color: Colors.white)
+                                        : null,
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              Expanded(
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: TextStyle(
+                                      color: AppColors.secondaryTextStoneGrey,
+                                      fontSize: 13,
+                                      height: 1.5,
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text: AppStrings.tr('I agree to the '),
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () => setState(
+                                              () => _termsAccepted = !_termsAccepted),
+                                      ),
+                                      TextSpan(
+                                        text: AppStrings.tr('Terms & Conditions'),
+                                        style: TextStyle(
+                                          color: AppColors.primaryForestGreen,
+                                          fontWeight: FontWeight.w500,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const TermsConditionsScreen(),
+                                              ),
+                                            );
+                                          },
+                                      ),
+                                      TextSpan(text: AppStrings.tr(' and ')),
+                                      TextSpan(
+                                        text: AppStrings.tr('Privacy Policy'),
+                                        style: TextStyle(
+                                          color: AppColors.primaryForestGreen,
+                                          fontWeight: FontWeight.w500,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const PrivacyPolicyScreen(),
+                                              ),
+                                            );
+                                          },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
 

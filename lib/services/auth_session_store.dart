@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:uuid/uuid.dart';
 
@@ -131,25 +132,36 @@ class AuthSessionStore extends ChangeNotifier {
 
   Future<String?> _read(String key) async {
     try {
-      return await _storage.read(key: key);
-    } catch (_) {
-      return _memoryFallback[key];
-    }
+      final v = await _storage.read(key: key);
+      if (v != null && v.isNotEmpty) return v;
+    } catch (_) {}
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final fallback = prefs.getString('backup.$key');
+      if (fallback != null && fallback.isNotEmpty) return fallback;
+    } catch (_) {}
+    return _memoryFallback[key];
   }
 
   Future<void> _write(String key, String value) async {
     _memoryFallback[key] = value;
     try {
       await _storage.write(key: key, value: value);
-    } catch (_) {
-      // Fallback already persisted in memory for headless/test environments
-    }
+    } catch (_) {}
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('backup.$key', value);
+    } catch (_) {}
   }
 
   Future<void> _delete(String key) async {
     _memoryFallback.remove(key);
     try {
       await _storage.delete(key: key);
+    } catch (_) {}
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('backup.$key');
     } catch (_) {}
   }
 }

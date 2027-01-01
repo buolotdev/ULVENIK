@@ -271,47 +271,38 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
     if (t != null) setState(() => _at = DateTime(_at.year, _at.month, _at.day, t.hour, t.minute));
   }
 
-  /// Take a photo, record a video, or choose existing files.
-  Future<void> _addMedia() async {
-    Widget option(BuildContext c, IconData icon, String label) => ListTile(
-          leading: Icon(icon, color: AppColors.primaryTextOffWhite),
-          title: UText(label, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 15)),
-          onTap: () => Navigator.pop(c, label),
-        );
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: AppColors.cardsCarbon,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox(height: 8),
-          option(c, Icons.photo_camera_outlined, 'Take Photo'),
-          option(c, Icons.videocam_outlined, 'Record Video'),
-          option(c, Icons.photo_library_outlined, 'Photos & Videos'),
-          option(c, Icons.close, 'Cancel'),
-        ]),
-      ),
-    );
-    if (choice == null || choice == 'Cancel' || !mounted) return;
-    var r = <MediaFile>[];
+  Future<void> _captureDirect({required bool video}) async {
     try {
-      if (choice == 'Photos & Videos') {
-        r = await pickMediaFiles(type: FileType.media);
-      } else {
-        final picker = ImagePicker();
-        final f = choice == 'Record Video'
-            ? await picker.pickVideo(source: ImageSource.camera)
-            : await picker.pickImage(source: ImageSource.camera);
-        if (f != null) r = [MediaFile(f.name, f.path, await f.length())];
-      }
+      final picker = ImagePicker();
+      final f = video
+          ? await picker.pickVideo(source: ImageSource.camera)
+          : await picker.pickImage(source: ImageSource.camera);
+      if (f == null || !mounted) return;
+      await _attachPickedMedia([MediaFile(f.name, f.path, await f.length())]);
     } catch (_) {
       if (mounted) {
         AppSnackbar.show(context,
-            message: choice == 'Photos & Videos' ? 'Couldn’t add that file' : 'Camera isn’t available',
-            type: SnackbarType.error);
+            message: 'Camera isn’t available', type: SnackbarType.error);
+      }
+    }
+  }
+
+  /// Choose existing photos or videos from the gallery.
+  Future<void> _addMedia() async {
+    var r = <MediaFile>[];
+    try {
+      r = await pickMediaFiles(type: FileType.media);
+    } catch (_) {
+      if (mounted) {
+        AppSnackbar.show(context,
+            message: 'Couldn’t add that file', type: SnackbarType.error);
       }
       return;
     }
+    await _attachPickedMedia(r);
+  }
+
+  Future<void> _attachPickedMedia(List<MediaFile> r) async {
     if (r.isEmpty) return;
     var rejected = 0;
     final kept = <MediaFile>[];
@@ -518,6 +509,34 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
               _timerButton('Cancel Timer', _cancelTimer),
             ],
           ]),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _captureDirect(video: true),
+                icon: const Icon(Icons.videocam_outlined, size: 18),
+                label: const UText('Record Video'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryTextOffWhite,
+                  side: BorderSide(color: AppColors.cardBorder),
+                  minimumSize: const Size(0, 44),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _captureDirect(video: false),
+                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                label: const UText('Take Photo'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryTextOffWhite,
+                  side: BorderSide(color: AppColors.cardBorder),
+                  minimumSize: const Size(0, 44),
+                ),
+              ),
+            ),
+          ]),
           const SizedBox(height: 22),
           const SectionLabel('Activities'),
           if (_entries.isEmpty)
@@ -592,7 +611,10 @@ class _SCRecordSessionScreenState extends State<SCRecordSessionScreen> {
                 for (final n in _media)
                   InputChip(
                     avatar: _thumb(n),
-                    label: UText(n, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5)),
+                    label: UText(
+                      mediaTypeFor(n) == MediaType.video ? 'Video' : 'Photo',
+                      style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 12.5),
+                    ),
                     backgroundColor: AppColors.cardsCarbon,
                     side: BorderSide(color: AppColors.cardBorder),
                     deleteIconColor: AppColors.secondaryTextStoneGrey,

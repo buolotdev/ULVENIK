@@ -3,6 +3,7 @@ import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../widgets/ulvenik_bottom_nav.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'timeline_common.dart';
 import 'timeline_export_util.dart';
@@ -82,6 +83,8 @@ class _TimelineFavouritesScreenState extends State<TimelineFavouritesScreen> {
 
     return HealthScaffold(
       title: 'Favourites',
+      nav: true,
+      navTab: UlvenikNavTab.timeline,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
@@ -236,6 +239,8 @@ class _TimelineArchiveScreenState extends State<TimelineArchiveScreen> {
 
     return HealthScaffold(
       title: 'Timeline Archive',
+      nav: true,
+      navTab: UlvenikNavTab.timeline,
       actions: all.isEmpty
           ? null
           : [

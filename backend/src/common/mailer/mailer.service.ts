@@ -28,20 +28,24 @@ export class MailerService {
   }
 
   async sendEmailVerification(email: string, rawToken: string): Promise<void> {
-    const base = this.config
-      .get<string>('PUBLIC_API_URL', 'https://ulvenik-api.onrender.com')
+    const webBase = this.config
+      .get<string>('PUBLIC_WEB_URL', 'https://www.ulvenik.com')
       .replace(/\/+$/, '');
-    const prefix = this.config.get<string>('API_PREFIX', 'api/v1');
-    const link = `${base}/${prefix}/auth/verify-email?token=${encodeURIComponent(rawToken)}`;
+    const link = `${webBase}/api/v1/auth/verify-email?token=${encodeURIComponent(rawToken)}`;
     await this.sendSafe({
       to: email,
       subject: 'Verify your ULVENIK account email',
-      text: `Welcome to ULVENIK. Verify your email within 24 hours by opening this link: ${link}`,
+      text: `Welcome to ULVENIK. Verify your email within 24 hours by opening this link: ${link}\n\nThen return to the app and tap "I've Verified — Continue".`,
       html:
-        `<p>Welcome to <strong>ULVENIK</strong>.</p>` +
-        `<p>Tap the button below to verify your email (valid for 24 hours):</p>` +
-        `<p><a href="${link}" style="display:inline-block;padding:12px 24px;background:#2F7D4F;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Verify my email</a></p>` +
-        `<p style="color:#666;font-size:12px">If the button does not work, copy this link into your browser:<br>${link}</p>`,
+        `<div style="background:#0E0F0F;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#F2F2F0">` +
+        `<div style="max-width:480px;margin:0 auto;background:#1A1C1B;border:1px solid #2A2D2B;border-radius:16px;padding:32px;text-align:center">` +
+        `<img src="${webBase}/brand/white_horizontal.png" alt="ULVENIK" style="height:28px;margin-bottom:20px" />` +
+        `<h2 style="margin:0 0 12px;color:#F2F2F0;font-size:22px">Verify your email</h2>` +
+        `<p style="margin:0 0 24px;color:#C9CFCB;line-height:1.5">Welcome to <strong>ULVENIK</strong>. Tap below to verify your email address (valid for 24 hours), then return to the app and tap <strong>I've Verified — Continue</strong>.</p>` +
+        `<p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;padding:12px 28px;background:#2F7D4F;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:600">Verify my email</a></p>` +
+        `<p style="color:#8F9691;font-size:12px;line-height:1.5;word-break:break-all">If the button does not work, copy this link into your browser:<br>${link}</p>` +
+        `<p style="color:#8F9691;font-size:12px;margin-top:20px">If you did not create an ULVENIK account, you can safely ignore this email.</p>` +
+        `</div></div>`,
     });
   }
 
@@ -58,11 +62,29 @@ export class MailerService {
   }
 
   async sendPasswordReset(email: string, rawToken: string): Promise<void> {
+    const webBase = this.config
+      .get<string>('PUBLIC_WEB_URL', 'https://www.ulvenik.com')
+      .replace(/\/+$/, '');
+    const resetUrl = `${webBase}/reset-password?token=${encodeURIComponent(rawToken)}`;
     await this.sendSafe({
       to: email,
       subject: 'Reset your ULVENIK password',
-      text: `You requested a password reset. Use this token within 1 hour: ${rawToken}. If you did not request this, you can safely ignore this email.`,
-      html: `<p>You requested a password reset for your <strong>ULVENIK</strong> account.</p><p>Reset token (expires in 1 hour): <code>${rawToken}</code></p>`,
+      text:
+        `You requested a password reset for your ULVENIK account.\n\n` +
+        `Reset your password here (expires in 1 hour): ${resetUrl}\n\n` +
+        `Or paste this reset code in the app: ${rawToken}\n\n` +
+        `If you did not request this, you can safely ignore this email.`,
+      html:
+        `<div style="background:#0E0F0F;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#F2F2F0">` +
+        `<div style="max-width:480px;margin:0 auto;background:#1A1C1B;border:1px solid #2A2D2B;border-radius:16px;padding:32px;text-align:center">` +
+        `<img src="${webBase}/brand/white_horizontal.png" alt="ULVENIK" style="height:28px;margin-bottom:20px" />` +
+        `<h2 style="margin:0 0 12px;color:#F2F2F0;font-size:22px">Reset your password</h2>` +
+        `<p style="margin:0 0 24px;color:#C9CFCB;line-height:1.5">We received a request to reset your <strong>ULVENIK</strong> password. This link expires in <strong>1 hour</strong>.</p>` +
+        `<p style="margin:0 0 24px"><a href="${resetUrl}" style="display:inline-block;padding:12px 28px;background:#2F7D4F;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:600">Reset Password</a></p>` +
+        `<p style="color:#A7B0AB;font-size:12px;margin-bottom:8px">Reset code for the mobile app:</p>` +
+        `<p style="background:#0E0F0F;border:1px solid #2A2D2B;border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#F2F2F0;word-break:break-all">${rawToken}</p>` +
+        `<p style="color:#8F9691;font-size:12px;margin-top:20px">If you did not request a password reset, you can safely ignore this email.</p>` +
+        `</div></div>`,
     });
   }
 

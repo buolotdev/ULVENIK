@@ -144,7 +144,7 @@ export class AuthController {
 
     const title = ok ? 'Email Verified' : 'Link Invalid or Expired';
     const message = ok
-      ? 'Your ULVENIK email is verified. Go back to the app and tap "I Confirmed the Link".'
+      ? 'Your ULVENIK email is verified. Go back to the app and tap "I\'ve Verified — Continue".'
       : 'This verification link is invalid, already used, or has expired. Open the app and request a new verification email.';
     const colour = ok ? '#2F7D4F' : '#B3261E';
 
@@ -157,7 +157,7 @@ export class AuthController {
           `<title>${title} | ULVENIK</title></head>` +
           `<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0E0F0F;font-family:Arial,Helvetica,sans-serif;color:#F2F2F0">` +
           `<div style="max-width:420px;margin:24px;padding:32px;border-radius:16px;background:#1A1C1B;border:1px solid #2A2D2B;text-align:center">` +
-          `<div style="font-size:13px;letter-spacing:3px;color:#A7B0AB;margin-bottom:16px">ULVENIK</div>` +
+          `<img src="https://www.ulvenik.com/brand/white_horizontal.png" alt="ULVENIK" style="height:26px;margin-bottom:18px" />` +
           `<h1 style="margin:0 0 12px;font-size:24px;color:${colour}">${title}</h1>` +
           `<p style="margin:0;line-height:1.5;color:#C9CFCB">${message}</p>` +
           `</div></body></html>`,

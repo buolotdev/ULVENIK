@@ -218,7 +218,19 @@ class MediaItem {
   })  : collectionIds = collectionIds ?? {},
         links = links ?? [];
 
-  String get displayTitle => title.trim().isNotEmpty ? title.trim() : name;
+  String get displayTitle {
+    final t = title.trim();
+    if (t.isNotEmpty) return t;
+    final looksInternal = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F-]{16,}|^scaled_|^image_picker_|^CAP\d+',
+    ).hasMatch(name.trim());
+    if (!looksInternal && name.trim().isNotEmpty) return name.trim();
+    return switch (type) {
+      MediaType.video => 'Video',
+      MediaType.document => 'Document',
+      MediaType.photo => 'Photo',
+    };
+  }
 }
 
 class MediaCollection {

@@ -152,7 +152,14 @@ class SCSessionDetailsScreen extends StatelessWidget {
                 section(SessionItemKind.equipment.usedTitle, UText(s.equipment.join(', '), style: _body)),
               if (s.notes.isNotEmpty) section('Notes', UText(s.notes, style: _body)),
               if (s.media.isNotEmpty)
-                section('Photos and Videos', Column(children: [for (final n in s.media) _media(context, n)])),
+                section(
+                  'Photos and Videos',
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [for (final n in s.media) _media(context, n)],
+                  ),
+                ),
               if (s.rating != null)
                 section('Session Rating', SessionRatingBadge(rating: s.rating)),
             ],
@@ -162,29 +169,13 @@ class SCSessionDetailsScreen extends StatelessWidget {
     );
   }
 
-  /// One attachment: opens when this device has it, and says so when the
-  /// upload failed instead of dropping it quietly.
+  /// One attachment thumbnail card without raw technical filenames.
   Widget _media(BuildContext context, String name) {
     final all = MediaStore.instance.items(dogName).where((i) => i.name == name).toList();
     final item = all.where((i) => i.links.any((l) => l.key == 'sc:$sessionId')).firstOrNull ?? all.firstOrNull;
     final type = item?.type ?? mediaTypeFor(name);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: MediaThumb(type: type, path: item?.path, url: item?.remoteUrl),
-      title: UText(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _body),
-      subtitle: item == null
-          ? UText('Not available on this device',
-              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5))
-          : item.uploadFailed
-              ? UText('Upload failed. Saved on this device only.',
-                  style: TextStyle(color: AppColors.destructiveText, fontSize: 12.5))
-              : null,
-      trailing: item != null && item.uploadFailed
-          ? TextButton(
-              onPressed: () => MediaStore.instance.retryUpload(dogName, item),
-              child: const UText('Retry'),
-            )
-          : null,
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
       onTap: item == null
           ? null
           : () => Navigator.push(
@@ -192,6 +183,38 @@ class SCSessionDetailsScreen extends StatelessWidget {
                 MaterialPageRoute(
                     builder: (_) => MediaViewerScreen(dogName: dogName, items: [item], initialIndex: 0)),
               ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MediaThumb(type: type, path: item?.path, url: item?.remoteUrl, size: 72),
+          if (item == null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: UText(
+                'Not available on this device',
+                style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11),
+              ),
+            )
+          else if (item.uploadFailed) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: UText(
+                'Upload failed',
+                style: TextStyle(color: Colors.redAccent, fontSize: 11),
+              ),
+            ),
+            TextButton(
+              onPressed: () => MediaStore.instance.retryUpload(dogName, item),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const UText('Retry'),
+            ),
+          ],
+        ],
+      ),
     );
   }
 

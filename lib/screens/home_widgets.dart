@@ -10,6 +10,7 @@ import '../data/timeline_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../widgets/ulvenik_bottom_nav.dart';
 import 'goals_list_screen.dart';
 import 'media_viewer_screen.dart';
 import 'timeline_common.dart';
@@ -316,6 +317,8 @@ class HomeWidgetsScreen extends StatelessWidget {
         final items = store.items;
         return HealthScaffold(
           title: 'Home Widgets',
+          nav: true,
+          navTab: UlvenikNavTab.timeline,
           actions: [
             if (items.isNotEmpty)
               TextButton(

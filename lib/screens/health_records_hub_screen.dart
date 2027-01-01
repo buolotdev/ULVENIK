@@ -41,6 +41,7 @@ class HealthRecordsHubScreen extends StatelessWidget {
         final count = store.recordCount(dogName);
         return HealthScaffold(
           title: 'Health Records',
+          nav: true,
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [

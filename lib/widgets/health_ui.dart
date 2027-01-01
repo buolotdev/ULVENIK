@@ -47,6 +47,7 @@ class HealthScaffold extends StatelessWidget {
   final Widget? bottom;
   /// Browsing and detail screens keep the app's bottom navigation; forms do not.
   final bool nav;
+  final UlvenikNavTab navTab;
   const HealthScaffold(
       {super.key,
       required this.title,
@@ -54,7 +55,8 @@ class HealthScaffold extends StatelessWidget {
       required this.body,
       this.actions,
       this.bottom,
-      this.nav = false});
+      this.nav = false,
+      this.navTab = UlvenikNavTab.dogs});
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +94,7 @@ class HealthScaffold extends StatelessWidget {
       bottomNavigationBar: nav
           ? Column(mainAxisSize: MainAxisSize.min, children: [
               if (bottom != null) Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: bottom),
-              const UlvenikBottomNav(activeTab: UlvenikNavTab.dogs),
+              UlvenikBottomNav(activeTab: navTab),
             ])
           : bottom == null
               ? null

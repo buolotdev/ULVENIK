@@ -6,6 +6,7 @@ import '../widgets/action_menu.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/record_media.dart';
+import '../widgets/ulvenik_bottom_nav.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../l10n/app_strings.dart';
 
@@ -100,7 +101,7 @@ class _MilestoneFormScreenState extends State<MilestoneFormScreen> {
             controller: _title,
             onChanged: (_) => _error == null ? null : setState(() => _error = null),
             style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14.5),
-            decoration: healthDecoration('e.g. First off-lead forest walk', error: _error),
+            decoration: healthDecoration('Enter milestone title', error: _error),
           ),
           const FieldLabel('Date', required: true),
           DateField(value: _date, onChanged: (d) => setState(() => _date = d), allowFuture: false),
@@ -195,6 +196,8 @@ class MilestoneDetailsScreen extends StatelessWidget {
         }
         return HealthScaffold(
           title: 'Milestone',
+          nav: true,
+          navTab: UlvenikNavTab.timeline,
           actions: [
             RecordMenu(
               onEdit: () => Navigator.push(

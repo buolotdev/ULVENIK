@@ -15,10 +15,16 @@ import 'health_store.dart';
 import 'persist.dart';
 import 'media_store.dart';
 import 'sample_data.dart';
+import '../services/plan.dart';
 import 'sc_store.dart';
 import 'sport_store.dart';
 
 const kTimelineCategories = ['Training', 'S&C', 'Health', 'Sport', 'Goals', 'Milestones'];
+
+List<String> get timelineCategoriesForPlan => [
+      for (final c in kTimelineCategories)
+        if (c != 'Sport' || Plan.sport) c,
+    ];
 
 /// One original record as it appears on the Timeline. Events are derived from
 /// the saved originals (never copied), so opening one always resolves the same
@@ -412,36 +418,38 @@ class TimelineStore extends ChangeNotifier {
           open: (_) => SCSessionDetailsScreen(dogName: dg, sessionId: s.id),
         ));
       }
-      for (final s in SportStore.instance.sessions(dg)) {
-        out.add(TimelineEvent(
-          id: 'sport:${s.id}',
-          dog: dg,
-          category: 'Sport',
-          typeLabel: 'Sport Session',
-          title: s.name,
-          at: s.at,
-          hasTime: true,
-          detail: s.durationMinutes == null ? '' : _dur(s.durationMinutes!),
-          minutes: s.durationMinutes,
-          notes: s.notes,
-          linkKey: 'sport:${s.id}',
-          open: (_) => SportSessionDetailsScreen(dogName: dg, sessionId: s.id),
-        ));
-      }
-      for (final c in SportStore.instance.competitions(dg)) {
-        out.add(TimelineEvent(
-          id: 'competition:${c.id}',
-          dog: dg,
-          category: 'Sport',
-          typeLabel: 'Competition',
-          title: c.name,
-          at: c.date,
-          hasTime: false,
-          detail: [c.sportName, if (c.placement.isNotEmpty) c.placement].join(' · '),
-          notes: c.notes,
-          linkKey: 'competition:${c.id}',
-          open: (_) => CompetitionDetailsScreen(dogName: dg, competitionId: c.id),
-        ));
+      if (Plan.sport) {
+        for (final s in SportStore.instance.sessions(dg)) {
+          out.add(TimelineEvent(
+            id: 'sport:${s.id}',
+            dog: dg,
+            category: 'Sport',
+            typeLabel: 'Sport Session',
+            title: s.name,
+            at: s.at,
+            hasTime: true,
+            detail: s.durationMinutes == null ? '' : _dur(s.durationMinutes!),
+            minutes: s.durationMinutes,
+            notes: s.notes,
+            linkKey: 'sport:${s.id}',
+            open: (_) => SportSessionDetailsScreen(dogName: dg, sessionId: s.id),
+          ));
+        }
+        for (final c in SportStore.instance.competitions(dg)) {
+          out.add(TimelineEvent(
+            id: 'competition:${c.id}',
+            dog: dg,
+            category: 'Sport',
+            typeLabel: 'Competition',
+            title: c.name,
+            at: c.date,
+            hasTime: false,
+            detail: [c.sportName, if (c.placement.isNotEmpty) c.placement].join(' · '),
+            notes: c.notes,
+            linkKey: 'competition:${c.id}',
+            open: (_) => CompetitionDetailsScreen(dogName: dg, competitionId: c.id),
+          ));
+        }
       }
       for (final w in HealthStore.instance.weights(dg)) {
         out.add(TimelineEvent(

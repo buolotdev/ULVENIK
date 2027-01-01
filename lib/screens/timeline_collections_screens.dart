@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import '../data/media_store.dart';
 import '../data/timeline_store.dart';
+import '../services/plan.dart';
 import '../theme/app_colors.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/health_ui.dart';
+import '../widgets/ulvenik_bottom_nav.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'timeline_common.dart';
 import '../l10n/app_strings.dart';
@@ -50,7 +52,8 @@ List<_Def> _definitions(TimelineStore st) {
     b('Events with Documents', 'With Attachments', 'Records with at least one document', (e) => hasMedia(e, (i) => i.type == MediaType.document)),
     b('Training Records', 'By Record Type', 'Training sessions', (e) => e.category == 'Training'),
     b('S&C Records', 'By Record Type', 'S&C sessions', (e) => e.category == 'S&C'),
-    b('Sport Records', 'By Record Type', 'Sport sessions and competitions', (e) => e.category == 'Sport'),
+    if (Plan.sport)
+      b('Sport Records', 'By Record Type', 'Sport sessions and competitions', (e) => e.category == 'Sport'),
     b('Milestones', 'By Record Type', 'Manual milestones', (e) => e.category == 'Milestones'),
     b('Health Records', 'Health', 'All Health records', (e) => e.category == 'Health'),
     b('Weight Records', 'Health', 'Saved weights', (e) => e.typeLabel == 'Weight'),
@@ -188,6 +191,8 @@ class _TimelineSmartCollectionsScreenState extends State<TimelineSmartCollection
 
     return HealthScaffold(
       title: 'Smart Collections',
+      nav: true,
+      navTab: UlvenikNavTab.timeline,
       actions: [
         IconButton(
           tooltip: AppStrings.tr('More'),
@@ -326,6 +331,8 @@ class SmartCollectionDetailScreen extends StatelessWidget {
         final matches = st.events(dog: dogScope(dog)).where(d.test).toList()..sort((a, b) => b.at.compareTo(a.at));
         return HealthScaffold(
           title: d.name,
+          nav: true,
+          navTab: UlvenikNavTab.timeline,
           actions: [
             IconButton(
               tooltip: AppStrings.tr('More'),
@@ -614,6 +621,8 @@ class ArchivedCollectionsScreen extends StatelessWidget {
         final list = st.collections(archived: true);
         return HealthScaffold(
           title: 'Archived Collections',
+          nav: true,
+          navTab: UlvenikNavTab.timeline,
           body: list.isEmpty
               ? Center(
                   child: EmptyState(
@@ -819,6 +828,8 @@ class _TimelineActivityMapScreenState extends State<TimelineActivityMapScreen> {
         final locs = _store.locations(dog: _dog);
         return HealthScaffold(
           title: 'Activity Map',
+          nav: true,
+          navTab: UlvenikNavTab.timeline,
           actions: [
             IconButton(
               tooltip: AppStrings.tr('Add Location'),

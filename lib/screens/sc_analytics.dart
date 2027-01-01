@@ -278,7 +278,21 @@ class _SCAnalyticsState extends State<SCAnalytics> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _stat('Activities Trained', '${per.length}'),
           const SizedBox(width: 10),
-          _stat('Most Trained Activity', ranked.isEmpty ? 'Not recorded' : ranked.first.name),
+          _stat(
+            'Most Trained Activity',
+            ranked.isEmpty
+                ? 'Not recorded'
+                : () {
+                    final maxVal = ranked.first.sessions;
+                    final tied = ranked
+                        .where((r) => r.sessions == maxVal)
+                        .map((r) => r.name)
+                        .toList();
+                    return tied.length > 1
+                        ? '${tied.take(2).join(' · ')} (tie)'
+                        : tied.first;
+                  }(),
+          ),
         ]),
       ),
       _line('S&C Activity', 'Distinct activities trained each $_per.', _distinctActivities, 'activity'),

@@ -27,6 +27,7 @@ class _SupportAttachment {
 
 class ContactSupportScreen extends StatefulWidget {
   final String? subscriptionPlan;
+  final String? initialCategory;
   final bool? _hasSportPack;
   bool get hasSportPack => _hasSportPack ?? Plan.sport;
   final bool? _hasTrainerPack;
@@ -35,6 +36,7 @@ class ContactSupportScreen extends StatefulWidget {
   const ContactSupportScreen({
     super.key,
     this.subscriptionPlan,
+    this.initialCategory,
     bool? hasSportPack,
     bool? hasTrainerPack,
   }) : _hasTrainerPack = hasTrainerPack, _hasSportPack = hasSportPack;
@@ -116,6 +118,10 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialCategory != null &&
+        _categories.contains(widget.initialCategory)) {
+      _selectedCategory = widget.initialCategory!;
+    }
     _subjectFocus.addListener(_onFocusChange);
     _descriptionFocus.addListener(_onFocusChange);
     _emailFocus.addListener(_onFocusChange);

@@ -1,11 +1,14 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 import 'package:share_plus/share_plus.dart';
 import '../screens/training_screen.dart';
 import '../theme/app_colors.dart';
+import '../widgets/custom_snackbar.dart';
 
 const _months = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -57,9 +60,18 @@ Future<Uint8List> buildSessionPdf(TrainingSession s) {
   final doc = pw.Document();
   doc.addPage(pw.MultiPage(
     build: (_) => [
-      pw.Text('ULVENIK',
-          style: pw.TextStyle(color: green, fontSize: 11, fontWeight: pw.FontWeight.bold)),
-      pw.SizedBox(height: 6),
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text('ULVENIK',
+              style: pw.TextStyle(color: green, fontSize: 13, fontWeight: pw.FontWeight.bold, letterSpacing: 2)),
+          pw.Text('TRAIN. RECORD. PROGRESS.',
+              style: const pw.TextStyle(color: PdfColors.grey600, fontSize: 8, letterSpacing: 1)),
+        ],
+      ),
+      pw.SizedBox(height: 4),
+      pw.Divider(color: green, thickness: 1.2),
+      pw.SizedBox(height: 8),
       pw.Text(_latin(s.title),
           style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 10),
@@ -87,6 +99,10 @@ Future<Uint8List> buildSessionPdf(TrainingSession s) {
         pw.Text(_latin(s.equipment.join(', ')))
       ],
       if (s.notes.isNotEmpty) ...[head('NOTES'), pw.Paragraph(text: _latin(s.notes))],
+      if ((s.photoCount ?? 0) > 0 || (s.videoCount ?? 0) > 0) ...[
+        head('MEDIA'),
+        pw.Text(_latin('Attached media: ${s.photoCount ?? 0} photo(s), ${s.videoCount ?? 0} video(s)')),
+      ],
     ],
   ));
   return doc.save();
@@ -98,21 +114,49 @@ class SessionPdfScreen extends StatelessWidget {
   final String fileName;
   const SessionPdfScreen({super.key, required this.bytes, required this.fileName});
 
+  Future<void> _shareFile(BuildContext context) async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final safeName = fileName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      final file = File('${dir.path}/$safeName');
+      await file.writeAsBytes(bytes, flush: true);
+      final box = context.findRenderObject() as RenderBox?;
+      final origin = box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/pdf', name: safeName)],
+          sharePositionOrigin: origin,
+        ),
+      );
+    } catch (_) {
+      if (context.mounted) {
+        AppSnackbar.show(
+          context,
+          title: 'Share Unavailable',
+          message: 'Could not open the system share sheet for this PDF.',
+          type: SnackbarType.error,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.backgroundObsidian,
         appBar: AppBar(
           backgroundColor: AppColors.backgroundObsidian,
           foregroundColor: AppColors.primaryTextOffWhite,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: 'Back',
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
           title: const Text('PDF preview'),
           actions: [
             IconButton(
               tooltip: 'Save or share',
               icon: const Icon(Icons.ios_share_outlined),
-              onPressed: () => SharePlus.instance.share(ShareParams(
-                files: [XFile.fromData(bytes, mimeType: 'application/pdf')],
-                fileNameOverrides: [fileName],
-              )),
+              onPressed: () => _shareFile(context),
             ),
           ],
         ),
@@ -126,8 +170,16 @@ Future<Uint8List> buildRecordPdf(String title, List<(String, String)> facts, Lis
   final doc = pw.Document();
   doc.addPage(pw.MultiPage(
     build: (_) => [
-      pw.Text('ULVENIK', style: pw.TextStyle(color: green, fontSize: 11, fontWeight: pw.FontWeight.bold)),
-      pw.SizedBox(height: 6),
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text('ULVENIK', style: pw.TextStyle(color: green, fontSize: 13, fontWeight: pw.FontWeight.bold, letterSpacing: 2)),
+          pw.Text('TRAIN. RECORD. PROGRESS.', style: const pw.TextStyle(color: PdfColors.grey600, fontSize: 8, letterSpacing: 1)),
+        ],
+      ),
+      pw.SizedBox(height: 4),
+      pw.Divider(color: green, thickness: 1.2),
+      pw.SizedBox(height: 8),
       pw.Text(_latin(title), style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 10),
       for (final f in facts)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/app_image.dart';
+import '../widgets/ulvenik_bottom_nav.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../theme/app_colors.dart';
 
@@ -239,6 +240,7 @@ class _InjuriesRecoveryScreenState extends State<InjuriesRecoveryScreen> {
       backgroundColor: AppColors.backgroundObsidian,
       appBar: _buildAppBar(),
       body: _isEmpty ? _buildEmptyStateView() : _buildPopulatedView(),
+      bottomNavigationBar: const UlvenikBottomNav(activeTab: UlvenikNavTab.dogs),
     );
   }
 

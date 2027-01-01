@@ -443,7 +443,14 @@ class _StatisticsTabState extends State<StatisticsTab> {
       ];
     } else {
       final rank = _ranking(sessions);
-      final top = rank.isEmpty ? '—' : rank.first.key;
+      final String top;
+      if (rank.isEmpty) {
+        top = '—';
+      } else {
+        final maxVal = rank.first.value;
+        final tied = rank.where((e) => e.value == maxVal).map((e) => e.key).toList();
+        top = tied.length > 1 ? '${tied.take(2).join(' · ')} (tie)' : tied.first;
+      }
       final label = switch (_category) {
         'Skills' => ('Skills Trained', 'Most Trained Skill'),
         'Exercises' => ('Exercises Trained', 'Most Trained Exercise'),

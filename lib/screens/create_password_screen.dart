@@ -17,6 +17,7 @@ class CreatePasswordScreen extends StatefulWidget {
 }
 
 class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
+  final TextEditingController _tokenController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmController = TextEditingController();
   bool _obscurePassword = true;
@@ -28,6 +29,10 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.resetToken != null && widget.resetToken!.isNotEmpty) {
+      _tokenController.text = widget.resetToken!;
+    }
+    _tokenController.addListener(() => setState(() {}));
     _passwordController.addListener(_onPasswordChanged);
     _confirmController.addListener(() => setState(() {}));
   }
@@ -40,12 +45,14 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
 
   @override
   void dispose() {
+    _tokenController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
   }
 
   bool get _isButtonEnabled {
+    final bool hasToken = _tokenController.text.trim().isNotEmpty;
     final bool strongEnough = _currentStrength == PasswordStrength.good || _currentStrength == PasswordStrength.strong;
     final bool passwordsMatch = _passwordController.text == _confirmController.text;
     final bool isNotEmpty = _passwordController.text.isNotEmpty;
@@ -60,26 +67,33 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
     
     final bool allReqsMet = hasLength && hasUpper && hasLower && hasNumber && hasSpecial;
     
-    return isNotEmpty && strongEnough && allReqsMet && passwordsMatch;
+    return hasToken && isNotEmpty && strongEnough && allReqsMet && passwordsMatch;
   }
 
   bool _isSubmitting = false;
 
   Future<void> _handleUpdatePassword() async {
     if (_isSubmitting) return;
+    final token = _tokenController.text.trim();
+    if (token.isEmpty) {
+      AppSnackbar.show(
+        context,
+        title: 'Reset Code Required',
+        message: 'Open the reset link in your email or paste the reset code below.',
+        type: SnackbarType.warning,
+      );
+      return;
+    }
     setState(() => _isSubmitting = true);
     try {
-      final token = widget.resetToken;
-      if (token != null && token.isNotEmpty) {
-        await UlvenikApiClient.instance.post(
-          '/auth/reset-password',
-          authenticated: false,
-          body: {
-            'token': token,
-            'newPassword': _passwordController.text,
-          },
-        );
-      }
+      await UlvenikApiClient.instance.post(
+        '/auth/reset-password',
+        authenticated: false,
+        body: {
+          'token': token,
+          'newPassword': _passwordController.text,
+        },
+      );
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
@@ -160,6 +174,46 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (widget.resetToken == null || widget.resetToken!.isEmpty) ...[
+                      UText(
+                        'Reset Code from Email',
+                        style: TextStyle(
+                          color: AppColors.primaryTextOffWhite,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _tokenController,
+                        style: TextStyle(
+                          color: AppColors.primaryTextOffWhite,
+                          fontSize: 14,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: AppStrings.tr('Paste reset code or use the email link'),
+                          hintStyle: TextStyle(color: AppColors.secondaryTextStoneGrey),
+                          filled: true,
+                          fillColor: AppColors.cardsCarbon,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: AppColors.cardBorder),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: AppColors.cardBorder),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: AppColors.primaryForestGreen),
+                          ),
+                          prefixIcon: Icon(Icons.key_outlined, color: AppColors.secondaryTextStoneGrey, size: 20),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+
                     // New Password Section
                     UText(
                       'New Password',

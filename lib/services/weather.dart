@@ -71,11 +71,9 @@ class Weather {
     if (when.difference(now).inDays > 15) {
       return const WeatherResult.failed('Forecast not available yet');
     }
-    // The saved country wins; otherwise the phone's region.
+    // Default to Celsius unless the user explicitly selected United States.
     final country = AppSettings.instance.country;
-    final fahrenheit = country.isEmpty
-        ? PlatformDispatcher.instance.locale.countryCode == 'US'
-        : country == 'United States' || country == 'US';
+    final fahrenheit = country == 'United States' || country == 'US';
     final day = when.toIso8601String().substring(0, 10);
     try {
       final r = await client

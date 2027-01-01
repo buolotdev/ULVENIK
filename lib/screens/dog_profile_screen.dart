@@ -7,6 +7,7 @@ import '../data/health_store.dart';
 import '../data/sample_data.dart';
 import '../data/sc_store.dart';
 import '../data/sport_store.dart';
+import '../widgets/ulvenik_bottom_nav.dart';
 import '../widgets/ulvenik_icon.dart';
 import '../widgets/custom_snackbar.dart';
 import '../widgets/photo_picker.dart';
@@ -523,6 +524,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
           },
         ),
       ),
+      bottomNavigationBar: const UlvenikBottomNav(activeTab: UlvenikNavTab.dogs),
     );
   }
 

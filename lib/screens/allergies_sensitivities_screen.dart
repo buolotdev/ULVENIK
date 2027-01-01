@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/app_image.dart';
+import '../widgets/ulvenik_bottom_nav.dart';
 import '../widgets/ulvenik_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../theme/app_colors.dart';
@@ -313,7 +314,13 @@ class _AllergiesSensitivitiesScreenState
       backgroundColor: AppColors.backgroundObsidian,
       appBar: _buildTopAppBar(),
       body: _isEmpty ? _buildEmptyStateView() : _buildPopulatedView(),
-      bottomNavigationBar: _isEmpty ? null : _buildStickyBottomCTA(),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!_isEmpty) _buildStickyBottomCTA(),
+          const UlvenikBottomNav(activeTab: UlvenikNavTab.dogs),
+        ],
+      ),
     );
   }
 
