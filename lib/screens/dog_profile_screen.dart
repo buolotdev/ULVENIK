@@ -213,6 +213,7 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
     final breedCtrl = TextEditingController(text: _dog.breed);
     final ageCtrl = TextEditingController(text: _dog.age);
     String sex = _dog.sex;
+    String repStatus = _dog.reproductiveStatus;
 
     showModalBottomSheet<void>(
       context: context,
@@ -316,6 +317,39 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
                         ),
                     ],
                   ),
+                  const SizedBox(height: 14),
+                  UText('Reproductive Status',
+                      style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      for (final rs in ['Intact', sex.toLowerCase() == 'male' ? 'Neutered' : 'Spayed', 'Unknown'])
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => setSheetState(() => repStatus = rs),
+                            child: Container(
+                              height: 40,
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: repStatus == rs ? AppColors.primaryForestGreen : AppColors.cardsCarbon,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                    color: repStatus == rs ? AppColors.primaryForestGreen : AppColors.cardBorder),
+                              ),
+                              child: UText(
+                                rs,
+                                style: TextStyle(
+                                  color: repStatus == rs ? AppColors.onForestGreen : AppColors.secondaryTextStoneGrey,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 22),
                   SizedBox(
                     height: 48,
@@ -331,6 +365,11 @@ class _DogProfileScreenState extends State<DogProfileScreen> with SingleTickerPr
                           breed: newBreed.isEmpty ? 'Mixed Breed' : newBreed,
                           age: newAge.isEmpty ? '2 yrs' : newAge,
                           sex: sex,
+                        );
+                        DogsStore.instance.setReproductiveStatus(
+                          newName,
+                          repStatus,
+                          date: repStatus == 'Unknown' ? null : DateTime.now(),
                         );
                         Navigator.pop(ctx);
                         setState(() {});

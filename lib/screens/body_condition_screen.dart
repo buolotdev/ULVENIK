@@ -93,6 +93,18 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
               UText(
                   'WSAVA 9-point educational guide: 1–3 Under Ideal · 4–5 Ideal · 6–9 Over Ideal. Not a clinical diagnosis.',
                   style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13, height: 1.4)),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _BcsDiagramCard(label: 'Side Profile (4–5 Ideal)', isOverhead: false),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _BcsDiagramCard(label: 'Overhead View (4–5 Ideal)', isOverhead: true),
+                  ),
+                ],
+              ),
               const SizedBox(height: 14),
               for (final group in [
                 ('Under Ideal (1–3)', [1, 2, 3]),
@@ -143,6 +155,11 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
     final all = _store.bcs(widget.dogName);
     final latest = all.isEmpty ? null : all.first;
     final pts = filterTrend([for (final b in all) TrendPoint(b.date, b.score.toDouble())], _filter);
+    String deltaText = '';
+    if (all.length > 1) {
+      final d = all[0].score - all[1].score;
+      deltaText = d == 0 ? ' · No change' : ' · ${d > 0 ? '+$d' : '−${d.abs()}'} since last entry';
+    }
 
     return HealthScaffold(
       title: 'Body Condition',
@@ -177,18 +194,19 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        UText('Latest score',
+                        UText('Latest Body Condition Score',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                         UText('${latest!.score} / 9',
                             style: TextStyle(
                                 color: AppColors.primaryTextOffWhite, fontSize: 26, fontWeight: FontWeight.w700)),
-                        UText('Recorded ${fmtDate(latest.date)} · 4–5 is generally ideal',
+                        UText('Recorded ${fmtDate(latest.date)}$deltaText',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                       ]),
                     ),
                   ]),
                 ),
                 const SizedBox(height: 18),
+                const SectionLabel('Body Condition History'),
                 TrendFilterBar(value: _filter, onChanged: (v) => setState(() => _filter = v)),
                 const SizedBox(height: 12),
                 HealthCard(
@@ -203,7 +221,11 @@ class _BodyConditionScreenState extends State<BodyConditionScreen> {
                             points: pts,
                             minY: 1,
                             maxY: 9,
-                            format: (v) => '${v.round()} / 9',
+                            wholeNumbers: true,
+                            intervalY: 1,
+                            idealMinY: 4,
+                            idealMaxY: 5,
+                            format: (v) => '${v.round()}',
                           ),
                   ),
                 ),
@@ -289,7 +311,64 @@ class _BcsFormState extends State<_BcsForm> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         children: [
-          const FieldLabel('Score', required: true),
+          Row(
+            children: [
+              const Expanded(child: FieldLabel('Score', required: true)),
+              TextButton.icon(
+                onPressed: () {
+                  final parent = context.findAncestorStateOfType<_BodyConditionScreenState>();
+                  if (parent != null) {
+                    parent._showGuide();
+                  } else {
+                    showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: AppColors.cardsCarbon,
+                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+                      builder: (ctx) => SafeArea(
+                        child: ListView(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                          children: [
+                            Row(children: [
+                              bcsDogIcon(size: 26),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: UText('Body Condition Score Guide',
+                                    style: TextStyle(
+                                        color: AppColors.primaryTextOffWhite, fontSize: 17, fontWeight: FontWeight.w600)),
+                              ),
+                              IconButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                icon: Icon(Icons.close, color: AppColors.secondaryTextStoneGrey),
+                              ),
+                            ]),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(child: _BcsDiagramCard(label: 'Side Profile (4–5 Ideal)', isOverhead: false)),
+                                const SizedBox(width: 10),
+                                Expanded(child: _BcsDiagramCard(label: 'Overhead View (4–5 Ideal)', isOverhead: true)),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            for (final k in _bcsGuide.keys)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: UText('$k/9 — ${_bcsGuide[k]}',
+                                    style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13)),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                },
+                icon: Icon(Icons.info_outline, size: 17, color: kHealthGreen),
+                label: UText('Score Guide', style: TextStyle(color: kHealthGreen, fontSize: 13)),
+              ),
+            ],
+          ),
           GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
@@ -342,4 +421,86 @@ class _BcsFormState extends State<_BcsForm> {
       ),
     );
   }
+}
+
+class _BcsDiagramCard extends StatelessWidget {
+  final String label;
+  final bool isOverhead;
+  const _BcsDiagramCard({required this.label, required this.isOverhead});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundObsidian,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 54,
+            width: double.infinity,
+            child: CustomPaint(painter: _BcsSilhouettePainter(isOverhead: isOverhead)),
+          ),
+          const SizedBox(height: 6),
+          UText(label,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 11.5)),
+        ],
+      ),
+    );
+  }
+}
+
+class _BcsSilhouettePainter extends CustomPainter {
+  final bool isOverhead;
+  const _BcsSilhouettePainter({required this.isOverhead});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = kHealthGreen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final w = size.width;
+    final h = size.height;
+    if (isOverhead) {
+      // Top-down canine torso showing ideal waist tuck between ribs and hips
+      final path = Path()
+        ..moveTo(w * 0.12, h * 0.50)
+        ..quadraticBezierTo(w * 0.22, h * 0.30, w * 0.35, h * 0.24)
+        ..quadraticBezierTo(w * 0.50, h * 0.22, w * 0.62, h * 0.34)
+        ..quadraticBezierTo(w * 0.72, h * 0.30, w * 0.82, h * 0.34)
+        ..quadraticBezierTo(w * 0.90, h * 0.42, w * 0.90, h * 0.50)
+        ..quadraticBezierTo(w * 0.90, h * 0.58, w * 0.82, h * 0.66)
+        ..quadraticBezierTo(w * 0.72, h * 0.70, w * 0.62, h * 0.66)
+        ..quadraticBezierTo(w * 0.50, h * 0.78, w * 0.35, h * 0.76)
+        ..quadraticBezierTo(w * 0.22, h * 0.70, w * 0.12, h * 0.50);
+      canvas.drawPath(path, p);
+    } else {
+      // Side profile showing chest depth and abdominal tuck
+      final path = Path()
+        ..moveTo(w * 0.14, h * 0.34)
+        ..lineTo(w * 0.24, h * 0.26)
+        ..lineTo(w * 0.30, h * 0.40)
+        ..quadraticBezierTo(w * 0.52, h * 0.36, w * 0.74, h * 0.40)
+        ..lineTo(w * 0.88, h * 0.30)
+        ..moveTo(w * 0.24, h * 0.46)
+        ..lineTo(w * 0.24, h * 0.84)
+        ..moveTo(w * 0.30, h * 0.68)
+        ..quadraticBezierTo(w * 0.52, h * 0.72, w * 0.70, h * 0.56)
+        ..lineTo(w * 0.74, h * 0.84)
+        ..moveTo(w * 0.80, h * 0.58)
+        ..lineTo(w * 0.84, h * 0.84);
+      canvas.drawPath(path, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BcsSilhouettePainter oldDelegate) => oldDelegate.isOverhead != isOverhead;
 }

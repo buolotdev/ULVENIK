@@ -4,7 +4,9 @@ import '../theme/app_colors.dart';
 import '../widgets/health_chart.dart';
 import '../widgets/health_ui.dart';
 import '../widgets/ulvenik_icon.dart';
+import 'allergies_sensitivities_screen.dart';
 import 'body_condition_screen.dart';
+import 'health_log_screen.dart';
 import 'health_records_hub_screen.dart';
 import 'health_reminders_list_screen.dart';
 import 'weight_records_screen.dart';
@@ -102,6 +104,10 @@ class HealthTab extends StatelessWidget {
         final upcoming = store.upcoming(dogName);
         final shown = upcoming.take(3).toList();
         final count = store.recordCount(dogName);
+        final severeAllergies = store
+            .logs(dogName, 'allergy')
+            .where((l) => (l.fields['Status'] ?? 'Active') != 'Resolved' && l.fields['Severity'] == 'Severe')
+            .toList();
 
         String weightValue = 'Not recorded';
         String weightDetail = 'No entries';
@@ -111,9 +117,9 @@ class HealthTab extends StatelessWidget {
           if (weights.length > 1) {
             final delta = toPrefWeight(w.kg) - toPrefWeight(weights[1].kg);
             final sign = delta > 0.04 ? '+' : (delta < -0.04 ? '−' : '');
-            weightDetail = '$sign${fmtKg(double.parse(delta.abs().toStringAsFixed(1)))} ${prefWeightUnit()} since last entry';
+            weightDetail = '${fmtShort(w.date)} · $sign${fmtKg(double.parse(delta.abs().toStringAsFixed(1)))} ${prefWeightUnit()}';
           } else {
-            weightDetail = 'First entry';
+            weightDetail = '${fmtShort(w.date)} · First entry';
           }
         }
 
@@ -145,6 +151,47 @@ class HealthTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
+            if (severeAllergies.isNotEmpty) ...[
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _go(
+                  context,
+                  HealthLogScreen(dogName: dogName, title: 'Allergies & Medical Conditions', configs: [allergyConfig]),
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.redAccent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.redAccent.withValues(alpha: 0.7)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 26),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            UText(
+                              'Active Severe Allergy Warning',
+                              style: TextStyle(color: Colors.redAccent, fontSize: 14, fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 2),
+                            UText(
+                              severeAllergies.map((a) => a.title.isEmpty ? 'Severe Allergy' : a.title).join(', '),
+                              style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 13.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: Colors.redAccent),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             const SectionLabel('Health Overview'),
             IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -161,7 +208,7 @@ class HealthTab extends StatelessWidget {
                   iconWidget: bcsDogIcon(size: 22),
                   label: 'Body Condition',
                   value: bcs.isEmpty ? 'Not recorded' : '${bcs.first.score} / 9',
-                  detail: bcs.isEmpty ? 'No entries' : 'Latest recorded score',
+                  detail: bcs.isEmpty ? 'No entries' : fmtShort(bcs.first.date),
                   onTap: () => _go(context, BodyConditionScreen(dogName: dogName)),
                 ),
               ]),
@@ -188,7 +235,12 @@ class HealthTab extends StatelessWidget {
                           child: UText('No entries',
                               style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)))
                       : IgnorePointer(
-                          child: TrendChart(points: points, compact: true, format: (v) => fmtKg(v)),
+                          child: TrendChart(
+                            points: points,
+                            compact: true,
+                            compactLabels: true,
+                            format: (v) => fmtKg(double.parse(v.toStringAsFixed(1))),
+                          ),
                         ),
                 ),
               ]),

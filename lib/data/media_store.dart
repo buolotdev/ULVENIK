@@ -97,9 +97,12 @@ String _sniffMimeFromBytes(List<int> bytes, String fallback) {
 enum MediaType { photo, video, document }
 
 MediaType mediaTypeFor(String fileName) {
-  final ext = fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
+  final lower = fileName.toLowerCase();
+  final ext = lower.contains('.') ? lower.split('.').last : '';
   if (const ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp'].contains(ext)) return MediaType.photo;
   if (const ['mp4', 'mov', 'm4v', 'avi', 'webm', 'mkv', '3gp'].contains(ext)) return MediaType.video;
+  if (lower.startsWith('image:') || lower.startsWith('img_')) return MediaType.photo;
+  if (lower.startsWith('video:')) return MediaType.video;
   return MediaType.document;
 }
 
@@ -140,17 +143,40 @@ Future<bool> isPhotoOrVideo(MediaFile f) async {
   }
 }
 
+/// Detects actual file extension from magic bytes when picker returns an
+/// extensionless or content-ID name like `image:21`.
+Future<String> _inferExtFromHeader(String path) async {
+  try {
+    final head = await File(path).openRead(0, 12).fold<List<int>>([], (a, b) => a..addAll(b));
+    if (head.length >= 3 && head[0] == 0xFF && head[1] == 0xD8 && head[2] == 0xFF) return '.jpg';
+    if (head.length >= 4 && head[0] == 0x89 && head[1] == 0x50 && head[2] == 0x4E && head[3] == 0x47) return '.png';
+    if (head.length >= 3 && head[0] == 0x47 && head[1] == 0x49 && head[2] == 0x46) return '.gif';
+    if (head.length >= 12 &&
+        head[0] == 0x52 && head[1] == 0x49 && head[2] == 0x46 && head[3] == 0x46 &&
+        head[8] == 0x57 && head[9] == 0x45 && head[10] == 0x42 && head[11] == 0x50) {
+      return '.webp';
+    }
+    if (head.length >= 4 && head[0] == 0x25 && head[1] == 0x50 && head[2] == 0x44 && head[3] == 0x46) return '.pdf';
+  } catch (_) {}
+  return '';
+}
+
 /// Copies a picked file out of the picker's temporary cache so it is still
-/// there after the app restarts.
+/// there after the app restarts, normalizing extensionless / `image:N` names.
 Future<MediaFile> keepMediaFile(MediaFile f) async {
   final path = f.path;
   if (kIsWeb || path == null) return f;
   try {
+    var safeName = f.name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+    if (!safeName.contains('.')) {
+      final inferred = await _inferExtFromHeader(path);
+      if (inferred.isNotEmpty) safeName = '$safeName$inferred';
+    }
     final docs = await getApplicationDocumentsDirectory();
     final dir = Directory('${docs.path}/media/${newSyncUuid()}');
     await dir.create(recursive: true);
-    final copy = await File(path).copy('${dir.path}/${f.name}');
-    return MediaFile(f.name, copy.path, f.size);
+    final copy = await File(path).copy('${dir.path}/$safeName');
+    return MediaFile(safeName, copy.path, f.size);
   } catch (_) {
     return f;
   }

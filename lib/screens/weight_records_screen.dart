@@ -56,6 +56,12 @@ class _WeightRecordsScreenState extends State<WeightRecordsScreen> {
     final all = _store.weights(widget.dogName);
     final latest = all.isEmpty ? null : all.first;
     final pts = filterTrend([for (final w in all) TrendPoint(w.date, toPrefWeight(w.kg))], _filter);
+    String deltaText = '';
+    if (all.length > 1) {
+      final delta = toPrefWeight(all[0].kg) - toPrefWeight(all[1].kg);
+      final sign = delta > 0.04 ? '+' : (delta < -0.04 ? '−' : '');
+      deltaText = ' · $sign${fmtKg(double.parse(delta.abs().toStringAsFixed(1)))} ${prefWeightUnit()}';
+    }
 
     return HealthScaffold(
       title: 'Weight',
@@ -84,13 +90,14 @@ class _WeightRecordsScreenState extends State<WeightRecordsScreen> {
                         UText('${fmtKg(double.parse(toPrefWeight(latest!.kg).toStringAsFixed(1)))} ${prefWeightUnit()}',
                             style: TextStyle(
                                 color: AppColors.primaryTextOffWhite, fontSize: 26, fontWeight: FontWeight.w700)),
-                        UText('Recorded ${fmtDate(latest.date)}',
+                        UText('Recorded ${fmtDate(latest.date)}$deltaText',
                             style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 12.5)),
                       ]),
                     ),
                   ]),
                 ),
                 const SizedBox(height: 18),
+                SectionLabel('Weight History (${prefWeightUnit()})'),
                 TrendFilterBar(value: _filter, onChanged: (v) => setState(() => _filter = v)),
                 const SizedBox(height: 12),
                 HealthCard(
@@ -101,7 +108,10 @@ class _WeightRecordsScreenState extends State<WeightRecordsScreen> {
                         ? Center(
                             child: UText('No weights recorded in this period.',
                                 style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 13)))
-                        : TrendChart(points: pts, format: (v) => '${fmtKg(double.parse(v.toStringAsFixed(1)))} ${prefWeightUnit()}'),
+                        : TrendChart(
+                            points: pts,
+                            format: (v) => fmtKg(double.parse(v.toStringAsFixed(1))),
+                          ),
                   ),
                 ),
                 const SizedBox(height: 22),

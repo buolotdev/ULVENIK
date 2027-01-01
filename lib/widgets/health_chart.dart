@@ -45,6 +45,13 @@ class TrendChart extends StatefulWidget {
   /// One evenly spaced slot per reading, so same-day readings stay apart and
   /// no in-between dates are invented.
   final bool evenSpacing;
+  /// Optional shaded ideal range band (e.g. BCS 4–5).
+  final double? idealMinY;
+  final double? idealMaxY;
+  /// Optional explicit Y-axis tick interval.
+  final double? intervalY;
+  /// Show subtle min/max & date labels even in compact overview mode.
+  final bool compactLabels;
   const TrendChart({
     super.key,
     required this.points,
@@ -55,6 +62,10 @@ class TrendChart extends StatefulWidget {
     this.onPointTap,
     this.wholeNumbers = false,
     this.evenSpacing = false,
+    this.idealMinY,
+    this.idealMaxY,
+    this.intervalY,
+    this.compactLabels = false,
   });
 
   @override
@@ -93,8 +104,8 @@ class _TrendChartState extends State<TrendChart> {
     final maxVal = vals.reduce((a, b) => a > b ? a : b);
     var lo = minY ?? (minVal >= 0 ? (minVal - 1).clamp(0.0, double.infinity) : minVal - 1);
     var hi = maxY ?? (maxVal + (maxVal <= 2 && maxVal > 0 ? 0.5 : 1));
-    double? step;
-    if (wholeNumbers) {
+    double? step = widget.intervalY;
+    if (wholeNumbers && step == null) {
       lo = lo < 0 ? 0 : lo.floorToDouble();
       step = ((hi - lo) / 4).ceilToDouble().clamp(1, double.infinity);
       hi = lo + (((hi - lo) / step).ceil() * step);
@@ -127,6 +138,17 @@ class _TrendChartState extends State<TrendChart> {
         maxX: 1,
         minY: lo,
         maxY: hi,
+        rangeAnnotations: (widget.idealMinY != null && widget.idealMaxY != null)
+            ? RangeAnnotations(
+                horizontalRangeAnnotations: [
+                  HorizontalRangeAnnotation(
+                    y1: widget.idealMinY!,
+                    y2: widget.idealMaxY!,
+                    color: kHealthGreen.withValues(alpha: 0.14),
+                  ),
+                ],
+              )
+            : const RangeAnnotations(),
         gridData: FlGridData(
           show: !compact,
           drawVerticalLine: false,
@@ -139,24 +161,54 @@ class _TrendChartState extends State<TrendChart> {
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
-              showTitles: !compact,
-              reservedSize: 50,
-              interval: step,
-              getTitlesWidget: (v, m) => v == m.min || v == m.max
-                  ? const SizedBox.shrink()
-                  : Text(format(v),
+              showTitles: !compact || widget.compactLabels,
+              reservedSize: compact ? 38 : 50,
+              interval: compact ? null : step,
+              getTitlesWidget: (v, m) {
+                if (compact) {
+                  if ((v - lo).abs() > 0.05 && (v - hi).abs() > 0.05) {
+                    return const SizedBox.shrink();
+                  }
+                  return Text(format(v),
                       maxLines: 1,
                       softWrap: false,
-                      overflow: TextOverflow.visible,
-                      style: ChartKit.axisStyle),
+                      style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 10));
+                }
+                final showBounds = minY != null && maxY != null && wholeNumbers;
+                if (!showBounds && (v == m.min || v == m.max)) {
+                  return const SizedBox.shrink();
+                }
+                return Text(format(v),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                    style: ChartKit.axisStyle);
+              },
             ),
           ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
-              showTitles: !compact,
-              reservedSize: evenSpacing ? 34 : 24,
-              interval: evenSpacing && pts.length > 1 ? 1 / (pts.length - 1) : 0.5,
+              showTitles: !compact || widget.compactLabels,
+              reservedSize: evenSpacing ? 34 : (compact ? 18 : 24),
+              interval: compact ? 1.0 : (evenSpacing && pts.length > 1 ? 1 / (pts.length - 1) : 0.5),
               getTitlesWidget: (v, m) {
+                if (compact) {
+                  if (pts.length == 1) {
+                    return v == 0.5
+                        ? UText(fmtShort(pts.first.date),
+                            style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9.5))
+                        : const SizedBox.shrink();
+                  }
+                  if (v == 0) {
+                    return UText(fmtShort(pts.first.date),
+                        style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9.5));
+                  }
+                  if (v == 1) {
+                    return UText(fmtShort(pts.last.date),
+                        style: TextStyle(color: AppColors.secondaryTextStoneGrey, fontSize: 9.5));
+                  }
+                  return const SizedBox.shrink();
+                }
                 if (pts.length == 1) {
                   return v == 0.5
                       ? UText(fmtShort(pts.first.date),
@@ -248,9 +300,32 @@ class TrendFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: ChoiceRow(options: kTrendFilters, value: value, onChanged: onChanged),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.cardsCarbon,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: kTrendFilters.contains(value) ? value : kTrendFilters.first,
+          isExpanded: true,
+          dropdownColor: AppColors.cardsCarbon,
+          icon: Icon(Icons.keyboard_arrow_down, color: kHealthGreen),
+          style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14, fontWeight: FontWeight.w500),
+          items: [
+            for (final opt in kTrendFilters)
+              DropdownMenuItem<String>(
+                value: opt,
+                child: UText(opt, style: TextStyle(color: AppColors.primaryTextOffWhite, fontSize: 14)),
+              ),
+          ],
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+        ),
+      ),
     );
   }
 }

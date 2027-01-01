@@ -170,6 +170,27 @@ Widget bcsDogIcon({double size = 26}) => Image.asset(
       fit: BoxFit.contain,
     );
 
+Widget rehabDogIcon({double size = 26}) => Image.asset(
+      'assets/icons/Ulvenik_Rehab_Icon.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+    );
+
+Widget pregnancyDogIcon({double size = 26}) => Image.asset(
+      'assets/icons/Ulvenik_Pregnancy_Icon.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+    );
+
+Widget whelpingDogIcon({double size = 26}) => Image.asset(
+      'assets/icons/Ulvenik_Whelping_Icon.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+    );
+
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String? svg; // an Ulvenik icon used instead of [icon]
@@ -425,7 +446,7 @@ class RecordMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: context.tr('More'),
-      icon: UlvenikIcon(UlvenikIcons.more, color: AppColors.primaryTextOffWhite),
+      icon: Icon(Icons.more_vert, color: AppColors.primaryTextOffWhite),
       onPressed: () => showModalBottomSheet<void>(
         context: context,
         backgroundColor: AppColors.cardsCarbon,

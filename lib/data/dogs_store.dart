@@ -42,6 +42,8 @@ class DogInfo {
   int sessionCount;
   int totalMinutes; // sum of recorded session durations only
   bool archived;
+  String reproductiveStatus; // Intact | Spayed | Neutered | Unknown
+  DateTime? reproductiveStatusDate;
   int recordVersion;
 
   DogInfo({
@@ -60,11 +62,18 @@ class DogInfo {
     this.sessionCount = 0,
     this.totalMinutes = 0,
     this.archived = false,
+    this.reproductiveStatus = 'Unknown',
+    this.reproductiveStatusDate,
     this.recordVersion = 1,
   });
 
   /// "Breed · age · sex", the approved secondary line on dog cards.
-  String get details => [breed, age, sex].where((v) => v.isNotEmpty).join(' · ');
+  String get details => [
+        breed,
+        age,
+        sex,
+        if (reproductiveStatus != 'Unknown' && reproductiveStatus.isNotEmpty) reproductiveStatus,
+      ].where((v) => v.isNotEmpty).join(' · ');
 
   /// The photo to show: a user-picked photo first, else the seeded or cloud one.
   ImageProvider? get photoProvider {
@@ -95,6 +104,8 @@ class DogInfo {
         'sessionCount': sessionCount,
         'totalMinutes': totalMinutes,
         'archived': archived,
+        'reproductiveStatus': reproductiveStatus,
+        if (reproductiveStatusDate != null) 'reproductiveStatusDate': reproductiveStatusDate!.toIso8601String(),
         'recordVersion': recordVersion,
       };
 
@@ -114,6 +125,8 @@ class DogInfo {
         sessionCount: m['sessionCount'] ?? 0,
         totalMinutes: m['totalMinutes'] ?? 0,
         archived: m['archived'] ?? false,
+        reproductiveStatus: m['reproductiveStatus'] ?? 'Unknown',
+        reproductiveStatusDate: DateTime.tryParse('${m['reproductiveStatusDate'] ?? ''}'),
         recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
       );
 }
@@ -121,6 +134,14 @@ class DogInfo {
 class DogsStore extends ChangeNotifier {
   DogsStore._();
   static final DogsStore instance = DogsStore._();
+
+  void setReproductiveStatus(String dogName, String status, {DateTime? date}) {
+    final idx = _dogs.indexWhere((d) => d.name == dogName);
+    if (idx < 0) return;
+    _dogs[idx].reproductiveStatus = status;
+    if (date != null) _dogs[idx].reproductiveStatusDate = date;
+    notifyListeners();
+  }
 
   /// Forgets what is in memory, for a change of account.
   void reset() {

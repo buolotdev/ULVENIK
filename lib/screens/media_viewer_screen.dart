@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
@@ -75,7 +76,28 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     final i = _current;
     if (i.path == null) return;
     try {
-      await SharePlus.instance.share(ShareParams(files: [XFile(i.path!)], title: i.displayTitle));
+      final src = File(i.path!);
+      if (!await src.exists()) {
+        if (mounted) {
+          AppSnackbar.show(context, message: 'File is not available on this device.', type: SnackbarType.error);
+        }
+        return;
+      }
+      final tmpDir = await getTemporaryDirectory();
+      final safeName = i.name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+      final tmpFile = await src.copy('${tmpDir.path}/$safeName');
+      final box = context.findRenderObject() as RenderBox?;
+      final origin = box == null ? const Rect.fromLTWH(0, 0, 1, 1) : (box.localToGlobal(Offset.zero) & box.size);
+      final mime = safeName.toLowerCase().endsWith('.pdf')
+          ? 'application/pdf'
+          : (i.type == MediaType.photo ? 'image/*' : (i.type == MediaType.video ? 'video/*' : '*/*'));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(tmpFile.path, mimeType: mime, name: safeName)],
+          title: i.displayTitle,
+          sharePositionOrigin: origin,
+        ),
+      );
     } catch (_) {
       if (mounted) AppSnackbar.show(context, message: 'Couldn’t open sharing.', type: SnackbarType.error);
     }

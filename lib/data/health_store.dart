@@ -70,13 +70,21 @@ extension ReminderTypeLabel on ReminderType {
 class HealthReminder {
   final String id;
   String title;
-  DateTime due; // date (+ time when [hasTime])
+  DateTime due; // date (+ primary time when [hasTime])
   bool hasTime;
+  List<String> reminderTimes; // e.g. ['08:00', '20:00']
   ReminderType type;
   String repeat; // None | Daily | Weekly | Monthly | Custom
-  String? linkedRecord;
+  DateTime? repeatEndDate; // inclusive end date, null = ongoing
+  int customInterval; // e.g. every N days/weeks/months
+  String customUnit; // Days | Weeks | Months
+  List<int> customWeekdays; // ISO weekdays 1..7 (Mon..Sun)
+  String? linkedRecord; // display title or legacy label
+  String? linkedRecordId; // actual HealthLog / Weight / BCS ID
   String notes;
   String? notify; // null = notifications off
+  int? customNotifyAmount;
+  String? customNotifyUnit; // Minutes | Hours | Days
   bool completed;
   int recordVersion;
   HealthReminder({
@@ -84,14 +92,161 @@ class HealthReminder {
     required this.title,
     required this.due,
     this.hasTime = false,
+    List<String>? reminderTimes,
     this.type = ReminderType.other,
     this.repeat = 'None',
+    this.repeatEndDate,
+    this.customInterval = 1,
+    this.customUnit = 'Days',
+    List<int>? customWeekdays,
     this.linkedRecord,
+    this.linkedRecordId,
     this.notes = '',
     this.notify,
+    this.customNotifyAmount,
+    this.customNotifyUnit,
     this.completed = false,
     this.recordVersion = 1,
-  });
+  })  : reminderTimes = reminderTimes ??
+            (hasTime
+                ? [
+                    '${due.hour.toString().padLeft(2, '0')}:${due.minute.toString().padLeft(2, '0')}',
+                  ]
+                : []),
+        customWeekdays = customWeekdays ?? const [];
+
+  /// Returns all scheduled dates within [rangeStart..rangeEnd] inclusive,
+  /// respecting [repeatEndDate] inclusive.
+  List<DateTime> occurrencesInRange(DateTime rangeStart, DateTime rangeEnd) {
+    final start = DateTime(rangeStart.year, rangeStart.month, rangeStart.day);
+    final endCap = DateTime(rangeEnd.year, rangeEnd.month, rangeEnd.day);
+    final effectiveEnd = repeatEndDate == null
+        ? endCap
+        : (DateTime(repeatEndDate!.year, repeatEndDate!.month, repeatEndDate!.day).isBefore(endCap)
+            ? DateTime(repeatEndDate!.year, repeatEndDate!.month, repeatEndDate!.day)
+            : endCap);
+    final anchor = DateTime(due.year, due.month, due.day);
+    if (anchor.isAfter(effectiveEnd)) return const [];
+
+    if (completed || repeat == 'None') {
+      if (!anchor.isBefore(start) && !anchor.isAfter(effectiveEnd)) {
+        return [anchor];
+      }
+      return const [];
+    }
+
+    final out = <DateTime>[];
+    if (repeat == 'Daily' || (repeat == 'Custom' && customUnit == 'Days')) {
+      final stepDays = repeat == 'Custom' ? (customInterval < 1 ? 1 : customInterval) : 1;
+      var cur = anchor;
+      if (cur.isBefore(start)) {
+        final diff = start.difference(cur).inDays;
+        final hops = (diff / stepDays).ceil();
+        cur = cur.add(Duration(days: hops * stepDays));
+      }
+      while (!cur.isAfter(effectiveEnd)) {
+        out.add(cur);
+        cur = cur.add(Duration(days: stepDays));
+      }
+      return out;
+    }
+
+    if (repeat == 'Weekly') {
+      var cur = anchor;
+      if (cur.isBefore(start)) {
+        final diff = start.difference(cur).inDays;
+        final hops = (diff / 7).ceil();
+        cur = cur.add(Duration(days: hops * 7));
+      }
+      while (!cur.isAfter(effectiveEnd)) {
+        out.add(cur);
+        cur = cur.add(const Duration(days: 7));
+      }
+      return out;
+    }
+
+    if (repeat == 'Custom' && customUnit == 'Weeks') {
+      final intervalWeeks = customInterval < 1 ? 1 : customInterval;
+      final daysSet = customWeekdays.isEmpty ? {anchor.weekday} : customWeekdays.toSet();
+      final anchorWeekStart = anchor.subtract(Duration(days: anchor.weekday - 1));
+      var cur = start.isAfter(anchor) ? start : anchor;
+      while (!cur.isAfter(effectiveEnd)) {
+        if (daysSet.contains(cur.weekday)) {
+          final curWeekStart = cur.subtract(Duration(days: cur.weekday - 1));
+          final weeksDiff = curWeekStart.difference(anchorWeekStart).inDays ~/ 7;
+          if (weeksDiff >= 0 && weeksDiff % intervalWeeks == 0) {
+            out.add(cur);
+          }
+        }
+        cur = cur.add(const Duration(days: 1));
+      }
+      return out;
+    }
+
+    if (repeat == 'Monthly' || (repeat == 'Custom' && customUnit == 'Months')) {
+      final stepMonths = repeat == 'Custom' ? (customInterval < 1 ? 1 : customInterval) : 1;
+      var m = 0;
+      while (true) {
+        final targetMonth = anchor.month + m * stepMonths;
+        final yr = anchor.year + ((targetMonth - 1) ~/ 12);
+        final mo = ((targetMonth - 1) % 12) + 1;
+        final maxDay = DateTime(yr, mo + 1, 0).day;
+        final cur = DateTime(yr, mo, anchor.day > maxDay ? maxDay : anchor.day);
+        if (cur.isAfter(effectiveEnd)) break;
+        if (!cur.isBefore(start)) out.add(cur);
+        m++;
+        if (m > 240) break;
+      }
+      return out;
+    }
+
+    return [if (!anchor.isBefore(start) && !anchor.isAfter(effectiveEnd)) anchor];
+  }
+
+  /// Human-readable notification offset label.
+  String get notifyDisplayLabel {
+    if (notify == null) return 'Off';
+    if (notify == 'Custom' && customNotifyAmount != null && customNotifyUnit != null) {
+      final unit = customNotifyAmount == 1
+          ? customNotifyUnit!.replaceAll(RegExp(r's$'), '')
+          : customNotifyUnit!;
+      return '$customNotifyAmount $unit before';
+    }
+    return notify!;
+  }
+
+  /// Human-readable schedule summary for display in details and forms.
+  String get scheduleSummary {
+    final parts = <String>[];
+    if (repeat == 'None') {
+      parts.add('One-time');
+    } else if (repeat == 'Custom') {
+      final u = customInterval == 1
+          ? customUnit.toLowerCase().replaceAll(RegExp(r's$'), '')
+          : customUnit.toLowerCase();
+      var base = customInterval == 1 ? 'Every $u' : 'Every $customInterval $u';
+      if (customUnit == 'Weeks' && customWeekdays.isNotEmpty) {
+        const names = {1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 7: 'Sun'};
+        final sorted = List<int>.from(customWeekdays)..sort();
+        base += ' (${sorted.map((d) => names[d] ?? '').join(', ')})';
+      }
+      parts.add(base);
+    } else {
+      parts.add(repeat);
+    }
+    if (reminderTimes.isNotEmpty) {
+      parts.add('at ${reminderTimes.join(', ')}');
+    }
+    if (repeat != 'None') {
+      if (repeatEndDate != null) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        parts.add('until ${repeatEndDate!.day} ${months[repeatEndDate!.month - 1]} ${repeatEndDate!.year}');
+      } else {
+        parts.add('Ongoing');
+      }
+    }
+    return parts.join(' · ');
+  }
 }
 
 /// A generic dated record in a Health category (Parasite Prevention,
@@ -630,7 +785,30 @@ class HealthStore extends ChangeNotifier {
         'bcs': {for (final e in _bcs.entries) e.key: [for (final b in e.value) {'id': b.id, 'date': b.date.toIso8601String(), 'score': b.score, 'notes': b.notes, 'recordVersion': b.recordVersion}]},
         'reminders': {
           for (final e in _reminders.entries)
-            e.key: [for (final r in e.value) {'id': r.id, 'title': r.title, 'due': r.due.toIso8601String(), 'hasTime': r.hasTime, 'type': r.type.name, 'repeat': r.repeat, 'linked': r.linkedRecord, 'notes': r.notes, 'notify': r.notify, 'completed': r.completed, 'recordVersion': r.recordVersion}]
+            e.key: [
+              for (final r in e.value)
+                {
+                  'id': r.id,
+                  'title': r.title,
+                  'due': r.due.toIso8601String(),
+                  'hasTime': r.hasTime,
+                  'reminderTimes': r.reminderTimes,
+                  'type': r.type.name,
+                  'repeat': r.repeat,
+                  if (r.repeatEndDate != null) 'repeatEndDate': r.repeatEndDate!.toIso8601String(),
+                  'customInterval': r.customInterval,
+                  'customUnit': r.customUnit,
+                  'customWeekdays': r.customWeekdays,
+                  'linked': r.linkedRecord,
+                  if (r.linkedRecordId != null) 'linkedId': r.linkedRecordId,
+                  'notes': r.notes,
+                  'notify': r.notify,
+                  if (r.customNotifyAmount != null) 'customNotifyAmount': r.customNotifyAmount,
+                  if (r.customNotifyUnit != null) 'customNotifyUnit': r.customNotifyUnit,
+                  'completed': r.completed,
+                  'recordVersion': r.recordVersion,
+                }
+            ]
         },
         'logs': {for (final e in _logs.entries) e.key: [for (final l in e.value) {'id': l.id, 'area': l.area, 'title': l.title, 'date': l.date.toIso8601String(), 'fields': l.fields, 'notes': l.notes, 'recordVersion': l.recordVersion}]},
       });
@@ -651,7 +829,29 @@ class HealthStore extends ChangeNotifier {
         ..addAll(M(j['bcs'], (m) => BcsEntry(id: m['id'], date: DateTime.parse(m['date']), score: m['score'], notes: m['notes'] ?? '', recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
       _reminders
         ..clear()
-        ..addAll(M(j['reminders'], (m) => HealthReminder(id: m['id'], title: m['title'], due: DateTime.parse(m['due']), hasTime: m['hasTime'] ?? false, type: ReminderType.values.firstWhere((t) => t.name == m['type'], orElse: () => ReminderType.other), repeat: m['repeat'] ?? 'None', linkedRecord: m['linked'], notes: m['notes'] ?? '', notify: m['notify'], completed: m['completed'] ?? false, recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1)));
+        ..addAll(M(
+            j['reminders'],
+            (m) => HealthReminder(
+                  id: m['id'],
+                  title: m['title'],
+                  due: DateTime.parse(m['due']),
+                  hasTime: m['hasTime'] ?? false,
+                  reminderTimes: [for (final t in (m['reminderTimes'] as List? ?? const [])) '$t'],
+                  type: ReminderType.values.firstWhere((t) => t.name == m['type'], orElse: () => ReminderType.other),
+                  repeat: m['repeat'] ?? 'None',
+                  repeatEndDate: m['repeatEndDate'] != null ? DateTime.tryParse('${m['repeatEndDate']}') : null,
+                  customInterval: (m['customInterval'] as num?)?.toInt() ?? 1,
+                  customUnit: m['customUnit'] ?? 'Days',
+                  customWeekdays: [for (final w in (m['customWeekdays'] as List? ?? const [])) (w as num).toInt()],
+                  linkedRecord: m['linked'],
+                  linkedRecordId: m['linkedId'],
+                  notes: m['notes'] ?? '',
+                  notify: m['notify'],
+                  customNotifyAmount: (m['customNotifyAmount'] as num?)?.toInt(),
+                  customNotifyUnit: m['customNotifyUnit'],
+                  completed: m['completed'] ?? false,
+                  recordVersion: (m['recordVersion'] as num?)?.toInt() ?? 1,
+                )));
       _dedupeMapById(_reminders, (r) => r.id);
       _logs
         ..clear()

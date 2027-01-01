@@ -339,21 +339,16 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
         );
       }
 
+      final now = DateTime.now();
+      final horizonStart = DateTime(now.year - 1, 1, 1);
+      final horizonEnd = DateTime(now.year + 2, 12, 31);
       for (final r in HealthStore.instance.reminders(dog.name)) {
-        final occurrences = <DateTime>[DateTime(r.due.year, r.due.month, r.due.day)];
-        if (!r.completed && r.repeat != 'None') {
-          var next = occurrences.first;
-          for (var step = 0; step < 30; step++) {
-            next = switch (r.repeat) {
-              'Daily' => next.add(const Duration(days: 1)),
-              'Weekly' => next.add(const Duration(days: 7)),
-              'Monthly' => DateTime(next.year, next.month + 1, next.day),
-              _ => next,
-            };
-            if (next == occurrences.last) break;
-            occurrences.add(next);
-          }
-        }
+        final anchor = DateTime(r.due.year, r.due.month, r.due.day);
+        final rangeStart = anchor.isBefore(horizonStart) ? anchor : horizonStart;
+        final occurrences = r.occurrencesInRange(rangeStart, horizonEnd);
+        final timeLabel = r.reminderTimes.isNotEmpty
+            ? r.reminderTimes.join(', ')
+            : (r.hasTime ? _hhmm(r.due) : 'Reminder');
         for (var idx = 0; idx < occurrences.length; idx++) {
           final occ = occurrences[idx];
           final id = idx == 0 ? 'rem:${dog.name}:${r.id}' : 'rem:${dog.name}:${r.id}:$idx';
@@ -364,7 +359,7 @@ class _GlobalCalendarScreenState extends State<GlobalCalendarScreen> {
               date: occ,
               title: r.title,
               dogName: dog.name,
-              timeOrDue: r.hasTime ? _hhmm(r.due) : 'Reminder',
+              timeOrDue: timeLabel,
               detailOrLocation: r.type.label,
               category: _EventCategory.reminder,
               isPlannedBadge: !r.completed,
